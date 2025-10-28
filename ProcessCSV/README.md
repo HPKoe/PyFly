@@ -33,7 +33,7 @@ The script appends a row to the output CSV with the following metrics:
 | DX, DY, DT | Displacement and duration of acceleration phase |
 | VX, VY, VZ | Release velocity components |
 | RVA | Release vertical angle |
-| RAA | Release attraction angle |
+| RAA | Release attrack angle |
 | DUK, DUH | Kinetic and potential energy transfer |
 | UL | Total launch work |
 | PME, PMA | Mean and peak power output |
