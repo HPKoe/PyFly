@@ -4,6 +4,7 @@
 DIRECTORIO="${1:-.}"  
 OUT="../DataProc.csv"
 
+rm $OUT
 
 echo "🔍 Init proccesing on : $DIRECTORIO"
 

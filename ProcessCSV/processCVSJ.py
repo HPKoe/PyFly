@@ -28,15 +28,22 @@ GG = 9.81267  # Braunschweig gravity
 def obtener_nombre_base(ruta: str) -> str:
     return Path(ruta).stem
 
+
 inputfile = sys.argv[1]
 outputfile = sys.argv[2]
+
 
 def processFromArg():
     if len(sys.argv) < 3:
         print("Usage: python processCVSJ.py inputdataname outputCSV.csv")
-        sys.exit(1)   
-
-    df = pd.read_csv(inputfile, sep="\t")
+        sys.exit(1)
+    
+    df = pd.read_csv(inputfile,
+                     sep="\t",
+                     engine='python',
+                     na_values=['', ' '],
+                     on_bad_lines='warn')
+                   
 
     ii = df[ilabel].values
     iiw = []
@@ -61,14 +68,14 @@ def processFromArg():
             np.isnan(ix) | np.isnan(iy) | np.isnan(iz) |\
             np.isnan(ixf) | np.isnan(iyf) | np.isnan(izf)
         if not im:
-            iiw.append(it*dt)
+            iiw.append(it)
             xcmw.append(ix)
             ycmw.append(iy)
             zcmw.append(iz)
             xfw.append(ixf)
             yfw.append(iyf)
             zfw.append(izf)
-    ii = np.array(iiw)
+    ii = np.array(iiw)*dt
     sort_idx = np.argsort(ii)
     ii = ii[sort_idx]
     iiw = None
@@ -87,14 +94,14 @@ def processFromArg():
     df = None
     # Now we have clear data
     # Velocities
-    vx = np.gradient(xcm, ii)*-1 #Direction to
-    vy = np.gradient(ycm, ii)
-    vz = np.gradient(zcm, ii)
+    vx = np.gradient(xcm, dt)
+    vy = np.gradient(ycm, dt)
+    vz = np.gradient(zcm, dt)
     speed = np.sqrt(vx**2 + vy**2 + vz**2)
     # Acceleration
-    ax = np.gradient(vx, ii)
-    ay = np.gradient(vy, ii)
-    az = np.gradient(vz, ii)
+    ax = np.gradient(vx, dt)
+    ay = np.gradient(vy, dt)
+    az = np.gradient(vz, dt)
     acel = np.sqrt(ax**2+ay**2+az**2)
     # Atract Angle
     sinAngle = (yf-ycm)/np.sqrt(
@@ -102,18 +109,20 @@ def processFromArg():
     atracAngle = np.arcsin(sinAngle)*180/np.pi
 
     # Compute params
-    indice_max = np.argmax(ay)
-    a_max = ay[indice_max]
-    Tp = ii[indice_max]
+    
 
     ayp = CubicSpline(ii, ay, bc_type='natural')
     roots = ayp.solve(0.0)
     valid_roots = roots[(roots >= ayp.x[0]) & (roots <= ayp.x[-1])]
+    
+    indice_max = np.argmax(ay)
+    a_max = ay[indice_max]
+    Tp = ii[indice_max]
 
     # Start Point
     T1 = np.min(valid_roots)
     # Release Point
-    T2 = np.min(valid_roots[valid_roots > Tp])
+    T2 = np.max(valid_roots[valid_roots > Tp])
 
     def modelo_aceleracion(t, a0, alpha, Ts, n):
         """
@@ -155,14 +164,18 @@ def processFromArg():
         np.clip(a, None, a_max, out=a)  # Limit to maximum acceleration
 
         return a
-    params_guess = [a_max*0.15, 1.5, (T1+Tp)*0.5, 4]
-    tdl = np.linspace(T1, T2, 500)
-    params_opt, cov = curve_fit(modelo_aceleracion, tdl, ayp(tdl),
-                                p0=params_guess, bounds=(
-        [0, 0, T1 + dt*0.5, 1],
-        [a_max, 10, Tp - dt*0.5, 10]
-    ))
-    a0, alpha, Ts, n = params_opt
+    try:
+        params_guess = [a_max*0.15, 1.5, (T1+Tp)*0.5, 4]
+        tdl = np.linspace(T1, T2, 500)
+        params_opt, cov = curve_fit(modelo_aceleracion, tdl, ayp(tdl),
+                                    p0=params_guess, bounds=(
+            [0, 0, T1 + dt*0.5, 0.1],
+            [a_max, 10, T2 - dt*0.5, 10]
+        ))
+        a0, alpha, Ts, n = params_opt
+    except Exception as e:
+        print(f" Fit error {e}")
+        raise Exception("Bad Data")
 
     # Acceleration PATH
     xp = CubicSpline(ii, xcm, bc_type='natural')
@@ -186,7 +199,7 @@ def processFromArg():
     # acelp = CubicSpline(ii, speed, bc_type='natural')
 
     # Release Velocities
-    V_X = vxp(T2)
+    V_X = np.abs(vxp(T2))
     V_Y = vyp(T2)
     V_Z = vzp(T2)
     # Release angle
@@ -230,4 +243,4 @@ if __name__ == "__main__":
         processFromArg()
     except Exception as e:
         print(f"Error on file: {inputfile}")
-        print("Error ",e)
+        print("Error ", e)
