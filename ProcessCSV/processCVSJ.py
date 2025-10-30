@@ -3,6 +3,7 @@
 import sys
 import numpy as np
 import pandas as pd
+from pathlib import Path
 
 from scipy.interpolate import CubicSpline
 from scipy.optimize import curve_fit
@@ -24,19 +25,21 @@ gweight = 0.82  # Javeline weight
 GG = 9.81267  # Braunschweig gravity
 
 
+def obtener_nombre_base(ruta: str) -> str:
+    return Path(ruta).stem
+
+inputfile = sys.argv[1]
+outputfile = sys.argv[2]
+
 def processFromArg():
     if len(sys.argv) < 3:
         print("Usage: python processCVSJ.py inputdataname outputCSV.csv")
-        sys.exit(1)
+        sys.exit(1)   
 
-    inputfile = sys.argv[1]
-    outputfile = sys.argv[2]
-
-    df = pd.read_csv(f"{inputfile}.csv", sep="\t")
+    df = pd.read_csv(inputfile, sep="\t")
 
     ii = df[ilabel].values
     iiw = []
-
     xcm = df[xlabel].values
     xcmw = []
     ycm = df[ylabel].values
@@ -50,18 +53,15 @@ def processFromArg():
     yfw = []
     zf = df[fzlabel].values
     zfw = []
-    dti = 0.0
-    dtg = []
-    for it, ix, iy, iz, ixf, iyf, izf in zip(ii.flat,
-                                             xcm.flat, ycm.flat, zcm.flat,
-                                             xf.flat, yf.flat, zf.flat):
+
+    for it, ix, iy, iz, ixf, iyf, izf in zip(ii,
+                                             xcm, ycm, zcm,
+                                             xf, yf, zf):
         im = np.isnan(it) | \
             np.isnan(ix) | np.isnan(iy) | np.isnan(iz) |\
             np.isnan(ixf) | np.isnan(iyf) | np.isnan(izf)
         if not im:
             iiw.append(it*dt)
-            dtg.append((it+1.0)*dt - dti)
-            dti = (it+1.0)*dt
             xcmw.append(ix)
             ycmw.append(iy)
             zcmw.append(iz)
@@ -69,34 +69,35 @@ def processFromArg():
             yfw.append(iyf)
             zfw.append(izf)
     ii = np.array(iiw)
+    sort_idx = np.argsort(ii)
+    ii = ii[sort_idx]
     iiw = None
-    dtg = np.array(dtg)
-    xcm = np.array(xcmw)
+    xcm = np.array(xcmw)[sort_idx]
     xcmw = None
-    ycm = np.array(ycmw)
+    ycm = np.array(ycmw)[sort_idx]
     ycmw = None
-    zcm = np.array(zcmw)
+    zcm = np.array(zcmw)[sort_idx]
     zcmw = None
-    xf = np.array(xfw)
+    xf = np.array(xfw)[sort_idx]
     xfw = None
-    yf = np.array(yfw)
+    yf = np.array(yfw)[sort_idx]
     yfw = None
-    zf = np.array(zfw)
+    zf = np.array(zfw)[sort_idx]
     zfw = None
     df = None
     # Now we have clear data
     # Velocities
-    vx = np.gradient(xcm, dtg)
-    vy = np.gradient(ycm, dtg)
-    vz = np.gradient(zcm, dtg)
+    vx = np.gradient(xcm, ii)*-1 #Direction to
+    vy = np.gradient(ycm, ii)
+    vz = np.gradient(zcm, ii)
     speed = np.sqrt(vx**2 + vy**2 + vz**2)
     # Acceleration
-    ax = np.gradient(vx, dtg)
-    ay = np.gradient(vy, dtg)
-    az = np.gradient(vz, dtg)
+    ax = np.gradient(vx, ii)
+    ay = np.gradient(vy, ii)
+    az = np.gradient(vz, ii)
     acel = np.sqrt(ax**2+ay**2+az**2)
     # Atract Angle
-    sinAngle = (xf-xcm)/np.sqrt(
+    sinAngle = (yf-ycm)/np.sqrt(
         (xf-xcm)**2 + (yf-ycm)**2 + (zf-zcm)**2)
     atracAngle = np.arcsin(sinAngle)*180/np.pi
 
@@ -165,11 +166,11 @@ def processFromArg():
 
     # Acceleration PATH
     xp = CubicSpline(ii, xcm, bc_type='natural')
-    D_X = xp(T2) - xp(T1)
+    D_X = np.abs(xp(T2) - xp(T1))
 
     # Launch elevation
     yp = CubicSpline(ii, ycm, bc_type='natural')
-    D_Y = yp(T2) - yp(T1)
+    D_Y = np.abs(yp(T2) - yp(T1))
 
     # Acceleration time
     D_T = T2 - T1
@@ -212,17 +213,21 @@ def processFromArg():
         vacio = not bool(open(outputfile, 'r').read(1))
     except FileNotFoundError:
         vacio = True
-    with open('outputfile', 'a') as ffl:
+    with open(outputfile, 'a') as ffl:
         if vacio:
             # Write columns names
-            ffl.write("T1,TS,TP,T2,A0,ALPHA,N,AMAX," +
+            ffl.write("LABEL,T1,TS,TP,T2,A0,ALPHA,N,AMAX," +
                       "DX,DY,DT,VX,VY,VZ,RVA,RAA,DUK,DUH," +
                       "UL,PME,PMA\n")
         # Write computes
-        ffl.write(f"{T1},{Ts},{Tp},{T2},{a0},{alpha},{n},{a_max}," +
+        ffl.write(f"{obtener_nombre_base(inputfile)},{T1},{Ts},{Tp},{T2},{a0},{alpha},{n},{a_max}," +
                   f"{D_X},{D_Y},{D_T},{V_X},{V_Y},{V_Z},{RV_A},{RA_A},{DU_K},{DU_H}," +
                   f"{U_L},{P_ME},{P_MA}\n")
 
 
 if __name__ == "__main__":
-    processFromArg()
+    try:
+        processFromArg()
+    except Exception as e:
+        print(f"Error on file: {inputfile}")
+        print("Error ",e)
