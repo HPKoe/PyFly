@@ -7,15 +7,15 @@ import pandas as pd
 from scipy.interpolate import CubicSpline
 from scipy.optimize import curve_fit
 
-ilabel = 'ITEM'
+#ilabel = 'ITEM'
 
-xlabel = "CG_JAV"
-ylabel = "CG_JAV.2"
-zlabel = "CG_JAV.1"
+xlabel = "CG_JAVX"
+ylabel = "CG_JAVY"
+zlabel = "CG_JAVZ"
 
-fxlabel = "JAV_F"
-fylabel = "JAV_F.2"
-fzlabel = "JAV_F.1"
+fxlabel = "JAV_FX"
+fylabel = "JAV_FY"
+fzlabel = "JAV_FZ"
 
 dt = 1.0/300.0  # 300 Hz capture
 
@@ -32,9 +32,10 @@ def processFromArg():
     inputfile = sys.argv[1]
     outputfile = sys.argv[2]
 
-    df = pd.read_csv(f"{inputfile}.csv", sep="\t")
+    df = pd.read_csv(f"{inputfile}.csv", sep=",")
 
-    ii = df[ilabel].values
+    ii = np.arange(len(df))
+    #ii = df[ilabel].values
     iiw = []
 
     xcm = df[xlabel].values
