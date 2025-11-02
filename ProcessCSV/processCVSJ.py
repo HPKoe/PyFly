@@ -11,12 +11,14 @@ from scipy.optimize import curve_fit
 #ilabel = 'ITEM'
 
 xlabel = "CG_JAVX"
-ylabel = "CG_JAVY"
-zlabel = "CG_JAVZ"
+# Y <--> Z are exchanges
+zlabel = "CG_JAVY"
+ylabel = "CG_JAVZ"
 
 fxlabel = "JAV_FX"
-fylabel = "JAV_FY"
-fzlabel = "JAV_FZ"
+# Y <--> Z are exchanges
+fzlabel = "JAV_FY"
+fylabel = "JAV_FZ"
 
 dt = 1.0/300.0  # 300 Hz capture
 
@@ -32,12 +34,15 @@ def obtener_nombre_base(ruta: str) -> str:
 inputfile = sys.argv[1]
 outputfile = sys.argv[2]
 
+def omitvalue(x):
+    return np.isnan(x) or x==0
+
 
 def processFromArg():
     if len(sys.argv) < 3:
         print("Usage: python processCVSJ.py inputdataname outputCSV.csv")
         sys.exit(1)
-    
+
     df = pd.read_csv(inputfile,
                      sep=",",
                      engine='python',
@@ -66,8 +71,9 @@ def processFromArg():
                                              xcm, ycm, zcm,
                                              xf, yf, zf):
         im = np.isnan(it) | \
-            np.isnan(ix) | np.isnan(iy) | np.isnan(iz) |\
-            np.isnan(ixf) | np.isnan(iyf) | np.isnan(izf)
+            omitvalue(ix) | omitvalue(iy) | omitvalue(iz) |\
+            omitvalue(ixf) | omitvalue(iyf) | omitvalue(izf)
+            
         if not im:
             iiw.append(it)
             xcmw.append(ix)
@@ -92,7 +98,7 @@ def processFromArg():
     yfw = None
     zf = np.array(zfw)[sort_idx]
     zfw = None
-    df = None
+    #df = None
     # Now we have clear data
     # Velocities
     vx = np.gradient(xcm, dt)
@@ -125,7 +131,7 @@ def processFromArg():
     # Release Point
     T2 = np.max(valid_roots[valid_roots > Tp])
 
-    def modelo_aceleracion(t, a0, alpha, Ts, n):
+    def modelo_aceleracion(t, a0, Ts, n):
         """
         Parametric acceleration model with three time regimes
 
@@ -152,8 +158,8 @@ def processFromArg():
         mask3 = (t >= Tp) & (t <= T2)
 
         # Regime 1: Linear
-        a[mask1] = a0 * (1 - (t[mask1] - T1)/(Ts - T1))
-
+        a[mask1] = a0 * (t[mask1] - T1)/(Ts - T1)
+        alpha=np.log(a_max/np.abs(a0))/(Tp-Ts)
         # Regime 2: Exponential growth
         a[mask2] = a0 * np.exp(alpha * (t[mask2] - Ts))
 
@@ -165,15 +171,16 @@ def processFromArg():
         np.clip(a, None, a_max, out=a)  # Limit to maximum acceleration
 
         return a
-    try:
-        params_guess = [a_max*0.15, 1.5, (T1+Tp)*0.5, 4]
+    try:    
+        params_guess = [a_max*0.15, (T1+Tp)*0.5, 4]
         tdl = np.linspace(T1, T2, 500)
         params_opt, cov = curve_fit(modelo_aceleracion, tdl, ayp(tdl),
                                     p0=params_guess, bounds=(
-            [0, 0, T1 + dt*0.5, 0.1],
-            [a_max, 10, T2 - dt*0.5, 10]
+            [0,  T1 + dt*0.5, 0.1],
+            [a_max,  T2 - dt*0.5, 10]
         ))
-        a0, alpha, Ts, n = params_opt
+        a0, Ts, n = params_opt
+        alpha=np.log(a_max/np.abs(a0))/(Tp-Ts)
     except Exception as e:
         print(f" Fit error {e}")
         raise Exception("Bad Data")
