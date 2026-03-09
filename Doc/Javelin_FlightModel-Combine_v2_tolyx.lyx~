@@ -1,0 +1,7389 @@
+#LyX 2.4 created this file. For more info see https://www.lyx.org/
+\lyxformat 620
+\begin_document
+\begin_header
+\save_transient_properties true
+\origin unavailable
+\textclass article
+\begin_preamble
+\usepackage{amsfonts}\usepackage{siunitx}
+
+
+
+\title{\textbf{Javelin: A Python Class for Mathematical Modelling\\
+and Flight Simulation}}
+\author{}
+\end_preamble
+\use_default_options false
+\maintain_unincluded_children no
+\language english
+\language_package none
+\inputencoding utf8
+\fontencoding T1
+\font_roman "default" "default"
+\font_sans "default" "default"
+\font_typewriter "default" "default"
+\font_math "auto" "auto"
+\font_default_family default
+\use_non_tex_fonts false
+\font_sc false
+\font_roman_osf false
+\font_sans_osf false
+\font_typewriter_osf false
+\font_sf_scale 100 100
+\font_tt_scale 100 100
+\use_microtype false
+\use_dash_ligatures true
+\graphics default
+\default_output_format default
+\output_sync 0
+\bibtex_command default
+\index_command default
+\float_placement class
+\float_alignment class
+\paperfontsize 12
+\spacing single
+\use_hyperref true
+\pdf_bookmarks false
+\pdf_bookmarksnumbered false
+\pdf_bookmarksopen false
+\pdf_bookmarksopenlevel 1
+\pdf_breaklinks false
+\pdf_pdfborder false
+\pdf_colorlinks true
+\pdf_backref section
+\pdf_pdfusetitle false
+\pdf_quoted_options "linkcolor=blue,urlcolor=blue,"
+\papersize a4
+\use_geometry true
+\use_package amsmath 2
+\use_package amssymb 2
+\use_package cancel 0
+\use_package esint 1
+\use_package mathdots 0
+\use_package mathtools 0
+\use_package mhchem 0
+\use_package stackrel 0
+\use_package stmaryrd 0
+\use_package undertilde 0
+\cite_engine basic
+\cite_engine_type default
+\biblio_style plain
+\use_bibtopic false
+\use_indices false
+\paperorientation portrait
+\suppress_date true
+\justification true
+\use_refstyle 0
+\use_formatted_ref 0
+\use_minted 0
+\use_lineno 0
+\index Index
+\shortcut idx
+\color #008000
+\end_index
+\leftmargin 2cm
+\topmargin 2cm
+\rightmargin 3cm
+\bottommargin 2cm
+\headheight 1cm
+\headsep 1cm
+\footskip 1cm
+\secnumdepth 3
+\tocdepth 3
+\paragraph_separation indent
+\paragraph_indentation default
+\is_math_indent 0
+\math_numbering_side default
+\quotes_style english
+\dynamic_quotes 0
+\papercolumns 1
+\papersides 1
+\paperpagestyle default
+\tablestyle default
+\tracking_changes false
+\output_changes false
+\change_bars false
+\postpone_fragile_content true
+\html_math_output 0
+\html_css_as_file 0
+\html_be_strict false
+\docbook_table_output 0
+\docbook_mathml_prefix 1
+\end_header
+
+\begin_body
+
+\begin_layout Title
+Javelin:
+ A Python Class for Mathematical Modeling and Flight Simulation
+\end_layout
+
+\begin_layout Abstract
+This document presents a comprehensive mathematical framework and Python implementation for the modeling and flight simulation of a javelin treated as a rigid body with axial symmetry.
+ The primary objective is to establish a systematic mapping between the launch parameters (initial velocity,
+ launch angle,
+ angle of attack,
+ angular velocity),
+ the physical characteristics of the javelin (mass,
+ geometry,
+ inertia properties,
+ aerodynamic coefficients),
+ and the achievable range,
+ with the aim of identifying optimal launch conditions that maximize the throwing distance and defining launch strategies that ensure the corresponding initial conditions are met in practice.
+\end_layout
+
+\begin_layout Abstract
+To support this objective,
+ the physical parameters of the javelin are estimated from a two-cone geometric model,
+ yielding mass distribution and inertia tensors consistent with World Athletics regulations.
+ The 
+\family typewriter
+Javelin
+\family default
+ Python class encapsulates these properties together with kinematic state,
+ coordinate frame transformations,
+ angle-of-attack computation,
+ and aerodynamic load evaluation.
+ Two flight scenarios of increasing complexity are considered:
+ a planar scenario in which the wind lies in the plane of the javelin trajectory,
+ and a full three-dimensional scenario involving cross-wind and spin.
+ The theoretical background,
+ class structure,
+ parameter legend,
+ usage examples,
+ and a critical assessment of predictive validity are presented.
+ 
+\end_layout
+
+\begin_layout Section
+Introduction
+\end_layout
+
+\begin_layout Standard
+The flight of a javelin is a canonical problem in sports engineering that combines rigid-body dynamics,
+ aerodynamics,
+ and optimisation 
+\begin_inset CommandInset citation
+LatexCommand cite
+key "bestOptimalJavelinRelease1995"
+literal "false"
+
+\end_inset
+
+.
+ The motion involves six coupled degrees of freedom (three translational and three rotational) under gravity and position and attitude-dependent aerodynamic loads.
+ Despite its apparent simplicity,
+ the problem is rich:
+ the javelin is slender and axisymmetric,
+ so its aerodynamic behavior is strongly influenced by the angle of attack;
+ the center of pressure (CP) does not in general coincide with the center of mass (COM),
+ generating a pitching moment that causes the attitude to evolve continuously during flight;
+ and the initial spin imposed by the thrower adds gyroscopic stiffness that affects attitude stability 
+\begin_inset CommandInset citation
+LatexCommand cite
+key "hatton2007optimising"
+literal "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+The central motivation of this work is to provide a predictive tool that maps the multi-dimensional space of launch parameters and javelin properties onto the achievable range,
+ and to identify the combinations that maximize that range.
+ This is of direct practical value both for athletes seeking to optimize their throwing technique and for equipment designers seeking to understand how geometry and mass distribution interact with aerodynamic performance.
+\end_layout
+
+\begin_layout Standard
+The document is structured as follows.
+ Section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:objective"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ states the objective in precise terms.
+ Section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:parameters"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ introduces the notation and provides a legend for all model parameters.
+ Section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:geometry"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ derives the geometric and inertial properties of the javelin from a two-cone model.
+ Section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ develops the theoretical background for the rigid-body flight model.
+ Section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:scenarios"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ discusses the flight scenarios considered.
+ Section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:class"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ describes the 
+\family typewriter
+Javelin
+\family default
+ Python class.
+ Section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:usage"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ gives a usage example.
+ Section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:conclusions"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ draws conclusions and assesses the predictive capability of the model.
+\end_layout
+
+\begin_layout Section
+Objective
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:objective"
+
+\end_inset
+
+ 
+\end_layout
+
+\begin_layout Standard
+The overall objective is to construct a physically consistent,
+ computationally efficient model of javelin flight that enables a systematic exploration of the parameter space governing range.
+ Specifically,
+ the model aims to:
+\end_layout
+
+\begin_layout Enumerate
+Establish a well-defined mapping 
+\begin_inset Formula 
+\[
+\mathcal{F}:\bigl(\underbrace{v_{0},\theta_{0},\alpha_{0},\phi_{0},\omega_{\parallel,0},\boldsymbol{\omega}_{\perp,0}}_{\text{launch parameters}},\;\underbrace{m,L,x_{\mathrm{com}},I_{\parallel},I_{\perp},C_{D},C_{L},C_{M},A_{\mathrm{ref}}}_{\text{javelin properties}}\bigr)\;\longmapsto\;\mathcal{R},
+\]
+
+\end_inset
+
+where 
+\begin_inset Formula $\mathcal{R}$
+\end_inset
+
+ denotes the range (horizontal distance at landing) and the arguments are defined in Section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:parameters"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Enumerate
+Identify the optimal set of launch parameters 
+\begin_inset Formula $\bigl(v_{0}^{*},\theta_{0}^{*},\alpha_{0}^{*},\phi_{0}^{*},\omega_{\parallel,0}^{*}\bigr)$
+\end_inset
+
+ that maximizes 
+\begin_inset Formula $\mathcal{R}$
+\end_inset
+
+ for given javelin properties:
+ 
+\begin_inset Formula 
+\[
+\bigl(v_{0}^{*},\theta_{0}^{*},\alpha_{0}^{*},\phi_{0}^{*},\omega_{\parallel,0}^{*}\bigr)=\arg\max\;\mathcal{R}.
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Enumerate
+Translate the optimal initial conditions into concrete,
+ physically realizable launch strategies,
+ i.e.
+\begin_inset space \space{}
+\end_inset
+
+to specify the release speed,
+ release angle,
+ javelin attitude and angular velocity that an athlete must achieve to approach the theoretical optimum.
+\end_layout
+
+\begin_layout Enumerate
+Assess the sensitivity of the range to perturbations in each launch parameter,
+ providing guidance on which quantities must be controlled most precisely.
+ 
+\end_layout
+
+\begin_layout Section
+Parameter Legend
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:parameters"
+
+\end_inset
+
+ 
+\end_layout
+
+\begin_layout Standard
+Table
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "tab:parameters"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ summarizes all parameters used throughout this document and in the 
+\family typewriter
+Javelin
+\family default
+ class.
+ Physical quantities are given in SI units.
+ Dimensionless aerodynamic coefficients follow standard aeronautical convention 
+\begin_inset CommandInset citation
+LatexCommand cite
+key "abeyratne2014convention"
+literal "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float table
+placement ht
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Model parameter legend.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:parameters"
+
+\end_inset
+
+ 
+\begin_inset Tabular
+<lyxtabular version="3" rows="34" columns="4">
+<features booktabs="true" tabularvalignment="middle">
+<column alignment="left" valignment="top">
+<column alignment="left" valignment="top">
+<column alignment="left" valignment="top">
+<column alignment="left" valignment="top">
+<row>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Symbol 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Name 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+SI unit 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Description 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $m$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Mass 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+kilo
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+gram
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Total mass of the javelin 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $L$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Total length 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Tip-to-tail length 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $x_{\mathrm{com}}$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+COM distance from tip 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Distance from front tip to COM 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $R$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Maximum radius 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Radius at the junction of the two cones 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $h_{f}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Forward cone height 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Tip to junction 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $h_{t}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Rear cone height 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Junction to tail 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\lambda$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Forward cone ratio 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+—
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\lambda=h_{f}/L$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $I_{\parallel}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Longitudinal inertia 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+kilo
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+gram
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+squared
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+About the symmetry axis 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $I_{\perp}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Transverse inertia 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+kilo
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+gram
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+squared
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+About any axis 
+\begin_inset Formula $\perp$
+\end_inset
+
+ to symmetry axis 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $A_{\mathrm{ref}}$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Axial reference area 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+squared
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\pi R^{2}$
+\end_inset
+
+,
+ used for drag and lift 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $A_{\mathrm{trans}}$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Transverse reference area 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+squared
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Projected lateral area of the two-cone body 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\mathbf{r}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+COM position 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+World-frame position vector of the COM 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\dot{\mathbf{r}}$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+COM velocity 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+per
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+second
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+World-frame velocity of the COM 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $v_{0}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Launch speed 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+per
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+second
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Magnitude of initial COM velocity 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\theta_{0}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Launch elevation angle 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+radian
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Angle of 
+\begin_inset Formula $\dot{\mathbf{r}}_{0}$
+\end_inset
+
+ above horizontal 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\alpha_{0}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Initial angle of attack 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+radian
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Angle between javelin axis and velocity at release 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\phi_{0}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Initial yaw angle 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+radian
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Horizontal misalignment at release 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\omega_{\parallel,0}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Initial axial spin 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+radian
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+per
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+second
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Initial spin about the longitudinal axis 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\boldsymbol{\omega}_{\perp,0}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Initial transverse angular velocity 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+radian
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+per
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+second
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Components of 
+\begin_inset Formula $\boldsymbol{\omega}_{0}$
+\end_inset
+
+ transverse to the axis 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\mathbf{R}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Rotation matrix 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+—
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Body-to-world frame transformation,
+ 
+\begin_inset Formula $3\times3$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\boldsymbol{\omega}_{b}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Body-frame angular velocity 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+radian
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+per
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+second
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Angular velocity expressed in body frame 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\mathbf{v}_{\mathrm{wind}}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Wind velocity 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+per
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+second
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Ambient wind velocity in world frame 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\mathbf{v}_{\mathrm{air}}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Relative air velocity 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+per
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+second
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\mathbf{v}_{\mathrm{wind}}-\dot{\mathbf{r}}$
+\end_inset
+
+ (see Section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:aoa"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+) 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\alpha$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Total angle of attack 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+radian
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Angle between 
+\begin_inset Formula $\hat{z}_{b}$
+\end_inset
+
+ and 
+\begin_inset Formula $\mathbf{v}_{\mathrm{air}}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\psi$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Horizontal AoA component 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+radian
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Horizontal projection of the angle of attack 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\theta$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Vertical AoA component 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+radian
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Vertical projection of the angle of attack 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\rho$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Air density 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+kilo
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+gram
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+per
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+cubed
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Ambient air density 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $q$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Dynamic pressure 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+pascal
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\tfrac{1}{2}\rho v_{\mathrm{air}}^{2}A_{\mathrm{ref}}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $C_{D}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Drag coefficient 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+—
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Along 
+\begin_inset Formula $-\hat{\mathbf{v}}_{\mathrm{air}}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $C_{L}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Lift coefficient 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+—
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Perpendicular to 
+\begin_inset Formula $\hat{\mathbf{v}}_{\mathrm{air}}$
+\end_inset
+
+ in the plane of attack 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $C_{M}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Pitching moment coefficient 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+—
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Due to CP–COM offset 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $d_{\mathrm{CP}}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+CP–COM offset 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $L/2-x_{\mathrm{com}}$
+\end_inset
+
+,
+ along 
+\begin_inset Formula $\hat{z}_{b}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $\mathcal{R}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Range 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Horizontal distance from release to landing 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+Geometric and Inertial Model
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:geometry"
+
+\end_inset
+
+ 
+\end_layout
+
+\begin_layout Subsection
+Two-Cone Geometry
+\end_layout
+
+\begin_layout Standard
+Accurate modeling requires realistic inertial properties.
+ While the mass and length of a competition javelin are regulated by World Athletics
+\begin_inset CommandInset citation
+LatexCommand cite
+key "pavlovic2020biomechanical"
+literal "false"
+
+\end_inset
+
+ ,
+ the internal mass distribution is not standardized.
+ A useful idealization is to represent the javelin as two right circular cones joined at their thickest cross-section:
+ a shorter forward cone (the tip section) and a longer rear cone (the tail section).
+ This shape captures the essential taper and enables analytical computation of the COM location and the inertia tensor under the assumption of uniform density.
+\end_layout
+
+\begin_layout Standard
+Let the javelin have total length 
+\begin_inset Formula $L$
+\end_inset
+
+ and maximum radius 
+\begin_inset Formula $R$
+\end_inset
+
+ at the junction.
+ The forward cone has height 
+\begin_inset Formula $h_{f}$
+\end_inset
+
+ (tip to junction) and the rear cone has height 
+\begin_inset Formula $h_{t}$
+\end_inset
+
+ (junction to tail),
+ so that 
+\begin_inset Formula 
+\begin{equation}
+h_{f}+h_{t}=L.\label{eq:lengths}
+\end{equation}
+
+\end_inset
+
+Both cones share base radius 
+\begin_inset Formula $R$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+For a solid right cone of height 
+\begin_inset Formula $h$
+\end_inset
+
+ and base radius 
+\begin_inset Formula $R$
+\end_inset
+
+ with uniform density,
+ the COM lies at 
+\begin_inset Formula $\tfrac{3}{4}h$
+\end_inset
+
+ from the tip.
+ Thus the COM of the forward cone from the javelin tip is 
+\begin_inset Formula $x_{f}=\tfrac{3}{4}h_{f}$
+\end_inset
+
+,
+ and the COM of the rear cone from the tip is 
+\begin_inset Formula $x_{t}=h_{f}+\tfrac{1}{4}h_{t}$
+\end_inset
+
+.
+ The overall COM is the mass-weighted average:
+ 
+\begin_inset Formula 
+\begin{equation}
+x_{\mathrm{com}}=\frac{m_{f}x_{f}+m_{t}x_{t}}{m_{f}+m_{t}}.
+\end{equation}
+
+\end_inset
+
+Since the masses are proportional to the volumes and both cones share the same 
+\begin_inset Formula $R$
+\end_inset
+
+,
+ we have 
+\begin_inset Formula $m_{f}/m_{t}=h_{f}/h_{t}$
+\end_inset
+
+.
+ After substitution and simplification:
+ 
+\begin_inset Formula 
+\begin{equation}
+x_{\mathrm{com}}=L\!\left(\frac{1}{2}\lambda+\frac{1}{4}\right),\qquad\lambda=\frac{h_{f}}{L},
+\end{equation}
+
+\end_inset
+
+which can be inverted to give 
+\begin_inset Formula 
+\begin{equation}
+\lambda=2\,\frac{x_{\mathrm{com}}}{L}-\frac{1}{2}.\label{eq:lambda}
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+Parameter Values for a Men's Javelin
+\end_layout
+
+\begin_layout Standard
+According to World Athletics regulations 
+\begin_inset CommandInset citation
+LatexCommand cite
+key "hatton2007optimising,kohler2023energy,pavlovic2020biomechanical"
+literal "false"
+
+\end_inset
+
+,
+ a men's javelin must satisfy:
+ 
+\end_layout
+
+\begin_layout Itemize
+Total mass:
+ 
+\begin_inset Formula $m=\SI{0.800}{\kilo\gram}$
+\end_inset
+
+ (minimum;
+ adopted as the typical value).
+ 
+\end_layout
+
+\begin_layout Itemize
+Total length:
+ 
+\begin_inset Formula $L=\SI{2.65}{\meter}$
+\end_inset
+
+ (within the allowed range 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+SIrange
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+2.60
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+2.70
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+).
+ 
+\end_layout
+
+\begin_layout Itemize
+COM from tip:
+ 
+\begin_inset Formula $x_{\mathrm{com}}\in[\SI{0.90}{\meter},\,\SI{1.06}{\meter}]$
+\end_inset
+
+;
+ typical value 
+\begin_inset Formula $x_{\mathrm{com}}=\SI{0.980}{\meter}$
+\end_inset
+
+.
+ 
+\end_layout
+
+\begin_layout Standard
+The maximum diameter is approximately 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+SI
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+27.5
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+milli
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+,
+ giving 
+\begin_inset Formula $R=\SI{0.01375}{\meter}$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+Applying equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:lambda"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+:
+ 
+\begin_inset Formula 
+\[
+\lambda=2\times\frac{0.980}{2.65}-0.5=0.240,
+\]
+
+\end_inset
+
+hence 
+\begin_inset Formula 
+\[
+h_{f}=\lambda L=0.240\times2.65=\SI{0.635}{\meter},\qquad h_{t}=L-h_{f}=\SI{2.015}{\meter}.
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+Mass Distribution
+\end_layout
+
+\begin_layout Standard
+The cone masses are proportional to their heights:
+ 
+\begin_inset Formula 
+\[
+m_{f}=m\,\frac{h_{f}}{L}=0.800\times0.240=\SI{0.192}{\kilo\gram},\qquad m_{t}=m-m_{f}=\SI{0.608}{\kilo\gram}.
+\]
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+Moments of Inertia
+\end_layout
+
+\begin_layout Standard
+Due to axial symmetry the inertia tensor in the body frame is diagonal,
+ with a longitudinal component 
+\begin_inset Formula $I_{\parallel}$
+\end_inset
+
+ (about the symmetry axis 
+\begin_inset Formula $\hat{z}_{b}$
+\end_inset
+
+) and a transverse component 
+\begin_inset Formula $I_{\perp}$
+\end_inset
+
+ (about any axis perpendicular to 
+\begin_inset Formula $\hat{z}_{b}$
+\end_inset
+
+ through the COM).
+\end_layout
+
+\begin_layout Subsubsection
+Longitudinal Moment of Inertia
+\end_layout
+
+\begin_layout Standard
+For a solid cone of mass 
+\begin_inset Formula $M$
+\end_inset
+
+ and base radius 
+\begin_inset Formula $R$
+\end_inset
+
+,
+ the moment of inertia about its symmetry axis is 
+\begin_inset Formula $\tfrac{3}{10}MR^{2}$
+\end_inset
+
+.
+ Both cones share the same axis,
+ so the contributions add directly:
+ 
+\begin_inset Formula 
+\begin{equation}
+I_{\parallel}=\tfrac{3}{10}(m_{f}+m_{t})R^{2}=\tfrac{3}{10}\times0.800\times(0.01375)^{2}=\SI{4.54e-5}{\kilo\gram\meter\squared}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsubsection
+Transverse Moment of Inertia
+\end_layout
+
+\begin_layout Standard
+For a solid cone about its own COM,
+ the transverse moment about a diameter is 
+\begin_inset Formula 
+\begin{equation}
+I_{xx,\mathrm{cone}}=\frac{3}{20}M\!\left(R^{2}+\frac{h^{2}}{4}\right).
+\end{equation}
+
+\end_inset
+
+The offsets of each cone's COM from the overall COM are:
+ 
+\begin_inset Formula 
+\begin{align*}
+d_{f} & =x_{\mathrm{com}}-x_{f}=0.980-\tfrac{3}{4}\times0.635=\SI{0.504}{\meter},\\
+d_{t} & =x_{t}-x_{\mathrm{com}}=\bigl(0.635+\tfrac{1}{4}\times2.015\bigr)-0.980=\SI{0.159}{\meter}.
+\end{align*}
+
+\end_inset
+
+The individual transverse moments about the cones' own COMs are:
+ 
+\begin_inset Formula 
+\begin{align*}
+I_{xx,f} & =\frac{3}{20}\times0.192\times\!\left((0.01375)^{2}+\frac{(0.635)^{2}}{4}\right)=\SI{2.90e-3}{\kilo\gram\meter\squared},\\[4pt]
+I_{xx,t} & =\frac{3}{20}\times0.608\times\!\left((0.01375)^{2}+\frac{(2.015)^{2}}{4}\right)=\SI{9.26e-2}{\kilo\gram\meter\squared}.
+\end{align*}
+
+\end_inset
+
+Applying the parallel-axis theorem:
+ 
+\begin_inset Formula 
+\begin{align}
+I_{\perp} & =I_{xx,f}+m_{f}d_{f}^{2}+I_{xx,t}+m_{t}d_{t}^{2}\nonumber \\
+ & =2.90\times10^{-3}+0.192\times(0.504)^{2}+9.26\times10^{-2}+0.608\times(0.159)^{2}\nonumber \\
+ & =2.90\times10^{-3}+4.88\times10^{-2}+9.26\times10^{-2}+1.54\times10^{-2}\nonumber \\
+ & =\SI{0.160}{\kilo\gram\meter\squared}.
+\end{align}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+Aerodynamic Reference Areas
+\end_layout
+
+\begin_layout Standard
+The axial reference area (used for drag and lift) is the maximum cross-section area:
+ 
+\begin_inset Formula 
+\begin{equation}
+A_{\mathrm{ref}}=\pi R^{2}=\pi\,(0.01375)^{2}=\SI{5.94e-4}{\meter\squared}.
+\end{equation}
+
+\end_inset
+
+The transverse projected area is estimated as a rhombus (two back-to-back triangles with common base 
+\begin_inset Formula $2R$
+\end_inset
+
+ and heights 
+\begin_inset Formula $h_{f}$
+\end_inset
+
+ and 
+\begin_inset Formula $h_{t}$
+\end_inset
+
+):
+ 
+\begin_inset Formula 
+\begin{equation}
+A_{\mathrm{trans}}=RL=0.01375\times2.65=\SI{3.64e-2}{\meter\squared}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+Summary of Estimated Parameters
+\end_layout
+
+\begin_layout Standard
+Table
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "tab:javelin_params"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ collects the values computed above,
+ which are used to initialize the 
+\family typewriter
+Javelin
+\family default
+ class.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float table
+placement ht
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Estimated physical parameters for a men's competition javelin (two-cone model,
+ uniform density).
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:javelin_params"
+
+\end_inset
+
+ 
+\begin_inset Tabular
+<lyxtabular version="3" rows="11" columns="4">
+<features booktabs="true" tabularvalignment="middle">
+<column alignment="left" valignment="top">
+<column alignment="left" valignment="top">
+<column alignment="left" valignment="top">
+<column alignment="left" valignment="top">
+<row>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Parameter 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Symbol 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Value 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Unit 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Mass 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $m$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $0.800$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+kilo
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+gram
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Total length 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $L$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $2.65$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+COM from tip 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $x_{\mathrm{com}}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $0.980$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Maximum radius 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $R$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $1.375\times10^{-2}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Forward cone height 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $h_{f}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $0.635$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Rear cone height 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $h_{t}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $2.015$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Longitudinal inertia 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $I_{\parallel}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $4.54\times10^{-5}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+kilo
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+gram
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+squared
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Transverse inertia 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $I_{\perp}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $0.160$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+kilo
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+gram
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+squared
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Axial reference area 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $A_{\mathrm{ref}}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $5.94\times10^{-4}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+squared
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Transverse reference area 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $A_{\mathrm{trans}}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $3.64\times10^{-2}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+squared
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+Theoretical Background
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:theory"
+
+\end_inset
+
+ 
+\end_layout
+
+\begin_layout Subsection
+Coordinate Frames
+\end_layout
+
+\begin_layout Standard
+Two right-handed Cartesian coordinate systems are employed throughout:
+ 
+\end_layout
+
+\begin_layout Itemize
+
+\series bold
+World frame
+\series default
+ 
+\begin_inset Formula $(X,Y,Z)$
+\end_inset
+
+:
+ an inertial (ground-fixed) frame.
+ The 
+\begin_inset Formula $Z$
+\end_inset
+
+-axis points upward,
+ opposite to gravity.
+ 
+\end_layout
+
+\begin_layout Itemize
+
+\series bold
+Body frame
+\series default
+ 
+\begin_inset Formula $(x_{b},y_{b},z_{b})$
+\end_inset
+
+:
+ attached to the javelin and centered at its COM.
+ By convention,
+ 
+\begin_inset Formula $\hat{z}_{b}$
+\end_inset
+
+ is the longitudinal symmetry axis pointing from the COM towards the front tip;
+ 
+\begin_inset Formula $\hat{x}_{b}$
+\end_inset
+
+ and 
+\begin_inset Formula $\hat{y}_{b}$
+\end_inset
+
+ are any two orthogonal axes perpendicular to 
+\begin_inset Formula $\hat{z}_{b}$
+\end_inset
+
+ (the choice is arbitrary due to axial symmetry).
+ 
+\end_layout
+
+\begin_layout Subsection
+Orientation Representation
+\end_layout
+
+\begin_layout Standard
+The orientation of the javelin is represented by the rotation matrix 
+\begin_inset Formula $\mathbf{R}\in\mathrm{SO}(3)$
+\end_inset
+
+,
+ which maps body-frame vectors to world-frame vectors:
+ 
+\begin_inset Formula 
+\[
+\mathbf{v}_{\mathrm{world}}=\mathbf{R}\,\mathbf{v}_{\mathrm{body}}.
+\]
+
+\end_inset
+
+Its columns are the body-frame axes expressed in world coordinates:
+ 
+\begin_inset Formula $\mathbf{R}=[\,\hat{x}_{b}\;\;\hat{y}_{b}\;\;\hat{z}_{b}\,]$
+\end_inset
+
+.
+ The user may specify the orientation either as a unit vector 
+\begin_inset Formula $\hat{z}_{b}$
+\end_inset
+
+ (with an optional roll angle) or as a full rotation matrix.
+\end_layout
+
+\begin_layout Subsection
+Kinematics
+\end_layout
+
+\begin_layout Standard
+The COM position in world coordinates is 
+\begin_inset Formula $\mathbf{r}(t)$
+\end_inset
+
+ and its velocity is 
+\begin_inset Formula $\dot{\mathbf{r}}(t)$
+\end_inset
+
+.
+ The angular velocity 
+\begin_inset Formula $\boldsymbol{\omega}$
+\end_inset
+
+ can be expressed either in the body frame (
+\begin_inset Formula $\boldsymbol{\omega}_{b}$
+\end_inset
+
+) or in the world frame (
+\begin_inset Formula $\boldsymbol{\omega}_{w}=\mathbf{R}\boldsymbol{\omega}_{b}$
+\end_inset
+
+).
+ The velocity of any point fixed in the body,
+ such as the front tip,
+ is given by the rigid-body formula:
+ 
+\begin_inset Formula 
+\[
+\mathbf{v}_{\mathrm{front}}=\dot{\mathbf{r}}+\boldsymbol{\omega}_{w}\times\mathbf{d},
+\]
+
+\end_inset
+
+where 
+\begin_inset Formula $\mathbf{d}=x_{\mathrm{com}}\,\hat{z}_{b}$
+\end_inset
+
+ is the vector from the COM to the front tip in world coordinates.
+\end_layout
+
+\begin_layout Subsection
+Inertia Tensor
+\end_layout
+
+\begin_layout Standard
+Due to axial symmetry,
+ the inertia tensor about the COM in the body frame is:
+ 
+\begin_inset Formula 
+\[
+\mathbf{I}_{\mathrm{body}}=\begin{pmatrix}I_{\perp} & 0 & 0\\
+0 & I_{\perp} & 0\\
+0 & 0 & I_{\parallel}
+\end{pmatrix}.
+\]
+
+\end_inset
+
+In the world frame it becomes 
+\begin_inset Formula $\mathbf{I}_{\mathrm{world}}=\mathbf{R}\,\mathbf{I}_{\mathrm{body}}\,\mathbf{R}^{T}$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Subsection
+Reference Frame for Aerodynamic Velocities and Angles of Attack
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:aoa"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+The aerodynamic behavior of the javelin depends on the relative air velocity measured with respect to the body frame,
+ i.e.
+\begin_inset space \space{}
+\end_inset
+
+the velocity of the ambient air as seen from a frame co-moving and co-rotating with the javelin.
+ The pertinence of this choice lies in the fact that the aerodynamic coefficients 
+\begin_inset Formula $C_{D}$
+\end_inset
+
+,
+ 
+\begin_inset Formula $C_{L}$
+\end_inset
+
+,
+ and 
+\begin_inset Formula $C_{M}$
+\end_inset
+
+ are defined in terms of the angle of attack,
+ which is intrinsically a relative quantity:
+ it is the angle between the javelin's longitudinal axis 
+\begin_inset Formula $\hat{z}_{b}$
+\end_inset
+
+ and the incoming flow direction.
+ Both must therefore be expressed in the same frame before the angle can be meaningfully defined.
+\end_layout
+
+\begin_layout Standard
+In the world frame,
+ the relative air velocity at the COM is 
+\begin_inset Formula 
+\[
+\mathbf{v}_{\mathrm{air}}=\mathbf{v}_{\mathrm{wind}}-\dot{\mathbf{r}},
+\]
+
+\end_inset
+
+where 
+\begin_inset Formula $\mathbf{v}_{\mathrm{wind}}$
+\end_inset
+
+ is the ambient wind velocity (zero in still air).
+ This vector is then decomposed relative to the javelin axis to obtain the angles of attack.
+\end_layout
+
+\begin_layout Standard
+Three scalar angles characterize the attack geometry:
+ 
+\end_layout
+
+\begin_layout Itemize
+
+\series bold
+Total angle of attack
+\series default
+ 
+\begin_inset Formula $\alpha$
+\end_inset
+
+:
+ the angle between 
+\begin_inset Formula $\hat{z}_{b}$
+\end_inset
+
+ and 
+\begin_inset Formula $\hat{\mathbf{v}}_{\mathrm{air}}$
+\end_inset
+
+,
+ defined by 
+\begin_inset Formula $\cos\alpha=\hat{z}_{b}\cdot\hat{\mathbf{v}}_{\mathrm{air}}$
+\end_inset
+
+.
+ 
+\end_layout
+
+\begin_layout Itemize
+
+\series bold
+Horizontal component
+\series default
+ 
+\begin_inset Formula $\psi$
+\end_inset
+
+:
+ the angle between the horizontal projections of 
+\begin_inset Formula $\hat{z}_{b}$
+\end_inset
+
+ and 
+\begin_inset Formula $\mathbf{v}_{\mathrm{air}}$
+\end_inset
+
+,
+ capturing yaw misalignment.
+ 
+\end_layout
+
+\begin_layout Itemize
+
+\series bold
+Vertical component
+\series default
+ 
+\begin_inset Formula $\theta$
+\end_inset
+
+:
+ the difference in elevation angles of 
+\begin_inset Formula $\hat{z}_{b}$
+\end_inset
+
+ and 
+\begin_inset Formula $\mathbf{v}_{\mathrm{air}}$
+\end_inset
+
+,
+ capturing pitch misalignment.
+ 
+\end_layout
+
+\begin_layout Subsection
+Aerodynamic Forces and Moments
+\end_layout
+
+\begin_layout Standard
+The aerodynamic force on the javelin is computed using a linearize model in which 
+\begin_inset Formula $C_{D}$
+\end_inset
+
+ and 
+\begin_inset Formula $C_{L}$
+\end_inset
+
+ are treated as constants (extensions to angle-dependent coefficients are straightforward).
+ The dynamic pressure is 
+\begin_inset Formula 
+\[
+q=\tfrac{1}{2}\rho\,v_{\mathrm{air}}^{2}\,A_{\mathrm{ref}}.
+\]
+
+\end_inset
+
+The aerodynamic force is decomposed into drag (opposing the relative flow) and lift (perpendicular to the relative flow in the plane defined by 
+\begin_inset Formula $\mathbf{v}_{\mathrm{air}}$
+\end_inset
+
+ and 
+\begin_inset Formula $\hat{z}_{b}$
+\end_inset
+
+):
+ 
+\begin_inset Formula 
+\begin{equation}
+\mathbf{F}=-C_{D}\,q\,\hat{\mathbf{v}}_{\mathrm{air}}+C_{L}\,q\,\frac{\hat{\mathbf{v}}_{\mathrm{air}}\times\hat{z}_{b}}{\|\hat{\mathbf{v}}_{\mathrm{air}}\times\hat{z}_{b}\|}.
+\end{equation}
+
+\end_inset
+
+The CP is assumed to be at the geometric midpoint of the javelin.
+ Its offset from the COM along the axis is 
+\begin_inset Formula 
+\[
+d_{\mathrm{CP}}=\tfrac{L}{2}-x_{\mathrm{com}}.
+\]
+
+\end_inset
+
+The pitching moment about the COM due to this offset is 
+\begin_inset Formula 
+\begin{equation}
+\mathbf{M}=\mathbf{d}_{\mathrm{CP}}\times\mathbf{F},\qquad\mathbf{d}_{\mathrm{CP}}=[0,\,0,\,d_{\mathrm{CP}}]^{T}\text{ (body frame)}.
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+Flight Scenarios
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:scenarios"
+
+\end_inset
+
+ 
+\end_layout
+
+\begin_layout Standard
+The generality of the model allows a spectrum of flight scenarios to be considered.
+ Two archetypal cases are distinguished below.
+\end_layout
+
+\begin_layout Subsection
+Scenario 1 – Planar Flight (Simple Case)
+\end_layout
+
+\begin_layout Standard
+In the simplest scenario the wind velocity 
+\begin_inset Formula $\mathbf{v}_{\mathrm{wind}}$
+\end_inset
+
+ lies in the same vertical plane as the javelin's trajectory and axis.
+ Under these conditions the problem is essentially two-dimensional:
+ the aerodynamic force on the javelin has no component out of the flight plane,
+ and the angular velocity has no component along the longitudinal axis (zero spin,
+ 
+\begin_inset Formula $\omega_{\parallel}=0$
+\end_inset
+
+).
+ The state space reduces to four scalar variables:
+ horizontal position 
+\begin_inset Formula $X$
+\end_inset
+
+,
+ vertical position 
+\begin_inset Formula $Z$
+\end_inset
+
+,
+ pitch angle,
+ and pitch rate.
+\end_layout
+
+\begin_layout Standard
+This scenario is the natural starting point for optimization because the range depends only on 
+\begin_inset Formula $(v_{0},\theta_{0},\alpha_{0})$
+\end_inset
+
+.
+ The optimal launch angle for a point mass without aerodynamics is 
+\begin_inset Formula $\theta_{0}=45^{\circ}$
+\end_inset
+
+;
+ the aerodynamic coupling and the pitching moment due to the CP offset shift this optimum and introduce a dependence on 
+\begin_inset Formula $\alpha_{0}$
+\end_inset
+
+,
+ which must itself evolve favorably during flight to maintain positive lift.
+ Identifying 
+\begin_inset Formula $(\theta_{0}^{*},\alpha_{0}^{*})$
+\end_inset
+
+ for realistic values of 
+\begin_inset Formula $C_{D}$
+\end_inset
+
+,
+ 
+\begin_inset Formula $C_{L}$
+\end_inset
+
+,
+ and 
+\begin_inset Formula $C_{M}$
+\end_inset
+
+ is the primary outcome of Scenario
+\begin_inset space ~
+\end_inset
+
+1.
+\end_layout
+
+\begin_layout Subsection
+Scenario 2 – Three-Dimensional Flight with Spin (Complex Case)
+\end_layout
+
+\begin_layout Standard
+When the wind direction does not lie in the plane of the trajectory,
+ or when the javelin is released with a nonzero spin 
+\begin_inset Formula $\omega_{\parallel,0}$
+\end_inset
+
+,
+ the full six-degree-of-freedom model is required.
+ The out-of-plane wind component generates a lateral aerodynamic force and a yawing moment;
+ the gyroscopic effect of the spin couples pitch and yaw,
+ causing the javelin axis to precess rather than simply rotate in a vertical plane.
+ These effects introduce cross-range drift and modify the effective angle of attack in ways that cannot be captured by the planar model.
+\end_layout
+
+\begin_layout Standard
+Scenario
+\begin_inset space ~
+\end_inset
+
+2 is relevant both for understanding the sensitivity of the range to cross-wind conditions and for studying the stabilizing role of spin.
+ A javelin with sufficient spin is gyroscopically stiffened and resists large attitude excursions,
+ which may be beneficial or detrimental depending on the initial angle of attack.
+ The 
+\family typewriter
+Javelin
+\family default
+ class supports this scenario through the 
+\family typewriter
+angular_velocity_body
+\family default
+ attribute and the three-dimensional aerodynamic force computation.
+\end_layout
+
+\begin_layout Section
+Class Description
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:class"
+
+\end_inset
+
+ 
+\end_layout
+
+\begin_layout Standard
+The 
+\family typewriter
+Javelin
+\family default
+ class is implemented in Python using NumPy 
+\begin_inset CommandInset citation
+LatexCommand cite
+key "gupta2024introduction"
+literal "false"
+
+\end_inset
+
+.
+ Its principal attributes and methods are described below.
+\end_layout
+
+\begin_layout Subsection
+Attributes
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+mass
+\family default
+ (
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+kilogram
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+):
+ total mass 
+\begin_inset Formula $m$
+\end_inset
+
+.
+ 
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+length
+\family default
+ (
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+):
+ total length 
+\begin_inset Formula $L$
+\end_inset
+
+.
+ 
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+com_from_front
+\family default
+ (
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+):
+ distance 
+\begin_inset Formula $x_{\mathrm{com}}$
+\end_inset
+
+ from front tip to COM.
+ 
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+I_parallel
+\family default
+ (
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+kilogram
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+squared
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+):
+ 
+\begin_inset Formula $I_{\parallel}$
+\end_inset
+
+.
+ 
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+I_perp
+\family default
+ (
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+kilogram
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+squared
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+):
+ 
+\begin_inset Formula $I_{\perp}$
+\end_inset
+
+.
+ 
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+R
+\family default
+ (
+\family typewriter
+ndarray
+\family default
+,
+ shape 
+\begin_inset Formula $(3,3)$
+\end_inset
+
+):
+ rotation matrix 
+\begin_inset Formula $\mathbf{R}$
+\end_inset
+
+ (body
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\to$
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+world).
+ 
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+position
+\family default
+ (
+\family typewriter
+ndarray
+\family default
+,
+ shape 
+\begin_inset Formula $(3,)$
+\end_inset
+
+):
+ COM position 
+\begin_inset Formula $\mathbf{r}$
+\end_inset
+
+ in world coordinates (
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+).
+ 
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+velocity
+\family default
+ (
+\family typewriter
+ndarray
+\family default
+,
+ shape 
+\begin_inset Formula $(3,)$
+\end_inset
+
+):
+ COM velocity 
+\begin_inset Formula $\dot{\mathbf{r}}$
+\end_inset
+
+ in world coordinates (
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+meter
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+per
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+second
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+).
+ 
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+angular_velocity_body
+\family default
+ (
+\family typewriter
+ndarray
+\family default
+,
+ shape 
+\begin_inset Formula $(3,)$
+\end_inset
+
+):
+ 
+\begin_inset Formula $\boldsymbol{\omega}_{b}$
+\end_inset
+
+ in body frame (
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+si
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+radian
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+per
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+second
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+).
+ 
+\end_layout
+
+\begin_layout Subsection
+Constructors
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+__init__(mass,
+ length,
+ com_from_front,
+ I_parallel,
+ I_perp,
+ position,
+ velocity,
+ orientation,
+ angular_velocity_body=None,
+ roll_angle=None)
+\family default
+:
+ creates a javelin instance.
+ 
+\family typewriter
+orientation
+\family default
+ may be a unit 
+\begin_inset Formula $3$
+\end_inset
+
+-vector 
+\begin_inset Formula $\hat{z}_{b}$
+\end_inset
+
+ or a full rotation matrix;
+ 
+\family typewriter
+roll_angle
+\family default
+ specifies a rotation about 
+\begin_inset Formula $\hat{z}_{b}$
+\end_inset
+
+ when a vector is supplied.
+ 
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+from_front_velocity(cls,
+\begin_inset space \thinspace{}
+\end_inset
+
+\SpecialChar ldots
+,
+\begin_inset space \thinspace{}
+\end_inset
+
+front_velocity,
+ orientation,
+ roll_angle=None)
+\family default
+:
+ alternative constructor that derives the angular velocity from a prescribed front-tip velocity (longitudinal spin is set to zero).
+ 
+\end_layout
+
+\begin_layout Subsection
+Properties
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+orientation
+\family default
+:
+ returns the unit vector 
+\begin_inset Formula $\hat{z}_{b}$
+\end_inset
+
+ in world coordinates.
+ 
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+front_offset
+\family default
+:
+ returns the vector from the COM to the front tip in world coordinates.
+ 
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+rotation_matrix
+\family default
+:
+ returns a copy of 
+\begin_inset Formula $\mathbf{R}$
+\end_inset
+
+.
+ 
+\end_layout
+
+\begin_layout Subsection
+Transformation Methods
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+inertia_tensor_world()
+\family default
+:
+ returns 
+\begin_inset Formula $\mathbf{I}_{\mathrm{world}}=\mathbf{R}\,\mathbf{I}_{\mathrm{body}}\,\mathbf{R}^{T}$
+\end_inset
+
+.
+ 
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+moment_about_axis(axis)
+\family default
+:
+ computes the moment of inertia about an arbitrary axis through the COM.
+ 
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+angular_velocity_world()
+\family default
+:
+ returns 
+\begin_inset Formula $\boldsymbol{\omega}_{w}=\mathbf{R}\boldsymbol{\omega}_{b}$
+\end_inset
+
+.
+ 
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+angular_velocity_component(axis)
+\family default
+:
+ returns the projection of 
+\begin_inset Formula $\boldsymbol{\omega}_{w}$
+\end_inset
+
+ onto a given world axis.
+ 
+\end_layout
+
+\begin_layout Subsection
+Kinematic Methods
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+front_position()
+\family default
+:
+ returns the world-frame coordinates of the front tip.
+ 
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+front_velocity()
+\family default
+:
+ returns the world-frame velocity of the front tip.
+ 
+\end_layout
+
+\begin_layout Subsection
+Angle-of-Attack Methods
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+angles_of_attack(wind_velocity)
+\family default
+:
+ returns the tuple 
+\begin_inset Formula $(\alpha,\,\psi,\,\theta)$
+\end_inset
+
+ in radians,
+ as defined in Section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:aoa"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+ 
+\end_layout
+
+\begin_layout Subsection
+Angular Velocity from Front Velocity
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+set_angular_velocity_from_front(front_velocity)
+\family default
+:
+ solves for the unique 
+\begin_inset Formula $\boldsymbol{\omega}_{b}$
+\end_inset
+
+ (with zero spin component) that produces the prescribed front-tip velocity.
+ 
+\end_layout
+
+\begin_layout Subsection
+Aerodynamic Methods
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+aerodynamic_forces(wind_velocity,
+ air_density,
+ drag_coefficient,
+ lift_coefficient,
+ reference_area)
+\family default
+:
+ returns the aerodynamic force 
+\begin_inset Formula $\mathbf{F}$
+\end_inset
+
+ and moment 
+\begin_inset Formula $\mathbf{M}$
+\end_inset
+
+ in the body frame.
+ 
+\end_layout
+
+\begin_layout Itemize
+
+\family typewriter
+aerodynamic_forces_world(\SpecialChar ldots
+)
+\family default
+:
+ same quantities expressed in the world frame.
+ 
+\end_layout
+
+\begin_layout Section
+Usage Example
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:usage"
+
+\end_inset
+
+ 
+\end_layout
+
+\begin_layout Standard
+The following code snippet demonstrates basic usage of the class.
+ The numerical values correspond to the parameters in Table
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "tab:javelin_params"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+;
+ refer to Table
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "tab:parameters"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ for the physical meaning of each argument.
+\end_layout
+
+\begin_layout Verbatim
+import numpy as np
+\end_layout
+
+\begin_layout Verbatim
+from javelin import Javelin   # assuming the class is in javelin.py
+\end_layout
+
+\begin_layout Verbatim
+
+\end_layout
+
+\begin_layout Verbatim
+# ------------------------------------------------------------
+\end_layout
+
+\begin_layout Verbatim
+# Initialise a javelin with regulation men's competition values
+\end_layout
+
+\begin_layout Verbatim
+# (see Table 2 for parameter definitions)
+\end_layout
+
+\begin_layout Verbatim
+# ------------------------------------------------------------
+\end_layout
+
+\begin_layout Verbatim
+javelin = Javelin(
+\end_layout
+
+\begin_layout Verbatim
+    mass            = 0.800,
+         # m  [kg]   -- total mass
+\end_layout
+
+\begin_layout Verbatim
+    length          = 2.65,
+          # L  [m]    -- total length
+\end_layout
+
+\begin_layout Verbatim
+    com_from_front  = 0.980,
+         # x_com [m] -- COM from tip
+\end_layout
+
+\begin_layout Verbatim
+    I_parallel      = 4.54e-5,
+       # I_par [kg·m**2]
+\end_layout
+
+\begin_layout Verbatim
+    I_perp          = 0.160,
+         # I_perp [kg·m**2]
+\end_layout
+
+\begin_layout Verbatim
+    position        = [0,
+ 0,
+ 2.0],
+   # r  [m]    -- COM at 2 m height
+\end_layout
+
+\begin_layout Verbatim
+    velocity        = [28.0,
+ 0,
+ 5.0],# dr/dt [m/s] -- launch velocity
+\end_layout
+
+\begin_layout Verbatim
+    orientation     = [0.98,
+ 0,
+ 0.2],# z_b unit vector (normalized internally)
+\end_layout
+
+\begin_layout Verbatim
+    angular_velocity_body = [0,
+ 0.5,
+ 0]  # omega_b [rad/s] -- small pitch rate
+\end_layout
+
+\begin_layout Verbatim
+)
+\end_layout
+
+\begin_layout Verbatim
+
+\end_layout
+
+\begin_layout Verbatim
+# Print orientation (unit vector) and front-tip kinematics
+\end_layout
+
+\begin_layout Verbatim
+print("Javelin axis (world):
+  ",
+ javelin.orientation)
+\end_layout
+
+\begin_layout Verbatim
+print("Front position [m]:
+    ",
+ javelin.front_position())
+\end_layout
+
+\begin_layout Verbatim
+print("Front velocity [m/s]:
+  ",
+ javelin.front_velocity())
+\end_layout
+
+\begin_layout Verbatim
+
+\end_layout
+
+\begin_layout Verbatim
+# Angles of attack in still air (v_wind = 0)
+\end_layout
+
+\begin_layout Verbatim
+alpha,
+ psi,
+ theta = javelin.angles_of_attack([0,
+ 0,
+ 0])
+\end_layout
+
+\begin_layout Verbatim
+print(f"Total AoA alpha :
+ {np.degrees(alpha):.1f} deg")
+\end_layout
+
+\begin_layout Verbatim
+print(f"Horizontal  psi :
+ {np.degrees(psi):.1f}   deg")
+\end_layout
+
+\begin_layout Verbatim
+print(f"Vertical  theta :
+ {np.degrees(theta):.1f}  deg")
+\end_layout
+
+\begin_layout Verbatim
+
+\end_layout
+
+\begin_layout Verbatim
+# Aerodynamic loads (body frame)
+\end_layout
+
+\begin_layout Verbatim
+F_body,
+ M_body = javelin.aerodynamic_forces(
+\end_layout
+
+\begin_layout Verbatim
+    wind_velocity    = [0,
+ 0,
+ 0],
+\end_layout
+
+\begin_layout Verbatim
+    air_density      = 1.225,
+        # rho [kg/m^3] -- sea-level ISA
+\end_layout
+
+\begin_layout Verbatim
+    drag_coefficient = 0.50,
+         # C_D  [-]
+\end_layout
+
+\begin_layout Verbatim
+    lift_coefficient = 1.80,
+         # C_L  [-]
+\end_layout
+
+\begin_layout Verbatim
+    reference_area   = 5.94e-4       # A_ref [m^2]
+\end_layout
+
+\begin_layout Verbatim
+)
+\end_layout
+
+\begin_layout Verbatim
+print("Aero force  (body) [N]  :",
+ F_body)
+\end_layout
+
+\begin_layout Verbatim
+print("Aero moment (body) [N·m]:",
+ M_body)
+\end_layout
+
+\begin_layout Verbatim
+
+\end_layout
+
+\begin_layout Verbatim
+# Alternative construction from a prescribed front-tip velocity
+\end_layout
+
+\begin_layout Verbatim
+# (e.g.,
+ to reproduce a motion-capture measurement)
+\end_layout
+
+\begin_layout Verbatim
+front_vel = javelin.front_velocity()
+\end_layout
+
+\begin_layout Verbatim
+javelin2 = Javelin.from_front_velocity(
+\end_layout
+
+\begin_layout Verbatim
+    mass=0.800,
+ length=2.65,
+ com_from_front=0.980,
+\end_layout
+
+\begin_layout Verbatim
+    I_parallel=4.54e-5,
+ I_perp=0.160,
+\end_layout
+
+\begin_layout Verbatim
+    position=[0,
+ 0,
+ 2.0],
+ velocity=[28.0,
+ 0,
+ 5.0],
+\end_layout
+
+\begin_layout Verbatim
+    front_velocity=front_vel,
+\end_layout
+
+\begin_layout Verbatim
+    orientation=[0.98,
+ 0,
+ 0.2]
+\end_layout
+
+\begin_layout Verbatim
+)
+\end_layout
+
+\begin_layout Verbatim
+print("Reconstructed omega_b :",
+ javelin2.angular_velocity_body)
+\end_layout
+
+\begin_layout Verbatim
+print("Front velocity match  :",
+ np.allclose(javelin2.front_velocity(),
+ front_vel))
+\end_layout
+
+\begin_layout Section
+Conclusions
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:conclusions"
+
+\end_inset
+
+ 
+\end_layout
+
+\begin_layout Subsection
+Fulfillment of the Stated Objective
+\end_layout
+
+\begin_layout Standard
+The framework presented in this document directly addresses the objective stated in Section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:objective"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+:
+ to establish a well-defined,
+ computable mapping 
+\begin_inset Formula $\mathcal{F}$
+\end_inset
+
+ from the space of launch parameters and javelin properties to the achievable range.
+ The 
+\family typewriter
+Javelin
+\family default
+ class implements this mapping by encapsulating all relevant physical quantities in a single object whose state can be propagated forward in time by any standard ODE integrator.
+ The three-dimensional rigid-body model,
+ the angle-of-attack computation,
+ and the aerodynamic force and moment evaluation are each necessary components of this mapping;
+ removing any one of them would reduce the model's fidelity in a way that cannot be corrected by parameter tuning alone.
+\end_layout
+
+\begin_layout Standard
+The optimisation problem —
+ finding 
+\begin_inset Formula $(\theta_{0}^{*},\alpha_{0}^{*},\phi_{0}^{*},\omega_{\parallel,0}^{*})$
+\end_inset
+
+ that maximizes 
+\begin_inset Formula $\mathcal{R}$
+\end_inset
+
+ —
+ is now well-posed:
+ for each candidate launch condition the 
+\family typewriter
+Javelin
+\family default
+ class can be initialized and integrated to yield a range value,
+ enabling gradient-based or evolutionary search over the parameter space.
+ Sensitivity analysis (partial derivatives of 
+\begin_inset Formula $\mathcal{R}$
+\end_inset
+
+ with respect to each parameter) can similarly be conducted by finite-difference perturbation of the initial conditions,
+ providing the quantitative guidance on throw precision that is needed to translate an optimal strategy into athletic practice.
+\end_layout
+
+\begin_layout Subsection
+Contribution of the Two-Cone Inertial Model
+\end_layout
+
+\begin_layout Standard
+The inertial parameters derived in Section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:geometry"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ —
+ in particular 
+\begin_inset Formula $I_{\perp}=\SI{0.160}{\kilo\gram\meter\squared}$
+\end_inset
+
+ and 
+\begin_inset Formula $I_{\parallel}=\SI{4.54e-5}{\kilo\gram\meter\squared}$
+\end_inset
+
+ —
+ reveal the strongly oblate character of the inertia tensor:
+ the transverse inertia exceeds the longitudinal inertia by more than three orders of magnitude.
+ This asymmetry has two important consequences for the flight dynamics.
+ First,
+ the restoring pitching moment due to the CP–COM offset (
+\begin_inset Formula $d_{\mathrm{CP}}=\SI{0.345}{\meter}$
+\end_inset
+
+ for the adopted geometry) generates angular accelerations of order 
+\begin_inset Formula $M/I_{\perp}$
+\end_inset
+
+,
+ which are relatively slow;
+ the javelin therefore does not recover rapidly from an initial misalignment of the axis with the velocity vector.
+ Second,
+ gyroscopic stiffness is proportional to 
+\begin_inset Formula $I_{\parallel}\,\omega_{\parallel}$
+\end_inset
+
+;
+ because 
+\begin_inset Formula $I_{\parallel}$
+\end_inset
+
+ is very small,
+ a large spin rate is required to achieve appreciable gyroscopic stabilization.
+ Both observations have direct implications for the optimal launch strategy.
+\end_layout
+
+\begin_layout Subsection
+Validation and Predictive Character
+\end_layout
+
+\begin_layout Standard
+The model's predictive credibility rests on two levels of validation.
+ At the parameter level,
+ the two-cone geometry is constrained to reproduce the regulated mass and the measured COM location;
+ the resulting inertia values are therefore not free parameters but predictions of the model,
+ which can in principle be checked against direct experimental measurements (e.g.
+\begin_inset space \space{}
+\end_inset
+
+torsional pendulum for 
+\begin_inset Formula $I_{\parallel}$
+\end_inset
+
+ or bifilar suspension for 
+\begin_inset Formula $I_{\perp}$
+\end_inset
+
+).
+ At the trajectory level,
+ the flight model can be validated against high-speed video tracking of actual throws:
+ agreement between the simulated and observed attitude history would confirm that the aerodynamic coefficients adopted are consistent with the actual flow around the javelin.
+ If discrepancies are found,
+ the CP location and the coefficients 
+\begin_inset Formula $C_{D}$
+\end_inset
+
+,
+ 
+\begin_inset Formula $C_{L}$
+\end_inset
+
+,
+ 
+\begin_inset Formula $C_{M}$
+\end_inset
+
+ can be adjusted while keeping the inertial parameters fixed,
+ providing a clear separation between the modeling layers.
+\end_layout
+
+\begin_layout Standard
+The model is predictive in the sense that,
+ once the aerodynamic coefficients are calibrated from a limited set of measured trajectories,
+ it can be used to explore regions of the launch-parameter space that have not been measured,
+ to assess the effect of changing javelin geometry (e.g.
+\begin_inset space \space{}
+\end_inset
+
+moving the COM to change 
+\begin_inset Formula $d_{\mathrm{CP}}$
+\end_inset
+
+),
+ or to evaluate the sensitivity of the range to realistic perturbations in each launch parameter.
+ This predictive capability is the primary scientific contribution of the class:
+ it transforms empirical throw data into a quantitative understanding of how the various physical mechanisms interact to determine the range.
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset bibtex
+LatexCommand bibtex
+btprint "btPrintCited"
+bibfiles "SportMech"
+options "ieeetr"
+encoding "default"
+
+\end_inset
+
+
+\end_layout
+
+\end_body
+\end_document
