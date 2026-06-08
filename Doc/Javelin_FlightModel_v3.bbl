@@ -1,0 +1,75 @@
+\begin{thebibliography}{}
+
+\bibitem[Anderson, 2010]{anderson2010fundamentals}
+Anderson, J.~D. (2010).
+\newblock {\em Fundamentals of Aerodynamics}.
+\newblock McGraw-Hill, 5th edition.
+
+\bibitem[Bartlett and Best, 1988]{bartlett1988biomechanics}
+Bartlett, R.~M. and Best, R.~J. (1988).
+\newblock The biomechanics of javelin throwing: a review.
+\newblock {\em Journal of Sports Sciences}, 6(1):1--38.
+
+\bibitem[Best et~al., 1995]{bestOptimalJavelinRelease1995}
+Best, R.~J., Bartlett, R.~M., and Sawyer, R.~A. (1995).
+\newblock Optimal {{Javelin Release}}.
+
+\bibitem[Cheng et~al., 2013]{experimental2013newrule}
+Cheng, K.~B. et~al. (2013).
+\newblock An experimental study of new rule javelins.
+\newblock {\em Procedia Engineering}, 60:291--296.
+
+\bibitem[Goff, 2013]{goff2013review}
+Goff, J.~E. (2013).
+\newblock A review of recent research into aerodynamics of sport projectiles.
+\newblock {\em Sports Engineering}, 16:137--154.
+
+\bibitem[Harris et~al., 2020]{harris2020array}
+Harris, C.~R., Millman, K.~J., van~der Walt, S.~J., et~al. (2020).
+\newblock Array programming with {NumPy}.
+\newblock {\em Nature}, 585:357--362.
+
+\bibitem[Hatton, 2007]{hatton2007optimising}
+Hatton, L. (2007).
+\newblock Optimising the javelin throw in the presence of prevailing winds.
+\newblock {\em Faculty of Computing, Information Systems and Mathematics,
+  University of Kingston}.
+
+\bibitem[Hubbard, 1984]{hubbard1984optimal}
+Hubbard, M. (1984).
+\newblock Optimal javelin trajectories.
+\newblock {\em Journal of Biomechanics}.
+
+\bibitem[Hubbard and Alaways, 1984]{hubbard1984javelin}
+Hubbard, M. and Alaways, L.~W. (1984).
+\newblock Javelin dynamics with measured lift, drag, and pitching moment.
+\newblock {\em Journal of Applied Mechanics}, 51(2):406--412.
+
+\bibitem[Hubbard and Rust, 1984]{hubbard1984simulation}
+Hubbard, M. and Rust, H.~J. (1984).
+\newblock Simulation of javelin flight using experimental aerodynamic data.
+\newblock {\em Journal of Biomechanics}, 17(10):769--776.
+
+\bibitem[Linthorne, 2006]{linthorne2006throwing}
+Linthorne, N.~P. (2006).
+\newblock Throwing and jumping for maximum horizontal range.
+\newblock {\em arXiv preprint physics/0601148}.
+
+\bibitem[Mansor et~al., 2021]{sagittal2021release}
+Mansor, M.~N. et~al. (2021).
+\newblock Sagittal plane release parameters of the javelin throwing: a review.
+\newblock {\em IOSR Journal of Sports and Physical Education}, 8(6):12--22.
+
+\bibitem[Menzel, ]{menzelBiomechanicsJavelin}
+Menzel, H.-J.
+\newblock Biomechanics of javelin throwing.
+\newblock {\em Biomechanics of Track and Field Athletics}.
+
+\bibitem[Seo et~al., 2023]{seo2023measurement}
+Seo, K., Okuizumi, H., Konishi, Y., Kobayashi, T., Hasegawa, H., and Obayashi,
+  S. (2023).
+\newblock Measurement of aerodynamic force and moment acting on a javelin using
+  a magnetic suspension and balance system.
+\newblock {\em Scientific Reports}, 13:391.
+
+\end{thebibliography}

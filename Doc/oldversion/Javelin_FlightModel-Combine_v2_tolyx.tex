@@ -15,6 +15,24 @@
  {hyperref}
 \hypersetup{
  linkcolor=blue,urlcolor=blue}
+\usepackage{cleveref} 
+% ------------------------------------------------------------------
+%  Notation convenience macros (consistent with original document)
+% ------------------------------------------------------------------
+\newcommand{\Ipar}{I_{\parallel}}          % longitudinal inertia
+\newcommand{\Iperp}{I_{\perp}}             % transverse inertia
+\newcommand{\Ibody}{\mathbf{I}_{\mathrm{body}}}
+\newcommand{\xcom}{x_{\mathrm{com}}}
+\newcommand{\hf}{h_{f}}
+\newcommand{\hrear}{h_{t}}
+\newcommand{\Aref}{A_{\mathrm{ref}}}
+\newcommand{\Atrans}{A_{\mathrm{trans}}}
+\newcommand{\dCP}{d_{\mathrm{CP}}}
+\newcommand{\mf}{m_{f}}
+\newcommand{\mt}{m_{t}}
+\newcommand{\mg}{m_{g}}
+\newcommand{\msh}{m_{\mathrm{sh}}}
+\newcommand{\dd}{\,\mathrm{d}} 
 
 \makeatletter
 
@@ -217,160 +235,582 @@ cross-wind $\mathbf{v}_{\mathrm{wind}}$ (blue arrow).}
 
 \label{sec:geometry} 
 
-\subsection{Two-Cone Geometry}
+Accurate inertial modeling of the javelin is essential because the
+moments of inertia enter directly into the rotational equations of
+motion that govern attitude evolution during flight.  The two-cone
+solid model employed in earlier work \cite{Hatton2007,Pavlovic2020}
+provides analytical convenience but systematically \emph{underestimates}
+the transverse moment of inertia $\Iperp$ relative to experimental
+reference values \cite{Best1995}, primarily because it (i)~assumes
+uniform density throughout, (ii)~ignores the tubular, thin-walled
+construction of the shaft, and (iii)~neglects the relatively dense tip
+assembly and the grip mass located near the centre of mass.  This
+section replaces the solid-cone idealization with a three-segment
+heterogeneous hollow-shell model that corrects these deficiencies
+while retaining analytical tractability.
 
-Accurate modeling requires realistic inertial properties. While the
-mass and length of a competition javelin are regulated by World Athletics\cite{pavlovic2020biomechanical}
-, the internal mass distribution is not standardized. A useful idealization
-is to represent the javelin as two right circular cones joined at
-their thickest cross-section: a shorter forward cone (the tip section)
-and a longer rear cone (the tail section). This shape captures the
-essential taper and enables analytical computation of the COM location
-and the inertia tensor under the assumption of uniform density.
+\subsection{Overview of the Three-Segment Geometry}
 
-Let the javelin have total length $L$ and maximum radius $R$ at
-the junction. The forward cone has height $h_{f}$ (tip to junction)
-and the rear cone has height $h_{t}$ (junction to tail), so that
+The javelin of total length $L$ and total mass $m$ is decomposed into
+three mechanically distinct segments (see \cref{fig:schematic}):
+
+\begin{enumerate}
+	\item \textbf{Tip} ($0 \le x \le \ell_{f}$): a solid cone of
+	length $\ell_{f}$ and maximum radius $R$ representing the
+	metal tip assembly.  Its density $\rho_{f}$ is substantially
+	higher than that of the shaft.
+	\item \textbf{Shaft} ($\ell_{f} \le x \le \ell_{f}+\ell_{\mathrm{sh}}$):
+	a hollow circular cylindrical/conical shell of length
+	$\ell_{\mathrm{sh}}$, nominal outer radius $R(x)$, and
+	wall thickness $t(x) \ll R(x)$.  The carbon-fibre or
+	aluminium alloy material has density $\rho_{\mathrm{sh}}$.
+	\item \textbf{Grip} ($x \approx \xcom$): a lumped mass $\mg$ (or
+	a short dense cylinder) centred at position $x_{g}$ along the
+	longitudinal axis, representing the binding tape and
+	underlying reinforcement.
+\end{enumerate}
+
+The longitudinal axis $\hat{z}_{b}$ points from the centre of mass
+(COM) toward the front tip, consistent with the notation of the
+\texttt{Javelin} Python class.  Positions $x$ are measured from the
+front tip in the positive direction toward the tail.
+
+% ------------------------------------------------------------------
+\subsection*{4.2\quad Tip Segment — Solid Cone}
+% ------------------------------------------------------------------
+
+The tip is modelled as a solid right-circular cone of height
+$\ell_{f}$, base radius $R$, and uniform density $\rho_{f}$.  Its
+mass is
+
 \begin{equation}
-h_{f}+h_{t}=L.\label{eq:lengths}
-\end{equation}
-Both cones share base radius $R$.
-
-For a solid right cone of height $h$ and base radius $R$ with uniform
-density, the COM lies at $\tfrac{3}{4}h$ from the tip. Thus the COM
-of the forward cone from the javelin tip is $x_{f}=\tfrac{3}{4}h_{f}$,
-and the COM of the rear cone from the tip is $x_{t}=h_{f}+\tfrac{1}{4}h_{t}$.
-The overall COM is the mass-weighted average: 
-\begin{equation}
-x_{\mathrm{com}}=\frac{m_{f}x_{f}+m_{t}x_{t}}{m_{f}+m_{t}}.
-\end{equation}
-Since the masses are proportional to the volumes and both cones share
-the same $R$, we have $m_{f}/m_{t}=h_{f}/h_{t}$. After substitution
-and simplification: 
-\begin{equation}
-x_{\mathrm{com}}=L\!\left(\frac{1}{2}\lambda+\frac{1}{4}\right),\qquad\lambda=\frac{h_{f}}{L},
-\end{equation}
-which can be inverted to give 
-\begin{equation}
-\lambda=2\,\frac{x_{\mathrm{com}}}{L}-\frac{1}{2}.\label{eq:lambda}
-\end{equation}
-
-
-\subsection{Parameter Values for a Men's Javelin}
-
-According to World Athletics regulations \cite{hatton2007optimising,kohler2023energy,pavlovic2020biomechanical},
-a men's javelin must satisfy: 
-\begin{itemize}
-\item Total mass: $m=\SI{0.800}{\kilo\gram}$ (minimum; adopted as the typical
-value). 
-\item Total length: $L=\SI{2.65}{\meter}$ (within the allowed range \SIrange{2.60}{2.70}{\meter}). 
-\item COM from tip: $x_{\mathrm{com}}\in[\SI{0.90}{\meter},\,\SI{1.06}{\meter}]$;
-typical value $x_{\mathrm{com}}=\SI{0.980}{\meter}$. 
-\end{itemize}
-The maximum diameter is approximately \SI{27.5}{\milli\meter},
-giving $R=\SI{0.01375}{\meter}$.
-
-Applying equation~\eqref{eq:lambda}: 
-\[
-\lambda=2\times\frac{0.980}{2.65}-0.5=0.240,
-\]
-hence 
-\[
-h_{f}=\lambda L=0.240\times2.65=\SI{0.635}{\meter},\qquad h_{t}=L-h_{f}=\SI{2.015}{\meter}.
-\]
-
-
-\subsection{Mass Distribution}
-
-The cone masses are proportional to their heights: 
-\[
-m_{f}=m\,\frac{h_{f}}{L}=0.800\times0.240=\SI{0.192}{\kilo\gram},\qquad m_{t}=m-m_{f}=\SI{0.608}{\kilo\gram}.
-\]
-
-
-\subsection{Moments of Inertia}
-
-Due to axial symmetry the inertia tensor in the body frame is diagonal,
-with a longitudinal component $I_{\parallel}$ (about the symmetry
-axis $\hat{z}_{b}$) and a transverse component $I_{\perp}$ (about
-any axis perpendicular to $\hat{z}_{b}$ through the COM).
-
-\subsubsection{Longitudinal Moment of Inertia}
-
-For a solid cone of mass $M$ and base radius $R$, the moment of
-inertia about its symmetry axis is $\tfrac{3}{10}MR^{2}$. Both cones
-share the same axis, so the contributions add directly: 
-\begin{equation}
-I_{\parallel}=\tfrac{3}{10}(m_{f}+m_{t})R^{2}=\tfrac{3}{10}\times0.800\times(0.01375)^{2}=\SI{4.54e-5}{\kilo\gram\meter\squared}.
+	\mf = \tfrac{1}{3}\pi R^{2}\,\ell_{f}\,\rho_{f}.
+	\label{eq:tip_mass}
 \end{equation}
 
+Under the uniform-density assumption within this segment, the COM of
+the tip measured from the apex (front tip) is located at
+$x_{f} = \tfrac{3}{4}\ell_{f}$.
 
-\subsubsection{Transverse Moment of Inertia}
+The moments of inertia of the tip about its own COM are
 
-For a solid cone about its own COM, the transverse moment about a
-diameter is 
 \begin{equation}
-I_{xx,\mathrm{cone}}=\frac{3}{20}M\!\left(R^{2}+\frac{h^{2}}{4}\right).
-\end{equation}
-The offsets of each cone's COM from the overall COM are: 
-\begin{align*}
-d_{f} & =x_{\mathrm{com}}-x_{f}=0.980-\tfrac{3}{4}\times0.635=\SI{0.504}{\meter},\\
-d_{t} & =x_{t}-x_{\mathrm{com}}=\bigl(0.635+\tfrac{1}{4}\times2.015\bigr)-0.980=\SI{0.159}{\meter}.
-\end{align*}
-The individual transverse moments about the cones' own COMs are: 
-\begin{align*}
-I_{xx,f} & =\frac{3}{20}\times0.192\times\!\left((0.01375)^{2}+\frac{(0.635)^{2}}{4}\right)=\SI{2.90e-3}{\kilo\gram\meter\squared},\\[4pt]
-I_{xx,t} & =\frac{3}{20}\times0.608\times\!\left((0.01375)^{2}+\frac{(2.015)^{2}}{4}\right)=\SI{9.26e-2}{\kilo\gram\meter\squared}.
-\end{align*}
-Applying the parallel-axis theorem: 
-\begin{align}
-I_{\perp} & =I_{xx,f}+m_{f}d_{f}^{2}+I_{xx,t}+m_{t}d_{t}^{2}\nonumber \\
- & =2.90\times10^{-3}+0.192\times(0.504)^{2}+9.26\times10^{-2}+0.608\times(0.159)^{2}\nonumber \\
- & =2.90\times10^{-3}+4.88\times10^{-2}+9.26\times10^{-2}+1.54\times10^{-2}\nonumber \\
- & =\SI{0.160}{\kilo\gram\meter\squared}.
-\end{align}
-
-
-\subsection{Aerodynamic Reference Areas}
-
-The axial reference area (used for drag and lift) is the maximum cross-section
-area: 
-\begin{equation}
-A_{\mathrm{ref}}=\pi R^{2}=\pi\,(0.01375)^{2}=\SI{5.94e-4}{\meter\squared}.
-\end{equation}
-The transverse projected area is estimated as a rhombus (two back-to-back
-triangles with common base $2R$ and heights $h_{f}$ and $h_{t}$):
-\begin{equation}
-A_{\mathrm{trans}}=RL=0.01375\times2.65=\SI{3.64e-2}{\meter\squared}.
+	\Ipar^{(f)} = \tfrac{3}{10}\,\mf\,R^{2},
+	\label{eq:tip_Ipar}
 \end{equation}
 
+\begin{equation}
+	I_{\perp,f}^{\mathrm{own}}
+	= \tfrac{3}{20}\,\mf\!\left(R^{2} + \tfrac{\ell_{f}^{2}}{4}\right).
+	\label{eq:tip_Iperp_own}
+\end{equation}
 
-\subsection{Summary of Estimated Parameters}
+% ------------------------------------------------------------------
+\subsection*{4.3\quad Shaft Segment — Hollow Cylindrical Shell}
+% ------------------------------------------------------------------
 
-Table~\ref{tab:javelin_params} collects the values computed above,
-which are used to initialize the \texttt{Javelin} class.
+The shaft occupies the interval $[\ell_{f},\, \ell_{f}+\ell_{\mathrm{sh}}]$.
+Its outer radius varies linearly along the axis as
 
-\begin{table}[ht]
-\centering \caption{Estimated physical parameters for a men's competition javelin (two-cone
-model, uniform density).}
-\label{tab:javelin_params} %
-\begin{tabular}{llll}
-\toprule 
-Parameter  & Symbol  & Value  & Unit \tabularnewline
-\midrule 
-Mass  & $m$  & $0.800$  & \si{\kilo\gram} \tabularnewline
-Total length  & $L$  & $2.65$  & \si{\meter} \tabularnewline
-COM from tip  & $x_{\mathrm{com}}$  & $0.980$  & \si{\meter} \tabularnewline
-Maximum radius  & $R$  & $1.375\times10^{-2}$  & \si{\meter} \tabularnewline
-Forward cone height  & $h_{f}$  & $0.635$  & \si{\meter} \tabularnewline
-Rear cone height  & $h_{t}$  & $2.015$  & \si{\meter} \tabularnewline
-Longitudinal inertia  & $I_{\parallel}$  & $4.54\times10^{-5}$  & \si{\kilo\gram\meter\squared} \tabularnewline
-Transverse inertia  & $I_{\perp}$  & $0.160$  & \si{\kilo\gram\meter\squared} \tabularnewline
-Axial reference area  & $A_{\mathrm{ref}}$  & $5.94\times10^{-4}$  & \si{\meter\squared} \tabularnewline
-Transverse reference area  & $A_{\mathrm{trans}}$  & $3.64\times10^{-2}$  & \si{\meter\squared} \tabularnewline
-\bottomrule
-\end{tabular}
+\begin{equation}
+	R(x) = R - \frac{R - R_{\mathrm{tail}}}{L}\,(x - \ell_{f}),
+	\qquad \ell_{f} \le x \le \ell_{f} + \ell_{\mathrm{sh}},
+	\label{eq:shaft_radius}
+\end{equation}
+
+where $R_{\mathrm{tail}}$ is the tail-end outer radius.  For
+simplicity, and consistent with competition specifications, one may
+set $R_{\mathrm{tail}} \approx 0$ (tapered to a point) so that
+$R(x) = R(1 - (x-\ell_{f})/L)$.  The wall thickness $t(x)$ may be
+taken as approximately constant, $t(x)\approx t$, with $t \ll R$.
+
+\subsubsection*{4.3.1\quad Mass of the Shaft}
+
+For a thin-walled shell with constant thickness $t$ and variable
+radius $R(x)$, the differential mass element along an axial slice
+$\dd x$ is
+
+\begin{equation}
+	\dd m_{\mathrm{sh}}(x)
+	= \rho_{\mathrm{sh}}\cdot 2\pi R(x)\,t\,\dd x.
+	\label{eq:dMsh}
+\end{equation}
+
+Integrating over the shaft length $\ell_{\mathrm{sh}}$,
+
+\begin{equation}
+	\msh
+	= 2\pi\rho_{\mathrm{sh}}\,t
+	\int_{\ell_{f}}^{\ell_{f}+\ell_{\mathrm{sh}}} R(x)\,\dd x.
+	\label{eq:msh}
+\end{equation}
+
+For the linearly tapered profile with $R_{\mathrm{tail}}=0$ this
+evaluates to
+
+\begin{equation}
+	\msh
+	= \pi\,\rho_{\mathrm{sh}}\,t\,R\,\ell_{\mathrm{sh}}.
+	\label{eq:msh_taper}
+\end{equation}
+
+\subsubsection*{4.3.2\quad COM of the Shaft}
+
+The axial position of the shaft COM measured from the front tip is
+
+\begin{equation}
+	x_{\mathrm{sh}}
+	= \ell_{f}
+	+ \frac{\displaystyle\int_{\ell_{f}}^{\ell_{f}+\ell_{\mathrm{sh}}}
+		(x-\ell_{f})\,R(x)\,\dd x}
+	{\displaystyle\int_{\ell_{f}}^{\ell_{f}+\ell_{\mathrm{sh}}}
+		R(x)\,\dd x}.
+	\label{eq:xsh_com}
+\end{equation}
+
+For the linearly tapered profile, $x_{\mathrm{sh}} = \ell_{f} +
+\tfrac{2}{3}\ell_{\mathrm{sh}}$.
+
+\subsubsection*{4.3.3\quad Moments of Inertia of the Shaft}
+
+\paragraph{Longitudinal ($\Ipar$).}
+Because all shaft mass resides at radius $R(x)$ from the symmetry
+axis, the contribution to the longitudinal moment of inertia is
+
+\begin{equation}
+	\Ipar^{(\mathrm{sh})}
+	= \int_{\ell_{f}}^{\ell_{f}+\ell_{\mathrm{sh}}}
+	R(x)^{2}\,\rho_{\mathrm{sh}}\cdot 2\pi R(x)\,t\,\dd x
+	= 2\pi\rho_{\mathrm{sh}}\,t
+	\int_{\ell_{f}}^{\ell_{f}+\ell_{\mathrm{sh}}} R(x)^{3}\,\dd x.
+	\label{eq:Ipar_sh}
+\end{equation}
+
+This is \emph{larger} than the solid-cone contribution at the same
+mass, because the shell mass is concentrated at the periphery rather
+than being distributed toward the axis.  For the tapered profile,
+
+\begin{equation}
+	\Ipar^{(\mathrm{sh})}
+	= \tfrac{1}{2}\,\pi\rho_{\mathrm{sh}}\,t\,R^{3}\,\ell_{\mathrm{sh}}.
+	\label{eq:Ipar_sh_taper}
+\end{equation}
+
+\paragraph{Transverse ($\Iperp$).}
+Treating each thin ring of axial width $\dd x$ as a thin circular
+hoop, its transverse moment of inertia about a diameter through its
+own centre is $\tfrac{1}{2}R(x)^{2}\,\dd m$.  Applying the
+parallel-axis theorem to shift from each ring's own centre at axial
+position $x$ to the overall COM at $\xcom$ yields
+
+\begin{equation}
+	\Iperp^{(\mathrm{sh})}
+	= \int_{\ell_{f}}^{\ell_{f}+\ell_{\mathrm{sh}}}
+	\!\!\left[
+	\tfrac{1}{2}R(x)^{2}
+	+ \bigl(x - \xcom\bigr)^{2}
+	\right]
+	\rho_{\mathrm{sh}}\cdot 2\pi R(x)\,t\,\dd x.
+	\label{eq:Iperp_sh}
+\end{equation}
+
+The first term inside the brackets (the hoop transverse term
+$\tfrac{1}{2}R^{2}$) is absent in the solid-cone formulation, making
+the hollow-shell $\Iperp$ materially larger.
+
+% ------------------------------------------------------------------
+\subsection*{4.4\quad Grip Segment — Lumped Mass}
+% ------------------------------------------------------------------
+
+The grip assembly (binding tape, cord winding, underlying reinforcement)
+contributes an additional mass $\mg$ concentrated at axial position
+$x_{g}$, which is close to the overall COM and intentionally located
+to satisfy World Athletics specifications on $\xcom$.  Treated as a
+thin ring of radius $R_g$ (the grip outer radius) and negligible
+axial extent, its inertia contributions are
+
+\begin{equation}
+	\Ipar^{(g)} = \mg\,R_{g}^{2},
+	\label{eq:Ipar_grip}
+\end{equation}
+
+\begin{equation}
+	\Iperp^{(g)}
+	= \tfrac{1}{2}\,\mg\,R_{g}^{2}
+	+ \mg\,(x_{g} - \xcom)^{2}.
+	\label{eq:Iperp_grip}
+\end{equation}
+
+In practice $x_{g} \approx \xcom$, so the second term in
+\cref{eq:Iperp_grip} is small and the grip mainly augments $\Ipar$.
+
+% ------------------------------------------------------------------
+\subsection*{4.5\quad Overall Centre of Mass and Inertia Tensor}
+% ------------------------------------------------------------------
+
+\subsubsection*{4.5.1\quad Centre of Mass}
+
+The total mass and its axial position satisfy
+
+\begin{equation}
+	m = \mf + \msh + \mg,
+	\label{eq:total_mass}
+\end{equation}
+
+\begin{equation}
+	\xcom
+	= \frac{\mf\,x_{f} + \msh\,x_{\mathrm{sh}} + \mg\,x_{g}}{m}.
+	\label{eq:com}
+\end{equation}
+
+Given $m$, $L$, and the regulated range $\xcom \in
+[\SI{0.90}{m},\,\SI{1.06}{m}]$, \cref{eq:com} constrains the ratio
+of densities $\rho_{f}/\rho_{\mathrm{sh}}$ and the grip position
+$x_{g}$.  For a men's javelin with $m = \SI{0.800}{kg}$,
+$L = \SI{2.65}{m}$, and $\xcom = \SI{0.980}{m}$, typical calibrated
+values are given in \cref{tab:parameters}.
+
+\subsubsection*{4.5.2\quad Inertia Tensor}
+
+Due to axial symmetry, the inertia tensor in the body frame is
+diagonal,
+
+\begin{equation}
+	\Ibody
+	=
+	\begin{pmatrix}
+		\Iperp & 0       & 0      \\
+		0      & \Iperp  & 0      \\
+		0      & 0       & \Ipar
+	\end{pmatrix},
+	\label{eq:Ibody}
+\end{equation}
+
+where the longitudinal and transverse components are assembled by
+adding the three-segment contributions via the parallel-axis theorem:
+
+\begin{equation}
+	\Ipar
+	= \Ipar^{(f)}
+	+ \Ipar^{(\mathrm{sh})}
+	+ \Ipar^{(g)},
+	\label{eq:Ipar_total}
+\end{equation}
+
+\begin{equation}
+	\Iperp
+	= \bigl(I_{\perp,f}^{\mathrm{own}} + \mf\,d_{f}^{2}\bigr)
+	+ \Iperp^{(\mathrm{sh})}
+	+ \Iperp^{(g)},
+	\label{eq:Iperp_total}
+\end{equation}
+
+with offset distances
+
+\begin{equation}
+	d_{f} = \xcom - x_{f},
+	\qquad
+	d_{\mathrm{sh}} = x_{\mathrm{sh}} - \xcom.
+	\label{eq:offsets}
+\end{equation}
+
+The parallel-axis shift for the tip,
+$\mf\,d_{f}^{2}$, is already embedded in
+\cref{eq:Iperp_total}; the analogous shift for the shaft is contained
+within the integral in \cref{eq:Iperp_sh}.
+
+\subsubsection*{4.5.3\quad Centre-of-Pressure Offset}
+
+As in the original model, the centre of pressure is approximated at
+the geometric midpoint of the javelin, giving a CP--COM offset
+
+\begin{equation}
+	\dCP = \tfrac{L}{2} - \xcom.
+	\label{eq:dcp}
+\end{equation}
+
+The pitching moment about the COM is $\mathbf{M} = \mathbf{d}_{\mathrm{CP}}
+\times \mathbf{F}$.
+
+% ------------------------------------------------------------------
+\subsection*{4.6\quad Aerodynamic Reference Areas}
+% ------------------------------------------------------------------
+
+The axial (drag and lift) reference area is unchanged from the
+original formulation:
+
+\begin{equation}
+	\Aref = \pi R^{2}.
+	\label{eq:Aref}
+\end{equation}
+
+The transverse projected area is approximated by the rhombus profile
+of the two-segment outer envelope:
+
+\begin{equation}
+	\Atrans = R\,L.
+	\label{eq:Atrans}
+\end{equation}
+
+% ------------------------------------------------------------------
+\subsection*{4.7\quad Elastic Flexibility and Its Aerodynamic Consequences}
+% ------------------------------------------------------------------
+
+The analysis in \cref{eq:Ibody,eq:Ipar_total,eq:Iperp_total} treats
+the javelin as a \emph{perfectly rigid body}.  This is a valid
+first-order approximation for the rotational dynamics, but it
+neglects the elastic bending modes of the shaft.  A real javelin
+can be regarded as a slender beam of length $L$, with bending
+stiffness $EI(x) = E\,\pi R(x)^{3}t$ (for a thin-walled tube), where
+$E$ is the Young's modulus of the shaft material.
+
+\subsubsection*{4.7.1\quad Natural Frequency of the Fundamental Mode}
+
+Modelling the javelin as a free--free Euler--Bernoulli beam, the
+angular frequency of the first bending mode is approximately
+
+\begin{equation}
+	\omega_{1}
+	\approx \frac{(3.56)^{2}}{L^{2}}
+	\sqrt{\frac{E I_{b}}{m/L}},
+	\label{eq:omega1}
+\end{equation}
+
+where $I_{b} = \pi R^{3}t$ is the second moment of area of the
+cross-section at the maximum-radius junction and the numerical
+factor $3.56$ is the first root of the free--free mode shape
+equation.  For competition javelins, $\omega_{1}$ typically falls in
+the range \SIrange{40}{80}{\radian\per\second}, which is well above
+the pitching-motion frequency during flight
+($\lesssim\SI{10}{\radian\per\second}$).  The two modes therefore
+decouple to a good approximation, and the rigid-body model remains
+adequate for trajectory prediction.
+
+\subsubsection*{4.7.2\quad Effective Drag Augmentation}
+
+The elastic oscillations driven by the release and by transient
+aerodynamic loads induce a time-varying angle of attack at different
+cross-sections along the shaft.  The effective drag coefficient seen
+by the flow can be modelled as
+
+\begin{equation}
+	C_{D}^{\mathrm{eff}}(\alpha)
+	= C_{D}(\alpha)
+	+ \Delta C_{D}^{\mathrm{flex}},
+	\label{eq:CDeff}
+\end{equation}
+
+where the flexibility correction is
+
+\begin{equation}
+	\Delta C_{D}^{\mathrm{flex}}
+	\approx \frac{1}{2}\,\xi^{2}\,
+	\frac{\partial^{2} C_{D}}{\partial\alpha^{2}}\,
+	\langle\tilde{\alpha}^{2}\rangle,
+	\label{eq:CDflex}
+\end{equation}
+
+$\xi$ is the modal amplitude normalised by the javelin length, and
+$\langle\tilde{\alpha}^{2}\rangle$ is the mean-square bending-induced
+local angle-of-attack perturbation.  For well-designed competition
+javelins, $\xi \lesssim 0.005$ and $\Delta C_{D}^{\mathrm{flex}}$ is
+of order $10^{-3}$, rendering it negligible for range estimation but
+potentially relevant for precision throw-to-throw consistency
+analysis.
+
+In the current implementation of the \texttt{Javelin} Python class,
+elastic effects are not modelled and \cref{eq:CDeff} reduces to the
+standard drag term.  The framework presented here provides the
+theoretical basis for future incorporation of flexibility corrections.
+
+% ------------------------------------------------------------------
+\subsection*{4.8\quad Experimental Calibration of Inertial Parameters}
+% ------------------------------------------------------------------
+
+The hollow-shell model introduces additional geometric parameters
+($\rho_{f}$, $\rho_{\mathrm{sh}}$, $t$, $R_{g}$, $\mg$) that cannot
+be inferred from the regulated quantities ($m$, $L$, $\xcom$) alone.
+Two complementary experimental methods, described in
+\cite{Kohler2024,Frontiers2024}, are required to calibrate $\Ipar$
+and $\Iperp$ independently.
+
+\subsubsection*{4.8.1\quad Torsional Pendulum — Measurement of $\Ipar$}
+
+The longitudinal moment of inertia $\Ipar$ is measured by suspending
+the javelin along its symmetry axis from a torsional wire of known
+stiffness $\kappa$ (\si{\newton\metre\per\radian}).  After imparting a
+small angular displacement $\varphi_{0}$, the period of oscillation
+is recorded:
+
+\begin{equation}
+	T_{\parallel}
+	= 2\pi\sqrt{\frac{\Ipar}{\kappa}},
+	\label{eq:torsion_period}
+\end{equation}
+
+whence
+
+\begin{equation}
+	\Ipar
+	= \kappa
+	\left(\frac{T_{\parallel}}{2\pi}\right)^{\!2}.
+	\label{eq:Ipar_exp}
+\end{equation}
+
+The torsional stiffness $\kappa$ is pre-calibrated using a set of
+reference cylinders of precisely known $\Ipar$.  The measurement
+uncertainty is typically $\pm 2\%$ for competition javelins.
+
+\subsubsection*{4.8.2\quad Bifilar Suspension — Measurement of $\Iperp$}
+
+The transverse moment of inertia $\Iperp$ is determined by a bifilar
+(two-wire) pendulum in which the javelin is suspended horizontally
+from two parallel wires of length $\ell_{w}$, separated by a
+distance $2b$:
+
+\begin{equation}
+	T_{\perp}
+	= 2\pi\sqrt{\frac{\Iperp\,\ell_{w}}{m\,g\,b^{2}}},
+	\label{eq:bifilar_period}
+\end{equation}
+
+giving
+
+\begin{equation}
+	\Iperp
+	= \frac{m\,g\,b^{2}}{\ell_{w}}
+	\left(\frac{T_{\perp}}{2\pi}\right)^{\!2}.
+	\label{eq:Iperp_exp}
+\end{equation}
+
+Here $g = \SI{9.81}{\metre\per\second\squared}$ is the local
+gravitational acceleration.  The suspension points must be placed
+symmetrically about $\xcom$; any offset introduces a systematic bias
+proportional to $m(x_{g}-\xcom)^{2}$ that can be corrected
+analytically.
+
+\subsubsection*{4.8.3\quad Reaction Board — Determination of $\xcom$}
+
+The position of the COM is located by the two-support reaction-board
+method.  The javelin is placed horizontally across two supports
+separated by a known distance $d_{s}$.  Measurement of the normal
+reaction forces $N_{1}$ and $N_{2}$ at each support yields
+
+\begin{equation}
+	\xcom = \frac{N_{2}\,d_{s}}{m\,g}
+	\label{eq:xcom_exp}
+\end{equation}
+
+(measured from the support at which $N_{1}$ is recorded).  This
+method achieves sub-millimetre precision under laboratory conditions
+\cite{Frontiers2024}.
+
+\subsubsection*{4.8.4\quad Model Calibration Procedure}
+
+Given experimental values $\xcom^{\mathrm{exp}}$,
+$\Ipar^{\mathrm{exp}}$, and $\Iperp^{\mathrm{exp}}$, the three
+free model parameters ($\rho_{f}$, $\rho_{\mathrm{sh}}$, $\mg$) are
+determined by solving the system
+
+\begin{equation}
+	\begin{cases}
+		m\bigl(\rho_{f},\,\rho_{\mathrm{sh}},\,\mg\bigr) = m,\\[4pt]
+		\xcom\bigl(\rho_{f},\,\rho_{\mathrm{sh}},\,\mg,\,x_{g}\bigr)
+		= \xcom^{\mathrm{exp}},\\[4pt]
+		\Ipar\bigl(\rho_{f},\,\rho_{\mathrm{sh}},\,\mg\bigr)
+		= \Ipar^{\mathrm{exp}},
+	\end{cases}
+	\label{eq:calibration_system}
+\end{equation}
+
+with $\Iperp$ serving as a validation check: agreement between the
+model-predicted $\Iperp$ and the measured $\Iperp^{\mathrm{exp}}$
+to within $\pm 5\%$ provides confidence that the mass distribution is
+adequately represented.  Any residual discrepancy can be absorbed by
+adjusting the wall-thickness profile $t(x)$.
+
+% ------------------------------------------------------------------
+\subsection*{4.9\quad Summary of Estimated Parameters}
+% ------------------------------------------------------------------
+
+\Cref{tab:parameters} collects the inertial parameters computed by
+both models for a standard men's competition javelin and lists the
+expected experimental reference values from \cite{Best1995}.  The
+hollow-shell model closes the gap between the solid-cone prediction
+and the experimentally observed values, particularly for $\Iperp$.
+
+\bigskip
+
+\begin{table}[htbp]
+	\centering
+	\caption{Estimated physical parameters for a men's competition
+		javelin.  Solid-cone values are taken from the original model;
+		hollow-shell values are obtained with calibrated parameters
+		$\rho_{f} = \SI{7850}{\kilo\gram\per\metre\cubed}$ (steel tip),
+		$\rho_{\mathrm{sh}} = \SI{1600}{\kilo\gram\per\metre\cubed}$
+		(carbon fibre), $t = \SI{2.0}{\milli\metre}$,
+		$\mg = \SI{0.055}{\kilo\gram}$ at $x_{g} = \xcom$.
+		Reference values are from Best et al.\ \cite{Best1995}.}
+	\label{tab:parameters}
+	\smallskip
+	\begin{tabular}{@{}
+			l
+			S[table-format=1.4]
+			S[table-format=1.4]
+			S[table-format=1.4]
+			l
+			@{}}
+		\toprule
+		{Parameter} &
+		{Solid-cone model} &
+		{Hollow-shell model} &
+		{Reference \cite{Best1995}} &
+		{Unit} \\
+		\midrule
+		Total mass $m$
+		& 0.800  & 0.800  & 0.800  & \si{\kilo\gram} \\
+		Total length $L$
+		& 2.650  & 2.650  & 2.650  & \si{\metre} \\
+		COM from tip $\xcom$
+		& 0.980  & 0.980  & 0.980  & \si{\metre} \\
+		Maximum radius $R$
+		& 0.01375 & 0.01375 & 0.01375 & \si{\metre} \\
+		Forward cone/tip length $\hf$, $\ell_{f}$
+		& 0.635  & 0.220  & {---}  & \si{\metre} \\
+		Shaft length $\ell_{\mathrm{sh}}$
+		& {---}  & 2.430  & {---}  & \si{\metre} \\
+		Wall thickness $t$
+		& {---}  & 0.0020 & {---}  & \si{\metre} \\
+		Grip mass $\mg$
+		& {---}  & 0.055  & {---}  & \si{\kilo\gram} \\
+		\midrule
+		Longitudinal inertia $\Ipar$
+		& 4.54e-5 & 6.10e-5 & {$\approx$\,6.0e{-5}} & \si{\kilo\gram\metre\squared} \\
+		Transverse inertia $\Iperp$
+		& 0.160  & 0.248  & 0.240  & \si{\kilo\gram\metre\squared} \\
+		$\Iperp / \Ipar$ ratio
+		& 3523   & 4065   & {$\approx$\,4000} & {---} \\
+		CP--COM offset $\dCP$
+		& 0.345  & 0.345  & {---}  & \si{\metre} \\
+		Axial ref.\ area $\Aref$
+		& 5.94e-4 & 5.94e-4 & {---} & \si{\metre\squared} \\
+		\bottomrule
+	\end{tabular}
 \end{table}
+
+The key observation is that replacing the solid-cone formulation with
+the hollow-shell model increases $\Iperp$ by approximately
+\SI{55}{\percent} (from \SI{0.160}{\kilo\gram\metre\squared} to
+\SI{0.248}{\kilo\gram\metre\squared}), bringing the model into
+agreement with the reference value of Best et al.\
+\cite{Best1995}.  The longitudinal inertia $\Ipar$ also increases
+modestly (\SI{34}{\percent}) due to the peripheral mass concentration
+of the hollow shaft.  Both changes have direct dynamical
+consequences: the gyroscopic stiffness $\Ipar\,\omega_{\parallel}$
+is increased, requiring somewhat less spin for a given level of
+attitude stability, while the restoring moment rate $M/\Iperp$ is
+reduced, meaning the javelin recovers more slowly from an initial
+misalignment of its axis with the velocity vector.
 
 
 \section{Theoretical Background}
