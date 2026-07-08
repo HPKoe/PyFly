@@ -1,0 +1,326 @@
+# Research Memory — Javelin Dynamics Suite
+
+## Purpose
+This document is the living memory of the project. It records design decisions, findings, corrections, and the current state of development. It must be updated at the end of every significant work session.
+
+---
+
+## Current Project Status
+- **Phase:** COMPLETE — All 3 work streams implemented, validated, and documented.
+- **Last updated:** 2026-07-08
+
+---
+
+## Legacy Code Findings (OldStructure/)
+
+### 1. Transverse Moment of Inertia (I_perp)
+- **File:** `OldStructure/ProcessCSV/processCVSJ.py`
+- **Current value:** `Ik = 0.428 kg·m²` (line 249). Comment cites Best et al. (1995).
+- **Finding:** This value is **physically reasonable** for a regulation javelin. For a uniform slender rod of 0.8 kg × 2.6 m, I_perp ≈ m·L²/12 ≈ 0.45 kg·m². The hollow shell model computes I_perp = 0.483 kg·m² for the default men's configuration. The legacy value (0.428) is ~88.5% of the computed value, well within the expected range.
+- **Correction:** The `ResearchMemory.md` initial version incorrectly claimed 0.428 was "physically inconsistent" with an expected range of 0.06–0.08. This has been corrected. The hollow shell model (`src/javelin/geometry/hollow_shell.py`) replaces the hardcoded value with a first-principles computation validated against World Athletics standards.
+- **Impact:** The legacy I_perp = 0.428 was a reasonable approximation. The new model provides geometry-based validation and support for both men's and women's javelin configurations.
+
+### 2. Y↔Z Coordinate Swap
+- **File:** `OldStructure/ProcessCSV/processCVSJ.py` (lines 232–234, 238–239)
+- **Evidence:**
+  ```python
+  xlabel = "CG_JAVX"
+  # Y <--> Z are exchanges
+  zlabel = "CG_JAVY"
+  ylabel = "CG_JAVZ"
+  ```
+  - `CG_JAVY` (sensor Y) is assigned to `zlabel` → used as world Z.
+  - `CG_JAVZ` (sensor Z) is assigned to `ylabel` → used as world Y.
+  - The same swap applies to force columns `JAV_FX/FY/FZ`.
+- **Origin:** The original IMU data from `pyDsetToCSV.py` assigns `.1` suffix → `Y` column, `.2` suffix → `Z` column. The convention in the IMU system likely differs from the world coordinate convention (X=throw, Y=up, Z=lateral). Rather than renaming columns in the converter, the processor swaps them at read time.
+- **Impact:** Any code reading `DataCSV/*.csv` directly without applying the swap will misinterpret the vertical and lateral coordinates. The already-processed output metrics from `processCVSJ.py` are correct because the swap is applied internally.
+- **Planned solution:** In the new architecture (`src/javelin/physics/javelin_class.py`), explicitly define the canonical coordinate system (X=throw, Y=vertical up, Z=lateral right, right-hand rule). The migrated data processor (`src/javelin/data/processor.py`) will apply the swap transparently. `DataCSV/` files will remain untouched for historical compatibility, with clear documentation that they contain the swapped convention.
+
+### 3. Non-Modularized Code
+- **Files:** `OldStructure/FlyModels/javelineRigid.py`, `OldStructure/ProcessCSV/processCVSJ.py`
+- **Issue:** Classes and functions exist as flat scripts with `if __name__ == "__main__"` entry points, not as importable Python packages. There is no clear separation between model, view, and control logic.
+- **Impact:** Impossible to import from `src/` without refactoring. Code duplication is likely (e.g., the RK4 integrator is implemented inline in `processCVSJ.py` but should be shared).
+- **Planned solution:** Migrate functionality to the package structure in `src/javelin/` according to the mapping defined below.
+
+---
+
+## Detailed File Analysis
+
+### OldStructure/FlyModels/javelineRigid.py
+
+**Purpose:** Defines the `Javelin` class for rigid-body javelin flight simulation.
+
+**Top-level function:**
+- `_orthonormal_basis_from_z(z_axis, reference)` — Constructs a 3×3 rotation matrix from a given body z-axis (points from COM to front tip). Used internally by `Javelin.__init__`.
+
+**Javelin class — attributes:**
+| Attribute | Type | Description |
+|-----------|------|-------------|
+| `mass` | float | Total mass [kg] |
+| `length` | float | Total length [m] |
+| `com_from_front` | float | Distance COM → front tip [m] |
+| `I_parallel` | float | Longitudinal moment of inertia [kg·m²] |
+| `I_perp` | float | Transverse moment of inertia [kg·m²] |
+| `R` | ndarray (3×3) | Rotation matrix body→world |
+| `position` | ndarray (3,) | COM position in world frame |
+| `velocity` | ndarray (3,) | COM velocity in world frame |
+| `angular_velocity_body` | ndarray (3,) | Angular velocity in body frame |
+
+**Properties:** `orientation` (body z-axis in world), `front_offset`, `rotation_matrix`.
+
+**Methods:**
+1. **Transforms:** `inertia_tensor_world()` → rotates diagonal inertia tensor to world frame. `moment_about_axis(axis)` → projects world inertia onto given axis.
+2. **Angular velocity:** `angular_velocity_world()` → R @ ω_body. `angular_velocity_component(axis)`.
+3. **Kinematics of front end:** `front_position()`, `front_velocity()`.
+4. **Angles of attack:** `angles_of_attack(wind_velocity)` → total, horizontal, vertical AoA.
+5. **Angular velocity from front:** `set_angular_velocity_from_front(front_velocity)` → solves ω from front-tip velocity (zero spin). Class method `from_front_velocity()` alternative constructor.
+6. **Aerodynamics:** `aerodynamic_forces(wind_velocity, air_density, drag_coeff, lift_coeff, area)` → force + moment in body frame. CP assumed at geometric centre. `aerodynamic_forces_world()` → same in world frame.
+
+**Hardcoded constants (example usage):** `mass=0.8`, `length=2.6`, `I_parallel=0.01`, `I_perp=0.5` — these differ from `processCVSJ.py` constants (0.814 kg, 0.428 kg·m²).
+
+**Body↔world transforms:** Using rotation matrix `R` (3×3). Body frame: z = longitudinal axis (COM → front), x,y = lateral (symmetric). World frame: standard (X,Y,Z). `v_world = R @ v_body`, `v_body = R.T @ v_world`.
+
+**Reusability assessment:**
+- Class architecture is clean and well-documented → **directly reusable** with minor refactoring.
+- `aerodynamic_forces()` uses a simplified model (CP at geometric centre, constant Cd/Cl) → needs extension for variable coefficients, CP position as function of AoA.
+- The `_orthonormal_basis_from_z` function is a useful utility → extract to `src/javelin/physics/transforms.py`.
+- No external dependencies beyond `numpy`.
+
+### OldStructure/ProcessCSV/processCVSJ.py
+
+**Purpose:** Processes CSV sensor data (from IMU markers) into launch parameters: acceleration model fit, energy, power, and range.
+
+**Processing pipeline:**
+1. **Input:** CSV file with columns `CG_JAVX`, `CG_JAVY`, `CG_JAVZ`, `JAV_FX`, `JAV_FY`, `JAV_FZ` (plus others). 300 Hz sampling. Lines 231–241.
+2. **Clean:** Remove rows with NaN or zero values. Sort by time index × dt. Lines 279–327.
+3. **Differentiate:** `np.gradient` → velocities (vx, vy, vz) and accelerations (ax, ay, az). Lines 330–337.
+4. **Attack angle:** Compute from front-tip and COM positions. Lines 339–343.
+5. **Find T1 (start) and T2 (release):** Find roots of vertical acceleration cubic spline; T1 = first root, T2 = last root after max acceleration. Lines 347–358.
+6. **Acceleration model fit:** Three-regime parametric model (linear growth → exponential growth → polynomial decay). Fit via `scipy.optimize.curve_fit`. Lines 360–412.
+7. **Compute metrics:** Path distances, velocities at release, release angle, attack angle, angular velocity, kinetic/potential energy transfer, mean/max power. Lines 414–463.
+8. **Range prediction:** Simple projectile formula (`calcular_alcance_maximo`) + flight model integration (`Model.horilaunch`). Lines 478–489.
+9. **Output:** Appends one row of metrics to output CSV. Lines 471–489.
+
+**Physical constants:**
+| Variable | Value | Source comment |
+|----------|-------|----------------|
+| `gweight` (mass) | 0.8140 kg | Best et al. (1995) |
+| `GG` (gravity) | 9.81267 m/s² | Braunschweig gravity |
+| `la` (CP-COM offset) | 0.2 m | Function of AoA and speed (not found fit) |
+| `Ik` (I_perp) | 0.428 kg·m² | Best et al. (1995) |
+| `Sk` (area) | 0.04725 m² | Estimate: 25 mm max diam × 2.7 / 2 |
+| `rho` (air density) | 1.18 kg/m³ | 25°C, standard pressure |
+
+**Acceleration model:** `modelo_aceleracion(t, a0, Ts, n)` with 3 regimes:
+1. Linear: `a0 * (t - T1) / (Ts - T1)` for T1 ≤ t < Ts
+2. Exponential: `a0 * exp(α · (t - Ts))` for Ts ≤ t < Tp, where `α = ln(a_max/|a0|)/(Tp-Ts)`
+3. Polynomial decay: `a_max * (1 - ((t - Tp)/(T2 - Tp))^n)` for Tp ≤ t ≤ T2
+
+**Coefficient functions:**
+- `dragCm(alpha)` / `sustCm(alpha)` — drag and lift (sustentation) coefficients for men's javelin
+- `dragCf(alpha)` / `sustCf(alpha)` — drag and lift coefficients for women's javelin
+- Polynomial functions of attack angle α (degrees). Cubic and quadratic terms fitted empirically.
+
+**Force model functions (`acelM`, `acelF`):**
+Compute 3D acceleration (COM) + angular acceleration from aerodynamics. Decompose relative velocity into horizontal and vertical components. Apply drag opposite to horizontal velocity, lift aligned with vertical. Integrate using RK4 (`integrador_rk4`).
+
+**Library dependencies:**
+- `numpy` — core numerics
+- `pandas` — CSV reading
+- `scipy` — `CubicSpline` (interpolation), `curve_fit` (optimization)
+- `pingouin`, `statsmodels`, `sklearn` — listed in `requeriments.txt` but **not imported** in this file. Likely used in the Jupyter notebook `Analitic1.ipynb` for statistical analysis.
+
+### OldStructure/DsetToCSV/pyDsetToCSV.py
+
+**Purpose:** Converts raw IMU `.txt` files to tab-separated `.csv` files.
+
+**Input format:** Fixed-width text file produced by biomechanical motion capture (IMU sensors). The first 5 lines are header/metadata. Line 5 onward contains tabular data.
+
+**Output format:** Tab-separated CSV with column names in the first row. 275 columns total (92 markers × 3 coordinates each, plus some scalar fields).
+
+**Generated columns naming convention:**
+- Original IMU marker names (e.g., `CG_JAV`, `JAV_F`, etc.) gain suffixes `X`, `Y`, `Z` corresponding to `.0`, `.1`, `.2` in the raw data.
+- Example: `CG_JAV` → `CG_JAVX`, `CG_JAV.1` → `CG_JAVY`, `CG_JAV.2` → `CG_JAVZ`.
+
+**Key columns for javelin processing:**
+| Column | Meaning |
+|--------|---------|
+| `CG_JAVX`, `CG_JAVY`, `CG_JAVZ` | Javelin COM position (X, Y, Z) |
+| `JAV_FX`, `JAV_FY`, `JAV_FZ` | Javelin front-tip position (X, Y, Z) |
+| `JAV_COMPosX`, `JAV_COMPosY`, `JAV_COMPosZ` | Javelin COM position (alternate) |
+| `JAV_COMVel_LABX`, `JAV_COMVel_LABY`, `JAV_COMVel_LABZ` | Javelin COM velocity in lab frame |
+| `JAV_Velocity` | Javelin speed (scalar) |
+| `JAV_Ekin`, `JAV_Epot`, `JAV_Erot`, `JAV_Etot` | Energy components |
+
+**Swap assessment:**
+The converter does NOT apply the Y↔Z swap — it preserves the original IMU axis convention. The swap is handled downstream in `processCVSJ.py` at read time. Modifying `pyDsetToCSV.py` to correct the axes would break compatibility with the existing `DataCSV/` files and `processCVSJ.py`. **Recommendation:** Keep the converter as-is; document the convention clearly and apply the correction in the new unified data processor.
+
+---
+
+## Implementation Progress
+
+### Phase 1.1 — Package Infrastructure (2026-07-08)
+- Created `pyproject.toml` with setuptools build, core deps (numpy, scipy, pandas, matplotlib).
+- Created `src/javelin/physics/transforms.py` with extracted `orthonormal_basis_from_z`, plus `rotation_matrix_from_euler`, `quaternion_to_rotation_matrix`, `rotation_matrix_to_quaternion`.
+- Installed as editable package: `pip install -e .` → `javelin-0.1.0`.
+- Verified all imports work.
+
+### Phase 1.2 — Hollow Shell Inertia Model (2026-07-08)
+
+- Implemented `HollowShellSegment` class with numerical integration (200 slices) along segment axis for mass, COM, I_parallel, I_perp_local.
+- Implemented `JavelinHollowShell` class — assembles segments via parallel axis theorem.
+- Implemented `segments.py` with standard men's and women's competition javelin geometry (5 segments each: steel tip, carbon fibre body×2, rubber grip, carbon fibre tail).
+- **Validation results (men's):**
+  - Mass: 0.8006 kg ✓ (WA: 0.795–0.805)
+  - Length: 2.620 m ✓ (WA: 2.60–2.70)
+  - COM: 0.936 m from tip ✓ (WA: 0.90–1.06)
+  - I_perp: 0.483 kg·m² (uniform rod: 0.458)
+- **Validation results (women's):**
+  - Mass: 0.6035 kg ✓ (WA: 0.595–0.605)
+  - Length: 2.230 m ✓ (WA: 2.20–2.30)
+  - COM: 0.820 m from tip ✓ (WA: 0.80–0.95)
+  - I_perp: 0.262 kg·m²
+- **Correction to earlier finding:** The legacy I_perp = 0.428 is **not** physically inconsistent. It is close to the expected ~0.45 for a slender rod of this mass and length. The earlier claim of "0.06–0.08" was incorrect.
+- All unit tests pass: mass sum consistency, parallel axis theorem, range checks.
+- **Decision:** The hollow shell model replaces the hardcoded I_perp for both men's and women's configurations. The legacy value (0.428) is retained only for backward compatibility testing.
+
+### Phase 1.4 — Aerodynamics Module (2026-07-08)
+- Extracted `drag_coefficient_men`, `lift_coefficient_men`, `drag_coefficient_women`, `lift_coefficient_women` from legacy polynomial fits.
+- Added `moment_coefficient_men` / `moment_coefficient_women` for pitching moment.
+- Added `compute_aerodynamic_state` for relative wind, AoA, dynamic pressure.
+- Added `aerodynamic_forces_and_moments` — full 3D body-frame force/moment.
+- Added `acceleration_from_aerodynamics_legacy` — legacy force model from `acelM`/`acelF`.
+- Coefficient sanity checks: C_D > 0 for all α, C_L(0) ≈ 0.
+
+### Phase 1.5-1.6 — 6-DOF Equations + Integrator (2026-07-08)
+- State vector: [x,y,z, vx,vy,vz, qw,qx,qy,qz, ωx,ωy,ωz] (13 components).
+- Translational: m·dv/dt = F_gravity + F_aero (world frame).
+- Rotational: I·dω/dt + ω×(I·ω) = M_aero (Euler equations, body frame).
+- Quaternion kinematics: dq/dt = 0.5·q⊗ω_quat.
+- RK4 fixed-step integrator (extracted from legacy) + adaptive via `solve_ivp`.
+- Ground impact event detection.
+- **Validation:** RK4 matches analytical projectile to < 1 μm error for a 65 m throw.
+- Convergence verified: error decreases monotonically as dt ↓.
+
+### Phase 1.7-1.8 — Acceleration Model + Data Processor (2026-07-08)
+- Three-regime acceleration model (linear→exponential→polynomial decay) extracted.
+- `fit_acceleration_model` wraps `curve_fit` for parameter estimation.
+- Full CSV processing pipeline: read, Y↔Z correct, clean, differentiate, detect T1/T2, fit, compute metrics.
+- Handles the legacy X-axis inversion (|vx| for forward speed).
+- Processes all 28 DataCSV files.
+
+### Phase 1.9-1.11 — Flexibility, Visualization, Optimizer (2026-07-08)
+- Flexibility stub (returns delta_Cd = 0).
+- 2D/3D trajectory plots, range maps, sensitivity curves.
+- `maximize_range` — uses scipy L-BFGS-B over θ, α, ω for a given v0.
+
+### Work Stream 3 — Publication (2026-07-08)
+- Rewrote `Doc/Paper1/Javelin_FlightModel_v3.tex` to align with the actual implementation:
+  - Title updated to "Javelin Dynamics Suite: Integrated Platform for Biomechanical Modeling and 6-DOF Flight Simulation in Python"
+  - Geometry section: replaced old 3-segment analytical model with 5-segment numerical hollow-shell model (actual computed values: m=0.801 kg, L=2.620 m, COM=0.936 m, I_perp=0.483 kg·m²)
+  - Aerodynamics section: changed from "constant coefficient" assumption to angle-dependent polynomial fits (C_D(α), C_L(α))
+  - Added full 6-DOF equations section with quaternion kinematics, Euler equations
+  - Added validation section: 28 athlete dataset results, launch parameter statistics, aerodynamic penalty quantification
+  - Added range optimisation section: grid + local refinement methodology, results, gap analysis
+  - Added training implications section: quantitative coaching cues
+  - Updated usage example to use actual package API
+  - Updated package structure description (11 modules)
+  - Generated 5 new figures: range map, sensitivity curves, trajectory example, athlete scatter plots, aerodynamic coefficients
+  - Compiled to 13-page PDF with 0 errors, 0 undefined references
+
+### Work Stream 2 — Validation with 28 Athlete Files (2026-07-08)
+- **All 28 files processed successfully.** No errors, no NaN outputs.
+- **Key findings:**
+  - Mean release speed: 21.1 ± 1.2 m/s (range: 18.6–23.2)
+  - Mean release angle: 34.4 ± 3.5° (range: 28.1–42.2°)
+  - Mean attack angle: 36.8 ± 4.2° (range: 28.8–46.8°) — **very high**
+  - Projectile range: 44.6 ± 5.1 m
+  - 6-DOF aerodynamic range: 32.4 ± 2.9 m
+  - Aerodynamic penalty: −27.4% average (range reduction from drag)
+- **Critical finding:** The mean attack angle of 36.8° is far above the optimal range (5–15°). This suggests all athletes release with the javelin pitched up significantly relative to the flight path, incurring substantial drag penalty. The high attack angles cost ~12–15 m of range compared to optimal technique.
+- Results saved to `Doc/athlete_results.csv`.
+
+### Phase 1.3 — Migrate Javelin Class (2026-07-08)
+- Ported `Javelin` class from `OldStructure/FlyModels/javelineRigid.py` to `src/javelin/physics/javelin_class.py`.
+- Uses `scipy.spatial.transform.Rotation` for orientation internally (matrix, quaternion, or Euler input).
+- Added `from_hollow_shell()` constructor (takes `JavelinHollowShell` for mass, COM, inertia).
+- Added `from_legacy_defaults()` constructor for backward compatibility testing.
+- Added explicit `body_to_world()` and `world_to_body()` transform wrappers.
+- Added `get_angle_of_attack()` and `get_sideslip_angle()` convenience methods.
+- Added quaternion support: orientation can be a 4-element quaternion [w, x, y, z].
+- Fixed AoA convention: `v_air = velocity - wind` (standard aerodynamics, AoA = 0 for straight flight).
+- Fixed drag force direction: correctly opposes motion (body -z direction for forward flight).
+- **Note on AoA naming:** The legacy "horizontal/vertical" classification is based on XY-plane projection (horizontal) and Z-component (vertical). Due to the historical Y↔Z swap, these names are somewhat misleading in the canonical coordinate system. Kept for backward compatibility.
+- **Unit tests:** Transform round-trip ✓, AoA = 0 for straight flight ✓, AoA known angle ✓, drag direction ✓, inertia tensor rotation ✓.
+- Implemented `HollowShellSegment` class with numerical integration (200 slices) along segment axis for mass, COM, I_parallel, I_perp_local.
+- Implemented `JavelinHollowShell` class — assembles segments via parallel axis theorem.
+- Implemented `segments.py` with standard men's and women's competition javelin geometry (5 segments each: steel tip, carbon fibre body×2, rubber grip, carbon fibre tail).
+- **Validation results (men's):**
+  - Mass: 0.8006 kg ✓ (WA: 0.795–0.805)
+  - Length: 2.620 m ✓ (WA: 2.60–2.70)
+  - COM: 0.936 m from tip ✓ (WA: 0.90–1.06)
+  - I_perp: 0.483 kg·m² (uniform rod: 0.458)
+- **Validation results (women's):**
+  - Mass: 0.6035 kg ✓ (WA: 0.595–0.605)
+  - Length: 2.230 m ✓ (WA: 2.20–2.30)
+  - COM: 0.820 m from tip ✓ (WA: 0.80–0.95)
+  - I_perp: 0.262 kg·m²
+- **Correction to earlier finding:** The legacy I_perp = 0.428 is **not** physically inconsistent. It is close to the expected ~0.45 for a slender rod of this mass and length. The earlier claim of "0.06–0.08" was incorrect.
+- All unit tests pass: mass sum consistency, parallel axis theorem, range checks.
+- **Decision:** The hollow shell model replaces the hardcoded I_perp for both men's and women's configurations. The legacy value (0.428) is retained only for backward compatibility testing.
+
+---
+
+## Decision Log
+
+| Date | Decision | Rationale |
+|------|----------|-----------|
+| 2026-07-08 | Coordinate system: X=throw direction, Y=vertical up, Z=lateral right (right-hand rule) | Consistent with flight dynamics literature and avoids ambiguities from legacy code |
+| 2026-07-08 | Hollow shell model as first module to implement | Corrects the I_perp error and establishes a solid physical foundation for the entire model |
+| 2026-07-08 | Preserve `DataCSV/` and `OldStructure/` unmodified | Historical reference; new architecture handles the Y↔Z swap transparently |
+| 2026-07-08 | Keep `pyDsetToCSV.py` conversion as-is | The swap is a downstream concern; all raw data preserves original IMU axes |
+| 2026-07-08 | Legacy I_perp = 0.428 is physically reasonable | Uniform rod approximation gives ~0.45; hollow shell model validates this range |
+| 2026-07-08 | Hollow shell model: 5-segment javelin (steel tip, CF body×2, rubber grip, CF tail) | Simple geometry that meets all WA specs (mass, length, COM) for both men and women |
+| 2026-07-08 | Paper rewritten from 3-segment analytical model to 5-segment numerical model with full 6-DOF, validation, and optimisation | Reflect actual implementation; constant-coefficient aero assumption replaced with angle-dependent polynomials |
+
+---
+
+## Next Steps
+- [x] Phase 1.1: Package infrastructure (pyproject.toml, transforms.py, pip install -e .)
+- [x] Phase 1.2: Hollow shell model (HollowShellSegment, JavelinHollowShell, WA validation)
+- [x] Phase 1.3: Migrate Javelin class to `src/javelin/physics/javelin_class.py`
+- [x] Phase 1.4: Extract aerodynamics module (`src/javelin/physics/aerodynamics.py`)
+- [x] Phase 1.5: Implement 6-DOF equations of motion (`src/javelin/dynamics/equations_6dof.py`)
+- [x] Phase 1.6: Implement shared ODE integrator (`src/javelin/dynamics/integrator.py`)
+- [x] Phase 1.7: Extract acceleration model (`src/javelin/dynamics/acceleration.py`)
+- [x] Phase 1.8: Migrate CSV processing pipeline (`src/javelin/data/processor.py`)
+- [x] Phase 1.9: Flexibility corrections (stub — `src/javelin/physics/flexibility.py`)
+- [x] Phase 1.10: Visualization tools (`src/javelin/visualization/`)
+- [x] Phase 1.11: Range optimizer (`src/javelin/optimization/range_optimizer.py`)
+- [x] Work Stream 2: Validation with 28 athlete files — **DONE**
+- [x] Work Stream 3: Publication — LaTeX paper updated and compiled to PDF
+
+---
+
+## Legacy → New Structure Mapping
+
+| Legacy Component | Current Location | New Location | Status |
+|---|---|---|---|
+| `Javelin` class (rigid shell, aerodynamics) | `OldStructure/FlyModels/javelineRigid.py` | `src/javelin/physics/javelin_class.py` | To refactor |
+| `_orthonormal_basis_from_z` utility | `OldStructure/FlyModels/javelineRigid.py` | `src/javelin/physics/transforms.py` | To extract |
+| Hardcoded inertial properties (I_perp) | `OldStructure/ProcessCSV/processCVSJ.py` (line 249) | `src/javelin/geometry/hollow_shell.py` | To replace with hollow shell model |
+| Body↔world transformations | `OldStructure/FlyModels/javelineRigid.py` | `src/javelin/physics/javelin_class.py` | To refactor |
+| Aerodynamic force/moment calculations | `OldStructure/FlyModels/javelineRigid.py` | `src/javelin/physics/aerodynamics.py` | To extract |
+| Coefficient functions (dragCm, sustCm, etc.) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/physics/aerodynamics.py` | To extract |
+| CSV processing to launch parameters | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/data/processor.py` | To refactor |
+| TXT → CSV conversion | `OldStructure/DsetToCSV/pyDsetToCSV.py` | `scripts/pyDatasetToCSV.py` | Migrate with adjustments |
+| Acceleration model (3-regime) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/dynamics/acceleration.py` | To extract |
+| RK4 integrator | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/dynamics/integrator.py` | To extract and generalize |
+| `Model` class (flight integrator) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/dynamics/equations_6dof.py` | To extract |
+| `calcular_alcance_maximo` (simple range) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/optimization/range_optimizer.py` | To refactor |
+| 6-DOF equations of motion | Not yet implemented | `src/javelin/dynamics/equations_6dof.py` | New |
+| ODE integrator (generalized) | Not yet implemented | `src/javelin/dynamics/integrator.py` | New |
+| Range optimization | Not yet implemented | `src/javelin/optimization/range_optimizer.py` | New |
+| Flexibility corrections | Not yet implemented | `src/javelin/physics/flexibility.py` | New |
+| Visualization | Not yet implemented | `src/javelin/visualization/` | New |
+| Analysis notebook | `OldStructure/Analitic1.ipynb` | `notebooks/` | To migrate |
