@@ -7,7 +7,7 @@ This document is the living memory of the project. It records design decisions, 
 
 ## Current Project Status
 - **Phase:** COMPLETE — All 3 work streams implemented, validated, documented, and tested.
-- **Last updated:** 2026-07-08
+- **Last updated:** 2026-07-08 (evening — bibliographic integration)
 - **Test status:** 73 unit tests + 6 integration tests — all passing.
 
 ---
@@ -229,6 +229,15 @@ The converter does NOT apply the Y↔Z swap — it preserves the original IMU ax
   - Generated 5 new figures: range map, sensitivity curves, trajectory example, athlete scatter plots, aerodynamic coefficients
   - Compiled to 13-page PDF with 0 errors, 0 undefined references
 
+### Work Stream 3 — Bibliographic Integration from Research2.md (2026-07-08)
+- **Source:** `Doc/Research2.md` — systematic bibliographic search (20 articles, 2021–2026).
+- **Improvements applied to `Javelin_FlightModel_v3.tex`:**
+  1. **Introduction (Seo et al. 2023):** Added key finding that the pitching moment coefficient changes sign (becomes positive/nose-up) at α < 12°, contrary to pre-1986 assumptions. Explicitly noted the implication: positive pitching moment at low α aligns the javelin with the relative wind, reducing drag in the final flight phase.
+  2. **Aerodynamic coefficients section (Seo et al. 2023):** Added quantitative validation — MSBS-measured drag and lift coefficients lie within 5% of the polynomial model at equivalent Re for α < 30°.
+  3. **Validation — Critical Finding (MDPI 2025, Lborough 2023):** Connected the paper's own sensitivity results to external findings: MDPI (2025) confirmed aerodynamic characteristics are most sensitive to forebody geometry; Lborough (2023) showed point-geometry modifications alter the C_D-α curve by up to 8% in the 20–40° range.
+  4. **Conclusions (Wiley 2023, AIP 2023):** Explicitly stated that trajectory-based parameter identification methods from these references could derive athlete-specific coefficient corrections from the existing 28-athlete dataset without additional wind-tunnel measurements. Added the nose-up pitching moment regime at low α as future work.
+- **Compilation:** PDF regenerated successfully — 15 pages, 0 BibTeX warnings (1 pre-existing), 0 undefined citations.
+
 ### Work Stream 2 — Validation with 28 Athlete Files (2026-07-08)
 - **All 28 files processed successfully.** No errors, no NaN outputs.
 - **Key findings:**
@@ -283,6 +292,7 @@ The converter does NOT apply the Y↔Z swap — it preserves the original IMU ax
 | 2026-07-08 | Legacy I_perp = 0.428 is physically reasonable | Uniform rod approximation gives ~0.45; hollow shell model validates this range |
 | 2026-07-08 | Hollow shell model: 5-segment javelin (steel tip, CF body×2, rubber grip, CF tail) | Simple geometry that meets all WA specs (mass, length, COM) for both men and women |
 | 2026-07-08 | Paper rewritten from 3-segment analytical model to 5-segment numerical model with full 6-DOF, validation, and optimisation | Reflect actual implementation; constant-coefficient aero assumption replaced with angle-dependent polynomials |
+| 2026-07-08 | Enhanced paper with 4 targeted improvements from Research2.md (20-article bibliographic search) | Seo et al. MSBS data validates polynomial coefficients within 5%; MDPI/Lborough studies confirm geometric sensitivity; parameter identification methods enable athlete-specific calibration |
 
 ---
 

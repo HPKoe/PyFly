@@ -4,45 +4,45 @@ The top-level auxiliary file: Javelin_FlightModel_v3.aux
 The style file: apalike.bst
 Database file #1: SportMech.bib
 Warning--empty journal in bestOptimalJavelinRelease1995
-You've used 12 entries,
+You've used 30 entries,
             1935 wiz_defined-function locations,
-            544 strings with 5480 characters,
-and the built_in function-call counts, 4238 in all, are:
-= -- 418
-> -- 151
-< -- 10
-+ -- 54
-- -- 48
-* -- 344
-:= -- 761
-add.period$ -- 35
-call.type$ -- 12
-change.case$ -- 82
-chr.to.int$ -- 12
-cite$ -- 13
-duplicate$ -- 164
-empty$ -- 302
-format.name$ -- 68
-if$ -- 810
-int.to.chr$ -- 1
+            625 strings with 7974 characters,
+and the built_in function-call counts, 9517 in all, are:
+= -- 930
+> -- 283
+< -- 28
++ -- 99
+- -- 86
+* -- 714
+:= -- 1740
+add.period$ -- 90
+call.type$ -- 30
+change.case$ -- 189
+chr.to.int$ -- 23
+cite$ -- 31
+duplicate$ -- 409
+empty$ -- 715
+format.name$ -- 125
+if$ -- 1828
+int.to.chr$ -- 8
 int.to.str$ -- 0
-missing$ -- 13
-newline$ -- 62
-num.names$ -- 36
-pop$ -- 62
+missing$ -- 32
+newline$ -- 152
+num.names$ -- 90
+pop$ -- 147
 preamble$ -- 1
-purify$ -- 82
+purify$ -- 190
 quote$ -- 0
-skip$ -- 132
+skip$ -- 325
 stack$ -- 0
-substring$ -- 294
-swap$ -- 11
+substring$ -- 592
+swap$ -- 29
 text.length$ -- 0
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 70
+type$ -- 176
 warning$ -- 1
-while$ -- 37
+while$ -- 79
 width$ -- 0
-write$ -- 152
+write$ -- 375
 (There was 1 warning)
