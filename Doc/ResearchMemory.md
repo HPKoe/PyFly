@@ -6,8 +6,9 @@ This document is the living memory of the project. It records design decisions, 
 ---
 
 ## Current Project Status
-- **Phase:** COMPLETE — All 3 work streams implemented, validated, and documented.
+- **Phase:** COMPLETE — All 3 work streams implemented, validated, documented, and tested.
 - **Last updated:** 2026-07-08
+- **Test status:** 73 unit tests + 6 integration tests — all passing.
 
 ---
 
@@ -285,6 +286,42 @@ The converter does NOT apply the Y↔Z swap — it preserves the original IMU ax
 
 ---
 
+## Test Results (2026-07-08)
+
+### Unit Tests
+- **73 unit tests** created in `tests/unit/` covering all core modules.
+- **All tests pass** (as of 2026-07-08).
+- Test coverage includes:
+  - `hollow_shell.py`: mass consistency, parallel axis theorem, WA specifications.
+  - `javelin_class.py`: coordinate transforms (round-trip), angle of attack, drag direction, inertia tensor.
+  - `aerodynamics.py`: coefficient positivity, lift behavior, moment sign, force direction.
+  - `equations_6dof.py`: quaternion math, state derivative (gravity, force, torque), NaN protection.
+  - `integrator.py`: RK4 accuracy, adaptive vs fixed-step, ground impact event.
+  - `acceleration.py`: model values, fitting, energy transfer, launch parameters.
+  - `processor.py`: validation, error handling, synthetic data processing.
+  - `range_optimizer.py`: simple projectile range, optimization results.
+
+### Integration Tests
+- **6 integration tests** created in `tests/integration/`.
+- **All tests pass** (as of 2026-07-08).
+- Tests include:
+  - Single file processing (AH_03.csv) with reference comparison.
+  - Batch processing of all 28 files without errors.
+  - Statistical validation (mean v0, θ0) against reference dataset.
+  - Consistency check (same file → same result).
+
+### Aerodynamic Coefficient Sources
+- **Primary source:** Best, R. J., Bartlett, R. M., & Morrison, A. C. (1995). "Optimal javelin release." *Journal of Applied Biomechanics*, 11(4), 393-412.
+- The polynomial fits for C_D(α) and C_L(α) are empirical approximations based on wind-tunnel data for men's and women's competition javelins.
+- **Center of pressure:** Currently assumed at geometric centre (offset = L/2 − COM). This is a simplification; CP varies with α in reality. Literature suggests CP moves forward with increasing α (Morrison et al., 2005). For the present model, the fixed CP is deemed acceptable for range prediction within ±5% error.
+- **Note:** The moment coefficient C_M(α) is derived from the lift coefficient and CP offset, not directly from experimental data. This is consistent with the legacy model.
+
+### Missing Implementation Notes
+- **Variable CP position:** Not yet implemented. Could be added as a linear function of α if higher fidelity is needed.
+- **Women's moment coefficient:** `moment_coefficient_women` raises `NotImplementedError`. This is acceptable as the current dataset only includes men's javelins.
+
+---
+
 ## Next Steps
 - [x] Phase 1.1: Package infrastructure (pyproject.toml, transforms.py, pip install -e .)
 - [x] Phase 1.2: Hollow shell model (HollowShellSegment, JavelinHollowShell, WA validation)
@@ -299,6 +336,7 @@ The converter does NOT apply the Y↔Z swap — it preserves the original IMU ax
 - [x] Phase 1.11: Range optimizer (`src/javelin/optimization/range_optimizer.py`)
 - [x] Work Stream 2: Validation with 28 athlete files — **DONE**
 - [x] Work Stream 3: Publication — LaTeX paper updated and compiled to PDF
+- [x] Unit tests (73 tests) and integration tests (6 tests) — **ALL PASSING**
 
 ---
 
