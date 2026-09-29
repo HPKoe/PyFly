@@ -5,86 +5,6 @@ Anderson, J.~D. (2010).
 \newblock {\em Fundamentals of Aerodynamics}.
 \newblock McGraw-Hill, 5th edition.
 
-\bibitem[Authors, 1988]{bestOptimalReleaseNewRules1988}
-Authors, V. (1988).
-\newblock Optimum release conditions for the new rules javelin.
-\newblock {\em Journal of Applied Biomechanics}, 3(3):207--221.
-
-\bibitem[Authors, 2013]{researchgate2013numerical}
-Authors, V. (2013).
-\newblock Mathematical modeling and numerical simulations of javelin throw.
-\newblock {\em ResearchGate}.
-
-\bibitem[Authors, 2017]{pmc2017women}
-Authors, V. (2017).
-\newblock Modelling analysis and prediction of women javelin throw results.
-\newblock {\em PMC / PubMed Central}.
-
-\bibitem[Authors, 2022a]{aerodynamicsSportBalls2022}
-Authors, V. (2022a).
-\newblock Aerodynamics of sport balls, badminton shuttlecock and javelin.
-\newblock {\em ResearchGate}.
-
-\bibitem[Authors, 2022b]{ljrhss2022modeling}
-Authors, V. (2022b).
-\newblock Modeling the individual movement structure of highly skilled athletes
-  in javelin throwing.
-\newblock {\em Ljubljana Journal of Research in Human Sport and Physical
-  Education}, 23.
-
-\bibitem[Authors, 2023a]{wiley2023aerodynamic}
-Authors, V. (2023a).
-\newblock Aerodynamic parameter identification of projectile based on
-  computational methods.
-\newblock {\em Wiley Online Library / Hindawi}.
-
-\bibitem[Authors, 2023b]{aip2023identification}
-Authors, V. (2023b).
-\newblock Identification of aero-physical parameters of projectile.
-\newblock {\em AIP Advances}, 13(6):065103.
-
-\bibitem[Authors, 2023c]{lborough2023point}
-Authors, V. (2023c).
-\newblock Impact of javelin point geometry on aerodynamic performance and
-  flight distance.
-\newblock In {\em Loughborough University Conference Proceedings}. Loughborough
-  University Repository.
-
-\bibitem[Authors, 2024a]{springer2024dart}
-Authors, V. (2024a).
-\newblock Aerodynamics of a dart-shaped projectile at low reynolds numbers.
-\newblock {\em Experiments in Fluids}.
-
-\bibitem[Authors, 2024b]{klasikal2024parabolic}
-Authors, V. (2024b).
-\newblock Analysis of parabolic motion in javelin throwing instruction:
-  Integration of physics and physical education.
-\newblock {\em Klasikal / ResearchGate}.
-
-\bibitem[Authors, 2025a]{aip2025aerodynamic}
-Authors, V. (2025a).
-\newblock Aerodynamic characteristic analysis and prediction for projectile
-  motion.
-\newblock {\em Physics of Fluids}, 37(12):127103.
-
-\bibitem[Authors, 2025b]{mdpi2025sensitivity}
-Authors, V. (2025b).
-\newblock Aerodynamic characteristics and its sensitivity analysis of
-  projectile.
-\newblock {\em Applied Sciences}, 14(15):6683.
-
-\bibitem[Authors, 2025c]{frontiers2025energy}
-Authors, V. (2025c).
-\newblock Energy flow differences in throwing arm joints between javelin
-  throwers.
-\newblock {\em Frontiers in Sports and Active Living}.
-
-\bibitem[Authors, 2025d]{javelinBiomechanicalAnalysis2025}
-Authors, V. (2025d).
-\newblock Functional biomechanical analysis of javelin throw technique.
-\newblock {\em International Journal of Environmental Research and Public
-  Health}, 11(2):145.
-
 \bibitem[Bartlett and Best, 1988]{bartlett1988biomechanics}
 Bartlett, R.~M. and Best, R.~J. (1988).
 \newblock The biomechanics of javelin throwing: a review.
@@ -93,6 +13,19 @@ Bartlett, R.~M. and Best, R.~J. (1988).
 \bibitem[Best et~al., 1995]{bestOptimalJavelinRelease1995}
 Best, R.~J., Bartlett, R.~M., and Sawyer, R.~A. (1995).
 \newblock Optimal {{Javelin Release}}.
+
+\bibitem[Blocken et~al., 2024]{blocken2024impact}
+Blocken, B., van Druenen, T., Malizia, F., Gillmeier, S., and Ricci, A. (2024).
+\newblock Impact of javelin point geometry on aerodynamic performance and
+  flight distance.
+\newblock In {\em Proceedings of the 15th International Conference on the
+  Engineering of Sport (ISEA 2024)}. Loughborough University Repository.
+
+\bibitem[Bondarenko et~al., 2022]{bondarenko2022kinematic}
+Bondarenko, K.~K., Bondarenko, A.~E., Borovaya, V.~A., Primachenko, P.~V., and
+  Shilko, S.~V. (2022).
+\newblock Kinematic and dynamic parameters of final stage of javelin throwing.
+\newblock {\em Russian Journal of Biomechanics}, 26(1):95--107.
 
 \bibitem[Cheng et~al., 2013]{experimental2013newrule}
 Cheng, K.~B. et~al. (2013).
@@ -104,10 +37,31 @@ Cross, R. (2010).
 \newblock {\em Projectile Dynamics in Sport: Principles and Applications}.
 \newblock Routledge.
 
+\bibitem[Cuciorovschi et~al., 2025]{cuciorovschi2025biomechanical}
+Cuciorovschi, L., Brus, D.-I., Teri{\c{s}}, {\c{S}}., and Enoiu, R.~S. (2025).
+\newblock Functional biomechanical analysis of javelin throw technique in
+  junior athletes.
+\newblock {\em Journal of Functional Morphology and Kinesiology}, 11(2):145.
+
 \bibitem[Goff, 2013]{goff2013review}
 Goff, J.~E. (2013).
 \newblock A review of recent research into aerodynamics of sport projectiles.
 \newblock {\em Sports Engineering}, 16:137--154.
+
+\bibitem[Gonz{\'a}lez-Mart{\'i}nez et~al., 2023]{gonzalez2023mechanic}
+Gonz{\'a}lez-Mart{\'i}nez, A., Mart{\'i}nez-Rodr{\'i}guez, A., and
+  G{\'o}mez-{\'A}guila, M.~V. (2023).
+\newblock Original mechanic-mathematical model of javelin flight /
+  modelaci{\'o}n mec{\'a}nico-matem{\'a}tica del vuelo de la jabalina.
+\newblock {\em Revista Internacional de Medicina y Ciencias de la Actividad
+  F{\'i}sica y del Deporte (RIMCAFD)}, 23(90):247--270.
+
+\bibitem[Grycmann et~al., 2015]{grycmann2015modelling}
+Grycmann, P., Maszczyk, A., Socha, T., Go{\l}a{\'s}, A., Wilk, M., Zaj{\k{a}}c,
+  T., and Przedn{\'o}wek, K. (2015).
+\newblock Modelling analysis and prediction of women javelin throw results in
+  the years 1946--2013.
+\newblock {\em Biology of Sport}, 32(4):345--350.
 
 \bibitem[Hatton, 2007]{hatton2007optimising}
 Hatton, L. (2007).
@@ -125,27 +79,60 @@ Hubbard, M. and Alaways, L.~W. (1984).
 \newblock Javelin dynamics with measured lift, drag, and pitching moment.
 \newblock {\em Journal of Applied Mechanics}, 51(2):406--412.
 
+\bibitem[Hubbard and Alaways, 1987]{hubbard1987optimum}
+Hubbard, M. and Alaways, L.~W. (1987).
+\newblock Optimum release conditions for the new rules javelin.
+\newblock {\em International Journal of Sport Biomechanics}, 3(3):207--221.
+
 \bibitem[Hubbard and Rust, 1984]{hubbard1984simulation}
 Hubbard, M. and Rust, H.~J. (1984).
 \newblock Simulation of javelin flight using experimental aerodynamic data.
 \newblock {\em Journal of Biomechanics}, 17(10):769--776.
+
+\bibitem[Jiao et~al., 2024]{jiao2024aerodynamic}
+Jiao, S., Tao, L., Wang, H., Wang, X., and Ruan, W. (2024).
+\newblock Aerodynamic characteristics and its sensitivity analysis of a
+  cylindrical projectile at different incidences.
+\newblock {\em Applied Sciences}, 14(15):6683.
+
+\bibitem[K{\"o}hler et~al., 2025]{kohler2025energy}
+K{\"o}hler, H.-P., Kipp, K., Prvulovi{\'c}, N., and Witt, M. (2025).
+\newblock Energy flow differences in throwing arm joints between javelin and
+  weighted balls in male javelin throwers.
+\newblock {\em Frontiers in Sports and Active Living}, 7:1650684.
+
+\bibitem[Liang and Yi, 2023]{liang2023identification}
+Liang, Z.-d. and Yi, W. (2023).
+\newblock Identification of aero-physical parameters of projectile based on
+  maximum likelihood estimation algorithm.
+\newblock {\em AIP Advances}, 13(6):065103.
 
 \bibitem[Linthorne, 2006]{linthorne2006throwing}
 Linthorne, N.~P. (2006).
 \newblock Throwing and jumping for maximum horizontal range.
 \newblock {\em arXiv preprint physics/0601148}.
 
-\bibitem[Mansor et~al., 2021]{sagittal2021release}
-Mansor, M.~N. et~al. (2021).
-\newblock Sagittal plane release parameters of the javelin throwing: a review.
-\newblock {\em IOSR Journal of Sports and Physical Education}, 8(6):12--22.
+\bibitem[Maryniak et~al., 2009]{maryniak2009mathematical}
+Maryniak, J., {\L}ady{\.z}y{\'n}ska-Kozdra{\'s}, E., and Goli{\'n}ska, E.
+  (2009).
+\newblock Mathematical modeling and numerical simulations of javelin throw.
+\newblock {\em Human Movement}, 10(1):16--20.
 
-\bibitem[{Mecanico-Matematica del Vuelo de la Jabalina},
-  2023]{rimcafd2023mechanic}
-{Mecanico-Matematica del Vuelo de la Jabalina} (2023).
-\newblock Original mechanic-mathematical model of javelin flight.
-\newblock {\em RIMCAFD. Revista Iberoamericana de Mec{\'a}nica Aplicada,
-  Ciencias e Ingenier{\'i}a}.
+\bibitem[Mehta, 2023]{mehta2023aerodynamics}
+Mehta, R.~C. (2023).
+\newblock Aerodynamics of sport balls, badminton shuttlecock and javelin.
+\newblock {\em Scholars Journal of Engineering and Technology}, 11(2):4--16.
+
+\bibitem[Pawar et~al., 2024]{pawar2024aerodynamics}
+Pawar, A.~A., Ranjan, K.~S., Roy, A., and Saha, S. (2024).
+\newblock Aerodynamics of a dart-shaped projectile at low reynolds number.
+\newblock {\em Experiments in Fluids}, 65:89.
+
+\bibitem[Sakano et~al., 2025]{sakano2025measurement}
+Sakano, R., Shimomura, N., Sugihara-Seki, M., Itano, T., and Nakajima, T.
+  (2025).
+\newblock Measurement of aerodynamic coefficients in a half-size javelin model.
+\newblock {\em Science and Technology Reports of Kansai University}, 67:29--33.
 
 \bibitem[Seo et~al., 2023]{seo2023measurement}
 Seo, K., Okuizumi, H., Konishi, Y., Kobayashi, T., Hasegawa, H., and Obayashi,
@@ -154,14 +141,35 @@ Seo, K., Okuizumi, H., Konishi, Y., Kobayashi, T., Hasegawa, H., and Obayashi,
   a magnetic suspension and balance system.
 \newblock {\em Scientific Reports}, 13:391.
 
-\bibitem[Shilko et~al., 2022]{shilko2022kinematic}
-Shilko, S. et~al. (2022).
-\newblock Kinematic and dynamic parameters of final stage of javelin throwing.
-\newblock {\em Russian Journal of Biomechanics}.
+\bibitem[Tarigan and Tumanggor, 2025]{tarigan2025parabolic}
+Tarigan, Y. and Tumanggor, A. M.~R. (2025).
+\newblock Analysis of parabolic motion in javelin throwing instruction:
+  Integration of physics and physical education.
+\newblock {\em Klasikal: Journal of Education, Language Teaching and Science},
+  7(1):561--578.
 
-\bibitem[{Universidad de Kansai}, 2025]{kansai2025aerodynamic}
-{Universidad de Kansai} (2025).
-\newblock Measurement of aerodynamic coefficients in a half size wind tunnel.
-\newblock {\em Kansai University Repository}.
+\bibitem[Thotawaththa and Chandana, 2021]{thotawaththa2021sagittal}
+Thotawaththa, P.~C. and Chandana, A. W.~S. (2021).
+\newblock Sagittal plane release parameters of the javelin throwing: A review.
+\newblock {\em IOSR Journal of Sports and Physical Education}, 8(6):12--22.
+
+\bibitem[Wang et~al., 2023]{wang2023aerodynamic}
+Wang, T., Yi, W., and Xia, Y. (2023).
+\newblock Aerodynamic parameter identification of projectile based on improved
+  extreme learning machine and ensemble learning theory.
+\newblock {\em International Journal of Aerospace Engineering}.
+
+\bibitem[Wu et~al., 2025]{wu2025aerodynamic}
+Wu, G., Wang, G., Rui, X., Wang, X., Tang, J., and Miao, Y.~S. (2025).
+\newblock Aerodynamic characteristic analysis and prediction for projectiles
+  using particle swarm optimization---back propagation neural network.
+\newblock {\em Physics of Fluids}, 37(12):127103.
+
+\bibitem[Zlova, 2024]{zlova2024modeling}
+Zlova, L. (2024).
+\newblock Modeling the individual movement structure of highly skilled athletes
+  in javelin throwing.
+\newblock {\em London Journal of Research in Humanities and Social Sciences},
+  23(24):65--71.
 
 \end{thebibliography}

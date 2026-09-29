@@ -6,43 +6,43 @@ Database file #1: SportMech.bib
 Warning--empty journal in bestOptimalJavelinRelease1995
 You've used 30 entries,
             1935 wiz_defined-function locations,
-            625 strings with 7974 characters,
-and the built_in function-call counts, 9517 in all, are:
-= -- 930
-> -- 283
-< -- 28
-+ -- 99
-- -- 86
-* -- 714
-:= -- 1740
+            655 strings with 9684 characters,
+and the built_in function-call counts, 11709 in all, are:
+= -- 1130
+> -- 517
+< -- 16
++ -- 180
+- -- 174
+* -- 1035
+:= -- 2089
 add.period$ -- 90
 call.type$ -- 30
-change.case$ -- 189
-chr.to.int$ -- 23
+change.case$ -- 235
+chr.to.int$ -- 30
 cite$ -- 31
-duplicate$ -- 409
-empty$ -- 715
-format.name$ -- 125
-if$ -- 1828
-int.to.chr$ -- 8
+duplicate$ -- 419
+empty$ -- 797
+format.name$ -- 219
+if$ -- 2228
+int.to.chr$ -- 1
 int.to.str$ -- 0
 missing$ -- 32
 newline$ -- 152
 num.names$ -- 90
-pop$ -- 147
+pop$ -- 187
 preamble$ -- 1
-purify$ -- 190
+purify$ -- 236
 quote$ -- 0
-skip$ -- 325
+skip$ -- 314
 stack$ -- 0
-substring$ -- 592
+substring$ -- 789
 swap$ -- 29
 text.length$ -- 0
 text.prefix$ -- 0
 top$ -- 0
 type$ -- 176
 warning$ -- 1
-while$ -- 79
+while$ -- 97
 width$ -- 0
-write$ -- 375
+write$ -- 384
 (There was 1 warning)
