@@ -20,6 +20,7 @@ This document is the living memory of the project. It records design decisions, 
 - **Finding:** This value is **physically reasonable** for a regulation javelin. For a uniform slender rod of 0.8 kg × 2.6 m, I_perp ≈ m·L²/12 ≈ 0.45 kg·m². The hollow shell model computes I_perp = 0.483 kg·m² for the default men's configuration. The legacy value (0.428) is ~88.5% of the computed value, well within the expected range.
 - **Correction:** The `ResearchMemory.md` initial version incorrectly claimed 0.428 was "physically inconsistent" with an expected range of 0.06–0.08. This has been corrected. The hollow shell model (`src/javelin/geometry/hollow_shell.py`) replaces the hardcoded value with a first-principles computation validated against World Athletics standards.
 - **Impact:** The legacy I_perp = 0.428 was a reasonable approximation. The new model provides geometry-based validation and support for both men's and women's javelin configurations.
+- **Updated 2026-09-27:** The hollow-shell value (0.483 kg·m²) is now the default in the Wind-Javeline simulation study. The 11 % difference is a documented geometric-model uncertainty, NOT a physical inconsistency. Earlier language calling it "erroneous" is superseded.
 
 ### 2. Y↔Z Coordinate Swap
 - **File:** `OldStructure/ProcessCSV/processCVSJ.py` (lines 232–234, 238–239)
@@ -372,3 +373,44 @@ The converter does NOT apply the Y↔Z swap — it preserves the original IMU ax
 | Flexibility corrections | Not yet implemented | `src/javelin/physics/flexibility.py` | New |
 | Visualization | Not yet implemented | `src/javelin/visualization/` | New |
 | Analysis notebook | `OldStructure/Analitic1.ipynb` | `notebooks/` | To migrate |
+
+---
+
+## Wind-Javeline Simulation Study (2026-09-27)
+
+### Baseline Parameters
+From `ToDo/Wind-Javeline-Fly.md §2` and the hollow-shell model:
+- Mass: 0.801 kg, Length: 2.620 m, COM from tip: 0.936 m
+- I∥: 8.24×10⁻⁵ kg·m², I⊥: 0.483 kg·m² (hollow shell)
+- Reference area: 4.91×10⁻⁴ m², Air density: 1.18 kg/m³
+- Release speed: 22 m/s, Release height: 1.97 m
+- Cp offset from COM: 0.374 m (= L/2 − x_com)
+
+### Optimization Method
+- **Grid search:** θ ∈ [15°, 50°] step 5°, α ∈ [−15°, 25°] step 5°
+- **Local refinement:** `scipy.optimize.minimize` L-BFGS-B from grid best
+- **Still-air optimum:** θ* = 45.00°, α* = 0.00°, R* = 48.47 m
+
+### Key Numerical Results (v_wind = 5 m/s)
+
+| φ_wind | Wind type | θ* [°] | α* [°] | R [m] | ΔR [m] |
+|--------|-----------|--------|--------|-------|--------|
+| 0° | Headwind | 42.87 | −7.71 | 48.97 | +0.50 |
+| 90° | Crosswind (+Z) | 45.36 | 3.84 | 49.80 | +1.33 |
+| 180° | Tailwind | 42.26 | 8.71 | 48.27 | −0.20 |
+| 270° | Crosswind (−Z) | 38.85 | −3.16 | 44.66 | −3.81 |
+
+### Model Limitations
+1. **Total AoA only:** The aerodynamic model uses total α (angle between body z and relative wind), not decomposed into pitch AoA and sideslip β. This means crosswind sign reversal (φ=90° vs 270°) does not produce antisymmetric lateral displacement — lift always projects in +body-Y (= +world-Z) direction.
+2. **Polynomial coefficients:** C_D(α), C_L(α) are from Best et al. (1995) fits. Seo et al. (2023) reported positive (nose-up) pitching moment at α < 12°, contrary to the current polynomial which gives nose-down for all positive α. A configurable sign-flip stub exists for future sensitivity analysis.
+3. **Initial roll asymmetry:** The `orthonormal_basis_from_z` function produces a fixed roll that breaks Z↔−Z symmetry in crosswind. This is inherent to the body-axis convention.
+
+### Qualitative Comparison with Literature
+- **Headwind (φ=0°):** Bartlett (1987) and Maryniak et al. (2009) report that athletes typically reduce release angle and increase angle of attack in headwinds. Our result (θ* reduced by 2.1°, α* at −7.7°) confirms reduced θ but shows negative optimal α (javelin pointing below velocity vector), which is a model-specific finding.
+- **Tailwind (φ=180°):** Literature suggests increased release angle to benefit from tailwind lift. Our result (θ* reduced by 2.7°, α* at 8.7°) shows mixed adjustment — lower θ but higher α — consistent with the trade-off between lift and drag in tailwind conditions.
+
+### Deliverables
+- `optimal_per_wind.csv` — 72 wind directions, 5° step, at v_wind = 5 m/s
+- `angular_velocity_study.csv` — 198 RQ4 combos (11 ω∥ × 9 ω⊥ × 2 wind conditions)
+- Figures: `polar_theta_alpha.pdf`, `polar_delta_R.pdf`, `polar_gamma.pdf`, `trajectory_3d_overlay.pdf`, `rq4_contour.pdf`
+- Script: `scripts/wind_sweep.py` with checkpointing (salvas of 5 directions, auto-resume)

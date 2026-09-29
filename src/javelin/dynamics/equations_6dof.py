@@ -54,8 +54,8 @@ def _quat_conjugate(q):
 
 
 def compute_state_derivative(t, state, mass, I_perp, I_parallel,
-                             gravity=9.81267, wind_velocity=None,
-                             aero_forces_func=None):
+                              gravity=9.81267, wind_velocity=None,
+                              aero_forces_func=None):
     """
     Right-hand side of the 6-DOF equations of motion.
 
@@ -143,8 +143,9 @@ def compute_state_derivative(t, state, mass, I_perp, I_parallel,
 
 
 def make_aero_forces_func(javelin, air_density, reference_area,
-                          use_men_coefficients=True,
-                          drag_coeff_func=None, lift_coeff_func=None):
+                           use_men_coefficients=True,
+                           drag_coeff_func=None, lift_coeff_func=None,
+                           wind_velocity=None):
     """
     Build an aerodynamics callback for use with compute_state_derivative.
 
@@ -157,6 +158,9 @@ def make_aero_forces_func(javelin, air_density, reference_area,
     use_men_coefficients : bool
     drag_coeff_func, lift_coeff_func : callable or None
         Override default coefficient functions. Signature: f(alpha_deg) → float.
+    wind_velocity : array_like, shape (3,), optional
+        Wind velocity in world coordinates [m/s].
+        If None, assumed zero.
 
     Returns
     -------
@@ -177,7 +181,16 @@ def make_aero_forces_func(javelin, air_density, reference_area,
     com_from_front = javelin.com_from_front
     cp_offset = (length / 2.0) - com_from_front
 
+    if wind_velocity is not None:
+        wind = np.asarray(wind_velocity, dtype=float).reshape(3)
+    else:
+        wind = np.zeros(3)
+
     def aero_func(state):
+        # NaN/inf protection
+        if np.any(np.isnan(state)) or np.any(np.isinf(state)):
+            return np.zeros(3), np.zeros(3)
+
         v = state[3:6]
         q_raw = state[6:10]
         wx, wy, wz = state[10], state[11], state[12]
@@ -189,8 +202,8 @@ def make_aero_forces_func(javelin, air_density, reference_area,
         R_mat = R.from_quat(q).as_matrix()
         orientation = R_mat[:, 2]  # body z in world
 
-        # Relative wind in world frame (assuming no external wind)
-        v_air_world = v.copy()
+        # Relative wind in world frame (includes wind)
+        v_air_world = v - wind
         speed = np.linalg.norm(v_air_world)
         if speed < 1e-12:
             return np.zeros(3), np.zeros(3)

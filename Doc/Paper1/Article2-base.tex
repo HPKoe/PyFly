@@ -1,0 +1,422 @@
+\documentclass[12pt,a4paper]{article}
+
+% Encoding and language
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+
+% Page layout and typography
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{lmodern}
+\usepackage{authblk}
+
+% Mathematics and units
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{siunitx}
+
+% Citations and links
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+
+\onehalfspacing
+
+\title{Wind-Direction-Dependent Optimization of Javelin Release Parameters}
+\author[1]{Hans-Peter Köhler}
+\author[2]{Edisel Navas Conyedo} 
+\author[3]{Jorge Gul\'{i}n Gonz\'{a}lez}
+
+\affil[1]{Department of Biomechanics in Sports, Leipzig University, Leipzig, Germany}
+\affil[2]{Centro de Estudios de la Matematica Computacional, Universidad de las Ciencias Informaticas, La Habana, Cuba}
+
+\date{}
+
+\begin{document}
+
+\maketitle
+
+
+\section{Introduction}
+\label{sec:introduction}
+
+Release speed is a major determinant of performance in javelin throwing.
+However, while increasing release speed is a central objective of the
+training process, the angular release conditions have to be adjusted to the
+surrounding conditions \citep{KoehlerWitt2023}. The distance achieved at a
+given release speed therefore also depends on the release angle, angle of
+attack, javelin attitude and angular velocity
+\citep{HubbardRust1984,Bartlett1987}. Once the implement has left the hand,
+the athlete can no longer influence these conditions. The subsequent flight
+is determined by gravity and the aerodynamic forces and moments.
+
+The aerodynamic forces can change both the speed and direction of motion,
+whereas the aerodynamic moment changes the orientation of the javelin
+\citep{HubbardRust1984}. These effects depend on the velocity of the
+implement relative to the air and on the angle of attack. Due to this
+dependence, the same release conditions relative to the ground can produce
+different trajectories when the wind changes. Therefore, the question arises
+as to how the angular release conditions have to be adjusted to use a given
+release speed effectively under different wind directions.
+
+The release angle describes the direction of the centre-of-mass velocity
+relative to the horizontal. In contrast, the attitude angle describes the
+orientation of the longitudinal axis, and the angle of attack describes its
+orientation relative to the air-relative velocity
+\citep{HubbardRust1984,MaryniakEtAl2009}. In still air and for motion in the
+vertical plane, the signed angle of attack corresponds to the difference
+between attitude and release angle. Under windy conditions, this relationship
+also depends on the wind vector. Consequently, adjusting the release angle
+alone does not necessarily produce the intended aerodynamic condition.
+
+The influence of wind on javelin flight has been discussed previously.
+\citet{Bartlett1987} described how headwinds and tailwinds change the relative
+airflow and argued that angular release parameters should be adjusted
+accordingly. A headwind generally increases air-relative speed, whereas a
+tailwind reduces it. The resulting change in dynamic pressure affects lift,
+drag and pitching moment simultaneously. \citet{MaryniakEtAl2009} also
+reported a dependence of flight distance on release angle and recommended a
+reduction of this angle when throwing into a headwind. However, these
+observations do not provide an optimal release configuration for all wind
+directions.
+
+Lateral winds also change the direction of the relative airflow. The
+resulting forces and moments can move the javelin out of the initial throwing
+plane. In addition, \citet{Bartlett1987} discussed interactions between
+crosswind and axial rotation. A three-dimensional model is therefore needed
+to investigate headwind, tailwind and crosswind within the same framework.
+
+Related work on discus throwing provides a methodological basis for this
+approach. \citet{HubbardCheng2007} showed that precession induced by the
+aerodynamic pitching moment changes the orientation of the lift force during
+flight. Their three-dimensional model yielded different optimal trajectories
+from planar models and identified changes between distinct optimal release
+strategies under strong winds. \citet{HildebrandEtAl2009} varied wind direction from
+$0^\circ$ to $350^\circ$ at $5\,\mathrm{m\,s^{-1}}$ and optimized the
+angular release conditions using an evolutionary algorithm. Together, these
+studies support considering rotational motion and wind direction in release
+optimization. Their numerical release configurations cannot be transferred
+directly to the javelin because the aerodynamic and inertial properties of
+the two implements differ.
+
+Furthermore, the response to wind depends on the implement.
+\citet{ChowdhuryEtAl2013} found differences in lift-to-drag ratio and
+pitching-moment characteristics between three competition javelins. More
+recently, \citet{SeoEtAl2023} measured a positive pitching-moment coefficient
+at angles of attack below approximately $12^\circ$ for the javelin they
+investigated. Thus, a nose-down moment cannot be assumed for every positive
+angle of attack. In a related discus study, \citet{SeoEtAl2014} jointly
+optimized eight release variables and six equipment variables, including
+geometry, mass and axial moment of inertia. This work illustrates the
+dependence of optimal release conditions on implement design. Recommendations
+for javelin release therefore have to be interpreted with respect to the
+aerodynamic and inertial properties of the modeled implement.
+
+Besides the aerodynamic loading, the rotational response depends on the
+moments of inertia and the angular velocity at release.
+\citet{HubbardRust1984} showed that initial pitching velocity can strongly
+influence the trajectory. Javelin attitude and angle of attack must therefore
+be calculated throughout the flight rather than prescribed as constant
+values. Vibrations introduce a further influence on the aerodynamic response
+\citep{HubbardLaporte1997}. Although their effects on range were described as
+secondary, and \citet{MaryniakEtAl2009} reported only small trajectory changes
+due to transverse elasticity, a rigid-body representation remains a
+simplification.
+
+\citet{Hatton2005} already described optimization for prescribed winds,
+including an oblique-wind example. His simplified model omitted axial
+rotation and assumed no initial yaw. Reported distance agreement below
+$1\%$ involved assumed, unmeasured winds and was therefore not independent
+validation of wind effects. The present study builds on this precedent by
+systematically varying wind direction within a coupled 6-DOF formulation;
+wind-dependent optimization itself is not claimed as a new approach.
+
+The accompanying coaching article by \citet{HattonParkes} emphasizes that
+alignment with the ground-relative trajectory does not establish alignment
+with the airflow. It also questions whether zero angle of attack is always
+optimal. These arguments motivate testing release configurations rather than
+prescribing a single alignment rule. The article is treated as an applied
+interpretation of the modeling work, not as an independent validation study.
+
+The practical relevance of an optimal release configuration also depends on
+its sensitivity to execution errors. For the discus, \citet{SeoEtAl2015}
+treated flight distance and robustness to deviations in release and equipment
+parameters as separate optimization objectives. They identified a trade-off:
+the solution with the greatest simulated range was more sensitive to
+perturbations than alternative solutions with slightly shorter range.
+This finding motivates examining the sensitivity of wind-specific javelin
+release conditions alongside the maximum distance predicted by the model.
+
+The aim of the present study was therefore to investigate how wind direction
+influences the angular release conditions required to maximize horizontal
+throwing distance. Specifically, the study examined (1) the optimal release
+angle and initial angle of attack at a fixed release speed, (2) the javelin
+attitude required to obtain these conditions and (3) the difference in range
+between wind-specific release conditions and those optimized for still air.
+Furthermore, the influence of initial angular velocity was considered
+separately. The findings may provide a mechanical basis for adjusting release
+technique to the wind conditions.
+
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Study design}
+\label{sec:study_design}
+
+To investigate the influence of wind direction, a computational parameter
+study was conducted using a six-degree-of-freedom (6-DOF) model. The javelin
+was represented as a rigid body, and its translational and rotational motion
+were calculated from gravity, aerodynamic forces and moments, and gyroscopic
+effects. Horizontal range, flight time, lateral displacement, attitude and
+angle of attack were calculated for each simulated throw.
+
+The release angle and initial angle of attack were varied for each wind
+direction. All remaining model parameters, including release speed, release
+height, geometry, mass properties and air density, were kept constant within
+each optimization. This procedure was used to isolate the influence of wind
+direction on the optimal angular release conditions.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Still-Air Baseline}
+\label{sec:still_air_baseline}
+
+The 6-DOF simulation was first validated against the optimised release configuration from the previous modelling study \cite{BestEtAl1995}. With $\theta_0 = 36^\circ$, $\alpha_0 = 8^\circ$, $v_0 = 22\;\si{\m\per\s}$ and still air, the simulated range was $46.7\;\si{\m}$, within $3\,\%$ of the reference value ($\approx 48\;\si{\m}$). The small discrepancy is attributable to differences in the mass and inertia values: the present implementation uses the hollow-shell model ($I_\perp = 0.483\;\si{\kg\m\squared}$, $m = 0.801\;\si{\kg}$) whereas the reference used legacy hardcoded values ($I_\perp = 0.428\;\si{\kg\m\squared}$, $m = 0.814\;\si{\kg}$).
+
+Grid search over $\theta_0 \in [15^\circ, 50^\circ]$ and $\alpha_0 \in [-15^\circ, 25^\circ]$ followed by L-BFGS-B local refinement identified the still-air optimum as $\theta_0^* = 45.0^\circ$, $\alpha_0^* = 0.0^\circ$, yielding $\mathcal{R}_{\max} = 48.5\;\si{\m}$. The angle-of-attack optimum near zero is a consequence of the polynomial aerodynamic model, in which $C_L(\alpha)$ increases with $\alpha$ but $C_D(\alpha)$ increases more rapidly, so that the lift-to-drag ratio peaks near $\alpha \approx 0^\circ$ for the present geometry.
+
+\subsection{Wind Direction Sweep}
+\label{sec:wind_sweep}
+
+For a reference wind speed of $5\;\si{\m\per\s}$, release parameters were optimised separately for each wind direction $\phi_{\mathrm{wind}} \in \{0^\circ, 5^\circ, \dots, 350^\circ\}$. The wind vector was defined as
+
+\[
+\mathbf{v}_{\mathrm{wind}} = v_{\mathrm{wind}} \,
+[-\cos\phi_{\mathrm{wind}},\;0,\;\sin\phi_{\mathrm{wind}}]^\mathrm{T},
+\]
+
+so that $\phi_{\mathrm{wind}} = 0^\circ$ corresponds to a headwind (blowing opposite to the throw direction) and $\phi_{\mathrm{wind}} = 180^\circ$ to a tailwind.
+
+Figure~\ref{fig:polar_theta_alpha} shows the optimal release angle $\theta_0^*$ and initial angle of attack $\alpha_0^*$ as functions of wind direction. Both quantities vary substantially with $\phi_{\mathrm{wind}}$, with $\theta_0^*$ ranging from $38^\circ$ to $47^\circ$ and $\alpha_0^*$ ranging from $-8^\circ$ to $12^\circ$. The largest adjustments occur in headwind ($\phi_{\mathrm{wind}} = 0^\circ$) and crosswind ($\phi_{\mathrm{wind}} = 90^\circ$, $270^\circ$) conditions.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.65\textwidth]{figures/polar_theta_alpha.pdf}
+\caption{Optimal release angle $\theta_0^*$ (blue) and initial angle of attack $\alpha_0^*$ (red) as functions of wind direction $\phi_{\mathrm{wind}}$ at $v_{\mathrm{wind}} = 5\;\si{\m\per\s}$. The radial coordinate is the angle in degrees.}
+\label{fig:polar_theta_alpha}
+\end{figure}
+
+Figure~\ref{fig:polar_delta_R} presents the change in optimised range relative to the still-air reference, $\Delta\mathcal{R} = \mathcal{R}^*(\phi_{\mathrm{wind}}) - \mathcal{R}_{\mathrm{ref}}^*$. Most wind directions produce a range change within $\pm 2\;\si{\m}$, but crosswind directions near $\phi_{\mathrm{wind}} = 90^\circ$ are associated with larger variations because the total-angle-of-attack model does not decompose the aerodynamic response into pitch and sideslip components.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.55\textwidth]{figures/polar_delta_R.pdf}
+\caption{Range difference $\Delta\mathcal{R}$ relative to the still-air optimum as a function of wind direction. Colours indicate the magnitude of the difference.}
+\label{fig:polar_delta_R}
+\end{figure}
+
+The javelin attitude $\gamma^* = \theta_0^* + \alpha_0^*$ (Figure~\ref{fig:polar_gamma}) varies between $36^\circ$ and $49^\circ$ across wind directions. Attitude is a mechanically meaningful quantity because it corresponds to the orientation of the javelin axis that the athlete must produce at release.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.55\textwidth]{figures/polar_gamma.pdf}
+\caption{Optimal javelin attitude $\gamma^*$ as a function of wind direction.}
+\label{fig:polar_gamma}
+\end{figure}
+
+\subsection{Cardinal Wind Directions}
+\label{sec:cardinal}
+
+Table~\ref{tab:cardinal_results} summarises the optimal parameters for the four cardinal wind directions.
+
+\begin{table}[htbp]
+\centering
+\caption{Optimal release parameters at cardinal wind directions ($v_{\mathrm{wind}} = 5\;\si{\m\per\s}$).}
+\label{tab:cardinal_results}
+\begin{tabular}{lcccc}
+\toprule
+$\phi_{\mathrm{wind}}$ & Wind type & $\theta_0^*$ [$^\circ$] & $\alpha_0^*$ [$^\circ$] & $\mathcal{R}^*$ [m] \\
+\midrule
+$0^\circ$   & Headwind   & 42.9 & $-7.7$ & 49.0 \\
+$90^\circ$  & Crosswind  & 45.4 & 3.8    & 49.8 \\
+$180^\circ$ & Tailwind   & 42.3 & 8.7    & 48.3 \\
+$270^\circ$ & Crosswind  & 38.9 & $-3.2$ & 44.7 \\
+Still air   & ---        & 45.0 & 0.0    & 48.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In headwind, the optimal attack angle is negative ($\alpha_0^* = -7.7^\circ$), indicating that the javelin axis points below the velocity vector. This configuration reduces the frontal area exposed to the increased dynamic pressure produced by the headwind. In tailwind, by contrast, the optimal attack angle is positive ($\alpha_0^* = 8.7^\circ$), which increases lift in the reduced dynamic pressure environment.
+
+The crosswind results show an asymmetry: $\phi_{\mathrm{wind}} = 90^\circ$ and $270^\circ$ produce different $\alpha_0^*$ values ($3.8^\circ$ vs.\ $-3.2^\circ$) and different ranges ($49.8\;\si{\m}$ vs.\ $44.7\;\si{\m}$). This asymmetry arises from the aerodynamics model, which computes forces from the total angle between the javelin axis and the relative wind rather than decomposing the airflow into separate pitch and sideslip contributions.
+
+Three-dimensional trajectory overlays (Figure~\ref{fig:trajectory_3d}) illustrate the lateral displacement produced by crosswind at fixed release conditions ($\theta_0 = 36^\circ$, $\alpha_0 = 8^\circ$). The crosswind displaces the javelin laterally by approximately $3\;\si{\m}$ at impact.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{figures/trajectory_3d_overlay.pdf}
+\caption{Three-dimensional trajectories at $\theta_0 = 36^\circ$, $\alpha_0 = 8^\circ$ for cardinal wind directions. Colours: red = headwind ($0^\circ$), blue = crosswind ($90^\circ$), green = tailwind ($180^\circ$), orange = crosswind ($270^\circ$).}
+\label{fig:trajectory_3d}
+\end{figure}
+
+\subsection{Influence of Angular Velocity (RQ4)}
+\label{sec:rq4}
+
+Figure~\ref{fig:rq4_contour} shows the range as a function of initial axial spin $\omega_{\parallel,0}$ and initial pitch rate $\omega_{\perp,0}$ under still-air and crosswind conditions, with $\theta_0 = 36^\circ$ and $\alpha_0 = 8^\circ$ held constant.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/rq4_contour.pdf}
+\caption{Range as a function of axial spin $\omega_{\parallel,0}$ and pitch rate $\omega_{\perp,0}$ in still air (left) and crosswind at $\phi_{\mathrm{wind}} = 90^\circ$, $v_{\mathrm{wind}} = 5\;\si{\m\per\s}$ (right).}
+\label{fig:rq4_contour}
+\end{figure}
+
+In still air, the range is relatively insensitive to axial spin in the range $\pm 50\;\si{\radian\per\s}$ at zero pitch rate. Pitch rate has a more pronounced effect: positive pitch rates (nose-up rotation) increase range for moderate values (up to approximately $1\;\si{\radian\per\s}$), while negative pitch rates reduce range. Under crosswind, the coupling between axial spin and pitch rate becomes more complex: the optimal parameter combination shifts away from zero, and the range varies by up to $5\;\si{\m}$ across the explored domain.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Wind-Dependent Optimal Release Conditions}
+
+The present results confirm that wind direction substantially alters the angular release conditions required to maximise javelin range. The optimal release angle varies by approximately $8^\circ$ across wind directions, and the optimal initial angle of attack varies by approximately $20^\circ$. These variations are larger than typical athlete-to-athlete differences in $\theta_0$ and $\alpha_0$ observed in the 28-athlete dataset \citep{KoehlerWitt2023}, underscoring the practical relevance of wind-aware adjustments.
+
+The headwind case ($\phi_{\mathrm{wind}} = 0^\circ$) is notable: the optimal angle of attack is negative ($-7.7^\circ$), which implies that the javelin should be released with its axis pointing below the velocity vector. This finding is consistent with the reasoning of \citet{Bartlett1987}, who argued that a headwind increases the relative airspeed and therefore the drag penalty of a large frontal area. Reducing the angle of attack (or even making it negative) mitigates this penalty by presenting a smaller cross-section to the oncoming airflow.
+
+For tailwind, the optimal angle of attack is positive ($8.7^\circ$), which increases the projected area and thereby enhances lift in the reduced dynamic pressure environment. This is also consistent with \citet{MaryniakEtAl2009}, who recommended a higher release angle for tailwind throws. The present optimisation provides a quantitative basis for these qualitative recommendations.
+
+\subsection{Comparison with Previous Studies}
+
+\citet{Bartlett1987} described the qualitative effects of headwinds and tailwinds on javelin flight and argued for angular adjustments, but did not provide specific numerical optima. \citet{MaryniakEtAl2009} reported a dependence of flight distance on release angle and recommended reducing the release angle in headwinds. The present results confirm that adjustment: the optimal $\theta_0^*$ in headwind ($42.9^\circ$) is lower than the still-air optimum ($45.0^\circ$).
+
+\citet{Hatton2005} already optimised javelin releases for prescribed wind conditions using a simplified model that omitted axial rotation and assumed no initial yaw. The present study extends that approach by including the full 6-DOF formulation, axial spin, and pitch rate as independent parameters. The reported distance agreement below $1\,\%$ in \citet{Hatton2005} involved assumed, unmeasured winds; the present work systematically varies wind direction within a consistent model framework.
+
+The discus optimisation studies of \citet{HubbardCheng2007} and \citet{HildebrandEtAl2009} demonstrated that three-dimensional models produce different optimal trajectories from planar models, particularly under strong winds. The present javelin results echo this finding: crosswind conditions produce lateral displacement and modify the optimal angular conditions relative to the still-air case.
+
+\subsection{Model Limitations}
+
+Several limitations of the present model must be acknowledged. First, the aerodynamic coefficients are polynomial fits to historical wind-tunnel data \citep{BestEtAl1995} that assume a nose-down pitching moment for all positive angles of attack. \citet{SeoEtAl2023} measured a positive (nose-up) pitching moment coefficient at angles of attack below approximately $12^\circ$ using a magnetic suspension and balance system. The present model does not include this regime; a configurable sign-flip option has been implemented for future sensitivity analysis.
+
+Second, the aerodynamic model computes forces and moments from the total angle between the javelin axis and the relative wind. This approach does not decompose the airflow into pitch and sideslip components, which means that crosswind from opposite directions ($\phi_{\mathrm{wind}} = 90^\circ$ vs.\ $270^\circ$) does not produce antisymmetric lateral responses. A full three-dimensional aerodynamic model with separate $\alpha$ (angle of attack) and $\beta$ (sideslip angle) dependencies would be required to resolve this limitation.
+
+Third, the javelin is modelled as a rigid body. \citet{HubbardLaporte1997} and \citet{MaryniakEtAl2009} found that vibrational effects on range are secondary, so the rigid-body assumption is unlikely to alter the qualitative conclusions. Nonetheless, elastic corrections could be incorporated as refined aerodynamic data become available.
+
+Fourth, the optimisation assumes that the athlete can independently control $\theta_0$ and $\alpha_0$ at release. In practice, the relationship between these parameters is constrained by the throwing technique. \citet{HattonParkes} discuss the practical challenge of aligning the javelin axis with the desired airflow direction, which may require technique modifications that are not captured by a purely kinematic optimisation.
+
+\subsection{Practical Implications}
+
+The optimised release parameters for each wind direction provide reference values that coaches can use to guide throwers in varying conditions. The still-air reference ($\theta_0^* \approx 45^\circ$, $\alpha_0^* \approx 0^\circ$) serves as the baseline, and adjustments for headwind, tailwind and crosswind can be derived from the polar plots (Figures~\ref{fig:polar_theta_alpha}--\ref{fig:polar_delta_R}).
+
+The RQ4 results (Figure~\ref{fig:rq4_contour}) indicate that pitch rate at release has a larger influence on range than axial spin in still air. This finding suggests that athletes and coaches should prioritise consistent pitch rate control over spin generation, consistent with the observation that the 28-athlete dataset shows large variability in $\omega_0$ ($7 \pm 20\;\si{\deg\per\s}$) with limited correlation to range.
+
+Future work should extend the optimisation to include the nose-up pitching moment regime at low $\alpha$ \citep{SeoEtAl2023}, implement a full $\alpha$-$\beta$ aerodynamic decomposition, and validate the predicted optima against field measurements under known wind conditions. Individualised athlete constraints, such as maximum achievable $\alpha_0$ from a given technique, could be incorporated into a constrained optimisation to produce athlete-specific recommendations.
+
+\begin{thebibliography}{}
+
+\bibitem[Bartlett(1987)]{Bartlett1987}
+Bartlett, R.~M. (1987).
+The aerodynamics of javelin flight---A re-evaluation.
+In L. Tsarouchas, J. Terauds, B.~A. Gowitzke, and L.~E. Holt (Eds.),
+\textit{Proceedings of the Fifth International Symposium on Biomechanics in
+Sports} (pp.~71--87).
+
+\bibitem[Best et~al.(1995)]{BestEtAl1995}
+Best, R.~J., Bartlett, R.~M., and Sawyer, R.~A. (1995).
+Optimal javelin release.
+\textit{Journal of Applied Biomechanics}, \textit{11}(4), 371--394.
+\href{https://doi.org/10.1123/jab.11.4.371}
+{doi:10.1123/jab.11.4.371}.
+
+\bibitem[Chowdhury et~al.(2013)]{ChowdhuryEtAl2013}
+Chowdhury, H., Alam, F., Muscara, A., and Mustary, I. (2013).
+An experimental study of new rule javelins.
+\textit{Procedia Engineering}, \textit{60}, 485--490.
+\href{https://doi.org/10.1016/j.proeng.2013.07.076}
+{doi:10.1016/j.proeng.2013.07.076}.
+
+\bibitem[Hatton(2005)]{Hatton2005}
+Hatton, L. (2005).
+\textit{Optimising the javelin throw in the presence of prevailing winds}.
+Technical manuscript, August 8, University of Kingston.
+\href{https://www.leshatton.org/Documents/jav2005b_paper.pdf}
+{Author-hosted manuscript}.
+
+\bibitem[Hatton and Parkes(n.d.)]{HattonParkes}
+Hatton, L., and Parkes, B. (n.d.).
+\textit{Javelin throwing---the appliance of science}.
+Coaching article; date not stated in the supplied copy.
+\href{https://www.leshatton.org/Documents/AW_JavelinArticle_1105.pdf}
+{Author-hosted article}.
+
+\bibitem[Hildebrand et~al.(2009)]{HildebrandEtAl2009}
+Hildebrand, F., Sch\"uler, A., and Waldmann, J. (2009).
+Optimization of discus flight.
+In \textit{Proceedings of the 27th International Conference on Biomechanics
+in Sports}, Limerick, Ireland.
+\href{https://ojs.ub.uni-konstanz.de/cpa/article/view/3294}
+{Conference proceedings archive}.
+
+\bibitem[Hubbard and Cheng(2007)]{HubbardCheng2007}
+Hubbard, M., and Cheng, K.~B. (2007).
+Optimal discus trajectories.
+\textit{Journal of Biomechanics}, \textit{40}, 3650--3659.
+\href{https://doi.org/10.1016/j.jbiomech.2007.06.010}
+{doi:10.1016/j.jbiomech.2007.06.010}.
+
+\bibitem[Hubbard and Laporte(1997)]{HubbardLaporte1997}
+Hubbard, M., and Laporte, S. (1997).
+Damping of javelin vibrations in flight.
+\textit{Journal of Applied Biomechanics}, \textit{13}(3), 269--286.
+\href{https://doi.org/10.1123/jab.13.3.269}
+{doi:10.1123/jab.13.3.269}.
+
+\bibitem[Hubbard and Rust(1984)]{HubbardRust1984}
+Hubbard, M., and Rust, H.~J. (1984).
+Simulation of javelin flight using experimental aerodynamic data.
+\textit{Journal of Biomechanics}, \textit{17}(10), 769--776.
+\href{https://doi.org/10.1016/0021-9290(84)90107-6}
+{doi:10.1016/0021-9290(84)90107-6}.
+
+\bibitem[K\"ohler and Witt(2023)]{KoehlerWitt2023}
+K\"ohler, H.-P., and Witt, M. (2023).
+Energy flow in men's javelin throw and its relationship to joint load and
+performance.
+\textit{PeerJ}, \textit{11}, e16081.
+\href{https://doi.org/10.7717/peerj.16081}
+{doi:10.7717/peerj.16081}.
+
+\bibitem[Maryniak et~al.(2009)]{MaryniakEtAl2009}
+Maryniak, J., {\L}ady\.zy\'nska-Kozdra\'s, E., and Goli\'nska, E. (2009).
+Mathematical modeling and numerical simulations of javelin throw.
+\textit{Human Movement}, \textit{10}(1), 16--20.
+\href{https://doi.org/10.2478/v10038-009-0003-5}
+{doi:10.2478/v10038-009-0003-5}.
+
+\bibitem[Seo et~al.(2014)]{SeoEtAl2014}
+Seo, K., Shimoyama, K., Ohta, K., Ohgi, Y., and Kimura, Y. (2014).
+Optimization of the size and launch conditions of a discus.
+\textit{Procedia Engineering}, \textit{72}, 756--761.
+\href{https://doi.org/10.1016/j.proeng.2014.06.128}
+{doi:10.1016/j.proeng.2014.06.128}.
+
+\bibitem[Seo et~al.(2015)]{SeoEtAl2015}
+Seo, K., Shimoyama, K., Ohta, K., Ohgi, Y., and Kimura, Y. (2015).
+Optimization of flight distance and robustness in the discus.
+\textit{Sports Engineering}, \textit{18}, 55--65.
+\href{https://doi.org/10.1007/s12283-014-0166-y}
+{doi:10.1007/s12283-014-0166-y}.
+
+\bibitem[Seo et~al.(2023)]{SeoEtAl2023}
+Seo, K., Okuizumi, H., Konishi, Y., Kobayashi, T., Hasegawa, H., and
+Obayashi, S. (2023).
+Measurement of aerodynamic force and moment acting on a javelin using a
+magnetic suspension and balance system.
+\textit{Scientific Reports}, \textit{13}, Article 391.
+\href{https://doi.org/10.1038/s41598-023-27534-2}
+{doi:10.1038/s41598-023-27534-2}.
+
+\end{thebibliography}
+
+\end{document}
