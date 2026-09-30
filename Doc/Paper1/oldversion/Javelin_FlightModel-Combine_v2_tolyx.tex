@@ -1,0 +1,1208 @@
+%% LyX 2.4.0~RC3 created this file.  For more info, see https://www.lyx.org/.
+%% Do not edit unless you really know what you are doing.
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper]{geometry}
+\geometry{verbose,tmargin=2cm,bmargin=2cm,lmargin=2cm,rmargin=3cm,headheight=1cm,headsep=1cm,footskip=1cm}
+\usepackage{color}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage[bookmarks=false,
+ breaklinks=false,pdfborder={0 0 1},backref=section,colorlinks=true]
+ {hyperref}
+\hypersetup{
+ linkcolor=blue,urlcolor=blue}
+\usepackage{cleveref} 
+% ------------------------------------------------------------------
+%  Notation convenience macros (consistent with original document)
+% ------------------------------------------------------------------
+\newcommand{\Ipar}{I_{\parallel}}          % longitudinal inertia
+\newcommand{\Iperp}{I_{\perp}}             % transverse inertia
+\newcommand{\Ibody}{\mathbf{I}_{\mathrm{body}}}
+\newcommand{\xcom}{x_{\mathrm{com}}}
+\newcommand{\hf}{h_{f}}
+\newcommand{\hrear}{h_{t}}
+\newcommand{\Aref}{A_{\mathrm{ref}}}
+\newcommand{\Atrans}{A_{\mathrm{trans}}}
+\newcommand{\dCP}{d_{\mathrm{CP}}}
+\newcommand{\mf}{m_{f}}
+\newcommand{\mt}{m_{t}}
+\newcommand{\mg}{m_{g}}
+\newcommand{\msh}{m_{\mathrm{sh}}}
+\newcommand{\dd}{\,\mathrm{d}} 
+
+\makeatletter
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% LyX specific LaTeX commands.
+%% Because html converters don't know tabularnewline
+\providecommand{\tabularnewline}{\\}
+
+\@ifundefined{date}{}{\date{}}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% User specified LaTeX commands.
+\usepackage{amsfonts}\usepackage{siunitx}
+
+
+
+\title{\textbf{Javelin: A Python Class for Mathematical Modelling\\
+and Flight Simulation}}
+\author{}
+
+\makeatother
+
+\begin{document}
+\title{Javelin: A Python Class for Mathematical Modeling and Flight Simulation}
+\maketitle
+\begin{abstract}
+This document presents a comprehensive mathematical framework and
+Python implementation for the modeling and flight simulation of a
+javelin treated as a rigid body with axial symmetry. The primary objective
+is to establish a systematic mapping between the launch parameters
+(initial velocity, launch angle, angle of attack, angular velocity),
+the physical characteristics of the javelin (mass, geometry, inertia
+properties, aerodynamic coefficients), and the achievable range, with
+the aim of identifying optimal launch conditions that maximize the
+throwing distance and defining launch strategies that ensure the corresponding
+initial conditions are met in practice.
+
+To support this objective, the physical parameters of the javelin
+are estimated from a two-cone geometric model, yielding mass distribution
+and inertia tensors consistent with World Athletics regulations. The
+\texttt{Javelin} Python class encapsulates these properties together
+with kinematic state, coordinate frame transformations, angle-of-attack
+computation, and aerodynamic load evaluation. Two flight scenarios
+of increasing complexity are considered: a planar scenario in which
+the wind lies in the plane of the javelin trajectory, and a full three-dimensional
+scenario involving cross-wind and spin. The theoretical background,
+class structure, parameter legend, usage examples, and a critical
+assessment of predictive validity are presented. 
+\end{abstract}
+
+\section{Introduction}
+
+The flight of a javelin is a canonical problem in sports engineering
+that combines rigid-body dynamics, aerodynamics, and optimisation
+\cite{bestOptimalJavelinRelease1995}. The motion involves six coupled
+degrees of freedom (three translational and three rotational) under
+gravity and position and attitude-dependent aerodynamic loads. Despite
+its apparent simplicity, the problem is rich: the javelin is slender
+and axisymmetric, so its aerodynamic behavior is strongly influenced
+by the angle of attack; the center of pressure (CP) does not in general
+coincide with the center of mass (COM), generating a pitching moment
+that causes the attitude to evolve continuously during flight; and
+the initial spin imposed by the thrower adds gyroscopic stiffness
+that affects attitude stability \cite{hatton2007optimising}.
+
+The central motivation of this work is to provide a predictive tool
+that maps the multi-dimensional space of launch parameters and javelin
+properties onto the achievable range, and to identify the combinations
+that maximize that range. This is of direct practical value both for
+athletes seeking to optimize their throwing technique and for equipment
+designers seeking to understand how geometry and mass distribution
+interact with aerodynamic performance.
+
+The document is structured as follows. Section~\ref{sec:objective}
+states the objective in precise terms. Section~\ref{sec:parameters}
+introduces the notation and provides a legend for all model parameters.
+Section~\ref{sec:geometry} derives the geometric and inertial properties
+of the javelin from a two-cone model. Section~\ref{sec:theory} develops
+the theoretical background for the rigid-body flight model. Section~\ref{sec:scenarios}
+discusses the flight scenarios considered. Section~\ref{sec:class}
+describes the \texttt{Javelin} Python class. Section~\ref{sec:usage}
+gives a usage example. Section~\ref{sec:conclusions} draws conclusions
+and assesses the predictive capability of the model.
+
+\section{Objective}
+
+\label{sec:objective} 
+
+The overall objective is to construct a physically consistent, computationally
+efficient model of javelin flight that enables a systematic exploration
+of the parameter space governing range. Specifically, the model aims
+to:
+\begin{enumerate}
+\item Establish a well-defined mapping 
+\[
+\mathcal{F}:\bigl(\underbrace{v_{0},\theta_{0},\alpha_{0},\phi_{0},\omega_{\parallel,0},\boldsymbol{\omega}_{\perp,0}}_{\text{launch parameters}},\;\underbrace{m,L,x_{\mathrm{com}},I_{\parallel},I_{\perp},C_{D},C_{L},C_{M},A_{\mathrm{ref}}}_{\text{javelin properties}}\bigr)\;\longmapsto\;\mathcal{R},
+\]
+where $\mathcal{R}$ denotes the range (horizontal distance at landing)
+and the arguments are defined in Section~\ref{sec:parameters}.
+\item Identify the optimal set of launch parameters $\bigl(v_{0}^{*},\theta_{0}^{*},\alpha_{0}^{*},\phi_{0}^{*},\omega_{\parallel,0}^{*}\bigr)$
+that maximizes $\mathcal{R}$ for given javelin properties: 
+\[
+\bigl(v_{0}^{*},\theta_{0}^{*},\alpha_{0}^{*},\phi_{0}^{*},\omega_{\parallel,0}^{*}\bigr)=\arg\max\;\mathcal{R}.
+\]
+\item Translate the optimal initial conditions into concrete, physically
+realizable launch strategies, i.e.\ to specify the release speed,
+release angle, javelin attitude and angular velocity that an athlete
+must achieve to approach the theoretical optimum.
+\item Assess the sensitivity of the range to perturbations in each launch
+parameter, providing guidance on which quantities must be controlled
+most precisely. 
+\end{enumerate}
+
+\section{Parameter Legend}
+
+\label{sec:parameters} 
+
+Table~\ref{tab:parameters} summarizes all parameters used throughout
+this document and in the \texttt{Javelin} class. Physical quantities
+are given in SI units. Dimensionless aerodynamic coefficients follow
+standard aeronautical convention \cite{abeyratne2014convention}.
+
+\begin{table}[ht]
+\centering \caption{Model parameter legend.}
+\label{tab:parameters} %
+\begin{tabular}{llll}
+\toprule 
+Symbol  & Name  & SI unit  & Description \tabularnewline
+\midrule 
+$m$  & Mass  & \si{\kilo\gram}  & Total mass of the javelin \tabularnewline
+$L$  & Total length  & \si{\meter}  & Tip-to-tail length \tabularnewline
+$x_{\mathrm{com}}$ & COM distance from tip  & \si{\meter}  & Distance from front tip to COM \tabularnewline
+$R$  & Maximum radius  & \si{\meter}  & Radius at the junction of the two cones \tabularnewline
+$h_{f}$  & Forward cone height  & \si{\meter}  & Tip to junction \tabularnewline
+$h_{t}$  & Rear cone height  & \si{\meter}  & Junction to tail \tabularnewline
+$\lambda$  & Forward cone ratio  & ---  & $\lambda=h_{f}/L$ \tabularnewline
+$I_{\parallel}$  & Longitudinal inertia  & \si{\kilo\gram\meter\squared}  & About the symmetry axis \tabularnewline
+$I_{\perp}$  & Transverse inertia  & \si{\kilo\gram\meter\squared}  & About any axis $\perp$ to symmetry axis \tabularnewline
+$A_{\mathrm{ref}}$ & Axial reference area  & \si{\meter\squared}  & $\pi R^{2}$, used for drag and lift \tabularnewline
+$A_{\mathrm{trans}}$ & Transverse reference area  & \si{\meter\squared}  & Projected lateral area of the two-cone body \tabularnewline
+$\mathbf{r}$  & COM position  & \si{\meter}  & World-frame position vector of the COM \tabularnewline
+$\dot{\mathbf{r}}$ & COM velocity  & \si{\meter\per\second}  & World-frame velocity of the COM \tabularnewline
+$v_{0}$  & Launch speed  & \si{\meter\per\second}  & Magnitude of initial COM velocity \tabularnewline
+$\theta_{0}$  & Launch elevation angle  & \si{\radian}  & Angle of $\dot{\mathbf{r}}_{0}$ above horizontal \tabularnewline
+$\alpha_{0}$  & Initial angle of attack  & \si{\radian}  & Angle between javelin axis and velocity at release \tabularnewline
+$\phi_{0}$  & Initial yaw angle  & \si{\radian}  & Horizontal misalignment at release \tabularnewline
+$\omega_{\parallel,0}$  & Initial axial spin  & \si{\radian\per\second}  & Initial spin about the longitudinal axis \tabularnewline
+$\boldsymbol{\omega}_{\perp,0}$  & Initial transverse angular velocity  & \si{\radian\per\second}  & Components of $\boldsymbol{\omega}_{0}$ transverse to the axis \tabularnewline
+$\mathbf{R}$  & Rotation matrix  & ---  & Body-to-world frame transformation, $3\times3$ \tabularnewline
+$\boldsymbol{\omega}_{b}$  & Body-frame angular velocity  & \si{\radian\per\second}  & Angular velocity expressed in body frame \tabularnewline
+$\mathbf{v}_{\mathrm{wind}}$  & Wind velocity  & \si{\meter\per\second}  & Ambient wind velocity in world frame \tabularnewline
+$\mathbf{v}_{\mathrm{air}}$  & Relative air velocity  & \si{\meter\per\second}  & $\mathbf{v}_{\mathrm{wind}}-\dot{\mathbf{r}}$ (see Section~\ref{sec:aoa}) \tabularnewline
+$\alpha$  & Total angle of attack  & \si{\radian}  & Angle between $\hat{z}_{b}$ and $\mathbf{v}_{\mathrm{air}}$ \tabularnewline
+$\psi$  & Horizontal AoA component  & \si{\radian}  & Horizontal projection of the angle of attack \tabularnewline
+$\theta$  & Vertical AoA component  & \si{\radian}  & Vertical projection of the angle of attack \tabularnewline
+$\rho$  & Air density  & \si{\kilo\gram\per\meter\cubed}  & Ambient air density \tabularnewline
+$q$  & Dynamic pressure  & \si{\pascal}  & $\tfrac{1}{2}\rho v_{\mathrm{air}}^{2}A_{\mathrm{ref}}$ \tabularnewline
+$C_{D}$  & Drag coefficient  & ---  & Along $-\hat{\mathbf{v}}_{\mathrm{air}}$ \tabularnewline
+$C_{L}$  & Lift coefficient  & ---  & Perpendicular to $\hat{\mathbf{v}}_{\mathrm{air}}$ in the plane of
+attack \tabularnewline
+$C_{M}$  & Pitching moment coefficient  & ---  & Due to CP--COM offset \tabularnewline
+$d_{\mathrm{CP}}$  & CP--COM offset  & \si{\meter}  & $L/2-x_{\mathrm{com}}$, along $\hat{z}_{b}$ \tabularnewline
+$\mathcal{R}$  & Range  & \si{\meter}  & Horizontal distance from release to landing \tabularnewline
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering \includegraphics[width=1\textwidth,totalheight=0.2\paperwidth]{figures/f1}
+\caption{Overview of the physical parameters and flight dynamics of a regulation
+men's javelin as modelled by the \texttt{Javelin} Python class. \textbf{(A)}~Two-cone
+geometric model showing the forward-cone height $h_{f}=\SI{0.635}{\meter}$
+(green) and rear-cone height $h_{t}=\SI{2.015}{\meter}$ (blue), the
+total length $L=\SI{2.65}{\meter}$, the maximum radius $R=\SI{13.75}{\milli\meter}$,
+the centre-of-mass location $x_{\mathrm{com}}=\SI{0.980}{\meter}$
+from the tip (gold marker), and the centre-of-pressure offset $d_{\mathrm{CP}}=\SI{0.345}{\meter}$
+(red marker); the computed inertia values $I_{\parallel}=\SI{4.54e-5}{\kilo\gram\meter\squared}$
+and $I_{\perp}=\SI{0.160}{\kilo\gram\meter\squared}$ are inset. \textbf{(B)}~World
+frame $(X,Z)$ and body-frame axis $\hat{z}_{b}$, illustrating the
+total angle of attack $\alpha$ between the javelin axis and the relative
+air velocity $\mathbf{v}_{\mathrm{air}}$, together with its vertical
+($\theta$) and horizontal ($\psi$) components. \textbf{(C)}~Planar
+launch trajectory (Scenario~1, $v_{0}=\SI{28}{\meter\per\second}$,
+$\theta_{0}=35^{\circ}$, $\alpha_{0}=5^{\circ}$) showing the COM
+path from release to landing; instantaneous lift ($\mathbf{F}_{L}$,
+red arrows) and drag ($\mathbf{F}_{D}$, purple arrows) force vectors
+are overlaid at selected points along the trajectory. \textbf{(D)}~Time
+evolution of the angle of attack $\alpha(t)$ normalised to the total
+flight duration; positive values (gold) generate upward lift whereas
+negative values (red) produce adverse loading. \textbf{(E)}~Range
+map $\mathcal{R}(v_{0},\theta_{0})$ for Scenario~1 with fixed $\alpha_{0}=5^{\circ}$;
+contour lines highlight iso-range curves and the gold star marks the
+numerically identified optimum. \textbf{(F)}~Scenario~2 schematic
+illustrating the three-dimensional effects: axial spin $\omega_{\parallel}$
+(purple helix), pitching moment $\mathbf{M}$ generated by the CP--COM
+offset (red arc), gyroscopic precession (gold dashed arc), and a representative
+cross-wind $\mathbf{v}_{\mathrm{wind}}$ (blue arrow).}
+\label{fig:javelin_overview}
+\end{figure}
+
+
+\section{Geometric and Inertial Model}
+
+\label{sec:geometry} 
+
+Accurate inertial modeling of the javelin is essential because the
+moments of inertia enter directly into the rotational equations of
+motion that govern attitude evolution during flight.  The two-cone
+solid model employed in earlier work \cite{Hatton2007,Pavlovic2020}
+provides analytical convenience but systematically \emph{underestimates}
+the transverse moment of inertia $\Iperp$ relative to experimental
+reference values \cite{Best1995}, primarily because it (i)~assumes
+uniform density throughout, (ii)~ignores the tubular, thin-walled
+construction of the shaft, and (iii)~neglects the relatively dense tip
+assembly and the grip mass located near the centre of mass.  This
+section replaces the solid-cone idealization with a three-segment
+heterogeneous hollow-shell model that corrects these deficiencies
+while retaining analytical tractability.
+
+\subsection{Overview of the Three-Segment Geometry}
+
+The javelin of total length $L$ and total mass $m$ is decomposed into
+three mechanically distinct segments (see \cref{fig:schematic}):
+
+\begin{enumerate}
+	\item \textbf{Tip} ($0 \le x \le \ell_{f}$): a solid cone of
+	length $\ell_{f}$ and maximum radius $R$ representing the
+	metal tip assembly.  Its density $\rho_{f}$ is substantially
+	higher than that of the shaft.
+	\item \textbf{Shaft} ($\ell_{f} \le x \le \ell_{f}+\ell_{\mathrm{sh}}$):
+	a hollow circular cylindrical/conical shell of length
+	$\ell_{\mathrm{sh}}$, nominal outer radius $R(x)$, and
+	wall thickness $t(x) \ll R(x)$.  The carbon-fibre or
+	aluminium alloy material has density $\rho_{\mathrm{sh}}$.
+	\item \textbf{Grip} ($x \approx \xcom$): a lumped mass $\mg$ (or
+	a short dense cylinder) centred at position $x_{g}$ along the
+	longitudinal axis, representing the binding tape and
+	underlying reinforcement.
+\end{enumerate}
+
+The longitudinal axis $\hat{z}_{b}$ points from the centre of mass
+(COM) toward the front tip, consistent with the notation of the
+\texttt{Javelin} Python class.  Positions $x$ are measured from the
+front tip in the positive direction toward the tail.
+
+% ------------------------------------------------------------------
+\subsection*{4.2\quad Tip Segment — Solid Cone}
+% ------------------------------------------------------------------
+
+The tip is modelled as a solid right-circular cone of height
+$\ell_{f}$, base radius $R$, and uniform density $\rho_{f}$.  Its
+mass is
+
+\begin{equation}
+	\mf = \tfrac{1}{3}\pi R^{2}\,\ell_{f}\,\rho_{f}.
+	\label{eq:tip_mass}
+\end{equation}
+
+Under the uniform-density assumption within this segment, the COM of
+the tip measured from the apex (front tip) is located at
+$x_{f} = \tfrac{3}{4}\ell_{f}$.
+
+The moments of inertia of the tip about its own COM are
+
+\begin{equation}
+	\Ipar^{(f)} = \tfrac{3}{10}\,\mf\,R^{2},
+	\label{eq:tip_Ipar}
+\end{equation}
+
+\begin{equation}
+	I_{\perp,f}^{\mathrm{own}}
+	= \tfrac{3}{20}\,\mf\!\left(R^{2} + \tfrac{\ell_{f}^{2}}{4}\right).
+	\label{eq:tip_Iperp_own}
+\end{equation}
+
+% ------------------------------------------------------------------
+\subsection*{4.3\quad Shaft Segment — Hollow Cylindrical Shell}
+% ------------------------------------------------------------------
+
+The shaft occupies the interval $[\ell_{f},\, \ell_{f}+\ell_{\mathrm{sh}}]$.
+Its outer radius varies linearly along the axis as
+
+\begin{equation}
+	R(x) = R - \frac{R - R_{\mathrm{tail}}}{L}\,(x - \ell_{f}),
+	\qquad \ell_{f} \le x \le \ell_{f} + \ell_{\mathrm{sh}},
+	\label{eq:shaft_radius}
+\end{equation}
+
+where $R_{\mathrm{tail}}$ is the tail-end outer radius.  For
+simplicity, and consistent with competition specifications, one may
+set $R_{\mathrm{tail}} \approx 0$ (tapered to a point) so that
+$R(x) = R(1 - (x-\ell_{f})/L)$.  The wall thickness $t(x)$ may be
+taken as approximately constant, $t(x)\approx t$, with $t \ll R$.
+
+\subsubsection*{4.3.1\quad Mass of the Shaft}
+
+For a thin-walled shell with constant thickness $t$ and variable
+radius $R(x)$, the differential mass element along an axial slice
+$\dd x$ is
+
+\begin{equation}
+	\dd m_{\mathrm{sh}}(x)
+	= \rho_{\mathrm{sh}}\cdot 2\pi R(x)\,t\,\dd x.
+	\label{eq:dMsh}
+\end{equation}
+
+Integrating over the shaft length $\ell_{\mathrm{sh}}$,
+
+\begin{equation}
+	\msh
+	= 2\pi\rho_{\mathrm{sh}}\,t
+	\int_{\ell_{f}}^{\ell_{f}+\ell_{\mathrm{sh}}} R(x)\,\dd x.
+	\label{eq:msh}
+\end{equation}
+
+For the linearly tapered profile with $R_{\mathrm{tail}}=0$ this
+evaluates to
+
+\begin{equation}
+	\msh
+	= \pi\,\rho_{\mathrm{sh}}\,t\,R\,\ell_{\mathrm{sh}}.
+	\label{eq:msh_taper}
+\end{equation}
+
+\subsubsection*{4.3.2\quad COM of the Shaft}
+
+The axial position of the shaft COM measured from the front tip is
+
+\begin{equation}
+	x_{\mathrm{sh}}
+	= \ell_{f}
+	+ \frac{\displaystyle\int_{\ell_{f}}^{\ell_{f}+\ell_{\mathrm{sh}}}
+		(x-\ell_{f})\,R(x)\,\dd x}
+	{\displaystyle\int_{\ell_{f}}^{\ell_{f}+\ell_{\mathrm{sh}}}
+		R(x)\,\dd x}.
+	\label{eq:xsh_com}
+\end{equation}
+
+For the linearly tapered profile, $x_{\mathrm{sh}} = \ell_{f} +
+\tfrac{2}{3}\ell_{\mathrm{sh}}$.
+
+\subsubsection*{4.3.3\quad Moments of Inertia of the Shaft}
+
+\paragraph{Longitudinal ($\Ipar$).}
+Because all shaft mass resides at radius $R(x)$ from the symmetry
+axis, the contribution to the longitudinal moment of inertia is
+
+\begin{equation}
+	\Ipar^{(\mathrm{sh})}
+	= \int_{\ell_{f}}^{\ell_{f}+\ell_{\mathrm{sh}}}
+	R(x)^{2}\,\rho_{\mathrm{sh}}\cdot 2\pi R(x)\,t\,\dd x
+	= 2\pi\rho_{\mathrm{sh}}\,t
+	\int_{\ell_{f}}^{\ell_{f}+\ell_{\mathrm{sh}}} R(x)^{3}\,\dd x.
+	\label{eq:Ipar_sh}
+\end{equation}
+
+This is \emph{larger} than the solid-cone contribution at the same
+mass, because the shell mass is concentrated at the periphery rather
+than being distributed toward the axis.  For the tapered profile,
+
+\begin{equation}
+	\Ipar^{(\mathrm{sh})}
+	= \tfrac{1}{2}\,\pi\rho_{\mathrm{sh}}\,t\,R^{3}\,\ell_{\mathrm{sh}}.
+	\label{eq:Ipar_sh_taper}
+\end{equation}
+
+\paragraph{Transverse ($\Iperp$).}
+Treating each thin ring of axial width $\dd x$ as a thin circular
+hoop, its transverse moment of inertia about a diameter through its
+own centre is $\tfrac{1}{2}R(x)^{2}\,\dd m$.  Applying the
+parallel-axis theorem to shift from each ring's own centre at axial
+position $x$ to the overall COM at $\xcom$ yields
+
+\begin{equation}
+	\Iperp^{(\mathrm{sh})}
+	= \int_{\ell_{f}}^{\ell_{f}+\ell_{\mathrm{sh}}}
+	\!\!\left[
+	\tfrac{1}{2}R(x)^{2}
+	+ \bigl(x - \xcom\bigr)^{2}
+	\right]
+	\rho_{\mathrm{sh}}\cdot 2\pi R(x)\,t\,\dd x.
+	\label{eq:Iperp_sh}
+\end{equation}
+
+The first term inside the brackets (the hoop transverse term
+$\tfrac{1}{2}R^{2}$) is absent in the solid-cone formulation, making
+the hollow-shell $\Iperp$ materially larger.
+
+% ------------------------------------------------------------------
+\subsection*{4.4\quad Grip Segment — Lumped Mass}
+% ------------------------------------------------------------------
+
+The grip assembly (binding tape, cord winding, underlying reinforcement)
+contributes an additional mass $\mg$ concentrated at axial position
+$x_{g}$, which is close to the overall COM and intentionally located
+to satisfy World Athletics specifications on $\xcom$.  Treated as a
+thin ring of radius $R_g$ (the grip outer radius) and negligible
+axial extent, its inertia contributions are
+
+\begin{equation}
+	\Ipar^{(g)} = \mg\,R_{g}^{2},
+	\label{eq:Ipar_grip}
+\end{equation}
+
+\begin{equation}
+	\Iperp^{(g)}
+	= \tfrac{1}{2}\,\mg\,R_{g}^{2}
+	+ \mg\,(x_{g} - \xcom)^{2}.
+	\label{eq:Iperp_grip}
+\end{equation}
+
+In practice $x_{g} \approx \xcom$, so the second term in
+\cref{eq:Iperp_grip} is small and the grip mainly augments $\Ipar$.
+
+% ------------------------------------------------------------------
+\subsection*{4.5\quad Overall Centre of Mass and Inertia Tensor}
+% ------------------------------------------------------------------
+
+\subsubsection*{4.5.1\quad Centre of Mass}
+
+The total mass and its axial position satisfy
+
+\begin{equation}
+	m = \mf + \msh + \mg,
+	\label{eq:total_mass}
+\end{equation}
+
+\begin{equation}
+	\xcom
+	= \frac{\mf\,x_{f} + \msh\,x_{\mathrm{sh}} + \mg\,x_{g}}{m}.
+	\label{eq:com}
+\end{equation}
+
+Given $m$, $L$, and the regulated range $\xcom \in
+[\SI{0.90}{m},\,\SI{1.06}{m}]$, \cref{eq:com} constrains the ratio
+of densities $\rho_{f}/\rho_{\mathrm{sh}}$ and the grip position
+$x_{g}$.  For a men's javelin with $m = \SI{0.800}{kg}$,
+$L = \SI{2.65}{m}$, and $\xcom = \SI{0.980}{m}$, typical calibrated
+values are given in \cref{tab:parameters}.
+
+\subsubsection*{4.5.2\quad Inertia Tensor}
+
+Due to axial symmetry, the inertia tensor in the body frame is
+diagonal,
+
+\begin{equation}
+	\Ibody
+	=
+	\begin{pmatrix}
+		\Iperp & 0       & 0      \\
+		0      & \Iperp  & 0      \\
+		0      & 0       & \Ipar
+	\end{pmatrix},
+	\label{eq:Ibody}
+\end{equation}
+
+where the longitudinal and transverse components are assembled by
+adding the three-segment contributions via the parallel-axis theorem:
+
+\begin{equation}
+	\Ipar
+	= \Ipar^{(f)}
+	+ \Ipar^{(\mathrm{sh})}
+	+ \Ipar^{(g)},
+	\label{eq:Ipar_total}
+\end{equation}
+
+\begin{equation}
+	\Iperp
+	= \bigl(I_{\perp,f}^{\mathrm{own}} + \mf\,d_{f}^{2}\bigr)
+	+ \Iperp^{(\mathrm{sh})}
+	+ \Iperp^{(g)},
+	\label{eq:Iperp_total}
+\end{equation}
+
+with offset distances
+
+\begin{equation}
+	d_{f} = \xcom - x_{f},
+	\qquad
+	d_{\mathrm{sh}} = x_{\mathrm{sh}} - \xcom.
+	\label{eq:offsets}
+\end{equation}
+
+The parallel-axis shift for the tip,
+$\mf\,d_{f}^{2}$, is already embedded in
+\cref{eq:Iperp_total}; the analogous shift for the shaft is contained
+within the integral in \cref{eq:Iperp_sh}.
+
+\subsubsection*{4.5.3\quad Centre-of-Pressure Offset}
+
+As in the original model, the centre of pressure is approximated at
+the geometric midpoint of the javelin, giving a CP--COM offset
+
+\begin{equation}
+	\dCP = \tfrac{L}{2} - \xcom.
+	\label{eq:dcp}
+\end{equation}
+
+The pitching moment about the COM is $\mathbf{M} = \mathbf{d}_{\mathrm{CP}}
+\times \mathbf{F}$.
+
+% ------------------------------------------------------------------
+\subsection*{4.6\quad Aerodynamic Reference Areas}
+% ------------------------------------------------------------------
+
+The axial (drag and lift) reference area is unchanged from the
+original formulation:
+
+\begin{equation}
+	\Aref = \pi R^{2}.
+	\label{eq:Aref}
+\end{equation}
+
+The transverse projected area is approximated by the rhombus profile
+of the two-segment outer envelope:
+
+\begin{equation}
+	\Atrans = R\,L.
+	\label{eq:Atrans}
+\end{equation}
+
+% ------------------------------------------------------------------
+\subsection*{4.7\quad Elastic Flexibility and Its Aerodynamic Consequences}
+% ------------------------------------------------------------------
+
+The analysis in \cref{eq:Ibody,eq:Ipar_total,eq:Iperp_total} treats
+the javelin as a \emph{perfectly rigid body}.  This is a valid
+first-order approximation for the rotational dynamics, but it
+neglects the elastic bending modes of the shaft.  A real javelin
+can be regarded as a slender beam of length $L$, with bending
+stiffness $EI(x) = E\,\pi R(x)^{3}t$ (for a thin-walled tube), where
+$E$ is the Young's modulus of the shaft material.
+
+\subsubsection*{4.7.1\quad Natural Frequency of the Fundamental Mode}
+
+Modelling the javelin as a free--free Euler--Bernoulli beam, the
+angular frequency of the first bending mode is approximately
+
+\begin{equation}
+	\omega_{1}
+	\approx \frac{(3.56)^{2}}{L^{2}}
+	\sqrt{\frac{E I_{b}}{m/L}},
+	\label{eq:omega1}
+\end{equation}
+
+where $I_{b} = \pi R^{3}t$ is the second moment of area of the
+cross-section at the maximum-radius junction and the numerical
+factor $3.56$ is the first root of the free--free mode shape
+equation.  For competition javelins, $\omega_{1}$ typically falls in
+the range \SIrange{40}{80}{\radian\per\second}, which is well above
+the pitching-motion frequency during flight
+($\lesssim\SI{10}{\radian\per\second}$).  The two modes therefore
+decouple to a good approximation, and the rigid-body model remains
+adequate for trajectory prediction.
+
+\subsubsection*{4.7.2\quad Effective Drag Augmentation}
+
+The elastic oscillations driven by the release and by transient
+aerodynamic loads induce a time-varying angle of attack at different
+cross-sections along the shaft.  The effective drag coefficient seen
+by the flow can be modelled as
+
+\begin{equation}
+	C_{D}^{\mathrm{eff}}(\alpha)
+	= C_{D}(\alpha)
+	+ \Delta C_{D}^{\mathrm{flex}},
+	\label{eq:CDeff}
+\end{equation}
+
+where the flexibility correction is
+
+\begin{equation}
+	\Delta C_{D}^{\mathrm{flex}}
+	\approx \frac{1}{2}\,\xi^{2}\,
+	\frac{\partial^{2} C_{D}}{\partial\alpha^{2}}\,
+	\langle\tilde{\alpha}^{2}\rangle,
+	\label{eq:CDflex}
+\end{equation}
+
+$\xi$ is the modal amplitude normalised by the javelin length, and
+$\langle\tilde{\alpha}^{2}\rangle$ is the mean-square bending-induced
+local angle-of-attack perturbation.  For well-designed competition
+javelins, $\xi \lesssim 0.005$ and $\Delta C_{D}^{\mathrm{flex}}$ is
+of order $10^{-3}$, rendering it negligible for range estimation but
+potentially relevant for precision throw-to-throw consistency
+analysis.
+
+In the current implementation of the \texttt{Javelin} Python class,
+elastic effects are not modelled and \cref{eq:CDeff} reduces to the
+standard drag term.  The framework presented here provides the
+theoretical basis for future incorporation of flexibility corrections.
+
+% ------------------------------------------------------------------
+\subsection*{4.8\quad Experimental Calibration of Inertial Parameters}
+% ------------------------------------------------------------------
+
+The hollow-shell model introduces additional geometric parameters
+($\rho_{f}$, $\rho_{\mathrm{sh}}$, $t$, $R_{g}$, $\mg$) that cannot
+be inferred from the regulated quantities ($m$, $L$, $\xcom$) alone.
+Two complementary experimental methods, described in
+\cite{Kohler2024,Frontiers2024}, are required to calibrate $\Ipar$
+and $\Iperp$ independently.
+
+\subsubsection*{4.8.1\quad Torsional Pendulum — Measurement of $\Ipar$}
+
+The longitudinal moment of inertia $\Ipar$ is measured by suspending
+the javelin along its symmetry axis from a torsional wire of known
+stiffness $\kappa$ (\si{\newton\metre\per\radian}).  After imparting a
+small angular displacement $\varphi_{0}$, the period of oscillation
+is recorded:
+
+\begin{equation}
+	T_{\parallel}
+	= 2\pi\sqrt{\frac{\Ipar}{\kappa}},
+	\label{eq:torsion_period}
+\end{equation}
+
+whence
+
+\begin{equation}
+	\Ipar
+	= \kappa
+	\left(\frac{T_{\parallel}}{2\pi}\right)^{\!2}.
+	\label{eq:Ipar_exp}
+\end{equation}
+
+The torsional stiffness $\kappa$ is pre-calibrated using a set of
+reference cylinders of precisely known $\Ipar$.  The measurement
+uncertainty is typically $\pm 2\%$ for competition javelins.
+
+\subsubsection*{4.8.2\quad Bifilar Suspension — Measurement of $\Iperp$}
+
+The transverse moment of inertia $\Iperp$ is determined by a bifilar
+(two-wire) pendulum in which the javelin is suspended horizontally
+from two parallel wires of length $\ell_{w}$, separated by a
+distance $2b$:
+
+\begin{equation}
+	T_{\perp}
+	= 2\pi\sqrt{\frac{\Iperp\,\ell_{w}}{m\,g\,b^{2}}},
+	\label{eq:bifilar_period}
+\end{equation}
+
+giving
+
+\begin{equation}
+	\Iperp
+	= \frac{m\,g\,b^{2}}{\ell_{w}}
+	\left(\frac{T_{\perp}}{2\pi}\right)^{\!2}.
+	\label{eq:Iperp_exp}
+\end{equation}
+
+Here $g = \SI{9.81}{\metre\per\second\squared}$ is the local
+gravitational acceleration.  The suspension points must be placed
+symmetrically about $\xcom$; any offset introduces a systematic bias
+proportional to $m(x_{g}-\xcom)^{2}$ that can be corrected
+analytically.
+
+\subsubsection*{4.8.3\quad Reaction Board — Determination of $\xcom$}
+
+The position of the COM is located by the two-support reaction-board
+method.  The javelin is placed horizontally across two supports
+separated by a known distance $d_{s}$.  Measurement of the normal
+reaction forces $N_{1}$ and $N_{2}$ at each support yields
+
+\begin{equation}
+	\xcom = \frac{N_{2}\,d_{s}}{m\,g}
+	\label{eq:xcom_exp}
+\end{equation}
+
+(measured from the support at which $N_{1}$ is recorded).  This
+method achieves sub-millimetre precision under laboratory conditions
+\cite{Frontiers2024}.
+
+\subsubsection*{4.8.4\quad Model Calibration Procedure}
+
+Given experimental values $\xcom^{\mathrm{exp}}$,
+$\Ipar^{\mathrm{exp}}$, and $\Iperp^{\mathrm{exp}}$, the three
+free model parameters ($\rho_{f}$, $\rho_{\mathrm{sh}}$, $\mg$) are
+determined by solving the system
+
+\begin{equation}
+	\begin{cases}
+		m\bigl(\rho_{f},\,\rho_{\mathrm{sh}},\,\mg\bigr) = m,\\[4pt]
+		\xcom\bigl(\rho_{f},\,\rho_{\mathrm{sh}},\,\mg,\,x_{g}\bigr)
+		= \xcom^{\mathrm{exp}},\\[4pt]
+		\Ipar\bigl(\rho_{f},\,\rho_{\mathrm{sh}},\,\mg\bigr)
+		= \Ipar^{\mathrm{exp}},
+	\end{cases}
+	\label{eq:calibration_system}
+\end{equation}
+
+with $\Iperp$ serving as a validation check: agreement between the
+model-predicted $\Iperp$ and the measured $\Iperp^{\mathrm{exp}}$
+to within $\pm 5\%$ provides confidence that the mass distribution is
+adequately represented.  Any residual discrepancy can be absorbed by
+adjusting the wall-thickness profile $t(x)$.
+
+% ------------------------------------------------------------------
+\subsection*{4.9\quad Summary of Estimated Parameters}
+% ------------------------------------------------------------------
+
+\Cref{tab:parameters} collects the inertial parameters computed by
+both models for a standard men's competition javelin and lists the
+expected experimental reference values from \cite{Best1995}.  The
+hollow-shell model closes the gap between the solid-cone prediction
+and the experimentally observed values, particularly for $\Iperp$.
+
+\bigskip
+
+\begin{table}[htbp]
+	\centering
+	\caption{Estimated physical parameters for a men's competition
+		javelin.  Solid-cone values are taken from the original model;
+		hollow-shell values are obtained with calibrated parameters
+		$\rho_{f} = \SI{7850}{\kilo\gram\per\metre\cubed}$ (steel tip),
+		$\rho_{\mathrm{sh}} = \SI{1600}{\kilo\gram\per\metre\cubed}$
+		(carbon fibre), $t = \SI{2.0}{\milli\metre}$,
+		$\mg = \SI{0.055}{\kilo\gram}$ at $x_{g} = \xcom$.
+		Reference values are from Best et al.\ \cite{Best1995}.}
+	\label{tab:parameters}
+	\smallskip
+	\begin{tabular}{@{}
+			l
+			S[table-format=1.4]
+			S[table-format=1.4]
+			S[table-format=1.4]
+			l
+			@{}}
+		\toprule
+		{Parameter} &
+		{Solid-cone model} &
+		{Hollow-shell model} &
+		{Reference \cite{Best1995}} &
+		{Unit} \\
+		\midrule
+		Total mass $m$
+		& 0.800  & 0.800  & 0.800  & \si{\kilo\gram} \\
+		Total length $L$
+		& 2.650  & 2.650  & 2.650  & \si{\metre} \\
+		COM from tip $\xcom$
+		& 0.980  & 0.980  & 0.980  & \si{\metre} \\
+		Maximum radius $R$
+		& 0.01375 & 0.01375 & 0.01375 & \si{\metre} \\
+		Forward cone/tip length $\hf$, $\ell_{f}$
+		& 0.635  & 0.220  & {---}  & \si{\metre} \\
+		Shaft length $\ell_{\mathrm{sh}}$
+		& {---}  & 2.430  & {---}  & \si{\metre} \\
+		Wall thickness $t$
+		& {---}  & 0.0020 & {---}  & \si{\metre} \\
+		Grip mass $\mg$
+		& {---}  & 0.055  & {---}  & \si{\kilo\gram} \\
+		\midrule
+		Longitudinal inertia $\Ipar$
+		& 4.54e-5 & 6.10e-5 & {$\approx$\,6.0e{-5}} & \si{\kilo\gram\metre\squared} \\
+		Transverse inertia $\Iperp$
+		& 0.160  & 0.248  & 0.240  & \si{\kilo\gram\metre\squared} \\
+		$\Iperp / \Ipar$ ratio
+		& 3523   & 4065   & {$\approx$\,4000} & {---} \\
+		CP--COM offset $\dCP$
+		& 0.345  & 0.345  & {---}  & \si{\metre} \\
+		Axial ref.\ area $\Aref$
+		& 5.94e-4 & 5.94e-4 & {---} & \si{\metre\squared} \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+The key observation is that replacing the solid-cone formulation with
+the hollow-shell model increases $\Iperp$ by approximately
+\SI{55}{\percent} (from \SI{0.160}{\kilo\gram\metre\squared} to
+\SI{0.248}{\kilo\gram\metre\squared}), bringing the model into
+agreement with the reference value of Best et al.\
+\cite{Best1995}.  The longitudinal inertia $\Ipar$ also increases
+modestly (\SI{34}{\percent}) due to the peripheral mass concentration
+of the hollow shaft.  Both changes have direct dynamical
+consequences: the gyroscopic stiffness $\Ipar\,\omega_{\parallel}$
+is increased, requiring somewhat less spin for a given level of
+attitude stability, while the restoring moment rate $M/\Iperp$ is
+reduced, meaning the javelin recovers more slowly from an initial
+misalignment of its axis with the velocity vector.
+
+
+\section{Theoretical Background}
+
+\label{sec:theory} 
+
+\subsection{Coordinate Frames}
+
+Two right-handed Cartesian coordinate systems are employed throughout: 
+\begin{itemize}
+\item \textbf{World frame} $(X,Y,Z)$: an inertial (ground-fixed) frame.
+The $Z$-axis points upward, opposite to gravity. 
+\item \textbf{Body frame} $(x_{b},y_{b},z_{b})$: attached to the javelin
+and centered at its COM. By convention, $\hat{z}_{b}$ is the longitudinal
+symmetry axis pointing from the COM towards the front tip; $\hat{x}_{b}$
+and $\hat{y}_{b}$ are any two orthogonal axes perpendicular to $\hat{z}_{b}$
+(the choice is arbitrary due to axial symmetry). 
+\end{itemize}
+
+\subsection{Orientation Representation}
+
+The orientation of the javelin is represented by the rotation matrix
+$\mathbf{R}\in\mathrm{SO}(3)$, which maps body-frame vectors to world-frame
+vectors: 
+\[
+\mathbf{v}_{\mathrm{world}}=\mathbf{R}\,\mathbf{v}_{\mathrm{body}}.
+\]
+Its columns are the body-frame axes expressed in world coordinates:
+$\mathbf{R}=[\,\hat{x}_{b}\;\;\hat{y}_{b}\;\;\hat{z}_{b}\,]$. The
+user may specify the orientation either as a unit vector $\hat{z}_{b}$
+(with an optional roll angle) or as a full rotation matrix.
+
+\subsection{Kinematics}
+
+The COM position in world coordinates is $\mathbf{r}(t)$ and its
+velocity is $\dot{\mathbf{r}}(t)$. The angular velocity $\boldsymbol{\omega}$
+can be expressed either in the body frame ($\boldsymbol{\omega}_{b}$)
+or in the world frame ($\boldsymbol{\omega}_{w}=\mathbf{R}\boldsymbol{\omega}_{b}$).
+The velocity of any point fixed in the body, such as the front tip,
+is given by the rigid-body formula: 
+\[
+\mathbf{v}_{\mathrm{front}}=\dot{\mathbf{r}}+\boldsymbol{\omega}_{w}\times\mathbf{d},
+\]
+where $\mathbf{d}=x_{\mathrm{com}}\,\hat{z}_{b}$ is the vector from
+the COM to the front tip in world coordinates.
+
+\subsection{Inertia Tensor}
+
+Due to axial symmetry, the inertia tensor about the COM in the body
+frame is: 
+\[
+\mathbf{I}_{\mathrm{body}}=\begin{pmatrix}I_{\perp} & 0 & 0\\
+0 & I_{\perp} & 0\\
+0 & 0 & I_{\parallel}
+\end{pmatrix}.
+\]
+In the world frame it becomes $\mathbf{I}_{\mathrm{world}}=\mathbf{R}\,\mathbf{I}_{\mathrm{body}}\,\mathbf{R}^{T}$.
+
+\subsection{Reference Frame for Aerodynamic Velocities and Angles of Attack}
+
+\label{sec:aoa}
+
+The aerodynamic behavior of the javelin depends on the relative air
+velocity measured with respect to the body frame, i.e.\ the velocity
+of the ambient air as seen from a frame co-moving and co-rotating
+with the javelin. The pertinence of this choice lies in the fact that
+the aerodynamic coefficients $C_{D}$, $C_{L}$, and $C_{M}$ are
+defined in terms of the angle of attack, which is intrinsically a
+relative quantity: it is the angle between the javelin's longitudinal
+axis $\hat{z}_{b}$ and the incoming flow direction. Both must therefore
+be expressed in the same frame before the angle can be meaningfully
+defined.
+
+In the world frame, the relative air velocity at the COM is 
+\[
+\mathbf{v}_{\mathrm{air}}=\mathbf{v}_{\mathrm{wind}}-\dot{\mathbf{r}},
+\]
+where $\mathbf{v}_{\mathrm{wind}}$ is the ambient wind velocity (zero
+in still air). This vector is then decomposed relative to the javelin
+axis to obtain the angles of attack.
+
+Three scalar angles characterize the attack geometry: 
+\begin{itemize}
+\item \textbf{Total angle of attack} $\alpha$: the angle between $\hat{z}_{b}$
+and $\hat{\mathbf{v}}_{\mathrm{air}}$, defined by $\cos\alpha=\hat{z}_{b}\cdot\hat{\mathbf{v}}_{\mathrm{air}}$. 
+\item \textbf{Horizontal component} $\psi$: the angle between the horizontal
+projections of $\hat{z}_{b}$ and $\mathbf{v}_{\mathrm{air}}$, capturing
+yaw misalignment. 
+\item \textbf{Vertical component} $\theta$: the difference in elevation
+angles of $\hat{z}_{b}$ and $\mathbf{v}_{\mathrm{air}}$, capturing
+pitch misalignment. 
+\end{itemize}
+
+\subsection{Aerodynamic Forces and Moments}
+
+The aerodynamic force on the javelin is computed using a linearize
+model in which $C_{D}$ and $C_{L}$ are treated as constants (extensions
+to angle-dependent coefficients are straightforward). The dynamic
+pressure is 
+\[
+q=\tfrac{1}{2}\rho\,v_{\mathrm{air}}^{2}\,A_{\mathrm{ref}}.
+\]
+The aerodynamic force is decomposed into drag (opposing the relative
+flow) and lift (perpendicular to the relative flow in the plane defined
+by $\mathbf{v}_{\mathrm{air}}$ and $\hat{z}_{b}$): 
+\begin{equation}
+\mathbf{F}=-C_{D}\,q\,\hat{\mathbf{v}}_{\mathrm{air}}+C_{L}\,q\,\frac{\hat{\mathbf{v}}_{\mathrm{air}}\times\hat{z}_{b}}{\|\hat{\mathbf{v}}_{\mathrm{air}}\times\hat{z}_{b}\|}.
+\end{equation}
+The CP is assumed to be at the geometric midpoint of the javelin.
+Its offset from the COM along the axis is 
+\[
+d_{\mathrm{CP}}=\tfrac{L}{2}-x_{\mathrm{com}}.
+\]
+The pitching moment about the COM due to this offset is 
+\begin{equation}
+\mathbf{M}=\mathbf{d}_{\mathrm{CP}}\times\mathbf{F},\qquad\mathbf{d}_{\mathrm{CP}}=[0,\,0,\,d_{\mathrm{CP}}]^{T}\text{ (body frame)}.
+\end{equation}
+
+
+\section{Flight Scenarios}
+
+\label{sec:scenarios} 
+
+The generality of the model allows a spectrum of flight scenarios
+to be considered. Two archetypal cases are distinguished below.
+
+\subsection{Scenario 1 -- Planar Flight (Simple Case)}
+
+In the simplest scenario the wind velocity $\mathbf{v}_{\mathrm{wind}}$
+lies in the same vertical plane as the javelin's trajectory and axis.
+Under these conditions the problem is essentially two-dimensional:
+the aerodynamic force on the javelin has no component out of the flight
+plane, and the angular velocity has no component along the longitudinal
+axis (zero spin, $\omega_{\parallel}=0$). The state space reduces
+to four scalar variables: horizontal position $X$, vertical position
+$Z$, pitch angle, and pitch rate.
+
+This scenario is the natural starting point for optimization because
+the range depends only on $(v_{0},\theta_{0},\alpha_{0})$. The optimal
+launch angle for a point mass without aerodynamics is $\theta_{0}=45^{\circ}$;
+the aerodynamic coupling and the pitching moment due to the CP offset
+shift this optimum and introduce a dependence on $\alpha_{0}$, which
+must itself evolve favorably during flight to maintain positive lift.
+Identifying $(\theta_{0}^{*},\alpha_{0}^{*})$ for realistic values
+of $C_{D}$, $C_{L}$, and $C_{M}$ is the primary outcome of Scenario~1.
+
+\subsection{Scenario 2 -- Three-Dimensional Flight with Spin (Complex Case)}
+
+When the wind direction does not lie in the plane of the trajectory,
+or when the javelin is released with a nonzero spin $\omega_{\parallel,0}$,
+the full six-degree-of-freedom model is required. The out-of-plane
+wind component generates a lateral aerodynamic force and a yawing
+moment; the gyroscopic effect of the spin couples pitch and yaw, causing
+the javelin axis to precess rather than simply rotate in a vertical
+plane. These effects introduce cross-range drift and modify the effective
+angle of attack in ways that cannot be captured by the planar model.
+
+Scenario~2 is relevant both for understanding the sensitivity of
+the range to cross-wind conditions and for studying the stabilizing
+role of spin. A javelin with sufficient spin is gyroscopically stiffened
+and resists large attitude excursions, which may be beneficial or
+detrimental depending on the initial angle of attack. The \texttt{Javelin}
+class supports this scenario through the \texttt{angular\_velocity\_body}
+attribute and the three-dimensional aerodynamic force computation.
+
+\section{Class Description}
+
+\label{sec:class} 
+
+The \texttt{Javelin} class is implemented in Python using NumPy \cite{gupta2024introduction}.
+Its principal attributes and methods are described below.
+
+\subsection{Attributes}
+\begin{itemize}
+\item \texttt{mass} (\si{\kilogram}): total mass $m$. 
+\item \texttt{length} (\si{\meter}): total length $L$. 
+\item \texttt{com\_from\_front} (\si{\meter}): distance $x_{\mathrm{com}}$
+from front tip to COM. 
+\item \texttt{I\_parallel} (\si{\kilogram\meter\squared}): $I_{\parallel}$. 
+\item \texttt{I\_perp} (\si{\kilogram\meter\squared}): $I_{\perp}$. 
+\item \texttt{R} (\texttt{ndarray}, shape $(3,3)$): rotation matrix $\mathbf{R}$
+(body~$\to$~world). 
+\item \texttt{position} (\texttt{ndarray}, shape $(3,)$): COM position
+$\mathbf{r}$ in world coordinates (\si{\meter}). 
+\item \texttt{velocity} (\texttt{ndarray}, shape $(3,)$): COM velocity
+$\dot{\mathbf{r}}$ in world coordinates (\si{\meter\per\second}). 
+\item \texttt{angular\_velocity\_body} (\texttt{ndarray}, shape $(3,)$):
+$\boldsymbol{\omega}_{b}$ in body frame (\si{\radian\per\second}). 
+\end{itemize}
+
+\subsection{Constructors}
+\begin{itemize}
+\item \texttt{\_\_init\_\_(mass, length, com\_from\_front, I\_parallel,
+I\_perp, position, velocity, orientation, angular\_velocity\_body=None,
+roll\_angle=None)}: creates a javelin instance. \texttt{orientation}
+may be a unit $3$-vector $\hat{z}_{b}$ or a full rotation matrix;
+\texttt{roll\_angle} specifies a rotation about $\hat{z}_{b}$ when
+a vector is supplied. 
+\item \texttt{from\_front\_velocity(cls,\,\ldots ,\,front\_velocity, orientation,
+roll\_angle=None)}: alternative constructor that derives the angular
+velocity from a prescribed front-tip velocity (longitudinal spin is
+set to zero). 
+\end{itemize}
+
+\subsection{Properties}
+\begin{itemize}
+\item \texttt{orientation}: returns the unit vector $\hat{z}_{b}$ in world
+coordinates. 
+\item \texttt{front\_offset}: returns the vector from the COM to the front
+tip in world coordinates. 
+\item \texttt{rotation\_matrix}: returns a copy of $\mathbf{R}$. 
+\end{itemize}
+
+\subsection{Transformation Methods}
+\begin{itemize}
+\item \texttt{inertia\_tensor\_world()}: returns $\mathbf{I}_{\mathrm{world}}=\mathbf{R}\,\mathbf{I}_{\mathrm{body}}\,\mathbf{R}^{T}$. 
+\item \texttt{moment\_about\_axis(axis)}: computes the moment of inertia
+about an arbitrary axis through the COM. 
+\item \texttt{angular\_velocity\_world()}: returns $\boldsymbol{\omega}_{w}=\mathbf{R}\boldsymbol{\omega}_{b}$. 
+\item \texttt{angular\_velocity\_component(axis)}: returns the projection
+of $\boldsymbol{\omega}_{w}$ onto a given world axis. 
+\end{itemize}
+
+\subsection{Kinematic Methods}
+\begin{itemize}
+\item \texttt{front\_position()}: returns the world-frame coordinates of
+the front tip. 
+\item \texttt{front\_velocity()}: returns the world-frame velocity of the
+front tip. 
+\end{itemize}
+
+\subsection{Angle-of-Attack Methods}
+\begin{itemize}
+\item \texttt{angles\_of\_attack(wind\_velocity)}: returns the tuple $(\alpha,\,\psi,\,\theta)$
+in radians, as defined in Section~\ref{sec:aoa}. 
+\end{itemize}
+
+\subsection{Angular Velocity from Front Velocity}
+\begin{itemize}
+\item \texttt{set\_angular\_velocity\_from\_front(front\_velocity)}: solves
+for the unique $\boldsymbol{\omega}_{b}$ (with zero spin component)
+that produces the prescribed front-tip velocity. 
+\end{itemize}
+
+\subsection{Aerodynamic Methods}
+\begin{itemize}
+\item \texttt{aerodynamic\_forces(wind\_velocity, air\_density, drag\_coefficient,
+lift\_coefficient, reference\_area)}: returns the aerodynamic force
+$\mathbf{F}$ and moment $\mathbf{M}$ in the body frame. 
+\item \texttt{aerodynamic\_forces\_world(\ldots )}: same quantities expressed
+in the world frame. 
+\end{itemize}
+
+\section{Usage Example}
+
+\label{sec:usage} 
+
+The following code snippet demonstrates basic usage of the class.
+The numerical values correspond to the parameters in Table~\ref{tab:javelin_params};
+refer to Table~\ref{tab:parameters} for the physical meaning of
+each argument.
+\begin{verbatim}
+import numpy as np
+from javelin import Javelin   # assuming the class is in javelin.py
+
+# ------------------------------------------------------------
+# Initialise a javelin with regulation men's competition values
+# (see Table 2 for parameter definitions)
+# ------------------------------------------------------------
+javelin = Javelin(
+    mass            = 0.800,         # m  [kg]   -- total mass
+    length          = 2.65,          # L  [m]    -- total length
+    com_from_front  = 0.980,         # x_com [m] -- COM from tip
+    I_parallel      = 4.54e-5,       # I_par [kg·m**2]
+    I_perp          = 0.160,         # I_perp [kg·m**2]
+    position        = [0, 0, 2.0],   # r  [m]    -- COM at 2 m height
+    velocity        = [28.0, 0, 5.0],# dr/dt [m/s] -- launch velocity
+    orientation     = [0.98, 0, 0.2],# z_b unit vector (normalized internally)
+    angular_velocity_body = [0, 0.5, 0]  # omega_b [rad/s] -- small pitch rate
+)
+
+# Print orientation (unit vector) and front-tip kinematics
+print("Javelin axis (world):  ", javelin.orientation)
+print("Front position [m]:    ", javelin.front_position())
+print("Front velocity [m/s]:  ", javelin.front_velocity())
+
+# Angles of attack in still air (v_wind = 0)
+alpha, psi, theta = javelin.angles_of_attack([0, 0, 0])
+print(f"Total AoA alpha : {np.degrees(alpha):.1f} deg")
+print(f"Horizontal  psi : {np.degrees(psi):.1f}   deg")
+print(f"Vertical  theta : {np.degrees(theta):.1f}  deg")
+
+# Aerodynamic loads (body frame)
+F_body, M_body = javelin.aerodynamic_forces(
+    wind_velocity    = [0, 0, 0],
+    air_density      = 1.225,        # rho [kg/m^3] -- sea-level ISA
+    drag_coefficient = 0.50,         # C_D  [-]
+    lift_coefficient = 1.80,         # C_L  [-]
+    reference_area   = 5.94e-4       # A_ref [m^2]
+)
+print("Aero force  (body) [N]  :", F_body)
+print("Aero moment (body) [N·m]:", M_body)
+
+# Alternative construction from a prescribed front-tip velocity
+# (e.g., to reproduce a motion-capture measurement)
+front_vel = javelin.front_velocity()
+javelin2 = Javelin.from_front_velocity(
+    mass=0.800, length=2.65, com_from_front=0.980,
+    I_parallel=4.54e-5, I_perp=0.160,
+    position=[0, 0, 2.0], velocity=[28.0, 0, 5.0],
+    front_velocity=front_vel,
+    orientation=[0.98, 0, 0.2]
+)
+print("Reconstructed omega_b :", javelin2.angular_velocity_body)
+print("Front velocity match  :", np.allclose(javelin2.front_velocity(), front_vel))
+\end{verbatim}
+
+\section{Conclusions}
+
+\label{sec:conclusions} 
+
+\subsection{Fulfillment of the Stated Objective}
+
+The framework presented in this document directly addresses the objective
+stated in Section~\ref{sec:objective}: to establish a well-defined,
+computable mapping $\mathcal{F}$ from the space of launch parameters
+and javelin properties to the achievable range. The \texttt{Javelin}
+class implements this mapping by encapsulating all relevant physical
+quantities in a single object whose state can be propagated forward
+in time by any standard ODE integrator. The three-dimensional rigid-body
+model, the angle-of-attack computation, and the aerodynamic force
+and moment evaluation are each necessary components of this mapping;
+removing any one of them would reduce the model's fidelity in a way
+that cannot be corrected by parameter tuning alone.
+
+The optimisation problem --- finding $(\theta_{0}^{*},\alpha_{0}^{*},\phi_{0}^{*},\omega_{\parallel,0}^{*})$
+that maximizes $\mathcal{R}$ --- is now well-posed: for each candidate
+launch condition the \texttt{Javelin} class can be initialized and
+integrated to yield a range value, enabling gradient-based or evolutionary
+search over the parameter space. Sensitivity analysis (partial derivatives
+of $\mathcal{R}$ with respect to each parameter) can similarly be
+conducted by finite-difference perturbation of the initial conditions,
+providing the quantitative guidance on throw precision that is needed
+to translate an optimal strategy into athletic practice.
+
+\subsection{Contribution of the Two-Cone Inertial Model}
+
+The inertial parameters derived in Section~\ref{sec:geometry} ---
+in particular $I_{\perp}=\SI{0.160}{\kilo\gram\meter\squared}$ and
+$I_{\parallel}=\SI{4.54e-5}{\kilo\gram\meter\squared}$ --- reveal
+the strongly oblate character of the inertia tensor: the transverse
+inertia exceeds the longitudinal inertia by more than three orders
+of magnitude. This asymmetry has two important consequences for the
+flight dynamics. First, the restoring pitching moment due to the CP--COM
+offset ($d_{\mathrm{CP}}=\SI{0.345}{\meter}$ for the adopted geometry)
+generates angular accelerations of order $M/I_{\perp}$, which are
+relatively slow; the javelin therefore does not recover rapidly from
+an initial misalignment of the axis with the velocity vector. Second,
+gyroscopic stiffness is proportional to $I_{\parallel}\,\omega_{\parallel}$;
+because $I_{\parallel}$ is very small, a large spin rate is required
+to achieve appreciable gyroscopic stabilization. Both observations
+have direct implications for the optimal launch strategy.
+
+\subsection{Validation and Predictive Character}
+
+The model's predictive credibility rests on two levels of validation.
+At the parameter level, the two-cone geometry is constrained to reproduce
+the regulated mass and the measured COM location; the resulting inertia
+values are therefore not free parameters but predictions of the model,
+which can in principle be checked against direct experimental measurements
+(e.g.\ torsional pendulum for $I_{\parallel}$ or bifilar suspension
+for $I_{\perp}$). At the trajectory level, the flight model can be
+validated against high-speed video tracking of actual throws: agreement
+between the simulated and observed attitude history would confirm
+that the aerodynamic coefficients adopted are consistent with the
+actual flow around the javelin. If discrepancies are found, the CP
+location and the coefficients $C_{D}$, $C_{L}$, $C_{M}$ can be
+adjusted while keeping the inertial parameters fixed, providing a
+clear separation between the modeling layers.
+
+The model is predictive in the sense that, once the aerodynamic coefficients
+are calibrated from a limited set of measured trajectories, it can
+be used to explore regions of the launch-parameter space that have
+not been measured, to assess the effect of changing javelin geometry
+(e.g.\ moving the COM to change $d_{\mathrm{CP}}$), or to evaluate
+the sensitivity of the range to realistic perturbations in each launch
+parameter. This predictive capability is the primary scientific contribution
+of the class: it transforms empirical throw data into a quantitative
+understanding of how the various physical mechanisms interact to determine
+the range.
+
+\bibliographystyle{ieeetr}
+\bibliography{SportMech}
+
+\end{document}

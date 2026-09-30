@@ -1,0 +1,167 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{siunitx}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{parskip}
+\usepackage{hyperref}
+
+\title{\textbf{Parameter Estimation for a Javelin Using a Two-Cone Model}}
+\author{}
+\date{}
+
+\begin{document}
+	
+	\maketitle
+	
+	\begin{abstract}
+		This document presents a method for estimating the physical parameters of a regulation javelin, based on a simplified geometric model consisting of two right circular cones joined at their bases. Using the prescribed total mass, length, and centre-of-mass location, the dimensions of the cones are determined, and the moments of inertia (both longitudinal and transverse) are calculated. The resulting values are suitable for use in the \texttt{Javelin} Python class for flight simulation. All calculations assume uniform density and axisymmetric geometry.
+	\end{abstract}
+	
+	\section{Introduction}
+	Accurate modelling of a javelin's flight requires realistic values for its mass, length, centre-of-mass position, and moments of inertia. While the mass and length are regulated by World Athletics, the internal mass distribution is not standardised. A common idealisation is to represent the javelin as two cones joined at their thickest cross-section: a shorter forward cone (the tip) and a longer rear cone (the tail). This shape captures the essential taper and allows analytical computation of the centre of mass and inertia tensors under the assumption of uniform density.
+	
+	In this work we derive the geometric parameters of such a two-cone model from the known overall dimensions and the typical centre-of-mass location of a men's javelin. All numerical values are given in SI units and are intended for use in six-degree-of-freedom simulations.
+	
+	\section{Geometric Model}
+	Let the javelin have total length \(L\) and maximum radius \(R\) (at the junction of the two cones). The forward cone has height \(h_f\) (from the tip to the junction) and the rear cone has height \(h_t\) (from the junction to the tail), so that
+	\begin{equation}
+		h_f + h_t = L .
+		\label{eq1}
+	\end{equation}
+	Both cones share the same base radius \(R\).
+	
+	For a solid right cone of height \(h\) and base radius \(R\), the centre of mass (COM) measured from the tip is located at \(\frac{3}{4}h\) along the axis (for a cone with uniform density). Consequently, the COM of the forward cone (from the tip) is at \(x_f = \frac{3}{4}h_f\), and that of the rear cone (from the tip) is at \(x_t = h_f + \frac{1}{4}h_t\), because the rear cone's COM is one quarter of its height from its base (i.e., from the junction towards the tail).
+	
+	The overall COM of the composite body, measured from the tip, is given by the weighted average
+	\begin{equation}
+		x_{\text{com}} = \frac{m_f x_f + m_t x_t}{m_f + m_t},
+	\end{equation}
+	where \(m_f\) and \(m_t\) are the masses of the forward and rear cones respectively. With uniform density, the masses are proportional to the volumes:
+	\begin{equation}
+		m_f = \rho V_f,\qquad m_t = \rho V_t,
+	\end{equation}
+	and the volumes are
+	\begin{equation}
+		V_f = \frac{1}{3}\pi R^2 h_f,\qquad V_t = \frac{1}{3}\pi R^2 h_t .
+	\end{equation}
+	Hence \(m_f / m_t = h_f / h_t\). Substituting into equation (2) and simplifying yields
+	\begin{equation}
+		x_{\text{com}} = \frac{h_f \cdot \frac{3}{4}h_f + h_t\left(h_f + \frac{1}{4}h_t\right)}{h_f + h_t}
+		= \frac{\frac{3}{4}h_f^2 + h_f h_t + \frac{1}{4}h_t^2}{L}.
+	\end{equation}
+	Writing \(h_t = L - h_f\) and rearranging gives a quadratic in \(h_f\). A more convenient form is obtained by expressing \(h_f\) in terms of the ratio \(\lambda = h_f / L\):
+	\begin{equation}
+		x_{\text{com}} = L\left( \frac{3}{4}\lambda^2 + \lambda(1-\lambda) + \frac{1}{4}(1-\lambda)^2 \right) = L\left( \frac{1}{2}\lambda + \frac{1}{4} \right).
+	\end{equation}
+	Thus
+	\begin{equation}
+		\lambda = \frac{h_f}{L} = 2\frac{x_{\text{com}}}{L} - \frac{1}{2}.
+	\end{equation}
+	
+	\section{Parameter Values for a Men's Javelin}
+	According to World Athletics rules, a men's javelin must have:
+	\begin{itemize}
+		\item Mass \(m = \SI{0.8}{\kilo\gram}\) (minimum, but typical value);
+		\item Total length \(L = \SI{2.65}{\meter}\) (within the allowed range \SIrange{2.60}{2.70}{\meter});
+		\item Centre of mass located between \SI{0.90}{\meter} and \SI{1.06}{\meter} from the tip. We adopt a typical value \(x_{\text{com}} = \SI{0.98}{\meter}\).
+	\end{itemize}
+	The maximum diameter is typically about \SI{27.5}{\milli\meter}, so we take radius \(R = \SI{0.01375}{\meter}\).
+	
+	Using equation (6):
+	\[
+	\lambda = 2 \times \frac{0.98}{2.65} - 0.5 = 0.2396,
+	\]
+	hence
+	\[
+	h_f = \lambda L = 0.2396 \times 2.65 = \SI{0.635}{\meter},\quad
+	h_t = L - h_f = \SI{2.015}{\meter}.
+	\]
+	
+	\section{Mass Distribution}
+	The masses of the two cones are proportional to their heights:
+	\[
+	m_f = m \frac{h_f}{L} = 0.8 \times 0.2396 = \SI{0.1917}{\kilo\gram},\qquad
+	m_t = m - m_f = \SI{0.6083}{\kilo\gram}.
+	\]
+	
+	\section{Moments of Inertia}
+	We compute the moments of inertia about the centre of mass of the whole javelin. The body is axisymmetric, so the inertia tensor in the body frame is diagonal with components \(I_{\parallel}\) (about the longitudinal axis) and \(I_{\perp}\) (about any transverse axis through the COM).
+	
+	\subsection{Longitudinal Moment of Inertia}
+	For a solid cone of mass \(M\) and base radius \(R\), the moment of inertia about its symmetry axis is \(\frac{3}{10} M R^2\). Because both cones share the same axis and the inertia is additive, the total longitudinal moment is
+	\begin{equation}
+		I_{\parallel} = \frac{3}{10} (m_f + m_t) R^2 = \frac{3}{10} \times 0.8 \times (0.01375)^2 = \SI{4.54e-5}{\kilo\gram\meter\squared}.
+	\end{equation}
+	
+	\subsection{Transverse Moment of Inertia}
+	The transverse moment is more involved because we must account for the offset of each cone's COM from the overall COM. For a solid cone about its own COM, the moment of inertia about a diameter (perpendicular to the axis) is
+	\begin{equation}
+		I_{xx,\text{cone}} = \frac{3}{20} M \left( R^2 + \frac{1}{4}h^2 \right),
+	\end{equation}
+	where \(h\) is the height of that cone.
+	
+	First compute the distances from the overall COM (\(x_{\text{com}} = 0.98\,\text{m}\) from the tip) to the COM of each cone:
+	\begin{align*}
+		d_f &= x_{\text{com}} - x_f = 0.98 - \frac{3}{4}\times 0.635 = 0.98 - 0.47625 = \SI{0.50375}{\meter},\\
+		d_t &= x_t - x_{\text{com}} = \left(0.635 + \frac{1}{4}\times 2.015\right) - 0.98 = (0.635 + 0.50375) - 0.98 = \SI{0.15875}{\meter}.
+	\end{align*}
+	
+	Now the moments of each cone about their own COM (transverse direction):
+	\begin{align*}
+		I_{xx,f} &= \frac{3}{20} \times 0.1917 \times \left(0.01375^2 + \frac{1}{4}\times 0.635^2\right) \\
+		&= 0.028755 \times \left(0.00018906 + 0.100806\right) \\
+		&= 0.028755 \times 0.100995 = \SI{0.002904}{\kilo\gram\meter\squared},\\[4pt]
+		I_{xx,t} &= \frac{3}{20} \times 0.6083 \times \left(0.01375^2 + \frac{1}{4}\times 2.015^2\right) \\
+		&= 0.091245 \times \left(0.00018906 + 1.015056\right) \\
+		&= 0.091245 \times 1.015245 = \SI{0.09261}{\kilo\gram\meter\squared}.
+	\end{align*}
+	
+	Apply the parallel axis theorem to transfer these to the overall COM:
+	\begin{align*}
+		I_{\perp} &= I_{xx,f} + m_f d_f^2 + I_{xx,t} + m_t d_t^2 \\
+		&= 0.002904 + 0.1917 \times (0.50375)^2 + 0.09261 + 0.6083 \times (0.15875)^2 \\
+		&= 0.002904 + 0.1917 \times 0.25376 + 0.09261 + 0.6083 \times 0.02520 \\
+		&= 0.002904 + 0.04864 + 0.09261 + 0.01533 \\
+		&= \SI{0.1595}{\kilo\gram\meter\squared}.
+	\end{align*}
+	
+	\subsection{Reference Area for Aerodynamics}
+	For aerodynamic force calculations, the reference area is usually taken as the maximum cross‑sectional area:
+	\begin{equation}
+		A_{\text{ref}} = \pi R^2 = \pi (0.01375)^2 = \SI{5.94e-4}{\meter\squared}.
+	\end{equation}
+	
+	The transverse crosssection is estimated as a romboid shape, ie the join of two triangles with the same base of $2R$ (diameter) and $h_f$,$h_t$ height, using \eqref{eq1} then:
+	\begin{equation}
+		A_{\text{trans}} = R L =  \SI{0.0364375}{\meter\squared}.
+	\end{equation}
+	
+	\section{Summary of Parameters}
+	The following table summarises the estimated parameters suitable for initialising the \texttt{Javelin} class:
+	
+	\begin{center}
+		\begin{tabular}{lll}
+			\toprule
+			Parameter & Symbol & Value \\
+			\midrule
+			Mass & \(m\) & \SI{0.8}{\kilo\gram} \\
+			Total length & \(L\) & \SI{2.65}{\meter} \\
+			COM distance from tip & \(x_{\text{com}}\) & \SI{0.98}{\meter} \\
+			Longitudinal moment of inertia & \(I_{\parallel}\) & \SI{4.54e-5}{\kilo\gram\meter\squared} \\
+			Transverse moment of inertia & \(I_{\perp}\) & \SI{0.1595}{\kilo\gram\meter\squared} \\
+			Reference area & \(A_{\text{ref}}\) & \SI{5.94e-4}{\meter\squared} \\
+			Transverse area & \(A_{\text{trans}}\) & \SI{0.0364375}{\meter\squared} \\
+			Forward cone height & \(h_f\) & \SI{0.635}{\meter} \\
+			Rear cone height & \(h_t\) & \SI{2.015}{\meter} \\
+			Maximum radius & \(R\) & \SI{0.01375}{\meter} \\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	\section{Conclusion}
+	The two-cone model provides a simple yet physically consistent way to estimate the inertial properties of a javelin. The computed values reflect the typical geometry and mass distribution of a men's competition javelin. They can be directly used in the \texttt{Javelin} Python class to simulate flight dynamics, including the effects of gravity, aerodynamics, and rotational motion. Should more precise data become available (e.g., from CAD models or direct measurements), the same formulas can be applied with adjusted geometric parameters.
+	
+\end{document}

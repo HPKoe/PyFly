@@ -1,0 +1,209 @@
+\documentclass[12pt,a4paper,nodate]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{siunitx}          % For units
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{parskip}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+}
+
+\title{\textbf{Javelin: A Python Class for Mathematical Modelling \\ and Flight Simulation of a Javelin}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This document describes a Python class named \texttt{Javelin} designed for the mathematical modelling and flight simulation of a javelin. The javelin is treated as a rigid body with cylindrical symmetry. The class encapsulates physical properties, orientation, kinematics, and basic aerodynamics, providing a foundation for six-degree-of-freedom simulations. Key features include coordinate frame transformations, computation of angles of attack, and aerodynamic forces including a pitching moment due to an offset centre of pressure. The theoretical background, class structure, and usage examples are presented.
+\end{abstract}
+
+\section{Introduction}
+The flight of a javelin is a classical problem in sports engineering and physics. It involves the coupled translational and rotational motion of a slender, axisymmetric rigid body under the influence of gravity and aerodynamic forces. The \texttt{Javelin} class presented here provides a convenient object-oriented representation of a javelin, enabling researchers and students to implement and test flight dynamics models quickly.
+
+The implementation uses NumPy for efficient vector and matrix operations. The class stores the state (position, velocity, orientation, angular velocity) and provides methods to compute derived quantities, transform between body-fixed and world frames, and evaluate aerodynamic loads.
+
+\section{Theoretical Background}
+\subsection{Coordinate Frames}
+Two right-handed Cartesian coordinate systems are used:
+\begin{itemize}
+    \item \textbf{World frame} $(X, Y, Z)$: an inertial frame fixed to the ground. The $Z$-axis points upward (opposite to gravity).
+    \item \textbf{Body frame} $(x_b, y_b, z_b)$: attached to the javelin and centred at its centre of mass (COM). By convention:
+    \begin{itemize}
+        \item $z_b$: longitudinal axis, pointing from the COM to the front tip.
+        \item $x_b$, $y_b$: any two orthogonal axes perpendicular to $z_b$, chosen arbitrarily due to cylindrical symmetry.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Orientation Representation}
+The orientation of the javelin is stored as a rotation matrix $\mathbf{R}$ of size $3\times3$, which transforms a vector from the body frame to the world frame:
+\[
+\mathbf{v}_{\text{world}} = \mathbf{R} \, \mathbf{v}_{\text{body}}.
+\]
+The columns of $\mathbf{R}$ are the body axes expressed in world coordinates:
+\[
+\mathbf{R} = [\,\hat{x}_b\;\; \hat{y}_b\;\; \hat{z}_b\,].
+\]
+The class allows the user to specify orientation either as a unit vector $\hat{z}_b$ (with an optional roll angle) or as a full rotation matrix.
+
+\subsection{Kinematics}
+The position of the COM in world coordinates is $\mathbf{r}(t)$, and its velocity is $\dot{\mathbf{r}}(t)$. The angular velocity vector $\boldsymbol{\omega}$ can be expressed either in the body frame ($\boldsymbol{\omega}_b$) or in the world frame ($\boldsymbol{\omega}_w = \mathbf{R}\boldsymbol{\omega}_b$). The velocity of any point fixed in the body, such as the front tip, is given by the rigid-body formula:
+\[
+\mathbf{v}_{\text{front}} = \dot{\mathbf{r}} + \boldsymbol{\omega}_w \times \mathbf{d},
+\]
+where $\mathbf{d}$ is the vector from COM to the front tip in world coordinates ($\mathbf{d} = \text{com\_from\_front} \cdot \hat{z}_b$).
+
+\subsection{Inertia Tensor}
+Due to cylindrical symmetry, the inertia tensor about the COM is diagonal in the body frame:
+\[
+\mathbf{I}_{\text{body}} = \begin{pmatrix}
+I_{\perp} & 0 & 0 \\
+0 & I_{\perp} & 0 \\
+0 & 0 & I_{\parallel}
+\end{pmatrix},
+\]
+where $I_{\parallel}$ is the moment of inertia about the longitudinal axis, and $I_{\perp}$ is the moment about any transverse axis. In the world frame, the tensor becomes $\mathbf{I}_{\text{world}} = \mathbf{R} \, \mathbf{I}_{\text{body}} \, \mathbf{R}^T$.
+
+\subsection{Angles of Attack}
+The aerodynamic behaviour depends on the relative air velocity seen by the javelin:
+\[
+\mathbf{v}_{\text{air}} = \mathbf{v}_{\text{wind}} - \dot{\mathbf{r}}.
+\]
+Three angles are defined:
+\begin{itemize}
+    \item \textbf{Total angle of attack} $\alpha$: the angle between the javelin axis $\hat{z}_b$ and the direction of $\mathbf{v}_{\text{air}}$.
+    \item \textbf{Horizontal angle} $\psi$: the angle between the horizontal projections of $\hat{z}_b$ and $\mathbf{v}_{\text{air}}$.
+    \item \textbf{Vertical angle} $\theta$: the difference in elevation angles of $\hat{z}_b$ and $\mathbf{v}_{\text{air}}$.
+\end{itemize}
+
+\subsection{Aerodynamic Forces and Moments}
+A simplified aerodynamic model is implemented, assuming the centre of pressure (CP) lies at the geometric centre of the javelin. The CP offset from the COM along the longitudinal axis is:
+\[
+d = \frac{L}{2} - \text{com\_from\_front},
+\]
+where $L$ is the total length. The aerodynamic force $\mathbf{F}$ is computed in the body frame as:
+\[
+\mathbf{F} = -C_D \, q \, \hat{\mathbf{v}}_{\text{air}} + C_L \, q \, \frac{\hat{\mathbf{v}}_{\text{air}} \times \hat{z}_b}{\|\hat{\mathbf{v}}_{\text{air}} \times \hat{z}_b\|},
+\]
+with dynamic pressure $q = \frac{1}{2} \rho \, v_{\text{air}}^2 \, A_{\text{ref}}$. The moment about the COM due to the offset CP is:
+\[
+\mathbf{M} = \mathbf{d}_{\text{CP}} \times \mathbf{F},
+\]
+where $\mathbf{d}_{\text{CP}} = [0,0,d]^T$ in body frame.
+
+\section{Class Description}
+The \texttt{Javelin} class is implemented in Python using NumPy. Its principal attributes and methods are summarised below.
+
+\subsection{Attributes}
+\begin{itemize}
+    \item \texttt{mass} (\si{\kilogram}): total mass.
+    \item \texttt{length} (\si{\meter}): total length.
+    \item \texttt{com\_from\_front} (\si{\meter}): distance from front tip to COM.
+    \item \texttt{I\_parallel} (\si{\kilogram\meter\squared}): moment of inertia about longitudinal axis.
+    \item \texttt{I\_perp} (\si{\kilogram\meter\squared}): transverse moment of inertia.
+    \item \texttt{R} (\texttt{ndarray} shape (3,3)): rotation matrix (body $\to$ world).
+    \item \texttt{position} (\texttt{ndarray} shape (3,)): COM position in world coordinates.
+    \item \texttt{velocity} (\texttt{ndarray} shape (3,)): COM velocity in world coordinates.
+    \item \texttt{angular\_velocity\_body} (\texttt{ndarray} shape (3,)): angular velocity in body frame.
+\end{itemize}
+
+\subsection{Constructors}
+\begin{itemize}
+    \item \texttt{\_\_init\_\_(mass, length, com\_from\_front, I\_parallel, I\_perp, position, velocity, orientation, angular\_velocity\_body=None, roll\_angle=None)}: creates a javelin instance. \texttt{orientation} can be a 3-vector (the $\hat{z}_b$ axis) or a full rotation matrix. If a vector is given, \texttt{roll\_angle} specifies a rotation about that axis.
+    \item \texttt{from\_front\_velocity(cls, ... , front\_velocity, orientation, roll\_angle=None)}: alternative constructor that computes the angular velocity from a desired front‑tip velocity (spin about the longitudinal axis is set to zero).
+\end{itemize}
+
+\subsection{Properties}
+\begin{itemize}
+    \item \texttt{orientation}: returns the unit vector $\hat{z}_b$ in world coordinates.
+    \item \texttt{front\_offset}: returns the vector from COM to front tip in world coordinates.
+    \item \texttt{rotation\_matrix}: returns a copy of $\mathbf{R}$.
+\end{itemize}
+
+\subsection{Transformation Methods}
+\begin{itemize}
+    \item \texttt{inertia\_tensor\_world()}: returns the inertia tensor about the COM expressed in world coordinates.
+    \item \texttt{moment\_about\_axis(axis)}: computes the moment of inertia about an arbitrary axis through the COM.
+    \item \texttt{angular\_velocity\_world()}: returns the angular velocity vector in world coordinates.
+    \item \texttt{angular\_velocity\_component(axis)}: returns the projection of the angular velocity onto a given world axis.
+\end{itemize}
+
+\subsection{Kinematic Methods}
+\begin{itemize}
+    \item \texttt{front\_position()}: returns the world coordinates of the front tip.
+    \item \texttt{front\_velocity()}: returns the world velocity of the front tip.
+\end{itemize}
+
+\subsection{Angles of Attack}
+\begin{itemize}
+    \item \texttt{angles\_of\_attack(wind\_velocity)}: returns a tuple \texttt{(total, horizontal, vertical)} in radians.
+\end{itemize}
+
+\subsection{Setting Angular Velocity from Front Velocity}
+\begin{itemize}
+    \item \texttt{set\_angular\_velocity\_from\_front(front\_velocity)}: solves for the angular velocity that produces the given front‑tip velocity, assuming zero spin.
+\end{itemize}
+
+\subsection{Aerodynamic Forces}
+\begin{itemize}
+    \item \texttt{aerodynamic\_forces(wind\_velocity, air\_density, drag\_coefficient, lift\_coefficient, reference\_area)}: returns force and moment in the body frame.
+    \item \texttt{aerodynamic\_forces\_world(...)}: same but returns quantities in the world frame.
+\end{itemize}
+
+\section{Usage Example}
+The following code snippet demonstrates basic usage of the class.
+
+\begin{verbatim}
+import numpy as np
+from javelin import Javelin   # assuming the class is in javelin.py
+
+# Create a javelin with typical values
+javelin = Javelin(
+    mass=0.8,                # kg
+    length=2.6,              # m
+    com_from_front=1.0,      # COM 1 m from front tip
+    I_parallel=0.01,         # kg·m²
+    I_perp=0.5,              # kg·m²
+    position=[0, 0, 2],      # COM at 2 m height
+    velocity=[10, 5, 0],     # m/s
+    orientation=[1, 0, 0],   # pointing along x‑axis (horizontal)
+    angular_velocity_body=[0, 0, 0]  # no spin
+)
+
+# Print orientation and front position/velocity
+print("Orientation:", javelin.orientation)
+print("Front position:", javelin.front_position())
+print("Front velocity:", javelin.front_velocity())
+
+# Angles of attack with no wind
+total, horiz, vert = javelin.angles_of_attack([0, 0, 0])
+print(f"Total AoA: {np.degrees(total):.2f}°, "
+      f"horizontal: {np.degrees(horiz):.2f}°, "
+      f"vertical: {np.degrees(vert):.2f}°")
+
+# Alternative construction from front velocity
+front_vel_desired = javelin.front_velocity()
+javelin2 = Javelin.from_front_velocity(
+    mass=0.8, length=2.6, com_from_front=1.0,
+    I_parallel=0.01, I_perp=0.5,
+    position=[0, 0, 2], velocity=[10, 5, 0],
+    front_velocity=front_vel_desired,
+    orientation=[1, 0, 0]
+)
+print("Reconstructed angular velocity (body):",
+      javelin2.angular_velocity_body)
+print("Front velocity matches:",
+      np.allclose(javelin2.front_velocity(), front_vel_desired))
+\end{verbatim}
+
+\section{Conclusion}
+The \texttt{Javelin} class provides a flexible and well-documented foundation for simulating the flight of a javelin. Its modular design allows easy extension to more sophisticated aerodynamic models (e.g., angle‑dependent coefficients) and integration with numerical ODE solvers for full six‑degree‑of‑freedom trajectory prediction. The class can also serve as a teaching tool for rigid‑body dynamics and flight mechanics.
+
+\end{document}

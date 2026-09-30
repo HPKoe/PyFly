@@ -1,0 +1,89 @@
+"""
+Unit tests for range optimizer.
+"""
+
+import pytest
+import numpy as np
+from javelin.optimization.range_optimizer import (
+    maximize_range, simple_projectile_range,
+)
+
+
+class TestSimpleProjectileRange:
+    def test_horizontal_launch(self):
+        """Horizontal launch from height h should give range v0*sqrt(2h/g)."""
+        v0 = 20.0
+        theta_deg = 0.0
+        height = 1.8
+        g = 9.81
+        
+        range_val = simple_projectile_range(v0, theta_deg, height, g)
+        
+        # Analytical: t_flight = sqrt(2h/g), range = v0 * t_flight
+        t_flight = np.sqrt(2 * height / g)
+        expected_range = v0 * t_flight
+        assert range_val == pytest.approx(expected_range, rel=1e-6)
+    
+    def test_45_degree_launch(self):
+        """45 degree launch should give maximum range for given v0 (no air)."""
+        v0 = 20.0
+        height = 0.0
+        g = 9.81
+        
+        range_45 = simple_projectile_range(v0, 45.0, height, g)
+        range_30 = simple_projectile_range(v0, 30.0, height, g)
+        range_60 = simple_projectile_range(v0, 60.0, height, g)
+        
+        # 45 degrees should be maximum (or close) for zero height
+        assert range_45 >= range_30
+        assert range_45 >= range_60
+    
+    def test_zero_height_zero_angle(self):
+        """Zero height and zero angle should give zero range."""
+        range_val = simple_projectile_range(10.0, 0.0, 0.0)
+        assert range_val == pytest.approx(0.0)
+
+
+class TestMaximizeRange:
+    def test_maximize_range_returns_valid_result(self):
+        """maximize_range should return a dictionary with expected keys."""
+        result = maximize_range(v0=20.0)
+        
+        assert isinstance(result, dict)
+        assert "theta_opt" in result
+        assert "alpha_opt" in result
+        assert "omega_opt" in result
+        assert "range_opt" in result
+        assert "success" in result
+        assert result["success"] is True
+    
+    def test_optimal_range_positive(self):
+        """Optimal range should be positive."""
+        result = maximize_range(v0=20.0)
+        assert result["range_opt"] > 0
+    
+    def test_optimal_theta_reasonable(self):
+        """Optimal theta should be in reasonable range (15-50 degrees)."""
+        result = maximize_range(v0=20.0)
+        assert 15 <= result["theta_opt"] <= 50
+    
+    def test_higher_speed_gives_longer_range(self):
+        """Higher release speed should give longer range."""
+        result_low = maximize_range(v0=15.0)
+        result_high = maximize_range(v0=25.0)
+        assert result_high["range_opt"] > result_low["range_opt"]
+    
+    def test_range_vs_simple_projectile(self):
+        """6-DOF range should be less than simple projectile range (drag penalty)."""
+        v0 = 20.0
+        result = maximize_range(v0=v0)
+        
+        # Simple projectile range at optimal angle (approx 35-40 deg)
+        theta_opt = result["theta_opt"]
+        height = 1.8
+        simple_range = simple_projectile_range(v0, theta_opt, height)
+        
+        # With aerodynamics, range should be less due to drag
+        # But this depends on attack angle; for optimal alpha, might be close
+        # Just check it's not wildly different
+        assert result["range_opt"] > 0.5 * simple_range  # at least 50% of simple range

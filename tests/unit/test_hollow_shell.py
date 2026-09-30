@@ -1,0 +1,104 @@
+"""
+Unit tests for hollow shell geometry module.
+"""
+
+import pytest
+import numpy as np
+from javelin.geometry.hollow_shell import HollowShellSegment, JavelinHollowShell
+from javelin.geometry.segments import mens_competition_javelin, womens_competition_javelin
+
+
+class TestHollowShellSegment:
+    def test_segment_mass_positive(self):
+        """Segment mass should be positive."""
+        seg = HollowShellSegment(
+            length=0.5, r_start=0.01, r_end=0.008, thickness=0.002,
+            density=1550.0, position=0.0
+        )
+        assert seg.mass > 0
+    
+    def test_segment_com_within_bounds(self):
+        """Center of mass should be within segment length."""
+        seg = HollowShellSegment(
+            length=0.5, r_start=0.01, r_end=0.008, thickness=0.002,
+            density=1550.0, position=0.0
+        )
+        assert 0 <= seg.com_local <= seg.length
+    
+    def test_segment_inertia_positive(self):
+        """Moments of inertia should be positive."""
+        seg = HollowShellSegment(
+            length=0.5, r_start=0.01, r_end=0.008, thickness=0.002,
+            density=1550.0, position=0.0
+        )
+        assert seg.I_parallel > 0
+        assert seg.I_perp_local > 0
+
+
+class TestJavelinHollowShell:
+    def test_mens_javelin_mass(self):
+        """Men's javelin mass should be within WA specifications."""
+        shell = JavelinHollowShell(mens_competition_javelin())
+        # WA specification: 800g ± 5g
+        assert 0.795 <= shell.mass <= 0.805
+    
+    def test_mens_javelin_length(self):
+        """Men's javelin length should be within WA specifications."""
+        shell = JavelinHollowShell(mens_competition_javelin())
+        # WA specification: 2.60-2.70 m
+        assert 2.60 <= shell.length <= 2.70
+    
+    def test_mens_javelin_com(self):
+        """Men's javelin COM should be within WA specifications."""
+        shell = JavelinHollowShell(mens_competition_javelin())
+        # WA specification: 0.90-1.06 m from tip
+        assert 0.90 <= shell.com_from_tip <= 1.06
+    
+    def test_mens_javelin_inertia(self):
+        """Men's javelin I_perp should be in physically expected range."""
+        shell = JavelinHollowShell(mens_competition_javelin())
+        # Based on ResearchMemory: 0.483 kg·m², uniform rod ~0.458
+        # Physical range: 0.4-0.5 kg·m²
+        assert 0.4 <= shell.I_perp <= 0.5
+    
+    def test_womens_javelin_mass(self):
+        """Women's javelin mass should be within WA specifications."""
+        shell = JavelinHollowShell(womens_competition_javelin())
+        # WA specification: 600g ± 5g
+        assert 0.595 <= shell.mass <= 0.605
+    
+    def test_womens_javelin_length(self):
+        """Women's javelin length should be within WA specifications."""
+        shell = JavelinHollowShell(womens_competition_javelin())
+        # WA specification: 2.20-2.30 m
+        assert 2.20 <= shell.length <= 2.30
+    
+    def test_womens_javelin_com(self):
+        """Women's javelin COM should be within WA specifications."""
+        shell = JavelinHollowShell(womens_competition_javelin())
+        # WA specification: 0.80-0.95 m from tip
+        assert 0.80 <= shell.com_from_tip <= 0.95
+    
+    def test_mass_sum_consistency(self):
+        """Total mass should equal sum of segment masses."""
+        shell = JavelinHollowShell(mens_competition_javelin())
+        total_segment_mass = sum(seg.mass for seg in shell.segments)
+        assert abs(shell.mass - total_segment_mass) < 1e-10
+    
+    def test_parallel_axis_theorem(self):
+        """I_perp should be sum of segment I_perp plus parallel axis terms."""
+        shell = JavelinHollowShell(mens_competition_javelin())
+        I_perp_calculated = 0.0
+        for seg in shell.segments:
+            d = seg.global_com_offset(shell.com_from_tip)
+            I_perp_calculated += seg.I_perp_local + seg.mass * d**2
+        assert abs(shell.I_perp - I_perp_calculated) < 1e-10
+    
+    def test_summary_dict(self):
+        """Summary should contain expected keys."""
+        shell = JavelinHollowShell(mens_competition_javelin())
+        summary = shell.summary()
+        expected_keys = ["mass", "length", "com_from_tip", "com_from_tail",
+                         "I_parallel", "I_perp"]
+        assert all(key in summary for key in expected_keys)
+        assert summary["com_from_tip"] + summary["com_from_tail"] == pytest.approx(summary["length"])

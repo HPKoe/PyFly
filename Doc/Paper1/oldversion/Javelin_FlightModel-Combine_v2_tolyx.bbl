@@ -1,0 +1,49 @@
+\begin{thebibliography}{6}
+\expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
+\expandafter\ifx\csname bibnamefont\endcsname\relax
+  \def\bibnamefont#1{#1}\fi
+\expandafter\ifx\csname bibfnamefont\endcsname\relax
+  \def\bibfnamefont#1{#1}\fi
+\expandafter\ifx\csname citenamefont\endcsname\relax
+  \def\citenamefont#1{#1}\fi
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\texttt{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\providecommand{\bibinfo}[2]{#2}
+\providecommand{\eprint}[2][]{\url{#2}}
+
+\bibitem[{\citenamefont{Best et~al.}(1995)\citenamefont{Best, Bartlett, and
+  Sawyer}}]{bestOptimalJavelinRelease1995}
+\bibinfo{author}{\bibfnamefont{R.~J.} \bibnamefont{Best}},
+  \bibinfo{author}{\bibfnamefont{R.~M.} \bibnamefont{Bartlett}},
+  \bibnamefont{and} \bibinfo{author}{\bibfnamefont{R.~A.} \bibnamefont{Sawyer}}
+  (\bibinfo{year}{1995}).
+
+\bibitem[{\citenamefont{Hatton}(2007)}]{hatton2007optimising}
+\bibinfo{author}{\bibfnamefont{L.}~\bibnamefont{Hatton}},
+  \bibinfo{journal}{Faculty of Computing, Information Systems and Mathematics,
+  University of Kingston}  (\bibinfo{year}{2007}).
+
+\bibitem[{\citenamefont{Abeyratne}(2014)}]{abeyratne2014convention}
+\bibinfo{author}{\bibfnamefont{R.}~\bibnamefont{Abeyratne}},
+  \bibinfo{journal}{A Commentary}  (\bibinfo{year}{2014}).
+
+\bibitem[{\citenamefont{Pavlovi{\'c}}(2020)}]{pavlovic2020biomechanical}
+\bibinfo{author}{\bibfnamefont{R.}~\bibnamefont{Pavlovi{\'c}}},
+  \bibinfo{journal}{The Swedish Journal of Scientific Research}
+  \textbf{\bibinfo{volume}{7}}, \bibinfo{pages}{1} (\bibinfo{year}{2020}).
+
+\bibitem[{\citenamefont{K{\"o}hler and Witt}(2023)}]{kohler2023energy}
+\bibinfo{author}{\bibfnamefont{H.-P.} \bibnamefont{K{\"o}hler}}
+  \bibnamefont{and} \bibinfo{author}{\bibfnamefont{M.}~\bibnamefont{Witt}},
+  \bibinfo{journal}{PeerJ} \textbf{\bibinfo{volume}{11}},
+  \bibinfo{pages}{e16081} (\bibinfo{year}{2023}).
+
+\bibitem[{\citenamefont{Gupta and Bagchi}(2024)}]{gupta2024introduction}
+\bibinfo{author}{\bibfnamefont{P.}~\bibnamefont{Gupta}} \bibnamefont{and}
+  \bibinfo{author}{\bibfnamefont{A.}~\bibnamefont{Bagchi}}, in
+  \emph{\bibinfo{booktitle}{Essentials of Python for Artificial Intelligence
+  and Machine Learning}} (\bibinfo{publisher}{Springer}, \bibinfo{year}{2024}),
+  pp. \bibinfo{pages}{127--159}.
+
+\end{thebibliography}

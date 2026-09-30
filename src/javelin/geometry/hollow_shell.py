@@ -1,0 +1,146 @@
+"""
+Hollow shell model for javelin geometry.
+
+Computes mass distribution, centre of mass, and moments of inertia from
+segmented geometry (inner/outer radii, material densities, segment lengths).
+Replaces the hardcoded I_perp = 0.428 kg·m² from the legacy code.
+
+Each segment is a thin-walled conical shell (truncated hollow cone).
+Mass properties are computed via numerical integration along the segment axis.
+"""
+
+import numpy as np
+
+
+class HollowShellSegment:
+    """
+    A single segment of the javelin modelled as a truncated hollow cone.
+
+    Parameters
+    ----------
+    length : float
+        Segment length along the javelin axis [m].
+    r_start : float
+        Outer radius at the start (thicker end) [m].
+    r_end : float
+        Outer radius at the end (thinner end) [m].
+    thickness : float
+        Wall thickness (assumed constant along the segment) [m].
+    density : float
+        Material density [kg/m³].
+    position : float
+        Distance from the javelin tip to the start of this segment [m].
+    """
+
+    def __init__(self, length, r_start, r_end, thickness, density, position):
+        self.length = float(length)
+        self.r_start = float(r_start)
+        self.r_end = float(r_end)
+        self.thickness = float(thickness)
+        self.density = float(density)
+        self.position = float(position)
+
+        self._compute_properties()
+
+    def _compute_properties(self, n_slices=200):
+        """Numerically integrate mass properties along the segment axis."""
+        L = self.length
+        r1 = self.r_start
+        r2 = self.r_end
+        t = self.thickness
+        rho = self.density
+
+        xi = np.linspace(0, L, n_slices)
+        dL = L / (n_slices - 1)
+
+        r_outer = r1 + (r2 - r1) * xi / L
+        r_inner = np.clip(r_outer - t, 0, None)
+
+        area = np.pi * (r_outer**2 - r_inner**2)
+        dm = rho * area * dL
+
+        self.mass = np.sum(dm)
+
+        com_local = np.sum(xi * dm) / self.mass
+        self.com_local = float(com_local)
+
+        dI_parallel = 0.5 * dm * (r_outer**2 + r_inner**2)
+        self.I_parallel = float(np.sum(dI_parallel))
+
+        dI_perp_local = dm * (3 * (r_outer**2 + r_inner**2) + dL**2) / 12
+        local_offset = xi - com_local
+        dI_perp_shifted = dI_perp_local + dm * local_offset**2
+        self.I_perp_local = float(np.sum(dI_perp_shifted))
+
+    def global_com_offset(self, global_com_pos):
+        """Distance from segment's own COM to the global COM."""
+        return (self.position + self.com_local) - global_com_pos
+
+
+class JavelinHollowShell:
+    """
+    Complete javelin assembled from multiple conical segments.
+
+    Attributes
+    ----------
+    mass : float
+        Total mass [kg].
+    com_from_tip : float
+        Distance from tip to global COM [m].
+    I_parallel : float
+        Moment of inertia about the longitudinal axis [kg·m²].
+    I_perp : float
+        Moment of inertia about any transverse axis through COM [kg·m²].
+    length : float
+        Total javelin length [m].
+    segments : list of HollowShellSegment
+        The individual segments.
+    """
+
+    def __init__(self, segments):
+        self.segments = list(segments)
+        self._assemble()
+
+    def _assemble(self):
+        """Apply parallel axis theorem to compute global inertia."""
+        total_mass = 0.0
+        com_numerator = 0.0
+
+        for seg in self.segments:
+            total_mass += seg.mass
+            com_numerator += seg.mass * (seg.position + seg.com_local)
+
+        self.mass = float(total_mass)
+        self.com_from_tip = float(com_numerator / total_mass)
+        self.length = float(max(s.position + s.length for s in self.segments))
+
+        I_parallel = 0.0
+        I_perp = 0.0
+
+        for seg in self.segments:
+            d = seg.global_com_offset(self.com_from_tip)
+            I_parallel += seg.I_parallel
+            I_perp += seg.I_perp_local + seg.mass * d**2
+
+        self.I_parallel = float(I_parallel)
+        self.I_perp = float(I_perp)
+
+    def summary(self):
+        """Return a dict of key physical properties."""
+        return {
+            "mass": self.mass,
+            "length": self.length,
+            "com_from_tip": self.com_from_tip,
+            "com_from_tail": self.length - self.com_from_tip,
+            "I_parallel": self.I_parallel,
+            "I_perp": self.I_perp,
+        }
+
+    def __repr__(self):
+        s = self.summary()
+        return (
+            f"JavelinHollowShell(mass={s['mass']:.4f} kg, "
+            f"length={s['length']:.4f} m, "
+            f"COM={s['com_from_tip']:.4f} m from tip, "
+            f"I_par={s['I_parallel']:.6f}, I_perp={s['I_perp']:.6f} kg·m²)"
+        )

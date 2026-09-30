@@ -1,0 +1,313 @@
+#LyX file created by tex2lyx 2.4
+\lyxformat 620
+\begin_document
+\begin_header
+\save_transient_properties true
+\origin /home/edisel/DEV/SportLizn/Javeliene/Repos/Javelin-Simulation/Doc/figures/
+\textclass article
+\use_default_options false
+\maintain_unincluded_children no
+\language english
+\language_package none
+\inputencoding auto-legacy
+\fontencoding default
+\font_roman "default" "default"
+\font_sans "default" "default"
+\font_typewriter "default" "default"
+\font_math "auto" "auto"
+\font_default_family default
+\use_non_tex_fonts false
+\font_sc false
+\font_roman_osf false
+\font_sans_osf false
+\font_typewriter_osf false
+\font_sf_scale 100 100
+\font_tt_scale 100 100
+\use_microtype false
+\use_dash_ligatures true
+\graphics default
+\default_output_format default
+\output_sync 0
+\bibtex_command default
+\index_command default
+\paperfontsize default
+\spacing single
+\use_hyperref false
+\papersize default
+\use_geometry false
+\use_package amsmath 1
+\use_package amssymb 0
+\use_package cancel 0
+\use_package esint 1
+\use_package mathdots 0
+\use_package mathtools 0
+\use_package mhchem 0
+\use_package stackrel 0
+\use_package stmaryrd 0
+\use_package undertilde 0
+\cite_engine basic
+\cite_engine_type default
+\biblio_style plain
+\use_bibtopic false
+\use_indices false
+\paperorientation portrait
+\suppress_date false
+\justification true
+\use_refstyle 0
+\use_minted 0
+\use_lineno false
+\index Index
+\shortcut idx
+\color #008000
+\end_index
+\secnumdepth 3
+\tocdepth 3
+\paragraph_separation indent
+\paragraph_indentation default
+\is_math_indent 0
+\math_numbering_side default
+\quotes_style english
+\dynamic_quotes 0
+\papercolumns 1
+\papersides 1
+\paperpagestyle default
+\tracking_changes false
+\output_changes false
+\change_bars false
+\html_math_output 0
+\html_css_as_file 0
+\html_be_strict false
+\docbook_table_output 0
+\docbook_mathml_prefix 1
+\end_header
+
+\begin_body
+
+\begin_layout Standard
+
+\begin_inset Float figure
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics 
+	filename f1.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Overview of the physical parameters and flight dynamics of a regulation men's javelin as modelled by the 
+\family typewriter
+Javelin
+\family default
+ Python class. 
+\series bold
+(A)
+\series default
+
+\begin_inset space ~
+
+\end_inset
+
+Two-cone geometric model showing the forward-cone height 
+\begin_inset Formula $h_f = \SI{0.635}{\meter}$
+\end_inset
+
+ (green) and rear-cone height 
+\begin_inset Formula $h_t = \SI{2.015}{\meter}$
+\end_inset
+
+ (blue), the total length 
+\begin_inset Formula $L = \SI{2.65}{\meter}$
+\end_inset
+
+, the maximum radius 
+\begin_inset Formula $R = \SI{13.75}{\milli\meter}$
+\end_inset
+
+, the centre-of-mass location 
+\begin_inset Formula $x_\mathrm{com} = \SI{0.980}{\meter}$
+\end_inset
+
+ from the tip (gold marker), and the centre-of-pressure offset 
+\begin_inset Formula $d_\mathrm{CP} = \SI{0.345}{\meter}$
+\end_inset
+
+ (red marker); the computed inertia values 
+\begin_inset Formula $I_\parallel = \SI{4.54e-5}{\kilo\gram\meter\squared}$
+\end_inset
+
+ and 
+\begin_inset Formula $I_\perp = \SI{0.160}{\kilo\gram\meter\squared}$
+\end_inset
+
+ are inset. 
+\series bold
+(B)
+\series default
+
+\begin_inset space ~
+
+\end_inset
+
+World frame 
+\begin_inset Formula $(X,Z)$
+\end_inset
+
+ and body-frame axis 
+\begin_inset Formula $\hat{z}_b$
+\end_inset
+
+, illustrating the total angle of attack 
+\begin_inset Formula $\alpha$
+\end_inset
+
+ between the javelin axis and the relative air velocity 
+\begin_inset Formula $\mathbf{v}_\mathrm{air}$
+\end_inset
+
+, together with its vertical (
+\begin_inset Formula $\theta$
+\end_inset
+
+) and horizontal (
+\begin_inset Formula $\psi$
+\end_inset
+
+) components. 
+\series bold
+(C)
+\series default
+
+\begin_inset space ~
+
+\end_inset
+
+Planar launch trajectory (Scenario
+\begin_inset space ~
+
+\end_inset
+
+1, 
+\begin_inset Formula $v_0 = \SI{28}{\meter\per\second}$
+\end_inset
+
+, 
+\begin_inset Formula $\theta_0 = 35^\circ$
+\end_inset
+
+, 
+\begin_inset Formula $\alpha_0 = 5^\circ$
+\end_inset
+
+) showing the COM path from release to landing; instantaneous lift (
+\begin_inset Formula $\mathbf{F}_L$
+\end_inset
+
+, red arrows) and drag (
+\begin_inset Formula $\mathbf{F}_D$
+\end_inset
+
+, purple arrows) force vectors are overlaid at selected points along the trajectory. 
+\series bold
+(D)
+\series default
+
+\begin_inset space ~
+
+\end_inset
+
+Time evolution of the angle of attack 
+\begin_inset Formula $\alpha(t)$
+\end_inset
+
+ normalised to the total flight duration; positive values (gold) generate upward lift whereas negative values (red) produce adverse loading. 
+\series bold
+(E)
+\series default
+
+\begin_inset space ~
+
+\end_inset
+
+Range map 
+\begin_inset Formula $\mathcal{R}(v_0,\theta_0)$
+\end_inset
+
+ for Scenario
+\begin_inset space ~
+
+\end_inset
+
+1 with fixed 
+\begin_inset Formula $\alpha_0 = 5^\circ$
+\end_inset
+
+; contour lines highlight iso-range curves and the gold star marks the numerically identified optimum. 
+\series bold
+(F)
+\series default
+
+\begin_inset space ~
+
+\end_inset
+
+Scenario
+\begin_inset space ~
+
+\end_inset
+
+2 schematic illustrating the three-dimensional effects: axial spin 
+\begin_inset Formula $\omega_\parallel$
+\end_inset
+
+ (purple helix), pitching moment 
+\begin_inset Formula $\mathbf{M}$
+\end_inset
+
+ generated by the CP–COM offset (red arc), gyroscopic precession (gold dashed arc), and a representative cross-wind 
+\begin_inset Formula $\mathbf{v}_\mathrm{wind}$
+\end_inset
+
+ (blue arrow).
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:javelin_overview"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_body
+\end_document
