@@ -414,3 +414,178 @@ From `ToDo/Wind-Javeline-Fly.md §2` and the hollow-shell model:
 - `angular_velocity_study.csv` — 198 RQ4 combos (11 ω∥ × 9 ω⊥ × 2 wind conditions)
 - Figures: `polar_theta_alpha.pdf`, `polar_delta_R.pdf`, `polar_gamma.pdf`, `trajectory_3d_overlay.pdf`, `rq4_contour.pdf`
 - Script: `scripts/wind_sweep.py` with checkpointing (salvas of 5 directions, auto-resume)
+
+## Checkpoint: sweep salva 0
+- Parameters: φ∈[0°, 20°]
+- Rows appended: 5, cumulative: 5
+- Timestamp: 2026-11-04T08:40:05.120187
+
+## Checkpoint: sweep salva 1
+- Parameters: φ∈[25°, 45°]
+- Rows appended: 5, cumulative: 10
+- Timestamp: 2026-11-04T08:48:08.785156
+
+## Checkpoint: sweep salva 2
+- Parameters: φ∈[50°, 70°]
+- Rows appended: 5, cumulative: 15
+- Timestamp: 2026-11-04T08:54:01.799848
+
+## Checkpoint: sweep salva 3
+- Parameters: φ∈[75°, 95°]
+- Rows appended: 5, cumulative: 20
+- Timestamp: 2026-11-04T08:59:24.982132
+
+## Checkpoint: sweep salva 4
+- Parameters: φ∈[100°, 120°]
+- Rows appended: 5, cumulative: 25
+- Timestamp: 2026-11-04T09:05:03.720086
+
+## Checkpoint: sweep salva 5
+- Parameters: φ∈[125°, 145°]
+- Rows appended: 5, cumulative: 30
+- Timestamp: 2026-11-04T09:10:41.570278
+
+## Checkpoint: sweep salva 6
+- Parameters: φ∈[150°, 170°]
+- Rows appended: 5, cumulative: 35
+- Timestamp: 2026-11-04T09:16:10.116474
+
+## Checkpoint: sweep salva 7
+- Parameters: φ∈[175°, 195°]
+- Rows appended: 5, cumulative: 40
+- Timestamp: 2026-11-04T09:24:48.054645
+
+## Checkpoint: sweep salva 8
+- Parameters: φ∈[200°, 220°]
+- Rows appended: 5, cumulative: 45
+- Timestamp: 2026-11-04T09:31:59.087593
+
+## Checkpoint: sweep salva 9
+- Parameters: φ∈[225°, 245°]
+- Rows appended: 5, cumulative: 50
+- Timestamp: 2026-11-04T09:41:52.581288
+
+## Checkpoint: sweep salva 10
+- Parameters: φ∈[250°, 270°]
+- Rows appended: 5, cumulative: 55
+- Timestamp: 2026-11-04T09:50:21.656458
+
+## Checkpoint: sweep salva 11
+- Parameters: φ∈[275°, 295°]
+- Rows appended: 5, cumulative: 60
+- Timestamp: 2026-11-04T09:59:30.880693
+
+## Checkpoint: sweep salva 12
+- Parameters: φ∈[300°, 320°]
+- Rows appended: 5, cumulative: 65
+- Timestamp: 2026-11-04T10:08:48.773001
+
+## Checkpoint: sweep salva 13
+- Parameters: φ∈[325°, 345°]
+- Rows appended: 5, cumulative: 70
+- Timestamp: 2026-11-04T10:18:03.122008
+
+## Checkpoint: sweep salva 14
+- Parameters: φ∈[350°, 355°]
+- Rows appended: 2, cumulative: 72
+- Timestamp: 2026-11-04T10:22:51.913658
+
+## Checkpoint: rq4 salva 15
+- Parameters: 10 combos (axial=-50, pitch=-2.0, ...)
+- Rows appended: 10, cumulative: 10
+- Timestamp: 2026-11-04T10:23:32.123026
+
+## Checkpoint: rq4 salva 16
+- Parameters: 10 combos (axial=-40, pitch=-1.5, ...)
+- Rows appended: 10, cumulative: 20
+- Timestamp: 2026-11-04T10:23:37.048354
+
+## Checkpoint: rq4 salva 17
+- Parameters: 10 combos (axial=-30, pitch=-1.0, ...)
+- Rows appended: 10, cumulative: 30
+- Timestamp: 2026-11-04T10:23:43.449303
+
+## Checkpoint: rq4 salva 18
+- Parameters: 10 combos (axial=-20, pitch=-0.5, ...)
+- Rows appended: 10, cumulative: 40
+- Timestamp: 2026-11-04T10:23:49.231997
+
+## Checkpoint: rq4 salva 19
+- Parameters: 10 combos (axial=-10, pitch=0.0, ...)
+- Rows appended: 10, cumulative: 50
+- Timestamp: 2026-11-04T10:23:54.440401
+
+## Checkpoint: rq4 salva 20
+- Parameters: 10 combos (axial=0, pitch=0.5, ...)
+- Rows appended: 10, cumulative: 60
+- Timestamp: 2026-11-04T10:23:58.783615
+
+## Checkpoint: rq4 salva 21
+- Parameters: 10 combos (axial=10, pitch=1.0, ...)
+- Rows appended: 10, cumulative: 70
+- Timestamp: 2026-11-04T10:24:03.216398
+
+## Checkpoint: rq4 salva 22
+- Parameters: 10 combos (axial=20, pitch=1.5, ...)
+- Rows appended: 10, cumulative: 80
+- Timestamp: 2026-11-04T10:24:07.991080
+
+## Checkpoint: rq4 salva 23
+- Parameters: 10 combos (axial=30, pitch=2.0, ...)
+- Rows appended: 10, cumulative: 90
+- Timestamp: 2026-11-04T10:24:12.788695
+
+## Checkpoint: rq4 salva 24
+- Parameters: 10 combos (axial=50, pitch=-2.0, ...)
+- Rows appended: 10, cumulative: 100
+- Timestamp: 2026-11-04T10:24:17.624349
+
+## Checkpoint: rq4 salva 25
+- Parameters: 10 combos (axial=-50, pitch=-1.5, ...)
+- Rows appended: 10, cumulative: 110
+- Timestamp: 2026-11-04T10:24:22.647125
+
+## Checkpoint: rq4 salva 26
+- Parameters: 10 combos (axial=-40, pitch=-1.0, ...)
+- Rows appended: 10, cumulative: 120
+- Timestamp: 2026-11-04T10:24:27.381648
+
+## Checkpoint: rq4 salva 27
+- Parameters: 10 combos (axial=-30, pitch=-0.5, ...)
+- Rows appended: 10, cumulative: 130
+- Timestamp: 2026-11-04T10:24:31.924876
+
+## Checkpoint: rq4 salva 28
+- Parameters: 10 combos (axial=-20, pitch=0.0, ...)
+- Rows appended: 10, cumulative: 140
+- Timestamp: 2026-11-04T10:24:36.651483
+
+## Checkpoint: rq4 salva 29
+- Parameters: 10 combos (axial=-10, pitch=0.5, ...)
+- Rows appended: 10, cumulative: 150
+- Timestamp: 2026-11-04T10:24:41.283705
+
+## Checkpoint: rq4 salva 30
+- Parameters: 10 combos (axial=0, pitch=1.0, ...)
+- Rows appended: 10, cumulative: 160
+- Timestamp: 2026-11-04T10:24:45.938914
+
+## Checkpoint: rq4 salva 31
+- Parameters: 10 combos (axial=10, pitch=1.5, ...)
+- Rows appended: 10, cumulative: 170
+- Timestamp: 2026-11-04T10:24:50.738999
+
+## Checkpoint: rq4 salva 32
+- Parameters: 10 combos (axial=20, pitch=2.0, ...)
+- Rows appended: 10, cumulative: 180
+- Timestamp: 2026-11-04T10:24:55.334881
+
+## Checkpoint: rq4 salva 33
+- Parameters: 10 combos (axial=40, pitch=-2.0, ...)
+- Rows appended: 10, cumulative: 190
+- Timestamp: 2026-11-04T10:24:59.916799
+
+## Checkpoint: rq4 salva 34
+- Parameters: 8 combos (axial=50, pitch=-1.5, ...)
+- Rows appended: 8, cumulative: 198
+- Timestamp: 2026-11-04T10:25:03.640890

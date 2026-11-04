@@ -33,8 +33,13 @@ from javelin.dynamics.equations_6dof import (
 from javelin.dynamics.integrator import simulate_flight
 from javelin.optimization.range_optimizer import maximize_range
 
-V0 = 22.0
-H0 = 1.97
+from javelin.physics.params import (
+    V0, RELEASE_HEIGHT, GRAVITY, RHO_AIR, THETA_BOUNDS, ALPHA_BOUNDS,
+)
+
+# Release conditions (v0=30 m/s, height=2.0 m per T4 specification)
+V0 = 30.0
+H0 = 2.0
 GRAVITY = 9.81267
 RHO = 1.18
 WIND_SPEED = 5.0
@@ -427,6 +432,26 @@ def run_rq4(shell, out_dir):
 # ---------------------------------------------------------------------------
 # §7.2 Figures
 # ---------------------------------------------------------------------------
+def _label_compass(ax):
+    """Apply a consistent, unambiguous wind-direction convention to a polar axis.
+
+    Wind convention used throughout the sweep: v_wind = V*(-cos(phi), 0, sin(phi)).
+      phi =   0 deg -> wind toward -X -> HEADWIND (opposes the throw)
+      phi =  90 deg -> wind toward +Z (thrower's right) -> blows to the right
+      phi = 180 deg -> wind toward +X -> TAILWIND
+      phi = 270 deg -> wind toward -Z (thrower's left) -> blows to the left
+    """
+    ax.set_theta_zero_location("N")   # 0 deg at the top
+    ax.set_theta_direction(-1)        # clockwise
+    ax.set_xticks(np.radians([0, 90, 180, 270]))
+    ax.set_xticklabels([
+        "Headwind\n($0^\\circ$)",
+        "Blowing to right\n($90^\\circ$)",
+        "Tailwind\n($180^\\circ$)",
+        "Blowing to left\n($270^\\circ$)",
+    ], fontsize=9)
+
+
 def plot_results(df_opt, df_rq4, output_dir):
     import matplotlib.pyplot as plt
 
@@ -434,10 +459,12 @@ def plot_results(df_opt, df_rq4, output_dir):
 
     fig, ax = plt.subplots(1, 1, subplot_kw={"projection": "polar"}, figsize=(8, 8))
     phi_rad = np.radians(df_opt["phi_wind_deg"])
-    ax.plot(phi_rad, df_opt["theta_opt"], "b-o", markersize=3, label=r"$\theta^*$")
-    ax.plot(phi_rad, df_opt["alpha_opt"], "r-s", markersize=3, label=r"$\alpha^*$")
-    ax.set_title(r"Optimal $\theta^*$ and $\alpha^*$ vs $\phi_\mathrm{wind}$", pad=20)
-    ax.legend(loc="upper right")
+    ax.plot(phi_rad, df_opt["theta_opt"], "b-o", markersize=3, label=r"$\theta^*$ (release)")
+    ax.plot(phi_rad, df_opt["alpha_opt"], "r-s", markersize=3, label=r"$\alpha^*$ (attack)")
+    ax.set_title(r"Optimal release ($\theta^*$) and attack ($\alpha^*$) angles "
+                 r"vs wind direction $\phi$", pad=24)
+    _label_compass(ax)
+    ax.legend(loc="upper right", bbox_to_anchor=(1.25, 1.1), fontsize=9)
     fig.tight_layout()
     fig.savefig(os.path.join(output_dir, "polar_theta_alpha.pdf"), dpi=150)
     plt.close(fig)
@@ -445,8 +472,9 @@ def plot_results(df_opt, df_rq4, output_dir):
 
     fig, ax = plt.subplots(1, 1, subplot_kw={"projection": "polar"}, figsize=(8, 8))
     scatter = ax.scatter(phi_rad, df_opt["delta_R"], c=df_opt["delta_R"],
-                         cmap="RdYlBu", s=30)
-    ax.set_title(r"$\Delta\mathcal{R}$ vs $\phi_\mathrm{wind}$", pad=20)
+                         cmap="RdYlBu", s=40)
+    ax.set_title(r"Range change $\Delta\mathcal{R}$ vs wind direction $\phi$", pad=24)
+    _label_compass(ax)
     cbar = fig.colorbar(scatter, ax=ax, pad=0.1)
     cbar.set_label(r"$\Delta\mathcal{R}$ [m]")
     fig.tight_layout()
@@ -455,9 +483,10 @@ def plot_results(df_opt, df_rq4, output_dir):
     print("  ✓ polar_delta_R.pdf")
 
     fig, ax = plt.subplots(1, 1, subplot_kw={"projection": "polar"}, figsize=(8, 8))
-    ax.plot(phi_rad, df_opt["gamma_opt"], "g-^", markersize=3, label=r"$\gamma^*$")
-    ax.set_title(r"Optimal attitude $\gamma^*$ vs $\phi_\mathrm{wind}$", pad=20)
-    ax.legend(loc="upper right")
+    ax.plot(phi_rad, df_opt["gamma_opt"], "g-^", markersize=3, label=r"$\gamma^*=\theta^*+\alpha^*$")
+    ax.set_title(r"Optimal attitude $\gamma^*$ vs wind direction $\phi$", pad=24)
+    _label_compass(ax)
+    ax.legend(loc="upper right", bbox_to_anchor=(1.25, 1.1), fontsize=9)
     fig.tight_layout()
     fig.savefig(os.path.join(output_dir, "polar_gamma.pdf"), dpi=150)
     plt.close(fig)
@@ -466,7 +495,8 @@ def plot_results(df_opt, df_rq4, output_dir):
     fig = plt.figure(figsize=(12, 8))
     ax = fig.add_subplot(111, projection="3d")
     shell = build_javelin()
-    cardinal = {0: "headwind", 90: "crosswind+Z", 180: "tailwind", 270: "crosswind-Z"}
+    cardinal = {0: "headwind", 90: "blowing to right (+Z)",
+                180: "tailwind", 270: "blowing to left (-Z)"}
     colors = {0: "red", 90: "blue", 180: "green", 270: "orange"}
     for phi, label in cardinal.items():
         phi_r = np.radians(phi)

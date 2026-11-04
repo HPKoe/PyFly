@@ -364,6 +364,79 @@ class Javelin:
         return self.angles_of_attack(wind_velocity)[1]
 
     # ------------------------------------------------------------------
+    # Pitch / sideslip decomposition (T5)
+    # ------------------------------------------------------------------
+    def pitch_sideslip_decomposition(self, wind_velocity):
+        """
+        Decompose the relative airflow into pitch and sideslip components
+        in a body-aligned frame.
+
+        Pitch plane: vertical plane containing the javelin axis.
+            ŷ_p = normalize(ẑ_b × ẑ_world)   (horizontal, lateral)
+            x̂_p = ŷ_p × ẑ_b                  (perpendicular to axis, in pitch plane)
+        Body-aligned flow components:
+            u = v̂ · ẑ_b   (axial component)
+            w = v̂ · x̂_p   (pitch component, perpendicular to axis in pitch plane)
+            s = v̂ · ŷ_p   (sideslip component, lateral)
+
+        Angles:
+            α_p = atan2(w, u)   — pitch angle of attack [rad]
+            β   = arcsin(s)     — sideslip angle [rad]
+
+        Singularity: when ẑ_b is vertical (parallel to ẑ_world), the pitch
+        plane is undefined. In that case, we set β = total AoA and α_p = 0.
+
+        Parameters
+        ----------
+        wind_velocity : array_like, shape (3,)
+            Wind velocity in world coordinates [m/s].
+
+        Returns
+        -------
+        alpha_pitch : float
+            Pitch angle of attack [rad].
+        beta_sideslip : float
+            Sideslip angle [rad].
+        alpha_total : float
+            Total angle of attack (for verification of identity) [rad].
+        """
+        v_air = self.velocity - np.asarray(wind_velocity, dtype=float).reshape(3)
+        speed = np.linalg.norm(v_air)
+        if speed < 1e-12:
+            return 0.0, 0.0, 0.0
+
+        v_hat = v_air / speed
+        z_b = self.orientation  # body z in world
+        z_world = np.array([0.0, 1.0, 0.0])
+
+        # Check singularity: z_b parallel to z_world
+        cross_axis = np.cross(z_b, z_world)
+        if np.linalg.norm(cross_axis) < 1e-12:
+            # ẑ_b is vertical — pitch plane undefined
+            alpha_total = np.arccos(np.clip(np.dot(z_b, v_hat), -1.0, 1.0))
+            # In this degenerate case, all transverse flow is sideslip
+            return 0.0, float(alpha_total), float(alpha_total)
+
+        # Pitch plane basis
+        y_p = cross_axis / np.linalg.norm(cross_axis)  # horizontal, lateral
+        x_p = np.cross(y_p, z_b)                         # in pitch plane, ⟂ to axis
+        x_p = x_p / np.linalg.norm(x_p)
+
+        # Flow components
+        u = float(np.dot(v_hat, z_b))   # axial
+        w = float(np.dot(v_hat, x_p))   # pitch (perpendicular to axis in pitch plane)
+        s = float(np.dot(v_hat, y_p))   # sideslip (lateral)
+
+        alpha_pitch = np.arctan2(w, u)
+        beta_sideslip = np.arcsin(np.clip(s, -1.0, 1.0))
+
+        # Total AoA for verification
+        cos_total = np.clip(np.dot(z_b, v_hat), -1.0, 1.0)
+        alpha_total = np.arccos(cos_total)
+
+        return float(alpha_pitch), float(beta_sideslip), float(alpha_total)
+
+    # ------------------------------------------------------------------
     # Aerodynamic forces (simplified — enhanced version in aerodynamics.py)
     # ------------------------------------------------------------------
     def aerodynamic_forces(self, wind_velocity, air_density,
@@ -412,7 +485,9 @@ class Javelin:
             lift_dir /= lift_norm
             force_body += lift_coefficient * q * lift_dir
 
-        d = (self.length / 2.0) - self.com_from_front
+        # CP is aft of COM (towards tail) in the physical javelin.
+        # Body z = COM → tip; CP position → negative z.
+        d = self.com_from_front - (self.length / 2.0)
         cp_offset_body = np.array([0., 0., d])
         moment_body = np.cross(cp_offset_body, force_body)
 

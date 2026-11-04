@@ -167,7 +167,7 @@ def make_aero_forces_func(javelin, air_density, reference_area,
     callable
         Function f(state) → (F_aero_body, M_aero_body).
     """
-    from javelin.physics.aerodynamics import (
+    from javelin.physics.params import (
         drag_coefficient_men, lift_coefficient_men,
         drag_coefficient_women, lift_coefficient_women,
     )
@@ -179,7 +179,8 @@ def make_aero_forces_func(javelin, air_density, reference_area,
 
     length = javelin.length
     com_from_front = javelin.com_from_front
-    cp_offset = (length / 2.0) - com_from_front
+    # CP aft of COM → negative in body frame
+    cp_offset = com_from_front - (length / 2.0)
 
     if wind_velocity is not None:
         wind = np.asarray(wind_velocity, dtype=float).reshape(3)

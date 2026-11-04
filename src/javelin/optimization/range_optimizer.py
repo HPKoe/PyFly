@@ -12,6 +12,7 @@ import numpy as np
 from scipy.optimize import minimize
 
 from javelin.physics.javelin_class import Javelin
+from javelin.physics.params import RHO_AIR, REFERENCE_AREA, RELEASE_HEIGHT
 from javelin.physics.aerodynamics import DEFAULT_RHO, DEFAULT_AREA
 from javelin.dynamics.equations_6dof import (
     compute_state_derivative,
@@ -23,7 +24,7 @@ from javelin.geometry.segments import mens_competition_javelin
 from javelin.geometry.hollow_shell import JavelinHollowShell
 
 _DEFAULT_SHELL = JavelinHollowShell(mens_competition_javelin())
-_RELEASE_HEIGHT = 1.97
+_RELEASE_HEIGHT = 2.0  # per params.py (T4 specification)
 
 
 def _compute_range_single(v0, theta_deg, alpha_deg, omega_axial, omega_pitch,

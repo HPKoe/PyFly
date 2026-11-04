@@ -11,6 +11,11 @@ import numpy as np
 from scipy.integrate import solve_ivp
 
 
+def _is_valid(y):
+    """Check if a state vector contains no NaN or inf values."""
+    return not (np.any(np.isnan(y)) or np.any(np.isinf(y)))
+
+
 def rk4_step(f, t, y, dt):
     """
     Single fourth-order Runge-Kutta step.
@@ -42,6 +47,10 @@ def integrate_rk4(f, t_span, y0, dt):
     """
     Fixed-step RK4 integration.
 
+    Detects NaN/inf in the state and stops early if found, returning the
+    valid trajectory up to that point. The caller checks the final state
+    to determine whether the simulation was valid.
+
     Parameters
     ----------
     f : callable, f(t, y) → dy/dt
@@ -64,13 +73,18 @@ def integrate_rk4(f, t_span, y0, dt):
     n_steps = int(np.ceil((t_end - t0) / dt))
     dt_actual = (t_end - t0) / n_steps
 
+    # Pre-allocate with generous margin; trim at the end
     t = np.zeros(n_steps + 1)
     y = np.zeros((n_steps + 1, len(y0)))
     t[0] = t0
     y[0] = y0
 
     for i in range(n_steps):
-        y[i + 1] = rk4_step(f, t[i], y[i], dt_actual)
+        y_next = rk4_step(f, t[i], y[i], dt_actual)
+        if not _is_valid(y_next):
+            # Stop early — invalid state detected
+            return t[:i + 1], y[:i + 1]
+        y[i + 1] = y_next
         t[i + 1] = t[i] + dt_actual
 
     return t, y
@@ -111,6 +125,19 @@ def integrate_adaptive(f, t_span, y0, method="RK45", rtol=1e-8, atol=1e-10,
         events=events,
         dense_output=dense_output,
     )
+
+
+def _failed_result(reason="unknown"):
+    """Return a standard failed simulation result."""
+    return {
+        "t": None,
+        "y": None,
+        "success": False,
+        "impact_time": None,
+        "impact_state": None,
+        "range": None,
+        "failure_reason": reason,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -184,6 +211,20 @@ def simulate_flight(rhs_func, y0, dt=0.001, t_max=10.0, method="rk4",
         t_span = (0.0, min(t_max, n_steps * dt))
         t_out, y_out = integrate_rk4(rhs_func, t_span, y0, dt)
 
+        # Validate final state: reject NaN/inf or unphysical speeds
+        if len(y_out) == 0:
+            return _failed_result("empty trajectory")
+        # Check if the trajectory was truncated (didn't reach full steps)
+        expected_len = n_steps + 1
+        if len(y_out) < expected_len:
+            return _failed_result("invalid state (NaN/inf)")
+        last_state = y_out[-1]
+        if not _is_valid(last_state):
+            return _failed_result("invalid state (NaN/inf)")
+        speed = np.linalg.norm(last_state[3:6]) if len(last_state) > 3 else 0.0
+        if speed > 100.0:
+            return _failed_result(f"unphysical speed: {speed:.1f} m/s")
+
         # Find ground impact
         y_pos = y_out[:, 1]
         impact_idx = np.where(y_pos <= 0)[0]
@@ -216,6 +257,7 @@ def simulate_flight(rhs_func, y0, dt=0.001, t_max=10.0, method="rk4",
                 "impact_time": None,
                 "impact_state": None,
                 "range": None,
+                "failure_reason": "no ground impact detected",
             }
     else:
         result = integrate_adaptive(
@@ -238,6 +280,10 @@ def simulate_flight(rhs_func, y0, dt=0.001, t_max=10.0, method="rk4",
             y_impact = result.y[:, -1] if result.y.size > 0 else None
             range_val = y_impact[0] if y_impact is not None else None
 
+        failure_reason = None
+        if not result.success:
+            failure_reason = str(result.message) if result.message else "adaptive solver failed"
+
         return {
             "t": result.t,
             "y": result.y.T if result.y.ndim > 1 else result.y,
@@ -245,4 +291,5 @@ def simulate_flight(rhs_func, y0, dt=0.001, t_max=10.0, method="rk4",
             "impact_time": t_impact,
             "impact_state": y_impact,
             "range": range_val,
+            "failure_reason": failure_reason,
         }

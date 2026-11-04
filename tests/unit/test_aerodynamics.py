@@ -38,12 +38,17 @@ class TestCoefficientFunctions:
         assert C_L_10 > C_L_5
     
     def test_moment_coefficient_sign(self):
-        """Moment coefficient should be positive for positive lift (nose-up)."""
+        """Moment coefficient should be negative for positive lift (nose-down).
+        
+        CP is aft of COM (towards tail), so d_CP = COM - L/2 < 0.
+        C_M = C_L * d_CP / L, therefore C_M has opposite sign to C_L.
+        """
         C_M = moment_coefficient_men(10.0)
         C_L = lift_coefficient_men(10.0)
-        # C_M = C_L * d / L, where d = L/2 - COM
-        # For men's javelin, d > 0, so C_M has same sign as C_L
-        assert (C_M > 0) == (C_L > 0)
+        # For CL > 0, CM should be < 0 (nose-down, restoring)
+        assert (C_M < 0) and (C_L > 0), (
+            f"Expected CM < 0 (nose-down) when CL > 0, got CM={C_M:.6f}, CL={C_L:.6f}"
+        )
     
     def test_women_drag_positive(self):
         """Women's drag coefficient should be positive."""

@@ -18,6 +18,7 @@ Data sources for coefficient functions:
 import numpy as np
 from javelin.geometry.segments import mens_competition_javelin
 from javelin.geometry.hollow_shell import JavelinHollowShell
+from javelin.physics import params as _params
 
 
 # ---------------------------------------------------------------------------
@@ -33,79 +34,26 @@ DEFAULT_RHO = 1.18           # air density at 25 °C [kg/m³]
 
 
 # ---------------------------------------------------------------------------
-# Coefficient functions (legacy polynomial fits)
+# Coefficient functions
 # ---------------------------------------------------------------------------
-
-# --- Men's javelin ---
+# These re-export from params.py for backward compatibility.
+# New code should import directly from javelin.physics.params.
 
 def drag_coefficient_men(alpha):
-    """
-    Drag coefficient C_D for a men's javelin.
-
-    Parameters
-    ----------
-    alpha : float
-        Attack angle [degrees].
-
-    Returns
-    -------
-    C_D : float
-    """
-    a = float(alpha)
-    return -2e-6 * a**3 + 0.000242 * a**2 + 0.0077
-
+    """Drag coefficient C_D for men's javelin. Delegates to params."""
+    return _params.drag_coefficient_men(alpha)
 
 def lift_coefficient_men(alpha):
-    """
-    Lift coefficient C_L for a men's javelin.
-
-    Parameters
-    ----------
-    alpha : float
-        Attack angle [degrees].
-
-    Returns
-    -------
-    C_L : float
-    """
-    a = float(alpha) + 5.0
-    return -2e-6 * a**3 + 0.000235 * a**2 + 0.001 * a
-
-
-# --- Women's javelin ---
+    """Lift coefficient C_L for men's javelin. Delegates to params."""
+    return _params.lift_coefficient_men(alpha)
 
 def drag_coefficient_women(alpha):
-    """
-    Drag coefficient C_D for a women's javelin.
-
-    Parameters
-    ----------
-    alpha : float
-        Attack angle [degrees].
-
-    Returns
-    -------
-    C_D : float
-    """
-    a = float(alpha)
-    return -1.4e-6 * a**3 + 0.00018 * a**2 + 0.0075
-
+    """Drag coefficient C_D for women's javelin. Delegates to params."""
+    return _params.drag_coefficient_women(alpha)
 
 def lift_coefficient_women(alpha):
-    """
-    Lift coefficient C_L for a women's javelin.
-
-    Parameters
-    ----------
-    alpha : float
-        Attack angle [degrees].
-
-    Returns
-    -------
-    C_L : float
-    """
-    a = float(alpha) + 5.0
-    return -1e-6 * a**3 + 0.00012 * a**2 + 0.0025 * a
+    """Lift coefficient C_L for women's javelin. Delegates to params."""
+    return _params.lift_coefficient_women(alpha)
 
 
 # ---------------------------------------------------------------------------
@@ -116,9 +64,12 @@ def moment_coefficient_men(alpha):
     """
     Pitching moment coefficient C_M about COM for a men's javelin.
 
-    Computed from CP offset relative to COM. The legacy code assumes CP
-    at the geometric centre (offset = L/2 - COM_from_front from COM),
-    giving C_M = C_L * (CP_offset / L) * (L / reference_length).
+    Computed from CP offset relative to COM. CP is aft of COM (towards tail),
+    so the offset is negative in body frame: d = COM - L/2.
+    C_M = C_L * d / L.
+
+    With CP aft of COM, a positive C_L produces a nose-down moment
+    (negative C_M by the usual aeronautical convention).
 
     Parameters
     ----------
@@ -128,11 +79,11 @@ def moment_coefficient_men(alpha):
     Returns
     -------
     C_M : float
-        Pitching moment coefficient (positive = nose-up).
+        Pitching moment coefficient.
     """
-    d = (DEFAULT_LENGTH / 2.0) - DEFAULT_COM_FRONT
+    d = _params.COM_FROM_TIP - (_params.LENGTH / 2.0)  # negative
     C_L = lift_coefficient_men(alpha)
-    return C_L * d / DEFAULT_LENGTH
+    return C_L * d / _params.LENGTH
 
 
 def moment_coefficient_women(alpha):
@@ -254,8 +205,8 @@ def aerodynamic_forces_and_moments(javelin, wind_velocity, air_density=None,
         force_body += C_L * q * lift_dir
 
     # Moment: CP offset from COM along body z produces pitching moment
-    d = (javelin.length / 2.0) - javelin.com_from_front
-    cp_offset_body = np.array([0., 0., d])
+    # CP is aft of COM → negative z in body frame
+    cp_offset_body = np.array([0., 0., _params.CP_OFFSET])
     moment_body = np.cross(cp_offset_body, force_body)
 
     return force_body, moment_body

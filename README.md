@@ -164,12 +164,58 @@ print(f"Optimal θ0: {optimal.theta0:.2f}°, Range: {optimal.range:.2f} m")
 
 ---
 
+## Testing
+
+The project uses `pytest` for automated testing:
+
+```bash
+source venv/bin/activate
+python -m pytest tests/ -v
+```
+
+To run a specific test suite:
+```bash
+python -m pytest tests/unit/ -v
+python -m pytest tests/unit/test_symmetry.py -v
+```
+
+All tests must pass before submitting changes. The test suite includes:
+- Symmetry tests: `range(φ) = range(-φ)` for zero spin
+- Sign convention tests: CP offset sign, moment direction
+- Angle identity tests: `cos(α_total) = cos(α_pitch) · cos(β_sideslip)`
+- NaN/inf detection and rejection
+- Parameter consistency
+
+## Running Simulations
+
+```bash
+# Wind sweep (72 directions, still air + crosswind reference)
+python scripts/wind_sweep.py --sweep
+
+# RQ4: Angular velocity sub-study
+python scripts/wind_sweep.py --rq4
+
+# Generate figures from existing data
+python scripts/wind_sweep.py --plot
+
+# Optimisation vs release speed (T4)
+python scripts/optimize_vs_v0.py
+
+# Run all validation checks
+python scripts/wind_sweep.py --validate
+```
+
+For strict numerical checking (raises exception on any NaN/inf/overflow):
+```bash
+PYTHONWARNINGS=error python -W error scripts/wind_sweep.py --validate
+```
+
 ## Documentation
 
 - **Project Definition:** [`ProjectDefinition_en.md`](ProjectDefinition_en.md)
 - **Research Memory:** [`Doc/ResearchMemory.md`](Doc/ResearchMemory.md) — living document with design decisions, legacy findings, and development log.
 - **Agent Instructions:** [`AGENTS.md`](AGENTS.md) — setup and workflow for AI-assisted development.
-- **Paper:** [`Doc/Paper1/Javelin_FlightModel_v3.tex`](Doc/Paper1/) — LaTeX manuscript.
+- **Paper:** [`Doc/Paper1/Javelin_FlightModel_v4.tex`](Doc/Paper1/) — LaTeX manuscript (v4 with corrections).
 
 ---
 
