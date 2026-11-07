@@ -1,0 +1,614 @@
+{
+  "started": "2026-11-07T08:29:34.622427",
+  "finished": "2026-11-07T08:48:35.093921",
+  "results": {
+    "P0-A_planarity": [
+      {
+        "theta_deg": 36.0,
+        "alpha_deg": 8.0,
+        "success": true,
+        "range_x_com_m": 54.03811135281843,
+        "tip_distance_m": 56.76386306417248,
+        "lateral_drift_z_m": 18.85754008532548,
+        "lateral_drift_tip_m": 19.391961142334733,
+        "flight_time_s": 3.4613138107722006,
+        "alpha_final_deg": 82.13320428676873,
+        "alpha_max_deg": 177.13174879325737,
+        "fraction_alpha_over_90": 0.4360381172393878
+      },
+      {
+        "theta_deg": 36.0,
+        "alpha_deg": 0.0,
+        "success": true,
+        "range_x_com_m": 58.64826266384048,
+        "tip_distance_m": 60.56672186725003,
+        "lateral_drift_z_m": 18.239464884405287,
+        "lateral_drift_tip_m": 18.33396495102985,
+        "flight_time_s": 3.620346120113482,
+        "alpha_final_deg": 101.10216880237148,
+        "alpha_max_deg": 158.74372318541896,
+        "fraction_alpha_over_90": 0.4053009387078962
+      },
+      {
+        "theta_deg": 36.0,
+        "alpha_deg": -8.0,
+        "success": true,
+        "range_x_com_m": 68.08997426177869,
+        "tip_distance_m": 69.27831687018168,
+        "lateral_drift_z_m": -8.177761288980602,
+        "lateral_drift_tip_m": -7.6409970435234476,
+        "flight_time_s": 3.3291786304947104,
+        "alpha_final_deg": 68.97806727133423,
+        "alpha_max_deg": 110.60637350777736,
+        "fraction_alpha_over_90": 0.12458721104773342
+      },
+      {
+        "theta_deg": 44.5,
+        "alpha_deg": -7.1,
+        "success": true,
+        "range_x_com_m": 70.2739938516083,
+        "tip_distance_m": 70.73061990819821,
+        "lateral_drift_z_m": -7.3445919332037,
+        "lateral_drift_tip_m": -6.490674415251234,
+        "flight_time_s": 3.980288881583947,
+        "alpha_final_deg": 110.32007655708573,
+        "alpha_max_deg": 114.81449579151446,
+        "fraction_alpha_over_90": 0.155700652938222
+      },
+      {
+        "theta_deg": 39.0,
+        "alpha_deg": -5.0,
+        "success": true,
+        "range_x_com_m": 67.15386315800949,
+        "tip_distance_m": 67.67342473684673,
+        "lateral_drift_z_m": 10.791821220681319,
+        "lateral_drift_tip_m": 11.530357111579043,
+        "flight_time_s": 3.787698249455168,
+        "alpha_final_deg": 104.27352316193542,
+        "alpha_max_deg": 133.34092044182748,
+        "fraction_alpha_over_90": 0.28028503562945367
+      }
+    ],
+    "P0-A2_force_geometry": {
+      "force_body": [
+        0.13026800203200373,
+        1.5336109687499961,
+        -0.7387865516020251
+      ],
+      "force_world": [
+        -0.6069112206251013,
+        -0.4409468125077802,
+        1.5336109687499961
+      ],
+      "lateral_world_component": 1.5336109687499961,
+      "lift_dot_up": -0.4409468125077802
+    },
+    "P0-B_quaternion": {
+      "rotation_vector_rad": [
+        3.141592653589793,
+        0.0,
+        0.0
+      ],
+      "angle_deg": 180.0,
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "expected": "angle +57.2958 deg about +Y (body lateral axis)"
+    },
+    "P0-E_symmetry": {
+      "root_csv_v0_22": {
+        "path": "optimal_per_wind.csv",
+        "pairs": [
+          {
+            "phi_deg": 0.0,
+            "range_phi": 48.968026666071445,
+            "range_minus_phi": 48.968026666071445,
+            "delta_m": 0.0
+          },
+          {
+            "phi_deg": 5.0,
+            "range_phi": 49.0841261020425,
+            "range_minus_phi": 48.72793167114699,
+            "delta_m": 0.3561944308955063
+          },
+          {
+            "phi_deg": 10.0,
+            "range_phi": 49.19140663124891,
+            "range_minus_phi": 48.48056205059929,
+            "delta_m": 0.7108445806496206
+          },
+          {
+            "phi_deg": 15.0,
+            "range_phi": 49.28468752572765,
+            "range_minus_phi": 48.22162143634231,
+            "delta_m": 1.0630660893853374
+          },
+          {
+            "phi_deg": 20.0,
+            "range_phi": 49.36430775523671,
+            "range_minus_phi": 47.95005922423561,
+            "delta_m": 1.4142485310010997
+          },
+          {
+            "phi_deg": 25.0,
+            "range_phi": 49.43152963309363,
+            "range_minus_phi": 47.665507369773415,
+            "delta_m": 1.7660222633202167
+          },
+          {
+            "phi_deg": 30.0,
+            "range_phi": 49.4872793842177,
+            "range_minus_phi": 47.37105999912483,
+            "delta_m": 2.1162193850928688
+          },
+          {
+            "phi_deg": 35.0,
+            "range_phi": 49.53407277268565,
+            "range_minus_phi": 47.07020787717604,
+            "delta_m": 2.4638648955096087
+          },
+          {
+            "phi_deg": 40.0,
+            "range_phi": 49.57453181477506,
+            "range_minus_phi": 46.766152571817706,
+            "delta_m": 2.8083792429573506
+          },
+          {
+            "phi_deg": 45.0,
+            "range_phi": 49.60976617578438,
+            "range_minus_phi": 46.46393498391252,
+            "delta_m": 3.1458311918718564
+          },
+          {
+            "phi_deg": 50.0,
+            "range_phi": 49.64089002527889,
+            "range_minus_phi": 46.16955566029514,
+            "delta_m": 3.471334364983754
+          },
+          {
+            "phi_deg": 55.0,
+            "range_phi": 49.66948382448187,
+            "range_minus_phi": 45.887334516783255,
+            "delta_m": 3.7821493076986172
+          },
+          {
+            "phi_deg": 60.0,
+            "range_phi": 49.69667891676518,
+            "range_minus_phi": 45.62236921502914,
+            "delta_m": 4.074309701736041
+          },
+          {
+            "phi_deg": 65.0,
+            "range_phi": 49.72239135591684,
+            "range_minus_phi": 45.38101218360477,
+            "delta_m": 4.341379172312074
+          },
+          {
+            "phi_deg": 70.0,
+            "range_phi": 49.74604134600496,
+            "range_minus_phi": 45.166170075184695,
+            "delta_m": 4.579871270820263
+          },
+          {
+            "phi_deg": 75.0,
+            "range_phi": 49.76707229532669,
+            "range_minus_phi": 44.98400737725603,
+            "delta_m": 4.783064918070664
+          },
+          {
+            "phi_deg": 80.0,
+            "range_phi": 49.78466566775101,
+            "range_minus_phi": 44.83640169932529,
+            "delta_m": 4.948263968425714
+          },
+          {
+            "phi_deg": 85.0,
+            "range_phi": 49.79713054683591,
+            "range_minus_phi": 44.72757788575677,
+            "delta_m": 5.069552661079136
+          },
+          {
+            "phi_deg": 90.0,
+            "range_phi": 49.80227099971727,
+            "range_minus_phi": 44.65985038272761,
+            "delta_m": 5.142420616989661
+          },
+          {
+            "phi_deg": 95.0,
+            "range_phi": 49.79775364348785,
+            "range_minus_phi": 44.63418590239116,
+            "delta_m": 5.163567741096692
+          },
+          {
+            "phi_deg": 100.0,
+            "range_phi": 49.78149613090268,
+            "range_minus_phi": 44.65126864519305,
+            "delta_m": 5.130227485709632
+          },
+          {
+            "phi_deg": 105.0,
+            "range_phi": 49.75209281708235,
+            "range_minus_phi": 44.71077229580791,
+            "delta_m": 5.041320521274443
+          },
+          {
+            "phi_deg": 110.0,
+            "range_phi": 49.70915771258821,
+            "range_minus_phi": 44.81197577856333,
+            "delta_m": 4.897181934024879
+          },
+          {
+            "phi_deg": 115.0,
+            "range_phi": 49.65311091441011,
+            "range_minus_phi": 44.9531515193491,
+            "delta_m": 4.699959395061008
+          },
+          {
+            "phi_deg": 120.0,
+            "range_phi": 49.58493906705073,
+            "range_minus_phi": 45.129919194827295,
+            "delta_m": 4.455019872223438
+          },
+          {
+            "phi_deg": 125.0,
+            "range_phi": 49.508313257882094,
+            "range_minus_phi": 45.340606645272,
+            "delta_m": 4.167706612610097
+          },
+          {
+            "phi_deg": 130.0,
+            "range_phi": 49.4262172056615,
+            "range_minus_phi": 45.57880375322151,
+            "delta_m": 3.8474134524399943
+          },
+          {
+            "phi_deg": 135.0,
+            "range_phi": 49.34048810761804,
+            "range_minus_phi": 45.84053038061821,
+            "delta_m": 3.499957726999831
+          },
+          {
+            "phi_deg": 140.0,
+            "range_phi": 49.25302291853666,
+            "range_minus_phi": 46.12014489299279,
+            "delta_m": 3.1328780255438673
+          },
+          {
+            "phi_deg": 145.0,
+            "range_phi": 49.15706274750395,
+            "range_minus_phi": 46.410543657612585,
+            "delta_m": 2.7465190898913647
+          },
+          {
+            "phi_deg": 150.0,
+            "range_phi": 49.06475465249256,
+            "range_minus_phi": 46.70506812167984,
+            "delta_m": 2.3596865308127235
+          },
+          {
+            "phi_deg": 155.0,
+            "range_phi": 48.96959533992998,
+            "range_minus_phi": 46.99680672608973,
+            "delta_m": 1.972788613840251
+          },
+          {
+            "phi_deg": 160.0,
+            "range_phi": 48.86694802696943,
+            "range_minus_phi": 47.27941150293577,
+            "delta_m": 1.5875365240336592
+          },
+          {
+            "phi_deg": 165.0,
+            "range_phi": 48.75364399511285,
+            "range_minus_phi": 47.54727413977543,
+            "delta_m": 1.206369855337421
+          },
+          {
+            "phi_deg": 170.0,
+            "range_phi": 48.62446134671508,
+            "range_minus_phi": 47.7959936197515,
+            "delta_m": 0.8284677269635807
+          },
+          {
+            "phi_deg": 175.0,
+            "range_phi": 48.47162617460517,
+            "range_minus_phi": 48.02780246543725,
+            "delta_m": 0.4438237091679227
+          },
+          {
+            "phi_deg": 180.0,
+            "range_phi": 48.26884748355076,
+            "range_minus_phi": 48.26884748355076,
+            "delta_m": 0.0
+          }
+        ],
+        "max_abs_delta": {
+          "phi_deg": 95.0,
+          "range_phi": 49.79775364348785,
+          "range_minus_phi": 44.63418590239116,
+          "delta_m": 5.163567741096692
+        },
+        "example_90_270": {
+          "phi_deg": 90.0,
+          "range_phi": 49.80227099971727,
+          "range_minus_phi": 44.65985038272761,
+          "delta_m": 5.142420616989661
+        }
+      },
+      "v0_30_csv": {
+        "path": "results_v0_30/optimal_per_wind.csv",
+        "pairs": [
+          {
+            "phi_deg": 0.0,
+            "range_phi": 62.35544850282284,
+            "range_minus_phi": 62.35544850282284,
+            "delta_m": 0.0
+          },
+          {
+            "phi_deg": 5.0,
+            "range_phi": 59.54473730031479,
+            "range_minus_phi": 85.60664935535328,
+            "delta_m": -26.06191205503849
+          },
+          {
+            "phi_deg": 10.0,
+            "range_phi": 58.34807932443186,
+            "range_minus_phi": 79.76227342636307,
+            "delta_m": -21.41419410193121
+          },
+          {
+            "phi_deg": 15.0,
+            "range_phi": 57.432670346775375,
+            "range_minus_phi": 76.58675539673446,
+            "delta_m": -19.154085049959086
+          },
+          {
+            "phi_deg": 20.0,
+            "range_phi": 56.6748853506006,
+            "range_minus_phi": 74.43655982736907,
+            "delta_m": -17.76167447676847
+          },
+          {
+            "phi_deg": 25.0,
+            "range_phi": 56.08460689945623,
+            "range_minus_phi": 72.88551171958665,
+            "delta_m": -16.800904820130413
+          },
+          {
+            "phi_deg": 30.0,
+            "range_phi": 55.66134524659428,
+            "range_minus_phi": 71.75103135081916,
+            "delta_m": -16.08968610422488
+          },
+          {
+            "phi_deg": 35.0,
+            "range_phi": 55.392888710826256,
+            "range_minus_phi": 70.93579910021488,
+            "delta_m": -15.542910389388624
+          },
+          {
+            "phi_deg": 40.0,
+            "range_phi": 55.27190454368285,
+            "range_minus_phi": 70.38120763304823,
+            "delta_m": -15.109303089365383
+          },
+          {
+            "phi_deg": 45.0,
+            "range_phi": 55.29249216908861,
+            "range_minus_phi": 70.04721673511102,
+            "delta_m": -14.75472456602241
+          },
+          {
+            "phi_deg": 50.0,
+            "range_phi": 55.443738515516905,
+            "range_minus_phi": 69.9061831976822,
+            "delta_m": -14.462444682165291
+          },
+          {
+            "phi_deg": 55.0,
+            "range_phi": 55.74461967090125,
+            "range_minus_phi": 69.9344708226892,
+            "delta_m": -14.189851151787956
+          },
+          {
+            "phi_deg": 60.0,
+            "range_phi": 56.4917994225818,
+            "range_minus_phi": 70.11575216950938,
+            "delta_m": -13.623952746927579
+          },
+          {
+            "phi_deg": 65.0,
+            "range_phi": 57.30047568000629,
+            "range_minus_phi": 70.43387288960179,
+            "delta_m": -13.133397209595493
+          },
+          {
+            "phi_deg": 70.0,
+            "range_phi": 58.15668934566131,
+            "range_minus_phi": 70.8752637507336,
+            "delta_m": -12.718574405072282
+          },
+          {
+            "phi_deg": 75.0,
+            "range_phi": 59.04899466633441,
+            "range_minus_phi": 71.42799065578538,
+            "delta_m": -12.37899598945097
+          },
+          {
+            "phi_deg": 80.0,
+            "range_phi": 59.9672420961431,
+            "range_minus_phi": 72.07988659881744,
+            "delta_m": -12.112644502674335
+          },
+          {
+            "phi_deg": 85.0,
+            "range_phi": 60.89899168122953,
+            "range_minus_phi": 72.82165625075541,
+            "delta_m": -11.922664569525878
+          },
+          {
+            "phi_deg": 90.0,
+            "range_phi": 61.828788216678,
+            "range_minus_phi": 73.6453414392804,
+            "delta_m": -11.816553222602401
+          },
+          {
+            "phi_deg": 95.0,
+            "range_phi": 62.74159903884637,
+            "range_minus_phi": 74.54233918927602,
+            "delta_m": -11.800740150429654
+          },
+          {
+            "phi_deg": 100.0,
+            "range_phi": 63.620431102441046,
+            "range_minus_phi": 75.50713712851034,
+            "delta_m": -11.886706026069291
+          },
+          {
+            "phi_deg": 105.0,
+            "range_phi": 64.45120597229185,
+            "range_minus_phi": 76.53332223602658,
+            "delta_m": -12.082116263734733
+          },
+          {
+            "phi_deg": 110.0,
+            "range_phi": 65.23137232062956,
+            "range_minus_phi": 77.61641489498994,
+            "delta_m": -12.385042574360384
+          },
+          {
+            "phi_deg": 115.0,
+            "range_phi": 65.98856132644464,
+            "range_minus_phi": 78.7502820614389,
+            "delta_m": -12.761720734994256
+          },
+          {
+            "phi_deg": 120.0,
+            "range_phi": 67.27441730879842,
+            "range_minus_phi": 79.92663964190241,
+            "delta_m": -12.652222333103992
+          },
+          {
+            "phi_deg": 125.0,
+            "range_phi": 68.77166345835388,
+            "range_minus_phi": 80.98733219208565,
+            "delta_m": -12.21566873373176
+          },
+          {
+            "phi_deg": 130.0,
+            "range_phi": 70.50298703465414,
+            "range_minus_phi": 82.77327143467038,
+            "delta_m": -12.270284400016237
+          },
+          {
+            "phi_deg": 135.0,
+            "range_phi": 72.5577258592643,
+            "range_minus_phi": 84.77466710334349,
+            "delta_m": -12.216941244079194
+          },
+          {
+            "phi_deg": 140.0,
+            "range_phi": 75.102742412672,
+            "range_minus_phi": 86.9900245855061,
+            "delta_m": -11.887282172834105
+          },
+          {
+            "phi_deg": 145.0,
+            "range_phi": 78.58445584537891,
+            "range_minus_phi": 89.43752760945736,
+            "delta_m": -10.85307176407845
+          },
+          {
+            "phi_deg": 150.0,
+            "range_phi": 81.87862710607196,
+            "range_minus_phi": 91.80802378470642,
+            "delta_m": -9.929396678634461
+          },
+          {
+            "phi_deg": 155.0,
+            "range_phi": 82.0234323150192,
+            "range_minus_phi": 93.69824501014573,
+            "delta_m": -11.67481269512652
+          },
+          {
+            "phi_deg": 160.0,
+            "range_phi": 80.29259754595273,
+            "range_minus_phi": 95.44303171311395,
+            "delta_m": -15.150434167161222
+          },
+          {
+            "phi_deg": 165.0,
+            "range_phi": 77.79603725024786,
+            "range_minus_phi": 97.2467888369596,
+            "delta_m": -19.450751586711732
+          },
+          {
+            "phi_deg": 170.0,
+            "range_phi": 76.2442629978859,
+            "range_minus_phi": 98.609770093234,
+            "delta_m": -22.365507095348107
+          },
+          {
+            "phi_deg": 175.0,
+            "range_phi": 75.11875991746858,
+            "range_minus_phi": 95.36283995821591,
+            "delta_m": -20.244080040747335
+          },
+          {
+            "phi_deg": 180.0,
+            "range_phi": 79.01943386071153,
+            "range_minus_phi": 79.01943386071153,
+            "delta_m": 0.0
+          }
+        ],
+        "max_abs_delta": {
+          "phi_deg": 5.0,
+          "range_phi": 59.54473730031479,
+          "range_minus_phi": 85.60664935535328,
+          "delta_m": -26.06191205503849
+        },
+        "example_90_270": {
+          "phi_deg": 90.0,
+          "range_phi": 61.828788216678,
+          "range_minus_phi": 73.6453414392804,
+          "delta_m": -11.816553222602401
+        }
+      }
+    },
+    "P0-F_area": {
+      "params_REFERENCE_AREA_m2": 0.04725,
+      "aerodynamics_DEFAULT_AREA_m2": 0.04725,
+      "area_used_by_caller_param_m2": 0.04725,
+      "drag_force_at_30ms_alpha0_N": 0.193191075,
+      "expected_from_closed_form_N": 0.19319107500000002,
+      "table2_v4_declared_A_ref_m2": 0.000491,
+      "ratio_to_table2": 96.23217922606925
+    },
+    "P0-D_height": {
+      "override_symbol_occurrences_in_source": 2,
+      "results": [
+        {
+          "release_height": 1.8,
+          "theta_opt": 38.33635794127667,
+          "alpha_opt": -5.0,
+          "range_opt": 67.1620050005393,
+          "v0": 30.0
+        },
+        {
+          "release_height": 2.2,
+          "theta_opt": 38.33635794127667,
+          "alpha_opt": -5.0,
+          "range_opt": 67.1620050005393,
+          "v0": 30.0
+        }
+      ],
+      "ranges": [
+        67.1620050005393,
+        67.1620050005393
+      ],
+      "identical": true
+    }
+  }
+}

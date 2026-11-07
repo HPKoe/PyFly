@@ -93,13 +93,11 @@ class TestDragSlowsJavelin:
             wind_velocity=wind,
         )
 
-        def rhs(t, y):
-            return compute_state_derivative(
-                t, y, MASS, I_PERP, I_PARALLEL,
-                GRAVITY, None, aero_func,
-            )
+        from javelin.dynamics.flight import simulate_release
 
-        result = simulate_flight(rhs, state.copy(), dt=0.001, t_max=15.0, method="rk4")
+        result = simulate_release(30.0, 0.0, 0.0, release_height=2.0,
+                                  wind_velocity=np.zeros(3), dt=0.001, t_max=15.0,
+                                  ground_reference="tip")
         assert result["success"], "La simulación debería completarse con éxito"
 
         # Calculamos componente horizontal al inicio y al final

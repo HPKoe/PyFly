@@ -1,5 +1,8 @@
 """
 Unit tests for 6-DOF equations of motion.
+
+All quaternions use the scalar-last convention [x, y, z, w] matching
+:class:`scipy.spatial.transform.Rotation`.
 """
 
 import pytest
@@ -15,27 +18,27 @@ from javelin.geometry.hollow_shell import JavelinHollowShell
 
 class TestQuaternionMath:
     def test_quat_multiply_associative(self):
-        """Quaternion multiplication should be associative."""
-        q1 = np.array([1, 0, 0, 0])  # identity
-        q2 = np.array([0, 1, 0, 0])  # 180 deg about X
-        q3 = np.array([0, 0, 1, 0])  # 180 deg about Y
-        
+        """Quaternion multiplication (Hamilton) is associative."""
+        q1 = np.array([0.5, 0.5, 0.5, 0.5])  # arbitrary unit quat [x,y,z,w]
+        q2 = np.array([0.0, 1.0, 0.0, 0.0])
+        q3 = np.array([0.0, 0.0, 1.0, 0.0])
+
         lhs = _quat_multiply(_quat_multiply(q1, q2), q3)
         rhs = _quat_multiply(q1, _quat_multiply(q2, q3))
         assert np.allclose(lhs, rhs, atol=1e-12)
-    
+
     def test_quat_conjugate_inverse(self):
-        """Conjugate of unit quaternion should give inverse."""
-        q = np.array([0.7071, 0.7071, 0, 0])  # 90 deg about X
+        """Conjugate of unit quaternion gives inverse (q * conj(q) = identity)."""
+        q = np.array([0.70710678, 0.0, 0.0, 0.70710678])  # 90° about X [x,y,z,w]
         q_conj = _quat_conjugate(q)
         product = _quat_multiply(q, q_conj)
-        # Should be identity quaternion (allow larger tolerance due to floating point)
-        assert np.allclose(product, [1, 0, 0, 0], atol=1e-4)
-    
+        # Identity in [x,y,z,w] = [0, 0, 0, 1]
+        assert np.allclose(product, [0, 0, 0, 1], atol=1e-4)
+
     def test_quat_multiply_identity(self):
-        """Multiplying by identity quaternion should not change the quaternion."""
-        q = np.array([0.5, 0.5, 0.5, 0.5])
-        identity = np.array([1, 0, 0, 0])
+        """Multiplying by identity should not change the quaternion."""
+        q = np.array([0.5, 0.5, 0.5, 0.5])  # [x,y,z,w]
+        identity = np.array([0, 0, 0, 1])     # scalar-last identity
         result = _quat_multiply(q, identity)
         assert np.allclose(result, q, atol=1e-12)
 
@@ -46,53 +49,53 @@ class TestStateDerivative:
         mass = 0.8
         I_perp = 0.428
         I_parallel = 0.01
-        
+
         dstate = compute_state_derivative(
             0.0, sample_state, mass, I_perp, I_parallel,
             gravity=9.81, wind_velocity=None, aero_forces_func=None
         )
-        
+
         # Acceleration should be -g in Y direction
         assert dstate[3] == pytest.approx(0.0)  # dvx/dt
         assert dstate[4] == pytest.approx(-9.81)  # dvy/dt
         assert dstate[5] == pytest.approx(0.0)  # dvz/dt
-    
+
     def test_constant_force_no_gravity(self, sample_state):
         """Constant force should produce constant acceleration."""
         mass = 1.0
         I_perp = 0.1
         I_parallel = 0.01
-        
+
         # Constant force in X direction
         def constant_force(state):
             return np.array([10.0, 0.0, 0.0]), np.zeros(3)
-        
+
         dstate = compute_state_derivative(
             0.0, sample_state, mass, I_perp, I_parallel,
             gravity=0.0, wind_velocity=None, aero_forces_func=constant_force
         )
-        
+
         # Acceleration should be F/m = 10 m/s² in X
         assert dstate[3] == pytest.approx(10.0)
         assert dstate[4] == pytest.approx(0.0)
         assert dstate[5] == pytest.approx(0.0)
-    
+
     def test_zero_torque_zero_angular_acceleration(self, sample_state):
         """Zero torque should produce zero angular acceleration."""
         mass = 0.8
         I_perp = 0.428
         I_parallel = 0.01
-        
+
         dstate = compute_state_derivative(
             0.0, sample_state, mass, I_perp, I_parallel,
             gravity=9.81, wind_velocity=None, aero_forces_func=None
         )
-        
+
         # Angular acceleration should be zero
         assert dstate[10] == pytest.approx(0.0)
         assert dstate[11] == pytest.approx(0.0)
         assert dstate[12] == pytest.approx(0.0)
-    
+
     def test_nan_protection(self):
         """State with NaN should return zero derivative."""
         state = np.full(13, np.nan)
@@ -107,19 +110,19 @@ class TestStateExtraction:
     def test_extract_and_update_roundtrip(self, sample_javelin):
         """Extract state then update javelin should recover original state."""
         state0 = extract_state_from_javelin(sample_javelin)
-        
+
         # Create a new javelin with different state
         shell = JavelinHollowShell(mens_competition_javelin())
         jav2 = Javelin.from_hollow_shell(
             shell=shell,
             position=[10, 10, 10],
             velocity=[5, 5, 5],
-            orientation=[0, 1, 0, 0],  # different orientation
+            orientation=[0, 0, 0, 1],  # identity quaternion [x,y,z,w]
         )
-        
+
         # Update jav2 from state0
         update_javelin_from_state(jav2, state0)
-        
+
         # Check that jav2 now matches sample_javelin
         assert np.allclose(jav2.position, sample_javelin.position)
         assert np.allclose(jav2.velocity, sample_javelin.velocity)

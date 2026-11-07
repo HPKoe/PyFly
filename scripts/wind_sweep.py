@@ -25,7 +25,7 @@ import pandas as pd
 from javelin.geometry.segments import mens_competition_javelin
 from javelin.geometry.hollow_shell import JavelinHollowShell
 from javelin.physics.javelin_class import Javelin
-from javelin.physics.aerodynamics import DEFAULT_RHO, DEFAULT_AREA
+
 from javelin.dynamics.equations_6dof import (
     compute_state_derivative, make_aero_forces_func,
     extract_state_from_javelin,
@@ -34,17 +34,13 @@ from javelin.dynamics.integrator import simulate_flight
 from javelin.optimization.range_optimizer import maximize_range
 
 from javelin.physics.params import (
-    V0, RELEASE_HEIGHT, GRAVITY, RHO_AIR, THETA_BOUNDS, ALPHA_BOUNDS,
+    V0, RELEASE_HEIGHT, GRAVITY, RHO_AIR, REFERENCE_AREA,
+    THETA_BOUNDS, ALPHA_BOUNDS, GRID_THETA_STEP, GRID_ALPHA_STEP,
 )
 
-# Release conditions (v0=30 m/s, height=2.0 m per T4 specification)
-V0 = 30.0
-H0 = 2.0
-GRAVITY = 9.81267
-RHO = 1.18
+# Release conditions
+H0 = RELEASE_HEIGHT
 WIND_SPEED = 5.0
-THETA_BOUNDS = (15, 50)
-ALPHA_BOUNDS = (-15, 25)
 STILL_THETA = 36.0
 STILL_ALPHA = 8.0
 STILL_OMEGA_AXIAL = 0.0
@@ -146,7 +142,7 @@ def simulate_flight_single(v0, theta_deg, alpha_deg, omega_axial, omega_pitch,
         angular_velocity_body=[0.0, omega_pitch, omega_axial],
     )
     aero_func = make_aero_forces_func(
-        javelin, RHO, DEFAULT_AREA, use_men_coefficients=True,
+        javelin, RHO_AIR, REFERENCE_AREA, use_men_coefficients=True,
         wind_velocity=wind_velocity,
     )
     def rhs(t, y):

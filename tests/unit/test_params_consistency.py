@@ -1,11 +1,10 @@
 """
-Pruebas de coherencia de parámetros físicos.
+Tests for the consistency of physical parameters.
 
-Verifica que:
-1. CP_OFFSET = COM_FROM_TIP - LENGTH/2 (consistencia geométrica)
-2. ALPHA_CLIP limita α a [0, 90] grados
-3. Los coeficientes aerodinámicos nunca devuelven C_D < 0 o C_L < -1
-   para α en [0, 90]
+Verifies:
+1. CP_OFFSET = COM_FROM_TIP - LENGTH/2 (geometric consistency)
+2. alpha_within_validity correctly reports the supported domain
+3. Aerodynamic coefficients yield physically sensible values
 """
 
 import pytest
@@ -15,9 +14,9 @@ from javelin.physics.params import (
     CP_OFFSET,
     COM_FROM_TIP,
     LENGTH,
-    ALPHA_CLIP_MIN,
-    ALPHA_CLIP_MAX,
-    _clamp_alpha,
+    ALPHA_VALIDITY_MIN,
+    ALPHA_VALIDITY_MAX,
+    alpha_within_validity,
     drag_coefficient_men,
     lift_coefficient_men,
     drag_coefficient_women,
@@ -27,10 +26,10 @@ from javelin.physics.params import (
 
 
 class TestCPOffsetConsistency:
-    """Verificación de la relación CP_OFFSET = COM_FROM_TIP - LENGTH/2."""
+    """Check CP_OFFSET = COM_FROM_TIP - LENGTH/2."""
 
     def test_cp_offset_formula(self):
-        """CP_OFFSET debe ser exactamente COM_FROM_TIP - LENGTH/2."""
+        """CP_OFFSET must be exactly COM_FROM_TIP - LENGTH/2."""
         expected = COM_FROM_TIP - LENGTH / 2.0
         assert CP_OFFSET == pytest.approx(expected, abs=1e-15), (
             f"CP_OFFSET = {CP_OFFSET}, "
@@ -38,107 +37,95 @@ class TestCPOffsetConsistency:
         )
 
     def test_cp_offset_sign_and_magnitude(self):
-        """CP_OFFSET debe ser negativo y con magnitud entre 0.3 y 0.5 m."""
-        assert CP_OFFSET < 0, f"CP_OFFSET = {CP_OFFSET} debería ser < 0"
+        """CP_OFFSET must be negative and between 0.3 and 0.5 m in magnitude."""
+        assert CP_OFFSET < 0, f"CP_OFFSET = {CP_OFFSET} should be < 0"
         assert 0.3 < abs(CP_OFFSET) < 0.5, (
-            f"|CP_OFFSET| = {abs(CP_OFFSET)} fuera del rango esperado (0.3, 0.5)"
+            f"|CP_OFFSET| = {abs(CP_OFFSET)} outside expected range (0.3, 0.5)"
         )
 
     def test_com_from_tip_reasonable(self):
-        """COM_FROM_TIP debe estar entre 0.9 y 1.06 m para jabalina masculina."""
+        """COM_FROM_TIP must be between 0.9 and 1.06 m for men's javelin."""
         assert 0.9 < COM_FROM_TIP < 1.06, (
-            f"COM_FROM_TIP = {COM_FROM_TIP} fuera del rango WA esperado"
+            f"COM_FROM_TIP = {COM_FROM_TIP} outside WA expected range"
         )
 
     def test_length_reasonable(self):
-        """LENGTH debe estar entre 2.60 y 2.70 m para jabalina masculina."""
+        """LENGTH must be between 2.60 and 2.70 m for men's javelin."""
         assert 2.6 <= LENGTH <= 2.7, (
-            f"LENGTH = {LENGTH} fuera del rango WA esperado"
+            f"LENGTH = {LENGTH} outside WA expected range"
         )
 
 
-class TestAlphaClipping:
-    """Verificación del recorte del ángulo de ataque."""
+class TestValidityDomain:
+    """Tests for the alpha validity domain (no silent clipping)."""
 
-    def test_clamp_alpha_in_range(self):
-        """Ángulos dentro de [0, 90] deben devolverse sin cambios."""
+    def test_alpha_inside_validity(self):
+        """Angles inside [0, 90] must be reported as valid."""
         for alpha in [0.0, 15.0, 30.0, 45.0, 60.0, 75.0, 90.0]:
-            clamped = _clamp_alpha(alpha)
-            assert clamped == pytest.approx(alpha, abs=1e-12), (
-                f"_clamp_alpha({alpha}) = {clamped}, debería ser {alpha}"
-            )
+            assert alpha_within_validity(alpha), f"alpha={alpha} should be valid"
 
-    def test_clamp_alpha_below_min(self):
-        """Ángulos < ALPHA_CLIP_MIN deben recortarse a ALPHA_CLIP_MIN."""
+    def test_alpha_below_min(self):
+        """Angles < ALPHA_VALIDITY_MIN are outside the supported domain."""
         for alpha in [-10.0, -5.0, -1.0, -0.5, -0.1]:
-            clamped = _clamp_alpha(alpha)
-            assert clamped == pytest.approx(ALPHA_CLIP_MIN, abs=1e-12), (
-                f"_clamp_alpha({alpha}) = {clamped}, "
-                f"debería ser {ALPHA_CLIP_MIN}"
-            )
+            assert not alpha_within_validity(alpha), f"alpha={alpha} should be invalid"
 
-    def test_clamp_alpha_above_max(self):
-        """Ángulos > ALPHA_CLIP_MAX deben recortarse a ALPHA_CLIP_MAX."""
-        for alpha in [95.0, 100.0, 180.0, 360.0, 1000.0]:
-            clamped = _clamp_alpha(alpha)
-            assert clamped == pytest.approx(ALPHA_CLIP_MAX, abs=1e-12), (
-                f"_clamp_alpha({alpha}) = {clamped}, "
-                f"debería ser {ALPHA_CLIP_MAX}"
-            )
+    def test_alpha_above_max(self):
+        """Angles > ALPHA_VALIDITY_MAX are outside the supported domain."""
+        for alpha in [95.0, 100.0, 180.0, 360.0]:
+            assert not alpha_within_validity(alpha), f"alpha={alpha} should be invalid"
 
-    def test_clamp_alpha_boundary(self):
-        """Los valores exactamente en los límites no deben cambiar."""
-        assert _clamp_alpha(ALPHA_CLIP_MIN) == ALPHA_CLIP_MIN
-        assert _clamp_alpha(ALPHA_CLIP_MAX) == ALPHA_CLIP_MAX
+    def test_boundary_values(self):
+        """Exactly at the boundaries are valid."""
+        assert alpha_within_validity(ALPHA_VALIDITY_MIN)
+        assert alpha_within_validity(ALPHA_VALIDITY_MAX)
 
-    def test_clip_constants_reasonable(self):
-        """Los límites de clip deben ser 0 y 90 grados."""
-        assert ALPHA_CLIP_MIN == 0.0
-        assert ALPHA_CLIP_MAX == 90.0
+    def test_constants_reasonable(self):
+        """The validity bounds must be 0 and 90 degrees."""
+        assert ALPHA_VALIDITY_MIN == 0.0
+        assert ALPHA_VALIDITY_MAX == 90.0
 
 
 class TestAeroCoefficientsValidRange:
-    """Verificación de que los coeficientes aerodinámicos están en rango válido."""
+    """Aerodynamic coefficient values must be physically sensible."""
 
     @pytest.mark.parametrize("alpha", np.linspace(0, 90, 37))
     def test_drag_coefficient_men_non_negative(self, alpha):
-        """C_D masculino debe ser ≥ 0 para α ∈ [0, 90]."""
+        """C_D for men must be >= 0 for alpha in [0, 90]."""
         cd = drag_coefficient_men(alpha)
         assert cd >= 0, f"C_D_men({alpha:.1f}°) = {cd:.6f} < 0"
 
     @pytest.mark.parametrize("alpha", np.linspace(0, 90, 37))
     def test_lift_coefficient_men_valid(self, alpha):
-        """C_L masculino debe estar en [-1, 1] para α ∈ [0, 90]."""
+        """C_L for men must be in [-1, 1] for alpha in [0, 90]."""
         cl = lift_coefficient_men(alpha)
         assert cl >= -1.0, f"C_L_men({alpha:.1f}°) = {cl:.6f} < -1"
         assert cl <= 1.0, f"C_L_men({alpha:.1f}°) = {cl:.6f} > 1"
 
     @pytest.mark.parametrize("alpha", np.linspace(0, 90, 37))
     def test_drag_coefficient_women_non_negative(self, alpha):
-        """C_D femenino debe ser ≥ 0 para α ∈ [0, 90]."""
+        """C_D for women must be >= 0 for alpha in [0, 90]."""
         cd = drag_coefficient_women(alpha)
         assert cd >= 0, f"C_D_women({alpha:.1f}°) = {cd:.6f} < 0"
 
     @pytest.mark.parametrize("alpha", np.linspace(0, 90, 37))
     def test_lift_coefficient_women_valid(self, alpha):
-        """C_L femenino debe estar en [-1, 1] para α ∈ [0, 90]."""
+        """C_L for women must be in [-1, 1] for alpha in [0, 90]."""
         cl = lift_coefficient_women(alpha)
         assert cl >= -1.0, f"C_L_women({alpha:.1f}°) = {cl:.6f} < -1"
         assert cl <= 1.0, f"C_L_women({alpha:.1f}°) = {cl:.6f} > 1"
 
     def test_moment_coefficient_men_negative(self):
-        """C_M masculino debe ser negativo para α > 0 (CP detrás del COM)."""
+        """C_M for men must be negative for alpha > 0 (CP aft of COM)."""
         for alpha in np.linspace(1, 89, 20):
             cm = moment_coefficient_men(alpha)
-            assert cm < 0, f"C_M_men({alpha:.1f}°) = {cm:.6f} ≥ 0"
+            assert cm < 0, f"C_M_men({alpha:.1f}°) = {cm:.6f} >= 0"
 
     def test_coefficients_monotonic_up_to_70(self):
         """
-        C_D y C_L deben ser monótonos crecientes en α ∈ [0, 70].
+        C_D and C_L must be monotonic increasing in alpha in [0, 70].
 
-        Los polinomios cúbicos tienen un máximo local más allá de 70°,
-        pero dentro del rango de operación típico (α ≤ 70°) ambos
-        coeficientes deben ser estrictamente crecientes.
+        The cubic polynomials have a local maximum beyond 70°, but within the
+        typical operating range (alpha <= 70°) both must be strictly increasing.
         """
         alphas = np.linspace(0, 70, 71)
         cd_vals = [drag_coefficient_men(a) for a in alphas]
@@ -147,23 +134,23 @@ class TestAeroCoefficientsValidRange:
         TOL = 1e-10
         for i in range(1, len(alphas)):
             assert cd_vals[i] >= cd_vals[i-1] - TOL, (
-                f"C_D decrece en α ∈ [{alphas[i-1]:.0f}°, {alphas[i]:.0f}°]: "
+                f"C_D decreases at alpha in [{alphas[i-1]:.0f}°, {alphas[i]:.0f}°]: "
                 f"{cd_vals[i-1]:.6f} → {cd_vals[i]:.6f}"
             )
             assert cl_vals[i] >= cl_vals[i-1] - TOL, (
-                f"C_L decrece en α ∈ [{alphas[i-1]:.0f}°, {alphas[i]:.0f}°]: "
+                f"C_L decreases at alpha in [{alphas[i-1]:.0f}°, {alphas[i]:.0f}°]: "
                 f"{cl_vals[i-1]:.6f} → {cl_vals[i]:.6f}"
             )
 
     def test_drag_small_at_zero(self):
-        """C_D debe ser pequeño (pero positivo) en α = 0."""
+        """C_D must be small (but positive) at alpha = 0."""
         cd_men = drag_coefficient_men(0)
         cd_women = drag_coefficient_women(0)
         assert 0.005 < cd_men < 0.02, f"C_D_men(0°) = {cd_men:.6f}"
         assert 0.005 < cd_women < 0.02, f"C_D_women(0°) = {cd_women:.6f}"
 
     def test_lift_small_at_zero(self):
-        """C_L debe ser pequeño en α = 0 (pero > 0 por el +5 en el polinomio)."""
+        """C_L must be small at alpha = 0 (> 0 because of the +5 shift in the polynomial)."""
         cl_men = lift_coefficient_men(0)
         cl_women = lift_coefficient_women(0)
         assert 0.005 < cl_men < 0.05, f"C_L_men(0°) = {cl_men:.6f}"
@@ -171,27 +158,27 @@ class TestAeroCoefficientsValidRange:
 
 
 class TestParamsCrossChecks:
-    """Verificaciones cruzadas entre parámetros."""
+    """Cross-checks between parameters."""
 
     def test_mass_reasonable(self):
-        """La masa debe estar cerca de 800 g para jabalina masculina."""
+        """Mass must be near 800 g for a men's javelin."""
         from javelin.physics.params import MASS
-        assert 0.75 < MASS < 0.85, f"MASA = {MASS} fuera del rango esperado"
+        assert 0.75 < MASS < 0.85, f"MASS = {MASS} outside expected range"
 
     def test_inertia_reasonable(self):
-        """I_perp debe ser ~0.48 kg·m², I_parallel debe ser pequeño."""
+        """I_perp must be ~0.48 kg·m², I_parallel must be small."""
         from javelin.physics.params import I_PERP, I_PARALLEL
-        assert 0.4 < I_PERP < 0.6, f"I_perp = {I_PERP} fuera del rango esperado"
+        assert 0.4 < I_PERP < 0.6, f"I_perp = {I_PERP} outside expected range"
         assert I_PARALLEL < 1e-3, (
-            f"I_parallel = {I_PARALLEL} debería ser < 1e-3 (eje longitudinal)"
+            f"I_parallel = {I_PARALLEL} should be < 1e-3 (longitudinal axis)"
         )
 
     def test_density_reasonable(self):
-        """RHO_AIR debe ser ~1.18 kg/m³ a 25°C."""
+        """RHO_AIR must be ~1.18 kg/m³ at 25°C."""
         from javelin.physics.params import RHO_AIR
-        assert 1.15 < RHO_AIR < 1.25, f"RHO_AIR = {RHO_AIR} fuera del rango"
+        assert 1.15 < RHO_AIR < 1.25, f"RHO_AIR = {RHO_AIR} outside range"
 
     def test_gravity_reasonable(self):
-        """GRAVITY debe ser ~9.81 m/s²."""
+        """GRAVITY must be ~9.81 m/s²."""
         from javelin.physics.params import GRAVITY
-        assert 9.78 < GRAVITY < 9.83, f"GRAVITY = {GRAVITY} fuera del rango"
+        assert 9.78 < GRAVITY < 9.83, f"GRAVITY = {GRAVITY} outside range"

@@ -7,8 +7,10 @@ should import from here rather than hardcoding values.
 
 Conventions
 -----------
-- Coordinate system: X = horizontal throw direction, Y = vertical (up), Z = lateral (right).
+- World frame (see :mod:`javelin.physics.conventions`):
+  X = FWD (horizontal throw direction), Y = UP (vertical), Z = LAT (lateral).
 - Body frame: z = longitudinal axis (COM → front tip), x, y = lateral.
+- Quaternions are scalar-last ``[x, y, z, w]`` (scipy order).
 - Wind direction: 0° = headwind (blowing towards thrower), 90° = crosswind from right.
 - Angle of attack α: angle between javelin axis (ẑ_b) and relative air velocity.
 - Release angle θ: elevation of COM velocity vector above horizontal.
@@ -31,7 +33,20 @@ from javelin.geometry.hollow_shell import JavelinHollowShell
 # ---------------------------------------------------------------------------
 GRAVITY = 9.81267          # Local gravitational acceleration [m/s²]
 RHO_AIR = 1.18             # Air density at 25 °C [kg/m³]
-REFERENCE_AREA = 0.04725   # Reference cross-sectional area [m²] (legacy value)
+REFERENCE_AREA = 0.04725   # Reference cross-sectional area [m²]
+# NOTE: This value (0.04725 m²) comes from the legacy code
+# (OldStructure/ProcessCSV/processCVSJ.py line 251):
+#     Sk = 0.04725  # stimate 25 mm max diameter * 2.7 /2
+# It represents an estimated planform area for the men's javelin.
+# The equivalent circular cross-section area πR² with R = 12.5 mm is
+# 4.91×10⁻⁴ m² (the value declared in manuscripts v3/v4 Table 2).
+# The factor of ~96 between the two is consistent with the ratio between
+# planform and frontal area for a slender body of this aspect ratio.
+# The polynomial coefficients from Best et al. (1995) are empirical fits
+# that already absorb this choice; therefore both the coefficients and
+# REFERENCE_AREA must be kept as a self-consistent pair.  Changing to
+# πR² would require rescaling the coefficients, which is not justified
+# without the original wind-tunnel data.
 
 # ---------------------------------------------------------------------------
 # Javelin geometry (from hollow shell model)
@@ -59,15 +74,30 @@ RELEASE_HEIGHT = 2.0        # Release height [m]
 # Optimisation bounds
 # ---------------------------------------------------------------------------
 THETA_BOUNDS = (15, 50)     # Release angle [degrees]
-ALPHA_BOUNDS = (-5, 25)     # Angle of attack [degrees]
+ALPHA_BOUNDS = (-15, 25)    # Signed pitch angle of attack [degrees]
+# The lower bound allows the negative α observed in optimisations
+# (the v4 "optimum" at −7.1° is outside the previous −5° bound).
+# The upper bound is well within the C_D/C_L polynomial validity (±90°).
+
+# Grid step for optimisation grid search
+GRID_THETA_STEP = 1.0       # Step for θ₀ grid [degrees]
+GRID_ALPHA_STEP = 1.0       # Step for α₀ grid [degrees]
 
 # ---------------------------------------------------------------------------
-# Angle clipping for aerodynamic coefficients
+# Aerodynamic validity domain
 # ---------------------------------------------------------------------------
-# The polynomial fits are only valid for α ∈ [0°, 90°] approximately.
-# Beyond this range the cubic terms produce unphysical (negative) coefficients.
-ALPHA_CLIP_MIN = 0.0        # Minimum valid AoA for coefficient evaluation [deg]
-ALPHA_CLIP_MAX = 90.0       # Maximum valid AoA for coefficient evaluation [deg]
+# The polynomial fits are only supported for α ∈ [0°, 90°].  Outside this
+# range the coefficients are still evaluated (they are never silently
+# clipped) but the simulation flags the result as out of validity.
+ALPHA_VALIDITY_MIN = 0.0     # Minimum supported AoA [deg]
+ALPHA_VALIDITY_MAX = 90.0    # Maximum supported AoA [deg]
+
+# Geometric tolerance below which the lift direction is undefined
+# (α = 0° or 180°); lift is exactly zero there.
+LIFT_DIRECTION_EPS = 1e-10
+
+# Tolerance for lateral drift in a perfectly planar flight test [m].
+PLANAR_DRIFT_TOL = 1e-9
 
 # ---------------------------------------------------------------------------
 # Simulation settings
@@ -77,16 +107,16 @@ T_MAX_DEFAULT = 10.0        # Maximum simulation time [s]
 T_MAX_SAFE = 15.0            # Absolute maximum; simulations exceeding this are invalid
 
 # ---------------------------------------------------------------------------
-# Aerodynamic coefficient functions (men's javelin)
+# Aerodynamic coefficient functions
 # ---------------------------------------------------------------------------
-# Polynomial fits from Best et al. (1995), valid for α ∈ [0°, ~90°].
-# For α outside this range, coefficients are clamped to the boundary values
-# to prevent unphysical results (cubic explosion).
+# Polynomial fits from Best et al. (1995), supported for α ∈ [0°, 90°].
+# The polynomials are evaluated as published; they are NOT clipped here.
+# Callers must record when α leaves the supported domain (see flight.py).
 
 
-def _clamp_alpha(alpha_deg):
-    """Clamp angle of attack to valid range for polynomial coefficients."""
-    return float(np.clip(alpha_deg, ALPHA_CLIP_MIN, ALPHA_CLIP_MAX))
+def alpha_within_validity(alpha_deg):
+    """Return True when ``alpha_deg`` lies inside the supported table domain."""
+    return ALPHA_VALIDITY_MIN <= float(alpha_deg) <= ALPHA_VALIDITY_MAX
 
 
 def drag_coefficient_men(alpha_deg):
@@ -102,7 +132,7 @@ def drag_coefficient_men(alpha_deg):
     -------
     C_D : float
     """
-    a = _clamp_alpha(alpha_deg)
+    a = float(alpha_deg)
     return -2e-6 * a**3 + 0.000242 * a**2 + 0.0077
 
 
@@ -119,7 +149,7 @@ def lift_coefficient_men(alpha_deg):
     -------
     C_L : float
     """
-    a = _clamp_alpha(alpha_deg) + 5.0
+    a = float(alpha_deg) + 5.0
     return -2e-6 * a**3 + 0.000235 * a**2 + 0.001 * a
 
 
@@ -127,7 +157,7 @@ def drag_coefficient_women(alpha_deg):
     """
     Drag coefficient C_D for women's javelin.
     """
-    a = _clamp_alpha(alpha_deg)
+    a = float(alpha_deg)
     return -1.4e-6 * a**3 + 0.00018 * a**2 + 0.0075
 
 
@@ -135,7 +165,7 @@ def lift_coefficient_women(alpha_deg):
     """
     Lift coefficient C_L for women's javelin.
     """
-    a = _clamp_alpha(alpha_deg) + 5.0
+    a = float(alpha_deg) + 5.0
     return -1e-6 * a**3 + 0.00012 * a**2 + 0.0025 * a
 
 

@@ -215,13 +215,12 @@ class TestCrosswindSymmetry:
                 f"{a_plus[2]:.6f} + {a_minus[2]:.6f} = {a_plus[2] + a_minus[2]:.6f}"
             )
 
-    def test_lateral_antisymmetry_broken_with_pitch(self, default_shell):
+    def test_lateral_antisymmetry_holds_with_pitch(self, default_shell):
         """
-        Con cabeceo, la antisimetría lateral exacta se rompe.
+        Con cabeceo, la antisimetría lateral se preserva (aerodinámica corregida).
 
-        Demostración de que ``a_z(+Z) ≠ −a_z(−Z)`` cuando θ > 0,
-        debido a que el marco del cuerpo rota y el lift adquiere
-        componente vertical.
+        Con la dirección de sustentación en el plano de v̂ y ẑ_b, la
+        aceleración lateral es antisimétrica: a_z(+Z) = −a_z(−Z).
         """
         shell = default_shell
         jav = _planar_javelin(shell, theta_deg=25.0)
@@ -236,14 +235,12 @@ class TestCrosswindSymmetry:
         az_sum = abs(a_plus[2] + a_minus[2])
         print(f"\nCon cabeceo 25°: az(+Z)={a_plus[2]:+.6f}, "
               f"az(−Z)={a_minus[2]:+.6f}")
-        print(f"az(+Z) − (−az(−Z)) = {a_plus[2] + a_minus[2]:.6f} "
-              f"(debería ser ≠ 0)")
+        print(f"az(+Z) + az(−Z) = {az_sum:.6e} (debería ser ≈0)")
 
-        # La suma NO debe ser cero si hay cabeceo
-        assert az_sum > DRIFT_TOL, (
-            f"Se esperaba que la antisimetría se rompiera con cabeceo, "
-            f"pero az(+Z) = {a_plus[2]:.6f}, az(−Z) = {a_minus[2]:.6f}, "
-            f"suma = {az_sum:.6f}"
+        # La suma DEBE ser cero (antisimetría exacta con el modelo corregido)
+        assert az_sum < DRIFT_TOL, (
+            f"Se esperaba antisimetría con cabeceo, pero "
+            f"az(+Z) + az(−Z) = {az_sum:.6e} > {DRIFT_TOL}"
         )
 
     def test_crosswind_changes_range_qualitatively(self, default_shell):
