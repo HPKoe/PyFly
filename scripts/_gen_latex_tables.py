@@ -327,10 +327,11 @@ def tab_properties(out_dir):
 
     _write_table(
         out_dir, "tab_properties.tex", "tab:properties",
-        r"Sensitivity of the optimal tip range to the javelin properties: "
-        r"World Athletics windows for mass, length and COM position, and "
-        r"$\pm 10\,\%$ for $I_{\perp}$ at fixed mass and COM "
-        r"($\Delta R$ vs.\ the nominal men's javelin).",
+        r"Tip range at the reference release configuration "
+        r"($\theta = 45^\circ$, $\alpha = 0^\circ$, $v_0 = 30$ m/s) as each "
+        r"property is varied: World Athletics windows for mass, length and "
+        r"COM position, and $\pm 10\,\%$ for $I_{\perp}$ at fixed mass and "
+        r"COM ($\Delta R$ vs.\ the nominal men's javelin).",
         "l c c c c c", rows,
         source="results/property_sensitivity.csv",
     )

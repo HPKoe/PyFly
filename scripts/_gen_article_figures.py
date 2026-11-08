@@ -209,7 +209,7 @@ def property_sensitivity(out_dir):
         ax.plot(x, y, "-o", ms=5, lw=1.6, label=labels[param])
 
     ax.set_xlabel("property value / nominal [-]")
-    ax.set_ylabel("tip range at optimum [m]")
+    ax.set_ylabel("tip range at reference release [m]")
     ax.legend(fontsize=9)
     ax.grid(alpha=0.3)
     _save(fig, out_dir, "property_sensitivity.png")
