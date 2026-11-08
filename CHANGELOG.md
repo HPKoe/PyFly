@@ -38,3 +38,33 @@
 ### Performance
 - Hot loop `make_aero_forces_func` avoids scipy `Rotation.from_quat` (6× speedup).
 - Geometry-aware ground detection stops RK4 loop earlier.
+
+---
+
+## feat/8.11.2026 — v6 manuscript, numeric traceability map, regenerated results
+
+### Changed
+- **`Doc/Paper1/Javelin_FlightModel_v5.tex`**: Added a numeric traceability map (verification step 2) mapping every numeric literal in the abstract, Sections 4–6 to results CSV columns or documented derivations. File legend documents P4/OPT/WIND/PROP/MW/MWF/ATH/K sources.
+- **`Doc/Paper1/tables/tab_*.tex`**: All 7 LaTeX tables regenerated from result CSVs; provenance header updated to commit `6289498`.
+- **`results/*.csv`**: All 9 result CSVs regenerated with corrected provenance headers (`commit=6289498`) and new generation timestamps.
+- **`Doc/Paper1/Javelin_FlightModel_v6.tex`** + **`Javelin_FlightModel_v6.pdf`**: New v6 manuscript compiled from corrected results, alongside build artefacts (`.aux`, `.bbl`, `.blg`, `.brf`, `.synctex.gz`).
+
+### Added
+- `src/javelin/analysis/` package: `athlete_validation.py`, `mens_womens.py`, `property_sensitivity.py`, `wind_symmetry.py`, `__init__.py`.
+- `scripts/_gen_article_figures.py`, `_gen_athlete_validation.py`, `_gen_latex_tables.py`, `_gen_mens_womens.py`, `_gen_optimal_vs_v0.py`, `_gen_property_sensitivity.py`, `_phase4_profile.py`.
+- `results/optimal_per_wind.csv`, `results/wind_sweep.csv`: new sweep outputs.
+- `results/_checkpoint.json`: sweep checkpoint state.
+- `Doc/Response_to_Collaborator.md`: point-by-point response to collaborator audit.
+- `ToDo/Comunicado.md`, `ToDo/Fix_4.11.2026.md`, `ToDo/Fix_7.11.2026.md`: planning/tracking notes.
+- `audit/Fix_7.11.2026_report.md`: complete correction report (findings A–K).
+- `docs/superpowers/plans/2026-11-07-javelin-v5-article.md` and `docs/superpowers/specs/2026-11-07-javelin-v5-article-design.md`: planning/spec documents.
+- `opencode.json`: harness configuration.
+- `Doc/Paper1/archive/Javelin_FlightModel_v5_corrections.tex`: archive of v5 corrections.
+
+### Fixed
+- All table provenance headers now reference commit `6289498` instead of `4ddaeae`/`aae69bf`/`455ba10`/`3765ea7`.
+- All CSV provenance headers updated to commit `6289498` with correct generation timestamps.
+- Manuscript v6 numeric traceability entries verified against regenerated CSV sources.
+
+### Performance
+- No runtime changes; this session focused on documentation, provenance, and manuscript regeneration.

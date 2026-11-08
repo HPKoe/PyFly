@@ -6,9 +6,11 @@ This document is the living memory of the project. It records design decisions, 
 ---
 
 ## Current Project Status
-- **Phase:** COMPLETE — All 3 work streams implemented, validated, documented, and tested.
-- **Last updated:** 2026-07-08 (evening — bibliographic integration)
-- **Test status:** 73 unit tests + 6 integration tests — all passing.
+- **Phase:** COMPLETE — All 3 work streams implemented, validated, documented, and tested; v5/v6 manuscript finalised; results regenerated from corrected model; numeric traceability map added.
+- **Last updated:** 2026-11-08 (correction cycle closed, results regenerated, v6 manuscript compiled)
+- **Test status:** 304 unit tests — all passing (pytest).
+- **Delivery branch:** `modelFly` (upstream: `origin/modelFly`, synced).
+- **Correction branch:** `fix/7.11.2026` (merged into `modelFly`).
 
 ---
 
@@ -294,27 +296,35 @@ The converter does NOT apply the Y↔Z swap — it preserves the original IMU ax
 | 2026-07-08 | Hollow shell model: 5-segment javelin (steel tip, CF body×2, rubber grip, CF tail) | Simple geometry that meets all WA specs (mass, length, COM) for both men and women |
 | 2026-07-08 | Paper rewritten from 3-segment analytical model to 5-segment numerical model with full 6-DOF, validation, and optimisation | Reflect actual implementation; constant-coefficient aero assumption replaced with angle-dependent polynomials |
 | 2026-07-08 | Enhanced paper with 4 targeted improvements from Research2.md (20-article bibliographic search) | Seo et al. MSBS data validates polynomial coefficients within 5%; MDPI/Lborough studies confirm geometric sensitivity; parameter identification methods enable athlete-specific calibration |
+| 2026-11-07 | Lift direction: in-plane `ẑ_⊥ = ẑ_b − (ẑ_b·v̂)v̂` replaces lateral cross product `v̂ × ẑ_b` | Finding A (collaborator audit); eliminates ~19 m lateral drift in planar throws; restores mirror symmetry |
+| 2026-11-07 | Quaternion convention: scalar-last `[x, y, z, w]` unified throughout code | Finding B; eliminates sign error in attitude integration (was −π rad error over 1 s) |
+| 2026-11-07 | Optimiser objective: tip-distance (`d`), not COM x; `validate_flight` required | Finding C; `simulate_release` returns tip distance; invalid runs excluded from optima |
+| 2026-11-07 | `release_height` passed as explicit argument; no global override | Finding D; height sweep now produces monotonic, correct results |
+| 2026-11-07 | Silent α-clipping removed; `out_of_validity` flag + `validate_flight` | Finding K; α > 90° invalidates; no frozen coefficients beyond validity range |
+| 2026-11-07 | Single `A_ref` in `params.py`; tables generated from CSVs | Finding F; eliminates 96× area inconsistency between code and manuscript |
+| 2026-11-07 | Unified bounds `ALPHA_BOUNDS = (-15, 25)` and grid steps in `params.py` | Finding H; no section-specific bound mismatches |
+| 2026-11-07 | Signed `α_pitch` for reporting, unsigned `α_total` for coefficient lookup | Finding I; identity `cos α_total = cos α_pitch · cos β` verified by tests |
+| 2026-11-07 | Single master manuscript: v5 (corrected) + v6 (traceability map); `Article2-base.tex` marked legacy | Finding J; no mixed manuscripts; v5/v6 compile cleanly |
+| 2026-11-07 | All numeric literals in manuscript traceable to CSV sources (P4/OPT/WIND/PROP/MW/MWF/ATH/K) | Verification step 2; no hand-written numbers in text |
 
 ---
 
-## Test Results (2026-07-08)
+## Test Results (2026-07-08 → 2026-11-08)
 
 ### Unit Tests
-- **73 unit tests** created in `tests/unit/` covering all core modules.
-- **All tests pass** (as of 2026-07-08).
-- Test coverage includes:
-  - `hollow_shell.py`: mass consistency, parallel axis theorem, WA specifications.
-  - `javelin_class.py`: coordinate transforms (round-trip), angle of attack, drag direction, inertia tensor.
-  - `aerodynamics.py`: coefficient positivity, lift behavior, moment sign, force direction.
-  - `equations_6dof.py`: quaternion math, state derivative (gravity, force, torque), NaN protection.
-  - `integrator.py`: RK4 accuracy, adaptive vs fixed-step, ground impact event.
-  - `acceleration.py`: model values, fitting, energy transfer, launch parameters.
-  - `processor.py`: validation, error handling, synthetic data processing.
-  - `range_optimizer.py`: simple projectile range, optimization results.
+- **304 unit tests** in `tests/unit/` — **all passing** (pytest).
+- Original 73 unit tests (hollow shell, javelin class, aerodynamics, equations_6dof, integrator, acceleration, processor, range optimizer) updated for scalar-last quaternions and new APIs.
+- **New test files (November 2026 correction cycle):**
+  - `test_phase1_physics.py` — 27 annex tests (A1–A4, K1–K3, V1–V2, P1×5, S1×5, S2×2, H1, L1–L2, C1, R1–R2) covering lift geometry, quaternion convention, planar symmetry, tip-first landing, parameter consistency, reproducibility.
+  - `test_athlete_validation.py`, `test_mens_womens.py`, `test_property_sensitivity.py`, `test_wind_symmetry.py` — analysis package tests.
+  - `test_params_consistency.py` — uses new `alpha_within_validity` API.
+  - `test_sign_conventions.py` — uses `simulate_release` instead of `simulate_flight`.
+  - `test_symmetry.py` — `test_lateral_antisymmetry_broken_with_pitch` renamed to `test_lateral_antisymmetry_holds_with_pitch` (symmetry now preserved).
+  - `test_range_optimizer.py` — coarse grid (5° instead of 1°) for test performance.
+  - `test_equations_6dof.py` — quaternion values updated for scalar-last ordering.
 
 ### Integration Tests
-- **6 integration tests** created in `tests/integration/`.
-- **All tests pass** (as of 2026-07-08).
+- **6 integration tests** created in `tests/integration/` — **all passing**.
 - Tests include:
   - Single file processing (AH_03.csv) with reference comparison.
   - Batch processing of all 28 files without errors.
@@ -348,6 +358,18 @@ The converter does NOT apply the Y↔Z swap — it preserves the original IMU ax
 - [x] Work Stream 2: Validation with 28 athlete files — **DONE**
 - [x] Work Stream 3: Publication — LaTeX paper updated and compiled to PDF
 - [x] Unit tests (73 tests) and integration tests (6 tests) — **ALL PASSING**
+- [x] Phase 0: Audit findings A–K reproduced (`audit/phase0_report.md`)
+- [x] Phase 1: Core physics fixes (lift direction, quaternion convention, ground detection, validity flag)
+- [x] Phase 2: Parameter consistency (single `A_ref`, unified bounds, `params.py` as source of truth)
+- [x] Phase 3: Optimisation and sweeps (11-speed `optimal_vs_v0.csv`, mirror symmetry, height sweep)
+- [x] Phase 4: Flight profiles at v₀ = 30 m/s (3 cases, diagnostic CSV, profile time series)
+- [x] Phase 5: Manuscript v5/v6 (corrected v5, new v6 with numeric traceability map)
+- [x] Phase 6: Analysis package (`src/javelin/analysis/`) + generation scripts
+- [x] Phase 7: Tests (test_phase1_physics.py 27 annex tests; 304 total — all passing)
+- [x] Phase 8: Documentation and reporting (audit report, collaborator response, CHANGELOG, ResearchMemory)
+- [ ] Future: α-dependent CP position (COP(α) curves from González-Martínez 2019 / Seo 2023)
+- [ ] Future: separate pitch/sideslip coefficient sets
+- [ ] Future: women's javelin coefficients (Best & Bartlett 1987)
 
 ---
 
@@ -414,6 +436,60 @@ From `ToDo/Wind-Javeline-Fly.md §2` and the hollow-shell model:
 - `angular_velocity_study.csv` — 198 RQ4 combos (11 ω∥ × 9 ω⊥ × 2 wind conditions)
 - Figures: `polar_theta_alpha.pdf`, `polar_delta_R.pdf`, `polar_gamma.pdf`, `trajectory_3d_overlay.pdf`, `rq4_contour.pdf`
 - Script: `scripts/wind_sweep.py` with checkpointing (salvas of 5 directions, auto-resume)
+
+## Correction Cycle — November 2026 (Fix_7.11.2026)
+
+### Context
+An independent collaborator audit (Findings A–K) identified fundamental numerical defects in the v3/v4 results: lateral lift direction (cross product instead of in-plane), quaternion scalar-first/scalar-last mismatch, optimiser using COM-x only instead of tip-distance, height override never applied, broken mirror symmetry, inconsistent `A_ref`, non-reproducible `v₀` sweep table, incompatible bounds, unsigned-vs-signed α confusion, two manuscripts mixed, and silent α-clipping. All v3/v4 numerical claims (including the retracted 70.3 m optimum) were invalidated.
+
+### Work performed
+**Phase 0 — Reproduce findings (audit/phase0.py):** All findings A–K reproduced numerically; `audit/phase0_report.md` records per-finding status with commands and output.
+
+**Phase 1 — Core physics fixes:**
+- `src/javelin/physics/aerodynamics.py`: Lift direction corrected from `v̂_body × ẑ_b` (lateral) to in-plane `ẑ_⊥ = ẑ_b − (ẑ_b·v̂)v̂`. Single shared `compute_aero_force` / `aero_force_moment` geometry.
+- `src/javelin/dynamics/equations_6dof.py`: Quaternion convention unified to scalar-last `[x, y, z, w]`; fast `_quat_to_rotmat` / `_quat_to_body_z` helpers added (6× speedup in hot loop).
+- `src/javelin/dynamics/integrator.py`: Geometry-aware tip/tail ground impact detection; per-step ground check in `integrate_rk4`.
+- `src/javelin/dynamics/flight.py`: New module with `simulate_release` and `validate_flight`.
+- `src/javelin/physics/params.py`: Silent α-clipping removed; `ALPHA_CLIP_MIN/MAX` → `ALPHA_VALIDITY_MIN/MAX`, `_clamp_alpha` → `alpha_within_validity`; added `PLANAR_DRIFT_TOL`, `LIFT_DIRECTION_EPS`, `GRID_THETA_STEP`, `GRID_ALPHA_STEP`; `ALPHA_BOUNDS` extended to `(-15, 25)`.
+- `src/javelin/physics/conventions.py`: New module — canonical axis indices `FWD, UP, LAT` and quaternion ordering.
+- `src/javelin/optimization/range_optimizer.py`: Uses `simulate_release` with tip-distance objective; defaults from `params.py`.
+- `scripts/wind_sweep.py`, `scripts/optimize_vs_v0.py`: Rewritten to import bounds from `params`; broken height-override removed.
+
+**Phase 2 — Parameter consistency:** Single `A_ref` documented in `params.py`; table generated from `params.py`; bounds unified across all scripts.
+
+**Phase 3 — Optimisation and sweeps:** `results/optimal_vs_v0.csv` regenerated (11 speeds, 24–34 m/s, 5° grid); mirror symmetry verified (Δ < 1e-9 m); height sweep passes height explicitly.
+
+**Phase 4 — Flight profiles at v₀ = 30 m/s:** Three cases (athlete θ=36° α=5°, literature θ=36° α=8°, model optimum θ=45° α≈0°) regenerated; `results/phase4_diagnostic.csv` and `results/phase4_profile_*.csv` produced.
+
+**Phase 5 — Manuscript v5/v6:**
+- `Doc/Paper1/Javelin_FlightModel_v5.tex`: Corrected manuscript (equation 10 lift direction, Table 2 from `params.py`, validity domain, limitations); compiles cleanly.
+- `Doc/Paper1/Javelin_FlightModel_v6.tex` + `.pdf`: New v6 manuscript with numeric traceability map mapping every numeric literal in abstract/Sections 4–6 to CSV sources (P4/OPT/WIND/PROP/MW/MWF/ATH/K).
+- All 7 LaTeX tables regenerated from CSVs (`scripts/_gen_latex_tables.py`); provenance header → commit `6289498`.
+
+**Phase 6 — Analysis package:** New `src/javelin/analysis/` package (`athlete_validation.py`, `mens_womens.py`, `property_sensitivity.py`, `wind_symmetry.py`); generation scripts (`_gen_article_figures.py`, `_gen_latex_tables.py`, `_gen_optimal_vs_v0.py`, `_phase4_profile.py`, etc.); `results/optimal_per_wind.csv` and `results/wind_sweep.csv` added.
+
+**Phase 7 — Tests:** `tests/unit/test_phase1_physics.py` (27 annex tests A1–A4, K1–K3, V1–V2, P1×5, S1×5, S2×2, H1, L1–L2, C1, R1–R2); existing tests updated for scalar-last quaternions and new APIs; 304 tests pass.
+
+**Phase 8 — Documentation and reporting:** `audit/Fix_7.11.2026_report.md` (complete correction report, finding table A–K, evidence log, retracted claims); `Doc/Response_to_Collaborator.md` (point-by-point response); `ToDo/Fix_7.11.2026.md` (working rules); `ToDo/Fix_4.11.2026.md`, `ToDo/Comunicado.md`; `CHANGELOG.md` updated; `Doc/ResearchMemory.md` updated (this section).
+
+### Key numerical results (corrected model, v₀ = 30 m/s)
+| Case | θ | α | Tip dist. (m) | α_max (°) | Valid |
+|---|---|---|---|---|---|
+| Athlete-like | 36° | +5° | 87.97 | 7.3 | ✅ |
+| Literature | 36° | +8° | 87.21 | 9.3 | ✅ |
+| Model optimum | 45° | ≈0° | 91.20 | 5.2 | ✅ |
+
+### Retracted claims (v3/v4)
+1. R_max ≈ 70.3 m at α₀* = −7.1° — retracted (fixed-CP artefact, negative α non-physical)
+2. R = 46.7 m for v₀=30 m/s, θ₀=36°, α₀=8° — retracted (was a v₀=22 m/s result)
+3. Aerodynamic penalty −27% / 10–15 m improvement — retracted (overestimated due to lateral lift)
+4. Release height monotonicity claim — now verified with corrected code
+5. v₀ sweep table (4 entries) — retracted, replaced by 11-speed CSV
+6. Symmetry/asymmetry claims based on cross-product lift — retracted (symmetry restored)
+7. α-clipping coverage — retracted (no clipping in v5)
+
+### Reproducibility
+Single-command regeneration: `python scripts/_gen_optimal_vs_v0.py` → `python scripts/_phase4_profile.py` → `pdflatex` cycle on `Javelin_FlightModel_v5.tex`. Manuscript figures/tables generated from CSVs; no hand-written numbers in text.
 
 ## Checkpoint: sweep salva 0
 - Parameters: φ∈[0°, 20°]
