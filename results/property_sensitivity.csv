@@ -1,4 +1,4 @@
-# provenance: commit=3765ea7 v0=30.0 theta=45.0 alpha=0.0 model=corrected-6dof dt=0.002 base=men_competition no_area_sweep
+# provenance: commit=6289498 v0=30.0 theta=45.0 alpha=0.0 model=corrected-6dof dt=0.002 base=men_competition no_area_sweep
 parameter,value,tip_range_m,alpha_max_deg,valid,mass_kg,length_m,com_from_tip_m,I_perp_kg_m2
 mass_scale,0.99375,91.18989453888271,5.143609074075753,True,0.795558181717069,2.62,0.935858820829051,0.4804187769578525
 mass_scale,1.0,91.19460053120557,5.175034930062022,True,0.8005616922939061,2.62,0.9358588208290511,0.4834402786997259

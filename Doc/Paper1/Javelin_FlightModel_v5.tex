@@ -756,3 +756,165 @@ are extracted.
 \bibliography{SportMech}
 
 \end{document}
+
+% =============================================================================
+% NUMERIC TRACEABILITY MAP (verification step 2)
+%
+% Every numeric literal of the abstract, Section 4 (Results), Section 5
+% (Discussion) and Section 6 (Conventions/Conclusions) maps to a results
+% CSV column or to a documented derivation from those columns.  Checked
+% programmatically by
+% (all extracted tokens must be found in the sources below); the checker
+% is traceability_check.py in the session workspace.  File legend:
+%   P4   = results/phase4_diagnostic.csv (columns: theta_deg, alpha_deg,
+%          tip_distance_m, flight_time_s, alpha_max_deg, max_height_m,
+%          lateral_drift_z_m)
+%   OPT  = results/optimal_vs_v0.csv (v0, theta_opt, alpha_pitch_opt,
+%          tip_distance_m, flight_time_s, alpha_max_deg)
+%   WIND = results/wind_sweep.csv (phi_deg, v_wind, theta_opt, alpha_opt,
+%          range_opt, delta_range, ref_theta, ref_alpha, ref_range,
+%          lateral_drift_z_m, valid; provenance: symmetry_tol=1e-3, grid=5.0)
+%   PROP = results/property_sensitivity.csv (parameter, value, tip_range_m,
+%          mass_kg, length_m, com_from_tip_m, I_perp_kg_m2; config
+%          theta=45.0, alpha=0.0, v0=30.0 in provenance)
+%   MW   = results/mens_womens.csv (parameter, mens, womens)
+%   MWF  = results/mens_womens_flights.csv (sex, case, theta_deg, alpha_deg,
+%          tip_range_m, alpha_max_deg; provenance grid=5.0, v0=30.0)
+%   ATH  = results/athlete_validation.csv (v0, theta_deg, gamma_deg,
+%          alpha_deg, range_projectile, range_tip, valid)
+%   K    = model/study constants (src/javelin/physics/params.py, test
+%          tolerances, study design) and cited literature
+%
+% Figure bracket options ([width=0.72/0.8/0.85/0.7 \textwidth]) are layout,
+% not data.  Ranges below are written with "--" as in the manuscript.
+% =============================================================================
+%
+% --- ABSTRACT ---------------------------------------------------------------
+%   30 = K (reference speed; OPT/WIND/MWF provenance v0=30.0);
+%   45, 0 = OPT theta_opt, alpha_pitch_opt at v0=30;
+%   29 = OPT v0 row where theta_opt first reaches 45;
+%   4.7, 6.6 = OPT tip_distance_m consecutive differences rounded
+%       (4.74 = 63.97-59.23, 6.58 = 116.48-109.90);
+%   5 = WIND v_wind; 72 = WIND row count (phi_deg);
+%   -1.73, 0.18, -0.91 = WIND delta_range min, max, mean;
+%   4.5e-4 = max |z(phi)+z(360-phi)| over WIND lateral_drift_z_m
+%       (4.5 \times 10^{-4});
+%   0.899 = PROP com_shift span (tip_range_m max-min);
+%   0.009 = PROP mass_scale span;
+%   91.20, 91.39 = MWF tip_range_m, men/women optimum rows;
+%   28 = ATH row count; 21.08, 1.24 = ATH v0 mean, sample sd;
+%   0.6, 1.2 = mean and sd of 100*(range_tip-range_projectile)/
+%       range_projectile over ATH; 6 = the term "6-DOF".
+%
+% --- 4.1 Flight profiles ----------------------------------------------------
+%   36, 5, 36, 8, 45, 0 = P4 theta_deg, alpha_deg of the three cases;
+%   91.20 = P4 tip_distance_m (model_optimum); 3.23 = 91.20-87.97 with
+%       87.97 = P4 tip_distance_m (athlete);
+%   5.2, 7.3 = P4 alpha_max_deg (model_optimum, athlete);
+%   4.44, 3.73 = P4 flight_time_s (model_optimum, athlete);
+%   3 \times 10^{-7} = max |P4 lateral_drift_z_m| (2.97e-7, rounded);
+%   30 = K reference speed; 6 = "6-DOF"; figure 0.8 = layout.
+%
+% --- 4.2 Optimal release versus speed ---------------------------------------
+%   24--34, 24, 34, 29, 27, 28, 33, 30, 25 = OPT v0 rows;
+%   45, 0 = OPT theta_opt, alpha_pitch_opt (rows v0 >= 29);
+%   40 = OPT theta_opt (rows 24--26);
+%   -2.1, -0.6 = OPT alpha_pitch_opt (rows 27, 28);
+%   59.23, 116.48 = OPT tip_distance_m (rows 24, 34);
+%   4.74, 5.93, 6.58 = OPT tip_distance_m differences 24->25, 29->30,
+%       33->34;  12.0, 3.3 = OPT alpha_max_deg (rows 24, 34);
+%   0.85 = figure layout width.
+%
+% --- 4.3 Wind ----------------------------------------------------------------
+%   5 = WIND v_wind; 72 = WIND rows; 0, 90, 180, 270 = WIND phi_deg;
+%   360 = mirror formula phi <-> 360-phi;
+%   45.0, 91.19 = WIND ref_theta, ref_range;
+%   42.7--43.4, 43.1 = WIND theta_opt min--max (42.7, 43.4), mean;
+%   -6.2, 7.5, 0.5 = WIND alpha_opt min, max, mean;
+%   -1.73, 0.18, -0.91 = WIND delta_range min, max, mean;
+%   -0.24 = WIND delta_range at phi_deg=180;
+%   2.2 \times 10^{-5} = max |range_opt(phi)-range_opt(360-phi)| over
+%       WIND rows (2.2e-5);
+%   4.5 \times 10^{-4} = mirror residual of WIND lateral_drift_z_m;
+%   10^{-3} = WIND provenance symmetry_tol=1e-3;
+%   0.7 = WIND theta_opt max-min (43.4-42.7).
+%
+% --- 4.4 Equipment properties -------------------------------------------------
+%   45, 0, 30 = PROP fixed reference configuration (provenance);
+%   10 = the +/-10 % I_perp sweep design (PROP inertia_scale values
+%       0.9/1.1 of nominal);
+%   0.900--1.060 = PROP com_shift com_from_tip_m extremes;
+%   0.220, -0.679 = PROP tip_range_m minus nominal row (com_shift);
+%   0.899 = com_shift span; 1 = 0.899/91.19 in percent (about 1 %);
+%   0.135, -0.154, 0.289 = inertia_scale deltas and span;
+%   0.016, -0.065, 0.081 = length_scale deltas and span;
+%   0.005, 0.009 = mass_scale deltas and span (mass_kg 0.796--0.806);
+%   0.8 = figure layout width.
+%
+% --- 4.5 Men's versus women's --------------------------------------------------
+%   30 = K reference speed (MWF provenance); 5 = MWF grid=5.0;
+%   0.75, 0.85 = MW womens/mens ratios (mass, length);
+%   25 = 100*(1 - womens/mens mass ratio);
+%   91.20, 91.39 = MWF tip_range_m (men/women optimum);
+%   0.19 = round(91.39,2)-round(91.20,2);
+%   91.26, 91.19 = MWF tip_range_m (women/men reference);
+%   0.07 = round(91.26,2)-round(91.19,2);
+%   43.8, -0.6 = MWF theta_deg, alpha_deg (women optimum);
+%   45.0, 0.0 = MWF theta_deg, alpha_deg (men optimum);
+%   3.3, 5.2 = MWF alpha_max_deg (women/men optimum);
+%   2.7 = MWF alpha_max_deg (women reference).
+%
+% --- 4.6 Athlete validation -----------------------------------------------------
+%   28 = ATH row count (28/28 valid = ATH valid column);
+%   21.08, 1.24, 18.64--23.21 = ATH v0 mean, sd, min--max;
+%   30 = K reference speed (contrasted with measured speeds);
+%   34.4, 3.5 = ATH theta_deg mean, sd;
+%   2.5, 4.6, -4.6, 11.7 = ATH alpha_deg mean, sd, min, max;
+%   36.8 = ATH gamma_deg mean;
+%   0 = OPT alpha_pitch_opt at v0=30 (model alpha*);
+%   44.87, 4.89 = ATH range_tip mean, sd;
+%   44.61, 5.13 = ATH range_projectile mean, sd;
+%   0.256, -0.836, 0.930 = mean, min, max of ATH range_tip -
+%       range_projectile; 0.6, 1.2, -1.8, 2.4 = mean, sd, min, max of
+%       100*(range_tip-range_projectile)/range_projectile;
+%   0.7, 6 = figure layout width and the term "6-DOF".
+%
+% --- 5 Discussion ------------------------------------------------------------
+%   45, 0, 40, 29 = OPT theta_opt/alpha_pitch_opt (see 4.2);
+%   4.74, 6.58, 4.74--6.58 = OPT tip_distance_m differences;
+%   -0.91, -1.73, -0.24, 5 = WIND delta_range mean, min, phi=180, v_wind;
+%   0.7 = WIND theta_opt max-min; -6.2, 7.5 = WIND alpha_opt min, max;
+%   2.2 \times 10^{-5} = WIND mirror range residual (see 4.3);
+%   0.899, 0.009, 0.289, 0.081 = PROP spans (see 4.4);
+%   91.20, 91.39, 3.3, 5.2 = MWF optimum ranges and alpha_max_deg;
+%   30 = K reference speed; 25 = MW mass ratio in percent;
+%   34.4, 2.5, 0.6, 1.2 = ATH theta_deg mean, alpha_deg mean, derived
+%       penalty mean and sd; 6 = "6-DOF";
+%   12 = literature value, cited: Seo et al. (seo2023measurement) sign
+%       change of the pitching-moment coefficient below about 12 deg;
+%   90 = K validity limit (params: coefficient domain 0--90 deg);
+%   1.18 = K air density (params.RHO_AIR); 3 = from the term "3-D" and
+%       the 5 deg sweep grid setting (WIND/MWF provenance grid=5.0).
+%
+% --- Sections 1--3 (introduction, model, methods: constants) --------------
+%   25--33, 0--35 = literature wind-tunnel domain, cited
+%       (experimental2013newrule), Introduction;
+%   0.795--0.805, 2.60--2.70, 0.90--1.06 = World Athletics windows used in
+%       the property sweep (src/javelin/analysis/property_sensitivity.py
+%       docstring; numeric realisations appear as PROP mass_kg, length_m,
+%       com_from_tip_m);
+%   0.374, 0.295 = MW d_CP (men, women);
+%   1.18, 0.04725, 9.81267 = params.py RHO_AIR, REFERENCE_AREA, GRAVITY;
+%   2.0 = params.py RELEASE_HEIGHT; 10 = params.py T_MAX_DEFAULT;
+%   15, 50, -15, 25 = params.py THETA_BOUNDS, ALPHA_BOUNDS;
+%   300 = sampling frequency of the dataset (processor dt = 1/300 s);
+%   1, 5 = RK4 / sweep time steps and the 5 deg optimisation grid;
+%   90 = params.py coefficient validity limit (also K in Section 5).
+%
+% --- 6 Conclusions -----------------------------------------------------------
+%   10^{-12} = K test tolerances (tests/unit/test_phase1_physics.py);
+%   30, 45, 0, 29, 24, 34, 59.23, 116.48, 4.74--6.58 = OPT (see 4.2);
+%   5, -0.91, -1.73, 0.18, 72, 4.5 \times 10^{-4} = WIND (see 4.3);
+%   0.899, 0.009 = PROP spans (see 4.4); 91.20, 91.39 = MWF (see 4.5);
+%   0.6, 1.2, 28 = ATH derived penalty and row count (see 4.6).
+% =============================================================================

@@ -1,4 +1,4 @@
-# provenance: commit=aae69bf base=men_competition_javelin womens_competition_javelin d_CP=length/2-com_from_tip
+# provenance: commit=6289498 base=men_competition_javelin womens_competition_javelin d_CP=length/2-com_from_tip
 parameter,mens,womens,unit
 mass,0.8005616922939061,0.6035153956966833,kg
 length,2.62,2.23,m

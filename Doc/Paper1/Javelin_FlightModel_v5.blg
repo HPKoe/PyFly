@@ -1,0 +1,46 @@
+This is BibTeX, Version 0.99d (TeX Live 2023/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: Javelin_FlightModel_v5.aux
+The style file: apalike.bst
+Database file #1: SportMech.bib
+You've used 25 entries,
+            1935 wiz_defined-function locations,
+            621 strings with 8528 characters,
+and the built_in function-call counts, 9487 in all, are:
+= -- 923
+> -- 403
+< -- 15
++ -- 140
+- -- 134
+* -- 818
+:= -- 1696
+add.period$ -- 76
+call.type$ -- 25
+change.case$ -- 190
+chr.to.int$ -- 25
+cite$ -- 25
+duplicate$ -- 348
+empty$ -- 650
+format.name$ -- 174
+if$ -- 1808
+int.to.chr$ -- 1
+int.to.str$ -- 0
+missing$ -- 27
+newline$ -- 128
+num.names$ -- 75
+pop$ -- 153
+preamble$ -- 1
+purify$ -- 191
+quote$ -- 0
+skip$ -- 263
+stack$ -- 0
+substring$ -- 628
+swap$ -- 25
+text.length$ -- 0
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 146
+warning$ -- 0
+while$ -- 79
+width$ -- 0
+write$ -- 320

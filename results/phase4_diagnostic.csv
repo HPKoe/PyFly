@@ -1,4 +1,4 @@
-# provenance: commit=455ba10 generated=2026-11-07T20:57:06 script=_phase4_profile.py
+# provenance: commit=6289498 generated=2026-11-07T22:36:03 script=_phase4_profile.py
 case,theta_deg,alpha_deg,tip_distance_m,com_range_x_m,lateral_drift_z_m,flight_time_s,alpha_max_deg,impact_attitude_deg,max_height_m,impact_speed_ms,tip_first,valid,validity_reasons
 athlete,36.0,5.0,87.97211627203212,87.26608546528246,2.433666156269421e-13,3.731060749695643,7.311777225089577,48.97473463017002,18.574819439701766,29.633054356771193,True,True,
 literature,36.0,8.0,87.20981645834557,86.50880279771566,-7.646164957031427e-14,3.719238715778241,9.33205609519001,48.50894857600922,18.55337757014504,29.49031942172985,True,True,
