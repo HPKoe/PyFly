@@ -1,7 +1,9 @@
 """
 Generate results/optimal_vs_v0.csv: optimisation results vs release speed.
 """
-import sys, time, numpy as np, pandas as pd
+import sys, time, subprocess
+from datetime import datetime
+import numpy as np, pandas as pd
 sys.path.insert(0, 'src')
 
 from javelin.optimization.range_optimizer import maximize_range
@@ -10,6 +12,19 @@ from javelin.geometry.segments import mens_competition_javelin
 from javelin.physics.params import RELEASE_HEIGHT, GRAVITY
 from javelin.dynamics.flight import simulate_release, validate_flight
 from scipy.spatial.transform import Rotation as R
+
+
+def provenance_header(script):
+    """First-line CSV comment: commit + timestamp + generating script."""
+    try:
+        commit = subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"], text=True,
+            stderr=subprocess.DEVNULL).strip()
+    except Exception:
+        commit = "unknown"
+    return (f"# provenance: commit={commit} "
+            f"generated={datetime.now().isoformat(timespec='seconds')} "
+            f"script={script}")
 
 SHELL = JavelinHollowShell(mens_competition_javelin())
 COARSE = {"grid_theta_step": 5.0, "grid_alpha_step": 5.0}
@@ -67,6 +82,8 @@ for v0 in range(24, 35):
 
 df = pd.DataFrame(rows)
 csv_path = "results/optimal_vs_v0.csv"
-df.to_csv(csv_path, index=False)
+with open(csv_path, "w") as f:
+    f.write(provenance_header("_gen_optimal_vs_v0.py") + "\n")
+    df.to_csv(f, index=False)
 print(f"\nSaved {csv_path} ({len(rows)} rows)")
 print(df[["v0", "theta_opt", "alpha_pitch_opt", "tip_distance_m", "valid"]].to_string())

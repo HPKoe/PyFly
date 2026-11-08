@@ -4,11 +4,15 @@ Phase 4: Flight profile analysis at v0 = 30 m/s.
 Three comparable cases:
   (a) Typical athlete:    θ=36°, α=5°
   (b) Literature optimum: θ=36°, α=8°  (Best et al. 1995)
-  (c) Model optimum:      θ=45°, α=0°  (corrected model)
+  (c) Model optimum:      θ*, α* read from results/optimal_vs_v0.csv at
+      v0=30 (≈45°, 0°); asserted within one grid cell of 45°/0°.
 
-Generates results/phase4_profile.csv with time-series data and a diagnostic table.
+Generates results/phase4_profile_<case>.csv with time-series data and a
+diagnostic table (results/phase4_diagnostic.csv).
 """
-import sys, os, time, numpy as np, pandas as pd
+import sys, os, time, subprocess
+from datetime import datetime
+import numpy as np, pandas as pd
 sys.path.insert(0, 'src')
 
 from javelin.physics import params
@@ -16,11 +20,45 @@ from javelin.dynamics.flight import simulate_release, validate_flight
 from javelin.physics.conventions import FWD, UP, LAT
 from scipy.spatial.transform import Rotation as R
 
+
+def provenance_header(script):
+    """First-line CSV comment: commit + timestamp + generating script."""
+    try:
+        commit = subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"], text=True,
+            stderr=subprocess.DEVNULL).strip()
+    except Exception:
+        commit = "unknown"
+    return (f"# provenance: commit={commit} "
+            f"generated={datetime.now().isoformat(timespec='seconds')} "
+            f"script={script}")
+
+
+def write_csv(path, df, script):
+    with open(path, "w") as f:
+        f.write(provenance_header(script) + "\n")
+        df.to_csv(f, index=False)
+
+
 V0 = 30.0
+
+# --- Case (c): model optimum derived from results/optimal_vs_v0.csv ---
+_opt = pd.read_csv("results/optimal_vs_v0.csv", comment="#")
+_row30 = _opt[_opt["v0"] == 30]
+if _row30.empty:
+    raise SystemExit("results/optimal_vs_v0.csv has no v0=30 row")
+_ref_theta = float(_row30["theta_opt"].iloc[0])
+_ref_alpha = float(_row30["alpha_pitch_opt"].iloc[0])
+print(f"case (c) from optimal_vs_v0.csv @ v0=30: "
+      f"theta*={_ref_theta:.3f} deg, alpha*={_ref_alpha:.3f} deg")
+GRID_HALF = 2.5  # half of the 5 deg optimisation grid cell
+assert abs(_ref_theta - 45.0) <= GRID_HALF, _ref_theta
+assert abs(_ref_alpha - 0.0) <= GRID_HALF, _ref_alpha
+
 CASES = {
     "athlete":       {"theta": 36.0, "alpha": 5.0},
     "literature":    {"theta": 36.0, "alpha": 8.0},
-    "model_optimum": {"theta": 45.0, "alpha": 0.0},
+    "model_optimum": {"theta": _ref_theta, "alpha": _ref_alpha},
 }
 
 rows = []
@@ -152,7 +190,7 @@ for label, cfg in CASES.items():
         "M_z_Nm": moments[:, LAT],
     })
     profile_path = f"results/phase4_profile_{label}.csv"
-    csv_data.to_csv(profile_path, index=False)
+    write_csv(profile_path, csv_data, "_phase4_profile.py")
     print(f"  Saved {profile_path} ({len(t_arr)} points)")
 
     # Diagnostic row
@@ -181,7 +219,7 @@ for label, cfg in CASES.items():
 # Diagnostic table
 df = pd.DataFrame(rows)
 diagnostic_path = "results/phase4_diagnostic.csv"
-df.to_csv(diagnostic_path, index=False)
+write_csv(diagnostic_path, df, "_phase4_profile.py")
 print(f"\n{'='*60}")
 print("DIAGNOSTIC TABLE")
 print(f"{'='*60}")
