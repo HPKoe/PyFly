@@ -589,3 +589,78 @@ From `ToDo/Wind-Javeline-Fly.md §2` and the hollow-shell model:
 - Parameters: 8 combos (axial=50, pitch=-1.5, ...)
 - Rows appended: 8, cumulative: 198
 - Timestamp: 2026-11-04T10:25:03.640890
+
+## Checkpoint: sweep salva 0
+- Parameters: φ∈[0°, 20°]
+- Rows appended: 5, cumulative: 5
+- Timestamp: 2026-11-07T18:27:41.440694
+
+## Checkpoint: sweep salva 1
+- Parameters: φ∈[25°, 45°]
+- Rows appended: 5, cumulative: 10
+- Timestamp: 2026-11-07T18:30:10.171632
+
+## Checkpoint: sweep salva 2
+- Parameters: φ∈[50°, 70°]
+- Rows appended: 5, cumulative: 15
+- Timestamp: 2026-11-07T18:32:07.215865
+
+## Checkpoint: sweep salva 3
+- Parameters: φ∈[75°, 95°]
+- Rows appended: 5, cumulative: 20
+- Timestamp: 2026-11-07T18:34:45.782531
+
+## Checkpoint: sweep salva 4
+- Parameters: φ∈[100°, 120°]
+- Rows appended: 5, cumulative: 25
+- Timestamp: 2026-11-07T18:37:21.965112
+
+## Checkpoint: sweep salva 5
+- Parameters: φ∈[125°, 145°]
+- Rows appended: 5, cumulative: 30
+- Timestamp: 2026-11-07T18:39:41.636207
+
+## Checkpoint: sweep salva 6
+- Parameters: φ∈[150°, 170°]
+- Rows appended: 5, cumulative: 35
+- Timestamp: 2026-11-07T18:42:45.682063
+
+## Checkpoint: sweep salva 7
+- Parameters: φ∈[175°, 195°]
+- Rows appended: 5, cumulative: 40
+- Timestamp: 2026-11-07T18:46:43.737384
+
+## Checkpoint: sweep salva 8
+- Parameters: φ∈[200°, 220°]
+- Rows appended: 5, cumulative: 45
+- Timestamp: 2026-11-07T18:48:46.329035
+
+## Checkpoint: sweep salva 9
+- Parameters: φ∈[225°, 245°]
+- Rows appended: 5, cumulative: 50
+- Timestamp: 2026-11-07T18:51:58.119387
+
+## Checkpoint: sweep salva 10
+- Parameters: φ∈[250°, 270°]
+- Rows appended: 5, cumulative: 55
+- Timestamp: 2026-11-07T18:53:38.557709
+
+## Checkpoint: sweep salva 11
+- Parameters: φ∈[275°, 295°]
+- Rows appended: 5, cumulative: 60
+- Timestamp: 2026-11-07T18:56:22.824877
+
+## Checkpoint: sweep salva 12
+- Parameters: φ∈[300°, 320°]
+- Rows appended: 5, cumulative: 65
+- Timestamp: 2026-11-07T18:58:32.086583
+
+## Checkpoint: sweep salva 13
+- Parameters: φ∈[325°, 345°]
+- Rows appended: 5, cumulative: 70
+- Timestamp: 2026-11-07T19:00:36.293276
+
+## Checkpoint: sweep salva 14
+- Parameters: φ∈[350°, 355°]
+- Rows appended: 2, cumulative: 72
+- Timestamp: 2026-11-07T19:01:29.748274

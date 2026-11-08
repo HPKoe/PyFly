@@ -1,0 +1,122 @@
+[
+  {
+    "salva_id": 0,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[0\u00b0, 20\u00b0]",
+    "n_rows": 5,
+    "cumulative": 5,
+    "timestamp": "2026-11-07T18:27:41.440694"
+  },
+  {
+    "salva_id": 1,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[25\u00b0, 45\u00b0]",
+    "n_rows": 5,
+    "cumulative": 10,
+    "timestamp": "2026-11-07T18:30:10.171632"
+  },
+  {
+    "salva_id": 2,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[50\u00b0, 70\u00b0]",
+    "n_rows": 5,
+    "cumulative": 15,
+    "timestamp": "2026-11-07T18:32:07.215865"
+  },
+  {
+    "salva_id": 3,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[75\u00b0, 95\u00b0]",
+    "n_rows": 5,
+    "cumulative": 20,
+    "timestamp": "2026-11-07T18:34:45.782531"
+  },
+  {
+    "salva_id": 4,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[100\u00b0, 120\u00b0]",
+    "n_rows": 5,
+    "cumulative": 25,
+    "timestamp": "2026-11-07T18:37:21.965112"
+  },
+  {
+    "salva_id": 5,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[125\u00b0, 145\u00b0]",
+    "n_rows": 5,
+    "cumulative": 30,
+    "timestamp": "2026-11-07T18:39:41.636207"
+  },
+  {
+    "salva_id": 6,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[150\u00b0, 170\u00b0]",
+    "n_rows": 5,
+    "cumulative": 35,
+    "timestamp": "2026-11-07T18:42:45.682063"
+  },
+  {
+    "salva_id": 7,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[175\u00b0, 195\u00b0]",
+    "n_rows": 5,
+    "cumulative": 40,
+    "timestamp": "2026-11-07T18:46:43.737384"
+  },
+  {
+    "salva_id": 8,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[200\u00b0, 220\u00b0]",
+    "n_rows": 5,
+    "cumulative": 45,
+    "timestamp": "2026-11-07T18:48:46.329035"
+  },
+  {
+    "salva_id": 9,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[225\u00b0, 245\u00b0]",
+    "n_rows": 5,
+    "cumulative": 50,
+    "timestamp": "2026-11-07T18:51:58.119387"
+  },
+  {
+    "salva_id": 10,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[250\u00b0, 270\u00b0]",
+    "n_rows": 5,
+    "cumulative": 55,
+    "timestamp": "2026-11-07T18:53:38.557709"
+  },
+  {
+    "salva_id": 11,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[275\u00b0, 295\u00b0]",
+    "n_rows": 5,
+    "cumulative": 60,
+    "timestamp": "2026-11-07T18:56:22.824877"
+  },
+  {
+    "salva_id": 12,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[300\u00b0, 320\u00b0]",
+    "n_rows": 5,
+    "cumulative": 65,
+    "timestamp": "2026-11-07T18:58:32.086583"
+  },
+  {
+    "salva_id": 13,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[325\u00b0, 345\u00b0]",
+    "n_rows": 5,
+    "cumulative": 70,
+    "timestamp": "2026-11-07T19:00:36.293276"
+  },
+  {
+    "salva_id": 14,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[350\u00b0, 355\u00b0]",
+    "n_rows": 2,
+    "cumulative": 72,
+    "timestamp": "2026-11-07T19:01:29.748274"
+  }
+]
