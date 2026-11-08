@@ -26,7 +26,7 @@
 1. **Wind sweep runtime/resume** — 72 directions × optimization can take hours; a crash must not lose progress, and `--validate` must run before the sweep. Pinned in Task 3 steps (checkpoint intact check + validate run).
 2. **Stale figures leaking into the manuscript** — `Doc/Paper1/figures/` contains old-model images (`range_map.png`, `trajectory_example.png`, `athlete_scatter.png` from v3). The manuscript may only reference the seven regenerated names; Task 10 greps the `.tex` for `\includegraphics` and checks each against the generated list.
 3. **Prose numbers not traceable to CSV** — Task 10 step lists every numeric literal in Results/Discussion and maps it to a CSV column; unmapped literal = fail.
-4. **Symmetry check semantics** — wind symmetry is R(φ) = R(180°−φ) and z(φ) = −z(180°−φ), NOT the old sign-only check. Pinned in Task 2 test and Task 3 `--validate` update.
+4. **Symmetry check semantics** — wind symmetry is the mirror about the throw's vertical plane: R(φ) = R((360°−φ) mod 360°) and z(φ) = −z(mirror), NOT the old sign-only check and NOT the R(φ) = R(180°−φ) form drafted here (headwind and tailwind are not mirror images; see ruling in the SDD ledger, Task 2/Task 3). Pinned in Task 2 test and Task 3 `--validate` update.
 5. **LaTeX compile cycle** — `\input` tables and figure paths break silently; Task 9/10 run the full `pdflatex → bibtex → pdflatex → pdflatex` and require zero "undefined" warnings for citations/references.
 
 ---
