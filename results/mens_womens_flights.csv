@@ -1,0 +1,6 @@
+# provenance: commit=6289498 v0=30.0 grid=5.0 coefficients=per-sex(params) model=corrected-6dof
+sex,case,theta_deg,alpha_deg,tip_range_m,alpha_max_deg,valid
+men,optimum,45.00000103428804,5.185507147473279e-06,91.19505392315975,5.173335580874547,True
+men,reference,45.0,0.0,91.19460053120557,5.175034930062022,True
+women,optimum,43.77416469082002,-0.5717663377713044,91.39343540155903,3.26721464343708,True
+women,reference,45.0,0.0,91.26141064577051,2.7059262599299876,True

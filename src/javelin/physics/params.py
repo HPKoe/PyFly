@@ -1,0 +1,181 @@
+"""
+Central configuration parameters for the Javelin Dynamics Suite.
+
+Single source of truth for all physical constants, release conditions,
+and simulation settings. Every script, figure, and manuscript table
+should import from here rather than hardcoding values.
+
+Conventions
+-----------
+- World frame (see :mod:`javelin.physics.conventions`):
+  X = FWD (horizontal throw direction), Y = UP (vertical), Z = LAT (lateral).
+- Body frame: z = longitudinal axis (COM → front tip), x, y = lateral.
+- Quaternions are scalar-last ``[x, y, z, w]`` (scipy order).
+- Wind direction: 0° = headwind (blowing towards thrower), 90° = crosswind from right.
+- Angle of attack α: angle between javelin axis (ẑ_b) and relative air velocity.
+- Release angle θ: elevation of COM velocity vector above horizontal.
+- Attitude angle ϑ: elevation of javelin axis above horizontal.
+- d_CP = x_CP - x_COM, positive when CP is aft (behind) COM.
+  In body frame this is a negative z coordinate.
+
+References
+----------
+- World Athletics (2024) Competition Rules, C3.1–C3.4.
+- Best et al. (1995) "Optimal Javelin Release", J. Applied Biomechanics.
+"""
+
+import numpy as np
+from javelin.geometry.segments import mens_competition_javelin
+from javelin.geometry.hollow_shell import JavelinHollowShell
+
+# ---------------------------------------------------------------------------
+# Physical constants
+# ---------------------------------------------------------------------------
+GRAVITY = 9.81267          # Local gravitational acceleration [m/s²]
+RHO_AIR = 1.18             # Air density at 25 °C [kg/m³]
+REFERENCE_AREA = 0.04725   # Reference cross-sectional area [m²]
+# NOTE: This value (0.04725 m²) comes from the legacy code
+# (OldStructure/ProcessCSV/processCVSJ.py line 251):
+#     Sk = 0.04725  # stimate 25 mm max diameter * 2.7 /2
+# It represents an estimated planform area for the men's javelin.
+# The equivalent circular cross-section area πR² with R = 12.5 mm is
+# 4.91×10⁻⁴ m² (the value declared in manuscripts v3/v4 Table 2).
+# The factor of ~96 between the two is consistent with the ratio between
+# planform and frontal area for a slender body of this aspect ratio.
+# The polynomial coefficients from Best et al. (1995) are empirical fits
+# that already absorb this choice; therefore both the coefficients and
+# REFERENCE_AREA must be kept as a self-consistent pair.  Changing to
+# πR² would require rescaling the coefficients, which is not justified
+# without the original wind-tunnel data.
+
+# ---------------------------------------------------------------------------
+# Javelin geometry (from hollow shell model)
+# ---------------------------------------------------------------------------
+_DEFAULT_SHELL = JavelinHollowShell(mens_competition_javelin())
+
+MASS = _DEFAULT_SHELL.mass                # ≈ 0.801 kg
+LENGTH = _DEFAULT_SHELL.length            # ≈ 2.620 m
+COM_FROM_TIP = _DEFAULT_SHELL.com_from_tip  # ≈ 0.936 m
+I_PARALLEL = _DEFAULT_SHELL.I_parallel    # ≈ 8.24e-5 kg·m²
+I_PERP = _DEFAULT_SHELL.I_perp            # ≈ 0.483 kg·m²
+
+# Centre of pressure offset
+# CP assumed at geometric centre (L/2 from tip).
+# Body z: COM → tip is positive. CP is behind COM → negative z.
+CP_OFFSET = COM_FROM_TIP - LENGTH / 2.0   # ≈ -0.374 m (negative in body frame)
+
+# ---------------------------------------------------------------------------
+# Release conditions (default: elite male)
+# ---------------------------------------------------------------------------
+V0 = 30.0                   # Release speed [m/s]
+RELEASE_HEIGHT = 2.0        # Release height [m]
+
+# ---------------------------------------------------------------------------
+# Optimisation bounds
+# ---------------------------------------------------------------------------
+THETA_BOUNDS = (15, 50)     # Release angle [degrees]
+ALPHA_BOUNDS = (-15, 25)    # Signed pitch angle of attack [degrees]
+# The lower bound allows the negative α observed in optimisations
+# (the v4 "optimum" at −7.1° is outside the previous −5° bound).
+# The upper bound is well within the C_D/C_L polynomial validity (±90°).
+
+# Grid step for optimisation grid search
+GRID_THETA_STEP = 1.0       # Step for θ₀ grid [degrees]
+GRID_ALPHA_STEP = 1.0       # Step for α₀ grid [degrees]
+
+# ---------------------------------------------------------------------------
+# Aerodynamic validity domain
+# ---------------------------------------------------------------------------
+# The polynomial fits are only supported for α ∈ [0°, 90°].  Outside this
+# range the coefficients are still evaluated (they are never silently
+# clipped) but the simulation flags the result as out of validity.
+ALPHA_VALIDITY_MIN = 0.0     # Minimum supported AoA [deg]
+ALPHA_VALIDITY_MAX = 90.0    # Maximum supported AoA [deg]
+
+# Geometric tolerance below which the lift direction is undefined
+# (α = 0° or 180°); lift is exactly zero there.
+LIFT_DIRECTION_EPS = 1e-10
+
+# Tolerance for lateral drift in a perfectly planar flight test [m].
+PLANAR_DRIFT_TOL = 1e-9
+
+# ---------------------------------------------------------------------------
+# Simulation settings
+# ---------------------------------------------------------------------------
+DT_DEFAULT = 0.001          # Default time step for fixed-step methods [s]
+T_MAX_DEFAULT = 10.0        # Maximum simulation time [s]
+T_MAX_SAFE = 15.0            # Absolute maximum; simulations exceeding this are invalid
+
+# ---------------------------------------------------------------------------
+# Aerodynamic coefficient functions
+# ---------------------------------------------------------------------------
+# Polynomial fits from Best et al. (1995), supported for α ∈ [0°, 90°].
+# The polynomials are evaluated as published; they are NOT clipped here.
+# Callers must record when α leaves the supported domain (see flight.py).
+
+
+def alpha_within_validity(alpha_deg):
+    """Return True when ``alpha_deg`` lies inside the supported table domain."""
+    return ALPHA_VALIDITY_MIN <= float(alpha_deg) <= ALPHA_VALIDITY_MAX
+
+
+def drag_coefficient_men(alpha_deg):
+    """
+    Drag coefficient C_D for men's javelin.
+
+    Parameters
+    ----------
+    alpha_deg : float
+        Angle of attack [degrees].
+
+    Returns
+    -------
+    C_D : float
+    """
+    a = float(alpha_deg)
+    return -2e-6 * a**3 + 0.000242 * a**2 + 0.0077
+
+
+def lift_coefficient_men(alpha_deg):
+    """
+    Lift coefficient C_L for men's javelin.
+
+    Parameters
+    ----------
+    alpha_deg : float
+        Angle of attack [degrees].
+
+    Returns
+    -------
+    C_L : float
+    """
+    a = float(alpha_deg) + 5.0
+    return -2e-6 * a**3 + 0.000235 * a**2 + 0.001 * a
+
+
+def drag_coefficient_women(alpha_deg):
+    """
+    Drag coefficient C_D for women's javelin.
+    """
+    a = float(alpha_deg)
+    return -1.4e-6 * a**3 + 0.00018 * a**2 + 0.0075
+
+
+def lift_coefficient_women(alpha_deg):
+    """
+    Lift coefficient C_L for women's javelin.
+    """
+    a = float(alpha_deg) + 5.0
+    return -1e-6 * a**3 + 0.00012 * a**2 + 0.0025 * a
+
+
+def moment_coefficient_men(alpha_deg):
+    """
+    Pitching moment coefficient C_M about COM for men's javelin.
+
+    C_M = C_L * (CP_offset / L)
+    where CP_offset = COM - L/2 (negative in body frame).
+    """
+    d_cp = COM_FROM_TIP - LENGTH / 2.0  # negative
+    C_L = lift_coefficient_men(alpha_deg)
+    return C_L * d_cp / LENGTH

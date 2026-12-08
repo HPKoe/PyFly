@@ -8,6 +8,9 @@ from javelin.optimization.range_optimizer import (
     maximize_range, simple_projectile_range,
 )
 
+# Coarse grid for fast tests (5x5 = 25 evaluations instead of 35x31 = 1085)
+_COARSE_GRID = {"grid_theta_step": 5.0, "grid_alpha_step": 5.0}
+
 
 class TestSimpleProjectileRange:
     def test_horizontal_launch(self):
@@ -47,36 +50,35 @@ class TestSimpleProjectileRange:
 class TestMaximizeRange:
     def test_maximize_range_returns_valid_result(self):
         """maximize_range should return a dictionary with expected keys."""
-        result = maximize_range(v0=20.0)
-        
+        result = maximize_range(v0=20.0, **_COARSE_GRID)
+
         assert isinstance(result, dict)
         assert "theta_opt" in result
         assert "alpha_opt" in result
-        assert "omega_opt" in result
         assert "range_opt" in result
         assert "success" in result
         assert result["success"] is True
-    
+
     def test_optimal_range_positive(self):
         """Optimal range should be positive."""
-        result = maximize_range(v0=20.0)
+        result = maximize_range(v0=20.0, **_COARSE_GRID)
         assert result["range_opt"] > 0
-    
+
     def test_optimal_theta_reasonable(self):
         """Optimal theta should be in reasonable range (15-50 degrees)."""
-        result = maximize_range(v0=20.0)
+        result = maximize_range(v0=20.0, **_COARSE_GRID)
         assert 15 <= result["theta_opt"] <= 50
-    
+
     def test_higher_speed_gives_longer_range(self):
         """Higher release speed should give longer range."""
-        result_low = maximize_range(v0=15.0)
-        result_high = maximize_range(v0=25.0)
+        result_low = maximize_range(v0=15.0, **_COARSE_GRID)
+        result_high = maximize_range(v0=25.0, **_COARSE_GRID)
         assert result_high["range_opt"] > result_low["range_opt"]
-    
+
     def test_range_vs_simple_projectile(self):
         """6-DOF range should be less than simple projectile range (drag penalty)."""
         v0 = 20.0
-        result = maximize_range(v0=v0)
+        result = maximize_range(v0=v0, **_COARSE_GRID)
         
         # Simple projectile range at optimal angle (approx 35-40 deg)
         theta_opt = result["theta_opt"]

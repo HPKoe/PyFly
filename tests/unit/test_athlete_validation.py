@@ -1,0 +1,74 @@
+"""Tests for the 28-athlete validation analysis (Task 4)."""
+
+import numpy as np
+import pytest
+
+from javelin.analysis.athlete_validation import (
+    simulate_athlete,
+    run_validation,
+)
+from javelin.dynamics.flight import simulate_release
+
+
+def _row(**overrides):
+    base = {
+        "label": "TEST_01",
+        "v0": 25.0,
+        "theta": 35.0,          # velocity elevation [deg]
+        "attack_angle": 38.0,   # measured body-axis elevation gamma [deg]
+        "release_height": 1.8,
+        "omega": 20.0,
+        "range_simple": 40.0,
+    }
+    base.update(overrides)
+    return base
+
+
+def test_simulate_athlete_uses_alpha_as_gamma_minus_theta():
+    """alpha must be gamma - theta, not the raw axis elevation (legacy double count)."""
+    row = _row()
+    out = simulate_athlete(row["label"], row)
+
+    assert out["alpha_deg"] == pytest.approx(3.0, abs=1e-9)  # 38 - 35
+
+    # Range must match a direct call with alpha = gamma - theta.
+    expected = simulate_release(
+        row["v0"], row["theta"], 3.0,
+        release_height=row["release_height"], omega_axial=row["omega"],
+        dt=0.002, t_max=10.0, ground_reference="tip",
+    )
+    assert out["range_tip"] == pytest.approx(expected["tip_distance"], rel=1e-9)
+
+    # ...and must NOT match the legacy double-counted call (alpha = gamma).
+    legacy = simulate_release(
+        row["v0"], row["theta"], row["attack_angle"],
+        release_height=row["release_height"], omega_axial=row["omega"],
+        dt=0.002, t_max=10.0, ground_reference="tip",
+    )
+    assert out["range_tip"] != pytest.approx(legacy["tip_distance"], rel=1e-6)
+
+
+def test_run_validation_on_real_dataset():
+    """All 28 athletes: valid flights, physical ranges, coherent vs parabolic."""
+    out = run_validation()
+
+    assert len(out) == 28
+    assert out["valid"].all(), out.loc[~out["valid"], "reasons"].tolist()
+
+    # Alpha is gamma - theta in every row.
+    assert np.allclose(out["alpha_deg"], out["gamma_deg"] - out["theta_deg"])
+
+    # Tip range within physical bounds for measured release speeds.
+    assert out["range_tip"].between(20.0, 70.0).all()
+
+    # AoA never leaves the model validity envelope.
+    assert (out["alpha_max_deg"] <= 90.0).all()
+
+    # Coherence with the parabolic range: aerodynamics may add or subtract
+    # lift, but stays within 2.0 m of the no-aero prediction (max observed
+    # deviation 0.88 m).
+    assert (out["range_tip"] - out["range_projectile"]).abs().le(2.0).all()
+
+    # Every row carries its provenance inputs.
+    assert (out["v0"] > 0).all()
+    assert out["label"].is_unique

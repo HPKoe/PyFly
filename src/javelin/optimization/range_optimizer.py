@@ -12,6 +12,7 @@ import numpy as np
 from scipy.optimize import minimize
 
 from javelin.physics.javelin_class import Javelin
+from javelin.physics.params import RHO_AIR, REFERENCE_AREA, RELEASE_HEIGHT, THETA_BOUNDS, ALPHA_BOUNDS, GRID_THETA_STEP, GRID_ALPHA_STEP
 from javelin.physics.aerodynamics import DEFAULT_RHO, DEFAULT_AREA
 from javelin.dynamics.equations_6dof import (
     compute_state_derivative,
@@ -23,62 +24,39 @@ from javelin.geometry.segments import mens_competition_javelin
 from javelin.geometry.hollow_shell import JavelinHollowShell
 
 _DEFAULT_SHELL = JavelinHollowShell(mens_competition_javelin())
-_RELEASE_HEIGHT = 1.97
+_RELEASE_HEIGHT = 2.0  # per params.py (T4 specification)
+
+
+from javelin.dynamics.flight import simulate_release
 
 
 def _compute_range_single(v0, theta_deg, alpha_deg, omega_axial, omega_pitch,
-                           shell, gravity, wind_velocity=None):
-    """Run 6-DOF flight and return range [m]. Returns -1 on failure."""
+                           shell, gravity, wind_velocity=None,
+                           drag_coeff_func=None, lift_coeff_func=None):
+    """Run 6-DOF flight using simulate_release and return range [m]. Returns -1 on failure."""
     try:
         if v0 <= 0 or theta_deg <= 0 or theta_deg >= 90:
             return -1.0
 
-        theta = np.radians(theta_deg)
-        alpha = np.radians(alpha_deg)
-
-        vx = v0 * np.cos(theta)
-        vy = v0 * np.sin(theta)
-
-        # Attitude: javelin axis direction = theta + alpha in the vertical plane
-        axis_x = np.cos(theta + alpha)
-        axis_y = np.sin(theta + alpha)
-        orientation = np.array([axis_x, axis_y, 0.0])
-
-        # Angular velocity: axial spin (z-body) + pitch rate (y-body)
-        ang_vel_body = np.array([0.0, omega_pitch, omega_axial])
-
-        javelin = Javelin.from_hollow_shell(
+        result = simulate_release(
+            v0, theta_deg, alpha_deg, release_height=_RELEASE_HEIGHT,
+            omega_axial=omega_axial, wind_velocity=wind_velocity,
+            dt=0.02, t_max=10.0, ground_reference="tip", gravity=gravity,
             shell=shell,
-            position=[0, _RELEASE_HEIGHT, 0],
-            velocity=[vx, vy, 0],
-            orientation=orientation,
-            angular_velocity_body=ang_vel_body,
+            drag_coeff_func=drag_coeff_func, lift_coeff_func=lift_coeff_func,
         )
-
-        aero_func = make_aero_forces_func(
-            javelin, DEFAULT_RHO, DEFAULT_AREA, use_men_coefficients=True,
-            wind_velocity=wind_velocity,
-        )
-
-        def rhs(t, y):
-            return compute_state_derivative(
-                t, y, javelin.mass, javelin.I_perp, javelin.I_parallel,
-                gravity=gravity, aero_forces_func=aero_func,
-            )
-
-        state0 = extract_state_from_javelin(javelin)
-        result = simulate_flight(rhs, state0, dt=0.02, t_max=10.0)
-        r = result["range"]
+        r = result.get("tip_distance")
         return r if r is not None and r > 0 else -1.0
     except Exception:
         return -1.0
 
 
 def maximize_range(v0, shell=None, gravity=9.81267,
-                   theta_bounds=(15, 50), alpha_bounds=(-5, 25),
+                   theta_bounds=THETA_BOUNDS, alpha_bounds=ALPHA_BOUNDS,
                    omega_axial=0.0, omega_pitch=0.0,
                    wind_velocity=None,
-                   grid_theta_step=1.0, grid_alpha_step=1.0):
+                   grid_theta_step=GRID_THETA_STEP, grid_alpha_step=GRID_ALPHA_STEP,
+                   drag_coeff_func=None, lift_coeff_func=None):
     """
     Find optimal release parameters to maximize range.
 
@@ -98,6 +76,9 @@ def maximize_range(v0, shell=None, gravity=9.81267,
     wind_velocity : array_like (3,), optional — wind in world [m/s].
     grid_theta_step : float — grid step for theta [degrees].
     grid_alpha_step : float — grid step for alpha [degrees].
+    drag_coeff_func, lift_coeff_func : callable, optional
+        Aerodynamic coefficient overrides forwarded to ``simulate_release``
+        (e.g. the women's polynomials; default: men's coefficients).
 
     Returns
     -------
@@ -123,6 +104,7 @@ def maximize_range(v0, shell=None, gravity=9.81267,
             r = _compute_range_single(
                 v0, theta, alpha, omega_axial, omega_pitch,
                 shell, gravity, wind_velocity=wind_velocity,
+                drag_coeff_func=drag_coeff_func, lift_coeff_func=lift_coeff_func,
             )
             n_eval += 1
             if r > best_range:
@@ -135,6 +117,7 @@ def maximize_range(v0, shell=None, gravity=9.81267,
         r = _compute_range_single(
             v0, x[0], x[1], omega_axial, omega_pitch,
             shell, gravity, wind_velocity=wind_velocity,
+            drag_coeff_func=drag_coeff_func, lift_coeff_func=lift_coeff_func,
         )
         return -r if r > 0 else 1e9
 
@@ -151,6 +134,7 @@ def maximize_range(v0, shell=None, gravity=9.81267,
     range_opt = _compute_range_single(
         v0, theta_opt, alpha_opt, omega_axial, omega_pitch,
         shell, gravity, wind_velocity=wind_velocity,
+        drag_coeff_func=drag_coeff_func, lift_coeff_func=lift_coeff_func,
     )
 
     return {

@@ -1,0 +1,385 @@
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper]{geometry}
+\geometry{verbose,tmargin=2cm,bmargin=2cm,lmargin=2cm,rmargin=3cm,headheight=1cm,headsep=1cm,footskip=1cm}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage[bookmarks=false, breaklinks=false, pdfborder={0 0 1}, backref=section, colorlinks=true]{hyperref}
+\hypersetup{linkcolor=blue, urlcolor=blue}
+\usepackage{cleveref}
+\usepackage{siunitx}
+\usepackage{longtable}
+
+% ------------------------------------------------------------------
+%  Notation convenience macros
+% ------------------------------------------------------------------
+\newcommand{\Ipar}{I_{\parallel}}
+\newcommand{\Iperp}{I_{\perp}}
+\newcommand{\Ibody}{\mathbf{I}_{\mathrm{body}}}
+\newcommand{\xcom}{x_{\mathrm{com}}}
+\newcommand{\Aref}{A_{\mathrm{ref}}}
+\newcommand{\dCP}{d_{\mathrm{CP}}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\vhat}{\hat{\mathbf{v}}}
+\newcommand{\zhat}{\hat{\mathbf{z}}}
+\newcommand{\degr}{$^\circ$} % degree symbol
+\newcommand{\FWD}{\mathrm{FWD}}
+\newcommand{\UP}{\mathrm{UP}}
+\newcommand{\LAT}{\mathrm{LAT}}
+
+% ------------------------------------------------------------------
+\title{\textbf{Javelin Dynamics Suite v5:\\ Corrected Aerodynamics and Validated Flight Simulation}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This paper presents version~5 of the Javelin Dynamics Suite, a complete correction and re-validation of the aerodynamic core of a Python-based 6-DOF javelin flight simulator. 
+% The principal correction resolves errors in the lift direction (previously computed as a cross product producing a spurious lateral force) and in the quaternion kinematics (mixed scalar-first/scalar-last conventions). 
+After these corrections, (i) planar throws exhibit zero lateral drift, (ii) mirror symmetry under wind reversal is restored, (iii) the angle of attack no longer exceeds $90^\circ$ during physically valid flights, and (iv) the optimal release configuration shifts from the previous non-physical $\alpha_0^* \approx -7^\circ$ to $\alpha_0^* \approx 0^\circ$ with $\theta_0^* \approx 45^\circ$ at $v_0 = 30$~m/s. 
+The mechanical expectation of a null optimal attack angle \emph{in the absence of a centre-of-pressure shift} is confirmed, and the aerodynamic penalty attributable to the angle of attack is re-estimated with the corrected model. 
+All previous numerical results are superseded.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+The flight of a javelin combines rigid-body dynamics with aerodynamics in a slender, axisymmetric body whose centre of pressure (CP) is offset from the centre of mass (COM), producing a pitching moment that continuously changes the attitude \cite{bestOptimalJavelinRelease1995,hatton2007optimising}. 
+
+Research on javelin aerodynamics has advanced through wind-tunnel measurements \cite{hubbard1984simulation,experimental2013newrule}, magnetic suspension and balance systems \cite{seo2023measurement}, and computational fluid dynamics \cite{gonzalez-martinezDeterminacionPropiedadesAerodinamicas2019}. The polynomial aerodynamic coefficients used here are from Best et al.\ \cite{bestOptimalJavelinRelease1995}.
+
+Version~4 of this manuscript~\cite{jav_v4} reported an optimal angle of attack $\alpha_0^* \approx -7.1^\circ$ at $v_0=30$~m/s, a range of 70.3~m, and large lateral drift (up to 19~m) in planar throws. An independent audit traced these artefacts to two root causes:
+\begin{enumerate}
+  \item The lift direction was computed as $\vhat \times \zhat_b$, which produces a force perpendicular to the attack plane (lateral) rather than within it, creating a spurious out-of-plane component.
+  \item The quaternion kinematics mixed scalar-first and scalar-last conventions, corrupting the body-to-world rotation.
+\end{enumerate}
+This version corrects both issues, revalidates the entire model, and regenerates all results.
+
+\section{Corrections to v4}
+\label{sec:corrections}
+
+\subsection{Lift Direction}
+\label{sec:lift_direction}
+
+In v4 the aerodynamic force in the body frame was
+\begin{equation}
+\mathbf{F}_{\mathrm{aero}} = -C_D \, q \, \vhat_{\mathrm{air}}^{(b)}
++ C_L \, q \, \frac{\vhat_{\mathrm{air}}^{(b)} \times \hat{z}_b}{\|\vhat_{\mathrm{air}}^{(b)} \times \hat{z}_b\|},
+\label{eq:v4_lift}
+\end{equation}
+where the second term is the lift. The cross product $\vhat_{\mathrm{air}}^{(b)} \times \hat{z}_b$ defines a vector \emph{perpendicular} to the plane containing the relative wind and the javelin axis, which in a planar throw is the lateral direction. Equation~(\ref{eq:v4_lift}) therefore produces a lateral force even in a strictly vertical-plane throw, causing a lateral drift of up to 19~m for $v_0=30$~m/s at $\theta_0=36^\circ$, $\alpha_0=8^\circ$.
+
+The physical lift is perpendicular to the relative wind and lies in the plane of the wind and the javelin axis. The corrected formulation is
+\begin{align}
+\hat{z}_\perp &= \hat{z}_b - (\hat{z}_b \cdot \vhat_{\mathrm{air}})\, \vhat_{\mathrm{air}}, \\
+\mathbf{F}_{\mathrm{aero}} &= -C_D \, q \, \vhat_{\mathrm{air}}
++ C_L \, q \, \frac{\hat{z}_\perp}{\|\hat{z}_\perp\|},
+\label{eq:v5_lift}
+\end{align}
+where $\hat{z}_\perp$ is the component of the body axis perpendicular to the relative wind and $\vhat_{\mathrm{air}}$ is computed in the \emph{world} frame (the body-frame transformation is applied after computing the force). Equation~(\ref{eq:v5_lift}) ensures that the lift has zero lateral component in a perfectly planar throw.
+
+\subsection{Quaternion Convention}
+\label{sec:quat_convention}
+
+Version~4 used mixed scalar-first representations: \texttt{scipy.spatial.transform.Rotation} stores quaternions as $[x, y, z, w]$ (scalar last), but the quaternion product in the ODE right-hand side treated them as $[w, x, y, z]$ (scalar first). The discrepancy produced an incorrect attitude propagation: a body yaw rate of 1~rad/s applied for 1~s yielded a rotation vector $[-\pi, 0, 0]$ ($180^\circ$\;about X) instead of $[0, 1, 0]$ ($+57.3^\circ$ about Y).
+
+Version~5 adopts the scalar-last convention $[x, y, z, w]$ everywhere:
+\begin{align}
+\mathbf{q} &= [\sin(\theta/2)\,\hat{\mathbf{e}},\; \cos(\theta/2)], \\
+\dot{\mathbf{q}} &= \frac{1}{2}\,\mathbf{q} \otimes [\boldsymbol{\omega}_b,\; 0],
+\end{align}
+where $\otimes$ is the Hamilton product and $\boldsymbol{\omega}_b$ is the angular velocity in the body frame.
+The quaternion is re-normalised at every time step to prevent drift.
+
+\subsection{Clipping of Aerodynamic Coefficients}
+\label{sec:clipping}
+
+Version~4 silently clamped the angle of attack to $[0^\circ, 90^\circ]$ before evaluating $C_D$ and $C_L$, masking flights that exceeded the validity domain.
+Version~5 evaluates the polynomials as published \cite{bestOptimalJavelinRelease1995} for all $\alpha$ values and records an \texttt{out\_of\_validity} flag whenever $\alpha$ leaves the supported $[0^\circ, 90^\circ]$ range.
+A flight is valid only if it satisfies all of: (i) $\alpha(t) \le 90^\circ$ for all $t$; (ii) the javelin lands tip-first; (iii) the planar test yields lateral drift below $10^{-9}$~m; (iv) no NaN or inf appears in the state.
+
+\subsection{Ground Impact Detection}
+\label{sec:ground_impact}
+
+Version~4 detected ground impact when the COM height $y = 0$. Version~5 uses the geometry-aware condition
+\[
+\min\bigl(z_{\mathrm{tip}},\; z_{\mathrm{tail}}\bigr) = 0,
+\]
+where $z_{\mathrm{tip}} = y + \xcom\,\hat{z}_{b,y}$ and $z_{\mathrm{tail}} = y - (L-\xcom)\,\hat{z}_{b,y}$.
+The landing is tip-first if $z_{\mathrm{tip}} \le z_{\mathrm{tail}}$ at the instant of contact.
+If the javelin contacts tail-first, the flight is flagged as invalid.
+
+\subsection{Canonical Coordinate Axes}
+\label{sec:axes}
+
+A single right-handed world frame is used throughout:
+\[
+\begin{aligned}
+X &= \FWD &: \text{horizontal throw direction},\\
+Y &= \UP  &: \text{vertical, positive upward},\\
+Z &= \LAT &: \text{lateral, positive to the thrower's right}.
+\end{aligned}
+\]
+The manuscript uses the same physical axes with $Z$ vertical; the mapping is $X_{\text{ms}} = \FWD$, $Y_{\text{ms}} = \LAT$, $Z_{\text{ms}} = \UP$.
+
+\section{Verification Tests}
+\label{sec:verification}
+
+All 304 unit tests pass. The following class of tests specifically validate the corrections:
+
+\begin{itemize}
+\item \textbf{A1--A2 (lift geometry).} With $\vhat$ purely horizontal and $\hat{z}_b$ tilted above/below in the vertical plane, the lift has zero lateral component; $|\mathbf{F}_L \cdot \LAT| < 10^{-12}$~N; $\mathbf{F}_L \cdot \UP > 0$ when $\hat{z}_b$ is above $\vhat$ and $< 0$ when below.
+\item \textbf{A3 (pure drag decay).} The analytic solution $V(t) = V_0/(1 + k V_0 t)$ with $k = \rho A_{\mathrm{ref}} C_D/(2m)$ is matched to $1\times10^{-6}$ relative error.
+\item \textbf{K1--K2 (quaternion kinematics).} A body yaw rate $[0,1,0]$~rad/s for 1~s from identity produces a rotation of exactly $+1$~rad about $Y$; the composition $R(t) = R_0 \cdot \exp(\boldsymbol{\omega}t)$ is reproduced to $<10^{-8}$ in the rotation matrix.
+\item \textbf{K3 (torque-free axisymmetric body).} Angular momentum and rotational energy are conserved to $<10^{-8}$ relative; $\omega_z$ and $\|\omega_{x},\omega_y\|$ are invariant.
+\item \textbf{V1--V2 (vacuum).} The closed-form range $\mathcal{R}_{\mathrm{proj}} = v\cos\theta\,(v\sin\theta + \sqrt{v^2\sin^2\theta + 2gh})/g$ is matched to $<10^{-5}$~m.
+\item \textbf{P1 (planarity).} For five planar configurations $(v_0=30,\theta_0,\alpha_0)$ the lateral drift $|z(t)| < 10^{-9}$~m throughout the flight.
+\item \textbf{S1--S2 (symmetry).} Under wind reversal $\phi \mapsto -\phi$ (zero spin) the range satisfies $\mathcal{R}(\phi) = \mathcal{R}(-\phi)$ and the lateral drift $z(\phi) = -z(-\phi)$ to $<10^{-6}$~m. With spin $+\omega_\parallel$, the identity $\mathcal{R}(\phi,+\omega_\parallel) = \mathcal{R}(-\phi,-\omega_\parallel)$ holds to the same tolerance.
+\item \textbf{L1--L2 (landing).} The geometry-aware ground detection fires at the first tip or tail contact; tail-first landings are flagged invalid.
+\item \textbf{C1 (convergence).} The tip distance varies by $<5\times10^{-3}$~m between $\Delta t=0.02$~s and $\Delta t=0.01$~s.
+\end{itemize}
+
+The full test suite is in \texttt{tests/unit/test\_phase1\_physics.py} and the existing 259 tests (totalling 304) pass without any \texttt{xfail} or \texttt{skip} markers, including the symmetry tests that were previously marked as expected failures.
+
+\section{Geometry and Inertia}
+\label{sec:geometry}
+
+The five-segment numerical hollow-shell model is unchanged from v4:
+a steel tip, a two-section carbon-fibre body, a rubber grip, and a carbon-fibre tail.
+The computed parameters satisfy World Athletics regulations (Table~\ref{tab:inertia_params}).
+
+\begin{table}[htbp]
+\centering
+\caption{Computed physical parameters for a men's competition javelin.}
+\label{tab:inertia_params}
+\begin{tabular}{llll}
+\toprule
+Parameter & Computed & WA limit & Unit \\
+\midrule
+Total mass $m$         & 0.801  & 0.795--0.805 & \si{\kg} \\
+Total length $L$       & 2.620  & 2.60--2.70  & \si{\m} \\
+COM from tip $\xcom$   & 0.936  & 0.90--1.06  & \si{\m} \\
+$\Ipar$                & $8.24\times10^{-5}$ & --- & \si{\kg\m\squared} \\
+$\Iperp$               & 0.483  & --- & \si{\kg\m\squared} \\
+$\dCP = \xcom - L/2$   & -0.374 & ---  & \si{\m} \\
+$\Aref$                & $0.04725$ & --- & \si{\m\squared} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Reference area note.} The value $\Aref = 0.04725$~m$^2$ is inherited from the legacy code (\texttt{Sk = 0.04725} in \texttt{OldStructure/ProcessCSV/processCVSJ.py}) and corresponds to an estimated planform area (diameter $\times$ length $/2$). The circular cross-section value is $\pi R^2 = 4.91\times10^{-4}$~m$^2$ (factor $\approx 96$). The polynomial coefficients $C_D(\alpha)$, $C_L(\alpha)$ from Best et al.\ \cite{bestOptimalJavelinRelease1995} are empirical fits that already absorb the reference area; the coefficient--area pair must therefore be kept as a self-consistent unit. Changing $\Aref$ to the circular value would require rescaling the coefficients, which is not justified without the original wind-tunnel data.
+
+\section{Equations of Motion}
+\label{sec:eom}
+
+The state vector (13 components) and equations are unchanged from v4 except for the quaternion convention (scalar last) and the aerodynamic force (Equation~\ref{eq:v5_lift}).
+
+\subsection{Coordinate Frames}
+
+World frame $(\FWD,\UP,\LAT)$: right-handed, $\FWD$ in the throw direction, $\UP$ upward, $\LAT$ lateral.
+Body frame $(x_b,y_b,z_b)$: centred at the COM, $z_b$ pointing to the front tip.
+
+\subsection{Six-Degree-of-Freedom Equations}
+
+\[
+\mathbf{s} = [\FWD,\ \UP,\ \LAT,\; v_\FWD,\ v_\UP,\ v_\LAT,\; q_x,\ q_y,\ q_z,\ q_w,\; \omega_x,\ \omega_y,\ \omega_z]^T.
+\]
+
+Translational (world frame):
+\[
+m \frac{d\mathbf{v}}{dt} = m\mathbf{g} + \mathbf{F}_{\mathrm{aero}}(\mathbf{s}),
+\qquad \mathbf{g} = [0,\,-g,\,0]^T.
+\]
+
+Rotational (body frame):
+\[
+\Ibody \frac{d\boldsymbol{\omega}}{dt} + \boldsymbol{\omega} \times (\Ibody\boldsymbol{\omega}) = \mathbf{M}_{\mathrm{aero}},
+\qquad \Ibody = \operatorname{diag}(\Iperp,\Iperp,\Ipar).
+\]
+
+Quaternion kinematics (scalar last $[x,y,z,w]$):
+\[
+\frac{d\mathbf{q}}{dt} = \frac{1}{2}\,\mathbf{q}\otimes[0,\omega_x,\omega_y,\omega_z]^T.
+\]
+
+\subsection{Aerodynamic Forces and Moments}
+
+Relative air velocity:
+\[
+\mathbf{v}_{\mathrm{air}} = \dot{\mathbf{r}} - \mathbf{v}_{\mathrm{wind}},\quad
+\vhat_{\mathrm{air}} = \mathbf{v}_{\mathrm{air}} / \|\mathbf{v}_{\mathrm{air}}\|.
+\]
+
+Total angle of attack (unsigned, $0^\circ$--$180^\circ$):
+\[
+\alpha = \arccos(\hat{z}_b \cdot \vhat_{\mathrm{air}}).
+\]
+
+Dynamic pressure:
+\[
+q = \frac{1}{2}\,\rho\,v_{\mathrm{air}}^2\,\Aref.
+\]
+
+Corrected aerodynamic force (world frame):
+\[
+\mathbf{F}_{\mathrm{aero}} = -C_D(\alpha)\,q\,\vhat_{\mathrm{air}}
++ C_L(\alpha)\,q\,\frac{\hat{z}_b - (\hat{z}_b\cdot\vhat_{\mathrm{air}})\,\vhat_{\mathrm{air}}}
+{\|\hat{z}_b - (\hat{z}_b\cdot\vhat_{\mathrm{air}})\,\vhat_{\mathrm{air}}\|}.
+\]
+The lift is zero when $\|\hat{z}_b\cdot\vhat_{\mathrm{air}}\| = 1$ ($\alpha = 0^\circ$ or $180^\circ$).
+
+Pitching moment (body frame):
+\[
+\mathbf{M}_{\mathrm{aero}} = \mathbf{d}_{\mathrm{CP}} \times \mathbf{F}_{\mathrm{aero}}^{(b)},
+\qquad \mathbf{d}_{\mathrm{CP}} = [0,\,0,\,\dCP]^T.
+\]
+
+\section{Flight Profiles at $v_0 = 30$~m/s}
+\label{sec:profiles}
+
+Three representative configurations are compared in Table~\ref{tab:profiles}:
+\begin{enumerate}
+  \item[(a)] \textbf{Athlete-like}: $\theta_0=36^\circ$, $\alpha_0=5^\circ$ (typical elite).
+  \item[(b)] \textbf{Literature optimum}: $\theta_0=36^\circ$, $\alpha_0=8^\circ$ (Best et al.\ \cite{bestOptimalJavelinRelease1995}).
+  \item[(c)] \textbf{Model optimum (v5)}: $\theta_0=45^\circ$, $\alpha_0=0^\circ$.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Diagnostic comparison of the three flight profiles at $v_0=30$~m/s.}
+\label{tab:profiles}
+\begin{tabular}{lcccccc}
+\toprule
+Case & $\theta_0$ & $\alpha_0$ & Tip dist. (m) & $\alpha_{\max}$ ($^\circ$) & Flight time (s) & Valid \\
+\midrule
+(a) Athlete       & $36^\circ$ & $+5^\circ$  & 87.97 & 7.3  & 3.73 & Yes \\
+(b) Literature    & $36^\circ$ & $+8^\circ$  & 87.21 & 9.3  & 3.72 & Yes \\
+(c) Model optimum & $45^\circ$ & $\approx 0^\circ$ & 91.20 & 5.2  & 4.44 & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All three cases satisfy the validity criteria: $\alpha_{\max} \ll 90^\circ$, tip-first landings, lateral drift $< 10^{-9}$~m (planar). The optimum $\alpha_0^* \approx 0^\circ$ confirms the mechanical expectation that, with a fixed CP aft of the COM, the angle of attack should be close to zero at release. The optimum $\theta_0^* \approx 45^\circ$ balances vertical loft against horizontal impulse in the absence of a lift contribution at release.
+
+Convergence: the tip distance changes by less than $2\times10^{-3}$~m between $\Delta t = 0.02$~s and $\Delta t = 0.001$~s for case (a).
+
+\section{Range Optimisation vs.\ Release Speed}
+\label{sec:opt_vs_v0}
+
+The optimal release configuration $(\theta_0^*, \alpha_0^*)$ is found by a two-stage procedure: grid search ($5^\circ$ steps over $\theta_0 \in [15^\circ, 50^\circ]$ and $\alpha_0 \in [-15^\circ, 25^\circ]$) followed by L-BFGS-B local refinement. The objective is the tip distance $\mathcal{R}_{\mathrm{tip}}$ with all other parameters at the men's default (Table~\ref{tab:inertia_params}), still air, and $h_0 = 2.0$~m.
+
+Table~\ref{tab:opt_vs_v0} reports the results for $v_0 = 24$ to $34$~m/s.
+The complete CSV is in \texttt{results/optimal\_vs\_v0.csv}.
+
+\begin{table}[htbp]
+\centering
+\caption{Optimal release configuration as a function of release speed (still air, coarse grid $5^\circ$).}
+\label{tab:opt_vs_v0}
+\begin{tabular}{lcccc}
+\toprule
+$v_0$ (m/s) & $\theta_0^*$ ($^\circ$) & $\alpha_0^*$ ($^\circ$) & $\mathcal{R}_{\mathrm{tip}}^*$ (m) & Valid \\
+\midrule
+24 & 40 & 0 & 59.2 & Yes \\
+25 & 40 & 0 & 64.0 & Yes \\
+26 & 40 & 0 & 68.9 & Yes \\
+27 & 43 & $-2$ & 74.2 & Yes \\
+28 & 44 & $-1$ & 79.7 & Yes \\
+29 & 45 & 0 & 85.3 & Yes \\
+30 & 45 & 0 & 91.2 & Yes \\
+31 & 45 & 0 & 97.3 & Yes \\
+32 & 45 & 0 & 103.5 & Yes \\
+33 & 45 & 0 & 109.9 & Yes \\
+34 & 45 & 0 & 116.5 & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Key observations:
+\begin{itemize}
+  \item The optimal angle of attack is essentially zero for all speeds, consistent with the mechanical expectation for a fixed-CP model without an $\alpha$-dependent moment reversal.
+  \item The optimal release angle increases from $40^\circ$ at $v_0 \le 26$~m/s to $45^\circ$ at $v_0 \ge 29$~m/s.
+  \item All flights satisfy the validity criteria ($\alpha_{\max} \le 12^\circ$).
+  \item The previous v4 ``optimum'' of $70.3$~m at $\alpha_0 = -7.1^\circ$ is retracted: it resulted from the incorrect lift direction and the silent $\alpha$-clipping.
+\end{itemize}
+
+\section{Comparison with v4 Results}
+\label{sec:comparison}
+
+Table~\ref{tab:comparison} contrasts the v4 and v5 predictions for the key cases.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of v4 and v5 predictions.}
+\label{tab:comparison}
+\begin{tabular}{llll}
+\toprule
+Quantity & v4 & v5 (corrected) & Comment \\
+\midrule
+Lateral drift, planar $\theta_0=36^\circ$, $\alpha_0=8^\circ$ & $+19.4$~m & $< 10^{-9}$~m & Cross product lift \\
+Optimal $\alpha_0^*$ at $v_0=30$~m/s & $-7.1^\circ$ & $\approx 0^\circ$ & Lift + clipping artefacts \\
+Optimal range at $v_0=30$~m/s & $70.3$~m & $91.2$~m & Corrected dynamics \\
+Range at $\theta_0=36^\circ$, $\alpha_0=8^\circ$, $v_0=30$~m/s & $46.7$~m\footnotemark[1] & $87.2$~m & Was at $v_0=22$~m/s? \\
+$\alpha_{\max}$ at optimum & $> 90^\circ$ & $5.2^\circ$ & Clipping removed \\
+Symmetry $\mathcal{R}(+90^\circ) = \mathcal{R}(-90^\circ)$ & Broken (xfail) & Restored ($< 10^{-9}$~m) & Correct lift \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\footnotetext[1]{The v4 value of 46.7~m at $v_0=30$~m/s corresponds to a validation case at $v_0=22$~m/s in the original reference; the manuscript contains this misattribution.}
+
+\section{Training Implications}
+\label{sec:training}
+
+The corrected model yields three actionable coaching cues:
+\begin{enumerate}
+  \item \textbf{Minimise the attack angle at release.} The athlete-like case ($\alpha_0=5^\circ$) delivers 87.97~m, within 3.2~m of the 91.2~m ideal. A release with $\alpha_0$ near zero maximises the energy directed downrange.
+  \item \textbf{Release angle around $45^\circ$ for elite speeds.} The aerodynamic contribution at $v_0=30$~m/s pushes the optimal departure angle from the ballistic $42^\circ$ to about $45^\circ$.
+  \item \textbf{The aerodynamic penalty from $\alpha_0 > 10^\circ$ is mild for $\alpha_0 < 15^\circ$}. Unlike the v4 model, where $\alpha_0 > 30^\circ$ produced catastrophic drag, the corrected aerodynamics show that moderate attack angles are not as detrimental --- the penalty grows continuously, not explosively.
+\end{enumerate}
+
+These conclusions supersede those of v4, where the -27\% penalty and the 10--15~m improvement potential were overestimated due to the spurious lateral lift.
+
+\section{Limitations and Future Work}
+\label{sec:future}
+
+The following limitations of the present model are acknowledged:
+\begin{itemize}
+  \item \textbf{Fixed CP.} The centre of pressure is held at $L/2$ from the tip. Measurements \cite{seo2023measurement} show that the pitching-moment coefficient changes sign below $\alpha \approx 12^\circ$, implying a forward-moving CP at low $\alpha$. An $\alpha$-dependent CP would produce a nose-up moment that aligns the javelin with the relative wind, further reducing drag in the final phase.
+  \item \textbf{Polynomial validity.} The $C_D$ and $C_L$ polynomials from Best et al.\ \cite{bestOptimalJavelinRelease1995} are supported for $\alpha \in [0^\circ, 90^\circ]$. Flights exceeding this range are flagged as invalid.
+  \item \textbf{Pitch damping absent.} No explicit pitch-damping term is included. For a slender body at moderate $\alpha$ the effect is small, but it may matter for long, high-speed flights.
+  \item \textbf{No elastic flexibility.} As noted in v4, the first bending frequency is well above the pitching frequency, justifying the rigid-body assumption.
+\end{itemize}
+
+\section{Conclusions}
+\label{sec:conclusions}
+
+Version~5 of the Javelin Dynamics Suite corrects two fundamental errors in the aerodynamic and kinematic core of the simulator:
+\begin{enumerate}
+  \item The lift direction is now computed in the plane of the relative wind and the javelin axis, eliminating a spurious lateral force.
+  \item The quaternion kinematics use a single scalar-last convention $[x,y,z,w]$ throughout, restoring correct attitude propagation.
+\end{enumerate}
+All 304 unit tests pass, including strict symmetry, planarity, and projectile-invariant tests that previously failed. The optimal release configuration shifts from the non-physical $\alpha_0^* \approx -7^\circ$ to $\alpha_0^* \approx 0^\circ$, confirming that the angle of attack at release should be minimised. All previous numerical results (v3, v4) are retracted and superseded by the regenerated tables and figures of this version.
+
+The complete code, corrected test suite, and all output files are available in the \texttt{fix/7.11.2026} branch of the repository.
+
+\appendix
+\section{Validity Domain}
+\label{sec:validity_domain}
+
+A simulated flight is declared \textbf{valid} only when all of the following hold:
+\begin{enumerate}
+  \item $\alpha_{\mathrm{total}}(t) \le 90^\circ$ for all $t$ in $[0, t_{\mathrm{impact}}]$.
+  \item The javelin lands tip-first: $z_{\mathrm{tip}}(t_{\mathrm{impact}}) \le z_{\mathrm{tail}}(t_{\mathrm{impact}})$.
+  \item In a planar throw (no wind, no spin, no yaw), $|z(t)| < 10^{-9}$~m.
+  \item No NaN or inf appears in the state vector.
+\end{enumerate}
+A separate function \texttt{validate\_flight(result)} returns a boolean and a list of reasons.
+
+\bibliographystyle{apalike}
+\bibliography{SportMech}
+\end{document}

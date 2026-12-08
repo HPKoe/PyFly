@@ -1,111 +1,73 @@
 """
 Aerodynamic force and moment calculations for javelin flight.
 
-Extracted and refactored from OldStructure/ProcessCSV/processCVSJ.py and
-OldStructure/FlyModels/javelineRigid.py.
-
-Coordinate convention:
-    X = horizontal (throw direction), Y = vertical (up), Z = lateral (right)
+Coordinate convention (see :mod:`javelin.physics.conventions`):
+    X = FWD (horizontal throw direction)
+    Y = UP  (vertical)
+    Z = LAT (lateral right)
     Body z = longitudinal axis (COM → front tip)
+
+The lift direction is defined inside the plane spanned by the relative
+air velocity ``v_hat`` and the body axis ``z_b``::
+
+    z_perp = z_b - (z_b · v_hat) v_hat
+    e_L    = z_perp / ||z_perp||          (if ||z_perp|| > eps)
+    F_L    = C_L(alpha) q e_L
+
+Therefore a javelin whose nose points above the relative wind feels an
+upward lift, and one pointing below feels a downward lift.  The lift has
+no component perpendicular to the pitch plane.
 
 Data sources for coefficient functions:
     Best et al. (1995) — "Optimal Javelin Release" — base coefficient shapes.
     Polynomial fits to wind tunnel data for men's and women's javelins.
-    The functions dragCm/sustCm (men) and dragCf/sustCf (women) are
-    empirical polynomials in attack angle α [degrees].
+    The functions drag_coefficient_men/lift_coefficient_men (and the women
+    variants) are empirical polynomials in attack angle α [degrees].
 """
 
 import numpy as np
+
 from javelin.geometry.segments import mens_competition_javelin
 from javelin.geometry.hollow_shell import JavelinHollowShell
+from javelin.physics import params as _params
+from javelin.physics.conventions import FWD, UP, LAT
+from javelin.physics.transforms import orthonormal_basis_from_z
 
 
 # ---------------------------------------------------------------------------
-# Default reference parameters (men's javelin from hollow shell model)
+# Default reference parameters (single source: params.py)
 # ---------------------------------------------------------------------------
 _DEFAULT_SHELL = JavelinHollowShell(mens_competition_javelin())
-DEFAULT_MASS = _DEFAULT_SHELL.mass
-DEFAULT_LENGTH = _DEFAULT_SHELL.length
-DEFAULT_COM_FRONT = _DEFAULT_SHELL.com_from_tip
-DEFAULT_I_PERP = _DEFAULT_SHELL.I_perp
-DEFAULT_AREA = 0.04725      # reference cross-sectional area [m²]
-DEFAULT_RHO = 1.18           # air density at 25 °C [kg/m³]
+DEFAULT_MASS = _params.MASS
+DEFAULT_LENGTH = _params.LENGTH
+DEFAULT_COM_FRONT = _params.COM_FROM_TIP
+DEFAULT_I_PERP = _params.I_PERP
+REFERENCE_AREA = _params.REFERENCE_AREA
+DEFAULT_AREA = REFERENCE_AREA      # backward-compatible alias
+DEFAULT_RHO = _params.RHO_AIR
 
 
 # ---------------------------------------------------------------------------
-# Coefficient functions (legacy polynomial fits)
+# Coefficient functions
 # ---------------------------------------------------------------------------
-
-# --- Men's javelin ---
+# These re-export from params.py for backward compatibility.
+# New code should import directly from javelin.physics.params.
 
 def drag_coefficient_men(alpha):
-    """
-    Drag coefficient C_D for a men's javelin.
-
-    Parameters
-    ----------
-    alpha : float
-        Attack angle [degrees].
-
-    Returns
-    -------
-    C_D : float
-    """
-    a = float(alpha)
-    return -2e-6 * a**3 + 0.000242 * a**2 + 0.0077
-
+    """Drag coefficient C_D for men's javelin. Delegates to params."""
+    return _params.drag_coefficient_men(alpha)
 
 def lift_coefficient_men(alpha):
-    """
-    Lift coefficient C_L for a men's javelin.
-
-    Parameters
-    ----------
-    alpha : float
-        Attack angle [degrees].
-
-    Returns
-    -------
-    C_L : float
-    """
-    a = float(alpha) + 5.0
-    return -2e-6 * a**3 + 0.000235 * a**2 + 0.001 * a
-
-
-# --- Women's javelin ---
+    """Lift coefficient C_L for men's javelin. Delegates to params."""
+    return _params.lift_coefficient_men(alpha)
 
 def drag_coefficient_women(alpha):
-    """
-    Drag coefficient C_D for a women's javelin.
-
-    Parameters
-    ----------
-    alpha : float
-        Attack angle [degrees].
-
-    Returns
-    -------
-    C_D : float
-    """
-    a = float(alpha)
-    return -1.4e-6 * a**3 + 0.00018 * a**2 + 0.0075
-
+    """Drag coefficient C_D for women's javelin. Delegates to params."""
+    return _params.drag_coefficient_women(alpha)
 
 def lift_coefficient_women(alpha):
-    """
-    Lift coefficient C_L for a women's javelin.
-
-    Parameters
-    ----------
-    alpha : float
-        Attack angle [degrees].
-
-    Returns
-    -------
-    C_L : float
-    """
-    a = float(alpha) + 5.0
-    return -1e-6 * a**3 + 0.00012 * a**2 + 0.0025 * a
+    """Lift coefficient C_L for women's javelin. Delegates to params."""
+    return _params.lift_coefficient_women(alpha)
 
 
 # ---------------------------------------------------------------------------
@@ -116,9 +78,12 @@ def moment_coefficient_men(alpha):
     """
     Pitching moment coefficient C_M about COM for a men's javelin.
 
-    Computed from CP offset relative to COM. The legacy code assumes CP
-    at the geometric centre (offset = L/2 - COM_from_front from COM),
-    giving C_M = C_L * (CP_offset / L) * (L / reference_length).
+    Computed from CP offset relative to COM. CP is aft of COM (towards tail),
+    so the offset is negative in body frame: d = COM - L/2.
+    C_M = C_L * d / L.
+
+    With CP aft of COM, a positive C_L produces a nose-down moment
+    (negative C_M by the usual aeronautical convention).
 
     Parameters
     ----------
@@ -128,11 +93,11 @@ def moment_coefficient_men(alpha):
     Returns
     -------
     C_M : float
-        Pitching moment coefficient (positive = nose-up).
+        Pitching moment coefficient.
     """
-    d = (DEFAULT_LENGTH / 2.0) - DEFAULT_COM_FRONT
+    d = _params.COM_FROM_TIP - (_params.LENGTH / 2.0)  # negative
     C_L = lift_coefficient_men(alpha)
-    return C_L * d / DEFAULT_LENGTH
+    return C_L * d / _params.LENGTH
 
 
 def moment_coefficient_women(alpha):
@@ -196,16 +161,156 @@ def compute_aerodynamic_state(javelin, wind_velocity):
 
 
 # ---------------------------------------------------------------------------
-# Forces and moments
+# Force and moment geometry
+# ---------------------------------------------------------------------------
+
+def compute_aero_force(v_hat, z_b, cd, cl, q):
+    """
+    Drag and lift vectors from the canonical aerodynamic geometry.
+
+    Parameters
+    ----------
+    v_hat : array_like, shape (3,)
+        Unit vector along the relative air velocity (world frame).
+    z_b : array_like, shape (3,)
+        Unit vector along the body axis, COM → front tip (world frame).
+    cd, cl : float
+        Drag and lift coefficients evaluated at the total AoA.
+    q : float
+        Dynamic pressure times reference area, ``0.5 rho V^2 A_ref`` [N].
+
+    Returns
+    -------
+    f_drag : ndarray (3,)
+        Drag force in world frame [N].
+    f_lift : ndarray (3,)
+        Lift force in world frame [N].
+
+    Notes
+    -----
+    The lift is perpendicular to ``v_hat`` and lies in the plane of
+    ``v_hat`` and ``z_b``.  It is exactly zero when that plane is
+    degenerate (α = 0° or 180°), because the direction is undefined.
+    """
+    v_hat = np.asarray(v_hat, dtype=float).reshape(3)
+    z_b = np.asarray(z_b, dtype=float).reshape(3)
+    v_norm = np.linalg.norm(v_hat)
+    z_norm = np.linalg.norm(z_b)
+    if v_norm < 1e-15 or z_norm < 1e-15:
+        return np.zeros(3), np.zeros(3)
+    v_hat = v_hat / v_norm
+    z_b = z_b / z_norm
+
+    f_drag = -float(cd) * float(q) * v_hat
+
+    z_perp = z_b - np.dot(z_b, v_hat) * v_hat
+    z_perp_norm = np.linalg.norm(z_perp)
+    if z_perp_norm > _params.LIFT_DIRECTION_EPS:
+        e_lift = z_perp / z_perp_norm
+        f_lift = float(cl) * float(q) * e_lift
+    else:
+        f_lift = np.zeros(3)
+
+    return f_drag, f_lift
+
+
+def aero_force_moment(v_hat, z_b, air_density, area,
+                      cd_func, cl_func, cp_offset,
+                      speed=1.0, body_matrix=None):
+    """
+    Full aerodynamic force (world) and moment (body) for one state.
+
+    Parameters
+    ----------
+    v_hat : array_like, shape (3,)
+        Unit vector along the relative air velocity (world frame).
+    z_b : array_like, shape (3,)
+        Unit vector along the body axis COM → front tip (world frame).
+    air_density : float
+        Air density [kg/m³].
+    area : float
+        Reference area [m²].
+    cd_func, cl_func : callable
+        Coefficient functions ``f(alpha_deg) -> float``.
+    cp_offset : float
+        Signed CP position along the body z axis; negative when the CP is
+        aft of the COM.  The javelin uses
+        ``cp_offset = COM_FROM_TIP - LENGTH/2``.
+    speed : float, optional
+        Airspeed [m/s].  ``v_hat`` must be a unit vector; this argument
+        sets the dynamic pressure.  Defaults to 1.0 for pure geometry tests.
+    body_matrix : array_like, shape (3, 3), optional
+        Body-to-world rotation matrix.  When omitted, a canonical basis is
+        built from ``z_b``.  The choice of roll about the body axis does not
+        affect the physical force or the pitch/yaw moment of an
+        axisymmetric body.
+
+    Returns
+    -------
+    force_world : ndarray (3,)
+    moment_body : ndarray (3,)
+    info : dict
+        ``alpha_total_deg``, ``cd``, ``cl``, ``q``, ``f_drag``, ``f_lift``,
+        ``out_of_validity`` and ``lift_defined``.
+    """
+    v_hat = np.asarray(v_hat, dtype=float).reshape(3)
+    z_b = np.asarray(z_b, dtype=float).reshape(3)
+    v_norm = np.linalg.norm(v_hat)
+    z_norm = np.linalg.norm(z_b)
+    if v_norm < 1e-15 or z_norm < 1e-15:
+        zeros = np.zeros(3)
+        return zeros, zeros.copy(), {
+            "alpha_total_deg": 0.0, "cd": 0.0, "cl": 0.0, "q": 0.0,
+            "f_drag": zeros.copy(), "f_lift": zeros.copy(),
+            "out_of_validity": False, "lift_defined": False,
+        }
+    v_hat = v_hat / v_norm
+    z_b = z_b / z_norm
+
+    cos_alpha = np.clip(np.dot(z_b, v_hat), -1.0, 1.0)
+    alpha_total = float(np.arccos(cos_alpha))
+    alpha_deg = float(np.degrees(alpha_total))
+
+    q = 0.5 * float(air_density) * float(speed) ** 2 * float(area)
+    cd = float(cd_func(alpha_deg))
+    cl = float(cl_func(alpha_deg))
+
+    f_drag, f_lift = compute_aero_force(v_hat, z_b, cd, cl, q)
+    force_world = f_drag + f_lift
+
+    if body_matrix is None:
+        body_matrix = orthonormal_basis_from_z(z_b)
+    else:
+        body_matrix = np.asarray(body_matrix, dtype=float).reshape(3, 3)
+    force_body = body_matrix.T @ force_world
+
+    # CP aft of the COM → negative body z coordinate.
+    r_cp_body = np.array([0.0, 0.0, float(cp_offset)])
+    moment_body = np.cross(r_cp_body, force_body)
+
+    z_perp_norm = np.linalg.norm(z_b - np.dot(z_b, v_hat) * v_hat)
+    info = {
+        "alpha_total_deg": alpha_deg,
+        "cd": cd,
+        "cl": cl,
+        "q": q,
+        "f_drag": f_drag,
+        "f_lift": f_lift,
+        "out_of_validity": not _params.alpha_within_validity(alpha_deg),
+        "lift_defined": bool(z_perp_norm > _params.LIFT_DIRECTION_EPS),
+    }
+    return force_world, moment_body, info
+
+
+# ---------------------------------------------------------------------------
+# Javelin-based convenience wrapper
 # ---------------------------------------------------------------------------
 
 def aerodynamic_forces_and_moments(javelin, wind_velocity, air_density=None,
-                                   use_men_coefficients=True):
+                                   use_men_coefficients=True,
+                                   reference_area=None):
     """
-    Compute full 3D aerodynamic force and moment in body frame.
-
-    Uses the empirical polynomial coefficient functions. The centre of
-    pressure (CP) position is computed from the javelin geometry.
+    Compute full 3D aerodynamic force (body frame) and moment (body frame).
 
     Parameters
     ----------
@@ -215,50 +320,44 @@ def aerodynamic_forces_and_moments(javelin, wind_velocity, air_density=None,
         Defaults to DEFAULT_RHO (1.18 kg/m³).
     use_men_coefficients : bool
         True for men's coefficients, False for women's.
+    reference_area : float, optional
+        Defaults to ``params.REFERENCE_AREA``.
 
     Returns
     -------
     force_body : ndarray (3,)
-        Aerodynamic force in body frame [N].
     moment_body : ndarray (3,)
-        Aerodynamic moment about COM in body frame [N·m].
     """
     if air_density is None:
         air_density = DEFAULT_RHO
+    if reference_area is None:
+        reference_area = REFERENCE_AREA
 
     state = compute_aerodynamic_state(javelin, wind_velocity)
     speed = state["speed"]
     if speed < 1e-12:
         return np.zeros(3), np.zeros(3)
 
-    alpha_deg = state["alpha_deg"]
-    v_body_dir = state["v_air_body"] / speed
-    q = 0.5 * air_density * speed**2 * DEFAULT_AREA
-
     if use_men_coefficients:
-        C_D = drag_coefficient_men(alpha_deg)
-        C_L = lift_coefficient_men(alpha_deg)
+        cd_func = drag_coefficient_men
+        cl_func = lift_coefficient_men
     else:
-        C_D = drag_coefficient_women(alpha_deg)
-        C_L = lift_coefficient_women(alpha_deg)
+        cd_func = drag_coefficient_women
+        cl_func = lift_coefficient_women
 
-    # Drag: opposes the relative wind
-    force_body = -C_D * q * v_body_dir
-
-    # Lift: perpendicular to both v_air and body z-axis
-    z_body = np.array([0., 0., 1.])
-    lift_dir = np.cross(v_body_dir, z_body)
-    lift_norm = np.linalg.norm(lift_dir)
-    if lift_norm > 1e-12:
-        lift_dir /= lift_norm
-        force_body += C_L * q * lift_dir
-
-    # Moment: CP offset from COM along body z produces pitching moment
-    d = (javelin.length / 2.0) - javelin.com_from_front
-    cp_offset_body = np.array([0., 0., d])
-    moment_body = np.cross(cp_offset_body, force_body)
-
-    return force_body, moment_body
+    cp_offset = javelin.com_from_front - javelin.length / 2.0
+    f_world, m_body, _ = aero_force_moment(
+        state["v_air_world"] / speed,
+        javelin.orientation,
+        air_density=air_density,
+        area=reference_area,
+        cd_func=cd_func,
+        cl_func=cl_func,
+        cp_offset=cp_offset,
+        speed=speed,
+        body_matrix=javelin.rotation.as_matrix(),
+    )
+    return javelin.world_to_body(f_world), m_body
 
 
 # ---------------------------------------------------------------------------

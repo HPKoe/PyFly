@@ -1,0 +1,282 @@
+[
+  {
+    "salva_id": 0,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[0\u00b0, 20\u00b0]",
+    "n_rows": 5,
+    "cumulative": 5,
+    "timestamp": "2026-11-04T08:40:05.120187"
+  },
+  {
+    "salva_id": 1,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[25\u00b0, 45\u00b0]",
+    "n_rows": 5,
+    "cumulative": 10,
+    "timestamp": "2026-11-04T08:48:08.785156"
+  },
+  {
+    "salva_id": 2,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[50\u00b0, 70\u00b0]",
+    "n_rows": 5,
+    "cumulative": 15,
+    "timestamp": "2026-11-04T08:54:01.799848"
+  },
+  {
+    "salva_id": 3,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[75\u00b0, 95\u00b0]",
+    "n_rows": 5,
+    "cumulative": 20,
+    "timestamp": "2026-11-04T08:59:24.982132"
+  },
+  {
+    "salva_id": 4,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[100\u00b0, 120\u00b0]",
+    "n_rows": 5,
+    "cumulative": 25,
+    "timestamp": "2026-11-04T09:05:03.720086"
+  },
+  {
+    "salva_id": 5,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[125\u00b0, 145\u00b0]",
+    "n_rows": 5,
+    "cumulative": 30,
+    "timestamp": "2026-11-04T09:10:41.570278"
+  },
+  {
+    "salva_id": 6,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[150\u00b0, 170\u00b0]",
+    "n_rows": 5,
+    "cumulative": 35,
+    "timestamp": "2026-11-04T09:16:10.116474"
+  },
+  {
+    "salva_id": 7,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[175\u00b0, 195\u00b0]",
+    "n_rows": 5,
+    "cumulative": 40,
+    "timestamp": "2026-11-04T09:24:48.054645"
+  },
+  {
+    "salva_id": 8,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[200\u00b0, 220\u00b0]",
+    "n_rows": 5,
+    "cumulative": 45,
+    "timestamp": "2026-11-04T09:31:59.087593"
+  },
+  {
+    "salva_id": 9,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[225\u00b0, 245\u00b0]",
+    "n_rows": 5,
+    "cumulative": 50,
+    "timestamp": "2026-11-04T09:41:52.581288"
+  },
+  {
+    "salva_id": 10,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[250\u00b0, 270\u00b0]",
+    "n_rows": 5,
+    "cumulative": 55,
+    "timestamp": "2026-11-04T09:50:21.656458"
+  },
+  {
+    "salva_id": 11,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[275\u00b0, 295\u00b0]",
+    "n_rows": 5,
+    "cumulative": 60,
+    "timestamp": "2026-11-04T09:59:30.880693"
+  },
+  {
+    "salva_id": 12,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[300\u00b0, 320\u00b0]",
+    "n_rows": 5,
+    "cumulative": 65,
+    "timestamp": "2026-11-04T10:08:48.773001"
+  },
+  {
+    "salva_id": 13,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[325\u00b0, 345\u00b0]",
+    "n_rows": 5,
+    "cumulative": 70,
+    "timestamp": "2026-11-04T10:18:03.122008"
+  },
+  {
+    "salva_id": 14,
+    "study": "sweep",
+    "param_range": "\u03c6\u2208[350\u00b0, 355\u00b0]",
+    "n_rows": 2,
+    "cumulative": 72,
+    "timestamp": "2026-11-04T10:22:51.913658"
+  },
+  {
+    "salva_id": 15,
+    "study": "rq4",
+    "param_range": "10 combos (axial=-50, pitch=-2.0, ...)",
+    "n_rows": 10,
+    "cumulative": 10,
+    "timestamp": "2026-11-04T10:23:32.123026"
+  },
+  {
+    "salva_id": 16,
+    "study": "rq4",
+    "param_range": "10 combos (axial=-40, pitch=-1.5, ...)",
+    "n_rows": 10,
+    "cumulative": 20,
+    "timestamp": "2026-11-04T10:23:37.048354"
+  },
+  {
+    "salva_id": 17,
+    "study": "rq4",
+    "param_range": "10 combos (axial=-30, pitch=-1.0, ...)",
+    "n_rows": 10,
+    "cumulative": 30,
+    "timestamp": "2026-11-04T10:23:43.449303"
+  },
+  {
+    "salva_id": 18,
+    "study": "rq4",
+    "param_range": "10 combos (axial=-20, pitch=-0.5, ...)",
+    "n_rows": 10,
+    "cumulative": 40,
+    "timestamp": "2026-11-04T10:23:49.231997"
+  },
+  {
+    "salva_id": 19,
+    "study": "rq4",
+    "param_range": "10 combos (axial=-10, pitch=0.0, ...)",
+    "n_rows": 10,
+    "cumulative": 50,
+    "timestamp": "2026-11-04T10:23:54.440401"
+  },
+  {
+    "salva_id": 20,
+    "study": "rq4",
+    "param_range": "10 combos (axial=0, pitch=0.5, ...)",
+    "n_rows": 10,
+    "cumulative": 60,
+    "timestamp": "2026-11-04T10:23:58.783615"
+  },
+  {
+    "salva_id": 21,
+    "study": "rq4",
+    "param_range": "10 combos (axial=10, pitch=1.0, ...)",
+    "n_rows": 10,
+    "cumulative": 70,
+    "timestamp": "2026-11-04T10:24:03.216398"
+  },
+  {
+    "salva_id": 22,
+    "study": "rq4",
+    "param_range": "10 combos (axial=20, pitch=1.5, ...)",
+    "n_rows": 10,
+    "cumulative": 80,
+    "timestamp": "2026-11-04T10:24:07.991080"
+  },
+  {
+    "salva_id": 23,
+    "study": "rq4",
+    "param_range": "10 combos (axial=30, pitch=2.0, ...)",
+    "n_rows": 10,
+    "cumulative": 90,
+    "timestamp": "2026-11-04T10:24:12.788695"
+  },
+  {
+    "salva_id": 24,
+    "study": "rq4",
+    "param_range": "10 combos (axial=50, pitch=-2.0, ...)",
+    "n_rows": 10,
+    "cumulative": 100,
+    "timestamp": "2026-11-04T10:24:17.624349"
+  },
+  {
+    "salva_id": 25,
+    "study": "rq4",
+    "param_range": "10 combos (axial=-50, pitch=-1.5, ...)",
+    "n_rows": 10,
+    "cumulative": 110,
+    "timestamp": "2026-11-04T10:24:22.647125"
+  },
+  {
+    "salva_id": 26,
+    "study": "rq4",
+    "param_range": "10 combos (axial=-40, pitch=-1.0, ...)",
+    "n_rows": 10,
+    "cumulative": 120,
+    "timestamp": "2026-11-04T10:24:27.381648"
+  },
+  {
+    "salva_id": 27,
+    "study": "rq4",
+    "param_range": "10 combos (axial=-30, pitch=-0.5, ...)",
+    "n_rows": 10,
+    "cumulative": 130,
+    "timestamp": "2026-11-04T10:24:31.924876"
+  },
+  {
+    "salva_id": 28,
+    "study": "rq4",
+    "param_range": "10 combos (axial=-20, pitch=0.0, ...)",
+    "n_rows": 10,
+    "cumulative": 140,
+    "timestamp": "2026-11-04T10:24:36.651483"
+  },
+  {
+    "salva_id": 29,
+    "study": "rq4",
+    "param_range": "10 combos (axial=-10, pitch=0.5, ...)",
+    "n_rows": 10,
+    "cumulative": 150,
+    "timestamp": "2026-11-04T10:24:41.283705"
+  },
+  {
+    "salva_id": 30,
+    "study": "rq4",
+    "param_range": "10 combos (axial=0, pitch=1.0, ...)",
+    "n_rows": 10,
+    "cumulative": 160,
+    "timestamp": "2026-11-04T10:24:45.938914"
+  },
+  {
+    "salva_id": 31,
+    "study": "rq4",
+    "param_range": "10 combos (axial=10, pitch=1.5, ...)",
+    "n_rows": 10,
+    "cumulative": 170,
+    "timestamp": "2026-11-04T10:24:50.738999"
+  },
+  {
+    "salva_id": 32,
+    "study": "rq4",
+    "param_range": "10 combos (axial=20, pitch=2.0, ...)",
+    "n_rows": 10,
+    "cumulative": 180,
+    "timestamp": "2026-11-04T10:24:55.334881"
+  },
+  {
+    "salva_id": 33,
+    "study": "rq4",
+    "param_range": "10 combos (axial=40, pitch=-2.0, ...)",
+    "n_rows": 10,
+    "cumulative": 190,
+    "timestamp": "2026-11-04T10:24:59.916799"
+  },
+  {
+    "salva_id": 34,
+    "study": "rq4",
+    "param_range": "8 combos (axial=50, pitch=-1.5, ...)",
+    "n_rows": 8,
+    "cumulative": 198,
+    "timestamp": "2026-11-04T10:25:03.640890"
+  }
+]
