@@ -90,20 +90,21 @@ def plot_trajectory_3d(t, y, stride=10, show=True):
     fig = plt.figure(figsize=(10, 8))
     ax = fig.add_subplot(111, projection='3d')
 
-    ax.plot(x, y_pos, z, 'b-', linewidth=1.5, label='Flight path')
+    # Matplotlib's vertical axis is the third one, so height (Y) goes there.
+    ax.plot(x, z, y_pos, 'b-', linewidth=1.5, label='Flight path')
 
     arrow_len = 0.3
     for i in range(0, len(y), stride):
         q = y[i, 6:10]
         R_mat = R.from_quat(q).as_matrix()
         orient = R_mat[:, 2]
-        ax.quiver(x[i], y_pos[i], z[i],
-                  orient[0], orient[1], orient[2],
+        ax.quiver(x[i], z[i], y_pos[i],
+                  orient[0], orient[2], orient[1],
                   length=arrow_len, color='r', alpha=0.6)
 
     ax.set_xlabel('X [m]')
-    ax.set_ylabel('Y [m]')
-    ax.set_zlabel('Z [m]')
+    ax.set_ylabel('Z [m]')
+    ax.set_zlabel('Y [m]')
     ax.set_title('3D Flight Trajectory')
     ax.legend()
 
@@ -128,20 +129,20 @@ def animate_flight(t, y, show=True):
 
     fig = plt.figure(figsize=(10, 8))
     ax = fig.add_subplot(111, projection='3d')
-    ax.plot(x, y_pos, z, 'b-', alpha=0.3)
+    ax.plot(x, z, y_pos, 'b-', alpha=0.3)
     ax.set_xlabel('X [m]')
-    ax.set_ylabel('Y [m]')
-    ax.set_zlabel('Z [m]')
+    ax.set_ylabel('Z [m]')
+    ax.set_zlabel('Y [m]')
     ax.set_title('Javelin Flight Animation')
 
     point, = ax.plot([], [], [], 'ro', markersize=8)
     line, = ax.plot([], [], [], 'r-', alpha=0.5)
 
     def update(frame):
-        point.set_data([x[frame]], [y_pos[frame]])
-        point.set_3d_properties([z[frame]])
-        line.set_data(x[:frame + 1], y_pos[:frame + 1])
-        line.set_3d_properties(z[:frame + 1])
+        point.set_data([x[frame]], [z[frame]])
+        point.set_3d_properties([y_pos[frame]])
+        line.set_data(x[:frame + 1], z[:frame + 1])
+        line.set_3d_properties(y_pos[:frame + 1])
         return point, line
 
     ani = FuncAnimation(fig, update, frames=len(t), interval=20, blit=True)

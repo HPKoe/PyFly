@@ -33,9 +33,9 @@ def plot_range_map(theta_range, alpha_range, range_matrix, show=True):
     ax.set_ylabel('Attack Angle α [deg]')
     ax.set_title('Range Map')
 
-    i_opt = np.unravel_index(np.argmax(range_matrix), range_matrix.shape)
-    ax.plot(theta_range[i_opt[1]], alpha_range[i_opt[0]], 'r*', markersize=15,
-            label=f'Optimum: θ={theta_range[i_opt[1]]:.1f}°, α={alpha_range[i_opt[0]]:.1f}°')
+    i, j = np.unravel_index(np.nanargmax(range_matrix), range_matrix.shape)
+    ax.plot(theta_range[i], alpha_range[j], 'r*', markersize=15,
+            label=f'Optimum: θ={theta_range[i]:.1f}°, α={alpha_range[j]:.1f}°')
     ax.legend()
 
     if show:
