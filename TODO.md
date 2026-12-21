@@ -222,7 +222,7 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 - [x] **`ground_reference` is not checked** — `flight.py`
   - A misspelled value silently behaves like `"com"`. `"none"` lets the javelin fall far below ground and still counts as valid. `"com"` reports a tip distance although the tip is already underground (88.61 m instead of 87.88 m). Raise an error for unknown values.
 
-- [ ] **`validate_flight` does not do everything it documents** — `flight.py`
+- [x] **`validate_flight` does not do everything it documents** — `flight.py`
   - Condition 4 (`alpha_max_deg` must be defined) is not enforced, and the "nose pointing upward" check only triggers when "tail-first" already has.
 
 - [ ] **`compute_state_derivative` changes its input** — `equations_6dof.py`

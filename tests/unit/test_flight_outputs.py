@@ -4,7 +4,9 @@ import numpy as np
 import pytest
 from scipy.spatial.transform import Rotation as R
 
-from javelin.dynamics.flight import alpha_history_deg, simulate_release
+from javelin.dynamics.flight import (
+    alpha_history_deg, simulate_release, validate_flight,
+)
 from javelin.geometry.hollow_shell import JavelinHollowShell
 from javelin.geometry.segments import (
     mens_competition_javelin, womens_competition_javelin,
@@ -65,3 +67,12 @@ def test_free_flight_is_not_a_valid_throw():
                            dt=0.01, t_max=1.0)
     assert res["impact_state"] is None and res["impact_time"] is None
     assert res["out_of_validity"]
+
+
+@pytest.mark.parametrize("key,reason", [("alpha_max_deg", "alpha_max"),
+                                        ("tip_first", "no landing")])
+def test_validate_flight_requires_all_documented_values(key, reason):
+    res = simulate_release(30.0, 36.0, 0.0, dt=0.01)
+    assert validate_flight(res) == (True, [])
+    ok, reasons = validate_flight({**res, key: None})
+    assert not ok and reason in reasons[0]

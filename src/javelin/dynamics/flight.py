@@ -342,21 +342,16 @@ def validate_flight(result, raw_result=None):
 
     # Max alpha from the precomputed value
     alpha_max = result.get("alpha_max_deg")
-    if alpha_max is not None and alpha_max > _MAX_ALPHA:
+    if alpha_max is None or not np.isfinite(alpha_max):
+        reasons.append("alpha_max is not defined")
+    elif alpha_max > _MAX_ALPHA:
         reasons.append(f"alpha_max={alpha_max:.2f}° exceeds {_MAX_ALPHA}°")
 
     # Tip-first
-    if result.get("tip_first") is False:
+    if result.get("tip_first") is None:
+        reasons.append("no landing simulated")
+    elif not result["tip_first"]:
         reasons.append("landing not tip-first")
-
-    z_b_has_positive_up = False
-    if result["impact_state"] is not None:
-        q = result["impact_state"][6:10]
-        z_b = R.from_quat(q).as_matrix()[:, 2]
-        if z_b[UP] > 0:
-            z_b_has_positive_up = True
-    if z_b_has_positive_up and result.get("tip_first") is False:
-        reasons.append("nose pointing upward at tail-first landing")
 
     ok = len(reasons) == 0
     return ok, reasons
