@@ -13,13 +13,14 @@ from pyfly.core.environment import Environment
 from pyfly.core.flight import alpha_history, body_axis, fly, make_state
 from pyfly.core.implement import Implement
 from pyfly.implements.javelin import params
+from pyfly.implements.javelin.aerodynamics import make_pitch_damping
 from pyfly.implements.javelin.models import DEFAULT_MODEL, build_model
 
 _GROUND_REFERENCES = ("tip", "com", "none")
 
 
 def javelin(shell=None, model=DEFAULT_MODEL, drag_coeff_func=None,
-            lift_coeff_func=None):
+            lift_coeff_func=None, pitch_damping=False):
     """Describe a javelin for the general simulator.
 
     Parameters
@@ -28,6 +29,8 @@ def javelin(shell=None, model=DEFAULT_MODEL, drag_coeff_func=None,
     model : str — aerodynamic model, see :mod:`pyfly.implements.javelin.models`.
     drag_coeff_func, lift_coeff_func : callable, optional — replace the
         coefficient functions of the model.
+    pitch_damping : bool — add the crossflow estimate of the moment that
+        opposes pitching, see :func:`aerodynamics.make_pitch_damping`.
 
     Returns
     -------
@@ -39,6 +42,8 @@ def javelin(shell=None, model=DEFAULT_MODEL, drag_coeff_func=None,
         aero = replace(aero, drag=drag_coeff_func)
     if lift_coeff_func is not None:
         aero = replace(aero, lift=lift_coeff_func)
+    if pitch_damping:
+        aero = replace(aero, damping=make_pitch_damping(shell))
     tip, tail = shell.com_from_tip, shell.length - shell.com_from_tip
 
     def lowest_point(axis_up):
@@ -90,7 +95,7 @@ def simulate_release(v0, theta_deg, alpha_deg, release_height=None,
                      dt=0.001, t_max=10.0,
                      ground_reference="tip", gravity=None,
                      shell=None, air_density=None, model=DEFAULT_MODEL,
-                     method="rk4"):
+                     method="rk4", pitch_damping=False):
     """
     Simulate one javelin throw from release to ground impact.
 
@@ -133,6 +138,8 @@ def simulate_release(v0, theta_deg, alpha_deg, release_height=None,
         Aerodynamic model, see :mod:`pyfly.implements.javelin.models`.
     method : str
         Solver, see :func:`pyfly.core.flight.fly`.
+    pitch_damping : bool
+        Add the estimated moment that opposes pitching (off by default).
 
     Returns
     -------
@@ -163,7 +170,7 @@ def simulate_release(v0, theta_deg, alpha_deg, release_height=None,
         air_density=params.RHO_AIR if air_density is None else air_density,
         wind=(0.0, 0.0, 0.0) if wind_velocity is None else tuple(
             np.asarray(wind_velocity, dtype=float).reshape(3)))
-    thrown = javelin(shell, model, drag_coeff_func, lift_coeff_func)
+    thrown = javelin(shell, model, drag_coeff_func, lift_coeff_func, pitch_damping)
     if ground_reference == "com":
         thrown = replace(thrown, lowest_point=lambda axis_up: 0.0)
 
