@@ -128,6 +128,16 @@ class JavelinHollowShell:
         self.I_parallel = float(I_parallel)
         self.I_perp = float(I_perp)
 
+    @property
+    def planform_area(self):
+        """Area of the side view of the shaft, tip and tail [m²]; the grip
+        layer (last segment, lying on the shaft) is not counted twice."""
+        shaft = [s for s in self.segments
+                 if not any(o is not s and o.position <= s.position
+                            and s.position + s.length <= o.position + o.length
+                            for o in self.segments)]
+        return float(sum(s.length * (s.r_start + s.r_end) for s in shaft))
+
     def summary(self):
         """Return a dict of key physical properties."""
         return {

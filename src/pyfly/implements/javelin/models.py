@@ -38,8 +38,11 @@ def build_model(name, shell):
 
 def _polynomial(name, drag, lift):
     def build(shell):
+        # The reference area belongs to the men's javelin; another javelin
+        # gets it in proportion to its planform area.
+        area = params.REFERENCE_AREA * shell.planform_area / params.DEFAULT_SHELL.planform_area
         return AeroModel(
-            name=name, area=params.REFERENCE_AREA, length=shell.length,
+            name=name, area=area, length=shell.length,
             drag=drag, lift=lift,
             cp_offset=shell.com_from_tip - shell.length / 2.0,
             valid_deg=(params.ALPHA_VALIDITY_MIN, params.ALPHA_VALIDITY_MAX),

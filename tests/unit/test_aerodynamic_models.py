@@ -30,3 +30,13 @@ def test_every_listed_model_can_be_built(name):
 def test_unknown_model():
     with pytest.raises(KeyError, match="nope"):
         build_model("nope", params.DEFAULT_SHELL)
+
+
+def test_reference_area_scales_with_the_planform():
+    women = JavelinHollowShell(womens_competition_javelin())
+    men = build_model("best1995", params.DEFAULT_SHELL)
+    assert men.area == pytest.approx(params.REFERENCE_AREA, rel=1e-12)
+    ratio = women.planform_area / params.DEFAULT_SHELL.planform_area
+    assert build_model("best1995_women", women).area == pytest.approx(
+        params.REFERENCE_AREA * ratio, rel=1e-12)
+    assert 0.7 < ratio < 0.8
