@@ -101,3 +101,29 @@ def test_pitch_rate_adds_no_spin_to_a_yawed_javelin():
     assert abs(res["y"][0, 12]) < 1e-12
     assert np.linalg.norm(res["y"][0, 10:12]) == pytest.approx(1.0)
     assert _body_axis(res["y"][1])[UP] > axis[UP]
+
+
+def test_flight_beyond_90_degrees_is_invalid_and_rejected():
+    from pyfly.core import wind_velocity_from_direction
+    from pyfly.implements.javelin.range_optimizer import _compute_range_single
+    wind = wind_velocity_from_direction(180.0, 10.0)
+    res = simulate_release(20.0, 40.0, 15.0, wind_velocity=wind, dt=0.005)
+    assert res["alpha_max_deg"] > 90.0 and res["out_of_validity"]
+    assert any("exceeds" in r for r in res["out_of_validity_reasons"])
+    from pyfly.implements.javelin import params
+    assert _compute_range_single(20.0, 40.0, 15.0, 0.0, 0.0, params.DEFAULT_SHELL,
+                                 params.GRAVITY, wind_velocity=wind, dt=0.005) == -1.0
+
+
+def test_spin_changes_the_crosswind_drift():
+    from pyfly.core import wind_velocity_from_direction
+    wind = wind_velocity_from_direction(90.0, 5.0)
+
+    def drift(spin):
+        res = simulate_release(30.0, 36.0, 5.0, wind_velocity=wind,
+                               omega_axial=spin, dt=0.002)
+        return res["impact_state"][2]
+
+    still, plus, minus = drift(0.0), drift(20.0), drift(-20.0)
+    assert abs(plus - still) > 0.005
+    assert (plus - still) * (minus - still) < 0

@@ -316,9 +316,11 @@ class TestHeightLandingConvergence:
         b = simulate_release(30.0, 36.0, 5.0, release_height=2.0, dt=0.01)
         assert abs(a["tip_distance"] - b["tip_distance"]) < 5e-3
 
-    def test_r1_parameters_are_single_source(self):
-        from pyfly.implements.javelin import aerodynamics
-        assert params.REFERENCE_AREA == aerodynamics.REFERENCE_AREA
+    def test_r1_parameters_are_used_by_the_default_model(self):
+        from pyfly.implements.javelin.models import build_model
+        model = build_model("best1995", params.DEFAULT_SHELL)
+        assert model.area == params.REFERENCE_AREA
+        assert model.drag(7.0) == params.drag_coefficient_men(7.0)
         assert params.THETA_BOUNDS[0] < params.THETA_BOUNDS[1]
         assert params.ALPHA_BOUNDS[0] < params.ALPHA_BOUNDS[1]
         # Also check grid step constants exist and are positive

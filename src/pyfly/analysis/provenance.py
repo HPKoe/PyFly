@@ -37,8 +37,13 @@ def provenance_header(**info):
 
 
 def write_csv(path, df, **info):
-    """Write ``df`` with a provenance header and report the file."""
+    """Write ``df`` with a provenance header and report the file.
+
+    A file in ``results/<implement>/`` names its implement in the header.
+    """
     path = Path(path)
+    if path.parent.parent.name == "results":
+        info = {"implement": path.parent.name, **info}
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w") as f:
         f.write(provenance_header(**info) + "\n")
