@@ -13,12 +13,12 @@ REF = {**_REF_ANGLES, "range_opt": simulate_release(
 
 def test_spin_and_pitch_rate_study():
     df = wind_study.angular_velocity_study(
-        REF, omega_axial=[0.0, 50.0], omega_pitch=[0.0, 1.0])
+        REF, omega_axial=[0.0, 50.0], omega_pitch=[0.0, 0.25])
     assert len(df) == 8 and df["valid"].all() and df["tip_first"].all()
     tip = df.set_index(["wind_case", "omega_axial", "omega_pitch"])["tip_distance_m"]
     # Spin has practically no effect, a pitch rate does.
     assert abs(tip["still", 50.0, 0.0] - tip["still", 0.0, 0.0]) < 0.02
-    assert abs(tip["still", 0.0, 1.0] - tip["still", 0.0, 0.0]) > 0.1
+    assert abs(tip["still", 0.0, 0.25] - tip["still", 0.0, 0.0]) > 0.1
 
 
 def test_direction_without_optimum_is_marked_invalid(monkeypatch):

@@ -127,3 +127,12 @@ def test_spin_changes_the_crosswind_drift():
     still, plus, minus = drift(0.0), drift(20.0), drift(-20.0)
     assert abs(plus - still) > 0.005
     assert (plus - still) * (minus - still) < 0
+
+
+def test_flight_beyond_the_end_of_the_data_is_invalid():
+    """hubbard1987 ends at 44.8 deg; a fast pitch-up passes it."""
+    res = simulate_release(30.0, 36.9, -4.8, omega_pitch=1.5, dt=0.002)
+    assert res["alpha_limit_deg"] == 44.8
+    assert 44.8 < res["alpha_max_deg"] < 90.0 and res["out_of_validity"]
+    poly = simulate_release(30.0, 36.9, -4.8, omega_pitch=1.5, dt=0.002, model="best1995")
+    assert poly["alpha_limit_deg"] == 90.0

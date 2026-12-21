@@ -205,6 +205,7 @@ def simulate_release(v0, theta_deg, alpha_deg, release_height=None,
         "range_com_x": None,
         "tip_first": None,
         "alpha_max_deg": flight["alpha_max_deg"],
+        "alpha_limit_deg": min(_MAX_ALPHA, thrown.aero.valid_deg[1]),
     }
     if ground_reference == "none":
         out["success"] = bool(np.isfinite(flight["y"]).all())
@@ -236,7 +237,9 @@ def validate_flight(result):
 
     A flight is **valid** when all of these hold::
 
-        1. Total angle of attack never exceeds ``_MAX_ALPHA`` (currently 90°).
+        1. Total angle of attack never exceeds the end of the aerodynamic
+           data (``alpha_limit_deg`` in the result: 44.8° for hubbard1987),
+           at most ``_MAX_ALPHA`` (90°).
         2. The javelin lands tip-first.
         3. No NaN or inf in the trajectory.
         4. ``alpha_max_deg`` is defined.
@@ -271,8 +274,11 @@ def validate_flight(result):
     alpha_max = result.get("alpha_max_deg")
     if alpha_max is None or not np.isfinite(alpha_max):
         reasons.append("alpha_max is not defined")
-    elif alpha_max > _MAX_ALPHA:
-        reasons.append(f"alpha_max={alpha_max:.2f}° exceeds {_MAX_ALPHA}°")
+    else:
+        limit = result.get("alpha_limit_deg", _MAX_ALPHA)
+        if alpha_max > limit:
+            reasons.append(f"alpha_max={alpha_max:.2f}° exceeds {limit:g}°, "
+                           f"the end of the aerodynamic data")
 
     # Tip-first
     if result.get("tip_first") is None:
