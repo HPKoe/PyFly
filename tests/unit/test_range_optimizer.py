@@ -5,7 +5,7 @@ Unit tests for range optimizer.
 import pytest
 import numpy as np
 from javelin.optimization.range_optimizer import (
-    _compute_range_single, maximize_range, simple_projectile_range,
+    _compute_range_single, _grid, maximize_range, simple_projectile_range,
 )
 
 # Coarse grid for fast tests (5x5 = 25 evaluations instead of 35x31 = 1085)
@@ -133,3 +133,11 @@ def test_invalid_flights_do_not_count():
     for th, al in invalid:
         assert _compute_range_single(20.0, th, al, 0.0, 0.0, None, 9.81267,
                                      wind_velocity=wind) == -1.0
+
+
+@pytest.mark.parametrize("bounds,step", [((-15, 25), 3.0), ((15, 50), 1.0),
+                                         ((15, 50), 5.0), ((0, 1), 0.1)])
+def test_grid_stays_inside_its_bounds(bounds, step):
+    grid = _grid(bounds, step)
+    assert grid[0] == bounds[0] and grid[-1] == bounds[1]
+    assert np.all(np.diff(grid) > 1e-6) and np.diff(grid).max() <= step + 1e-9

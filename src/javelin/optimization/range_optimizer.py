@@ -63,6 +63,13 @@ def _compute_range_single(v0, theta_deg, alpha_deg, omega_axial, omega_pitch,
         return -1.0
 
 
+def _grid(bounds, step):
+    """Grid from the lower to the upper bound; both ends are included."""
+    lo, hi = bounds
+    grid = np.arange(lo, hi, step)
+    return np.append(grid, hi) if hi - grid[-1] > 1e-9 else grid
+
+
 def maximize_range(v0, shell=None, gravity=9.81267,
                    theta_bounds=THETA_BOUNDS, alpha_bounds=ALPHA_BOUNDS,
                    omega_axial=0.0, omega_pitch=0.0,
@@ -103,10 +110,8 @@ def maximize_range(v0, shell=None, gravity=9.81267,
         shell = _DEFAULT_SHELL
 
     # --- Grid search ---
-    theta_grid = np.arange(theta_bounds[0], theta_bounds[1] + grid_theta_step,
-                           grid_theta_step)
-    alpha_grid = np.arange(alpha_bounds[0], alpha_bounds[1] + grid_alpha_step,
-                           grid_alpha_step)
+    theta_grid = _grid(theta_bounds, grid_theta_step)
+    alpha_grid = _grid(alpha_bounds, grid_alpha_step)
 
     best_range = -1.0
     best_theta = theta_bounds[0]
