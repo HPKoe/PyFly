@@ -189,13 +189,17 @@ def simulate_flight(rhs_func, y0, dt=0.001, t_max=10.0, method="rk4",
         ``"rk4"`` for fixed-step RK4, or any solve_ivp method name.
     rtol, atol : float
     events : list, optional
+        Additional solve_ivp events, adaptive methods only.  A terminal event
+        ends the flight but does not count as a ground impact.
     com_from_tip : float, optional
     length : float, optional
 
     Returns
     -------
     result : dict
-        Keys: t, y, success, impact_time, impact_state, range
+        Keys: t, y, success, impact_time, impact_state, range and, for
+        failures, failure_reason.  ``success`` means that the javelin
+        reached the ground.
     """
     if events is None:
         evts = []
@@ -208,6 +212,8 @@ def simulate_flight(rhs_func, y0, dt=0.001, t_max=10.0, method="rk4",
         evts.append(ground_impact_event)
 
     if method.lower() == "rk4":
+        if events:
+            raise ValueError("events are only supported by the adaptive methods")
         if dt is None:
             dt = 0.001
         n_steps = int(np.ceil(t_max / dt))
@@ -265,34 +271,31 @@ def simulate_flight(rhs_func, y0, dt=0.001, t_max=10.0, method="rk4",
             method=method, rtol=rtol, atol=atol, max_step=dt or 0.01,
             events=evts,
         )
-        if result.success and result.t_events is not None:
-            impact_times = result.t_events[-1]
-            if len(impact_times) > 0:
-                t_impact = impact_times[0]
-                y_impact = result.y[:, -1]
-                range_val = float(y_impact[0])
-            else:
-                t_impact = result.t[-1] if len(result.t) > 0 else None
-                y_impact = (result.y[:, -1] if result.y.size > 0 else None)
-                range_val = float(y_impact[0]) if y_impact is not None else None
-        else:
-            t_impact = result.t[-1] if len(result.t) > 0 else None
-            y_impact = result.y[:, -1] if result.y.size > 0 else None
-            range_val = float(y_impact[0]) if y_impact is not None else None
-
-        failure_reason = None
-        if not result.success:
-            failure_reason = str(result.message) if result.message else "adaptive solver failed"
-
-        return {
+        out = {
             "t": result.t,
-            "y": result.y.T if result.y.ndim > 1 else result.y,
-            "success": result.success,
-            "impact_time": t_impact,
-            "impact_state": y_impact,
-            "range": range_val,
-            "failure_reason": failure_reason,
+            "y": result.y.T,
+            "success": False,
+            "impact_time": None,
+            "impact_state": None,
+            "range": None,
+            "failure_reason": None,
         }
+        # The ground event is always the last one in the list.
+        if result.success and len(result.t_events[-1]) > 0:
+            y_impact = result.y_events[-1][0]
+            out.update({
+                "success": True,
+                "impact_time": float(result.t_events[-1][0]),
+                "impact_state": y_impact,
+                "range": float(y_impact[0]),
+            })
+        elif not result.success:
+            out["failure_reason"] = str(result.message) or "adaptive solver failed"
+        elif result.status == 1:
+            out["failure_reason"] = "stopped by a caller event before ground impact"
+        else:
+            out["failure_reason"] = "no ground impact detected"
+        return out
 
 
 def _tip_tail_y(state_row, com_from_tip, length):

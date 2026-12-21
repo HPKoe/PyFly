@@ -122,3 +122,38 @@ class TestSimulateFlight:
         result = simulate_flight(simple_rhs, y0, t_max=5.0, method="RK45")
         assert result["success"]
         assert result["range"] > 0
+
+def _ballistic(t, y):
+    dy = np.zeros(13)
+    dy[0:3] = y[3:6]
+    dy[4] = -9.81
+    return dy
+
+
+def _ballistic_start():
+    y0 = np.zeros(13)
+    y0[0:5] = [0.0, 1.8, 0.0, 20.0, 10.0]
+    return y0
+
+
+class TestFlightEnd:
+    @pytest.mark.parametrize("method", ["rk4", "RK45"])
+    def test_time_limit_in_the_air_is_not_a_landing(self, method):
+        res = simulate_flight(_ballistic, _ballistic_start(), dt=0.01, t_max=1.0,
+                              method=method)
+        assert not res["success"]
+        assert res["range"] is None and res["impact_state"] is None
+        assert res["failure_reason"] == "no ground impact detected"
+
+    def test_caller_event_is_not_a_landing(self):
+        def apex(t, y):
+            return y[4]
+        apex.terminal = True
+        res = simulate_flight(_ballistic, _ballistic_start(), method="RK45",
+                              events=[apex])
+        assert res["t"][-1] == pytest.approx(10.0 / 9.81, abs=1e-6)
+        assert not res["success"] and res["range"] is None
+
+    def test_rk4_rejects_events_it_cannot_handle(self):
+        with pytest.raises(ValueError, match="events"):
+            simulate_flight(_ballistic, _ballistic_start(), events=[lambda t, y: 1.0])

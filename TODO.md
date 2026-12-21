@@ -212,7 +212,7 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 - [ ] **Errors are swallowed** — `range_optimizer.py:50`
   - `except Exception: return -1.0` makes a programming error look like a failed throw. It also hides overflows from the check in `wind_sweep.py:343-353`. Catch only expected numerical errors.
 
-- [ ] **The adaptive solver reports a landing that never happened** — `integrator.py:268-295`
+- [x] **The adaptive solver reports a landing that never happened** — `integrator.py:268-295`
   - If the time limit is reached in mid-air, the last position is returned as impact with `success=True`. With a 1 s limit it reports a range of 24.3 m; RK4 correctly reports failure. Only a test uses this path today.
   - Additional events passed by the caller are ignored by RK4 and reported as ground impact by the adaptive solver.
 
