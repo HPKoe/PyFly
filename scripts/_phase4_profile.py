@@ -2,7 +2,7 @@
 Phase 4: Flight profile analysis at v0 = 30 m/s.
 
 Three comparable cases:
-  (a) Typical athlete:    θ=36°, α=5°
+  (a) Typical release:    θ=36°, α=5°
   (b) Literature optimum: θ=36°, α=8°  (Best et al. 1995)
   (c) Model optimum:      θ*, α* read from results/optimal_vs_v0.csv at v0=30
 
@@ -37,7 +37,7 @@ if not bool(_row30["valid"].iloc[0]):
     raise SystemExit("the optimum at v0=30 is not a valid flight")
 
 CASES = {
-    "athlete":       {"theta": 36.0, "alpha": 5.0},
+    "typical":       {"theta": 36.0, "alpha": 5.0},
     "literature":    {"theta": 36.0, "alpha": 8.0},
     "model_optimum": {"theta": _ref_theta, "alpha": _ref_alpha},
 }

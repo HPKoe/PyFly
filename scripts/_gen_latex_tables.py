@@ -10,7 +10,6 @@ Reads (the "# provenance:" first line is skipped via comment="#"):
     results/optimal_vs_v0.csv         -> tables/tab_opt_vs_v0.tex
     results/wind_sweep.csv            -> tables/tab_wind.tex
     results/property_sensitivity.csv  -> tables/tab_properties.tex
-    results/athlete_validation.csv    -> tables/tab_athlete_validation.tex
 
 Numbers are formatted, never recomputed: ranges 2 dp, angles 1 dp,
 percentages 1 dp.  Delta-range differences use 3 dp so sub-centimetre
@@ -145,7 +144,7 @@ def tab_mens_womens(out_dir):
 def tab_profiles(out_dir):
     df = _read("phase4_diagnostic.csv")
     labels = {
-        "athlete": "Typical athlete",
+        "typical": "Typical release",
         "literature": "Literature optimum",
         "model_optimum": "Model optimum",
     }
@@ -325,49 +324,6 @@ def tab_properties(out_dir):
     )
 
 
-# ---------------------------------------------------------------------------
-# 7. Athlete validation summary
-# ---------------------------------------------------------------------------
-def tab_athlete_validation(out_dir):
-    df = _read("athlete_validation.csv")
-    penalty = 100.0 * (df["range_tip"] - df["range_projectile"]) \
-        / df["range_projectile"]
-
-    stats = [
-        ("$v_0$ [m/s]", df["v0"], 2),
-        (r"$\theta$ [deg]", df["theta_deg"], 1),
-        (r"$\alpha$ [deg]", df["alpha_deg"], 1),
-        (r"$R_{\mathrm{par}}$ [m]", df["range_projectile"], 2),
-        (r"$R_{\mathrm{6DOF}}$ [m]", df["range_tip"], 2),
-        (r"$\Delta R / R_{\mathrm{par}}$ [\%]", penalty, 1),
-    ]
-    rows = [
-        "Quantity & Mean & SD \\\\",
-        "\\midrule",
-    ]
-    for label, series, dp in stats:
-        rows.append(
-            f"{label} & {_fmt(series.mean(), dp)} & "
-            f"{_fmt(series.std(ddof=1), dp)} \\\\"
-        )
-
-    n_valid = int(df["valid"].sum())
-    notes = [
-        f"$n = {len(df)}$ athletes; "
-        f"{n_valid}/{len(df)} flights satisfy the validity criteria; "
-        r"positive $\Delta R / R_{\mathrm{par}}$ means the 6-DOF tip "
-        r"range exceeds the parabolic estimate.",
-    ]
-
-    _write_table(
-        out_dir, "tab_athlete_validation.tex", "tab:athlete_validation",
-        "Release parameters and range statistics of the 28-athlete "
-        "validation set (mean $\\pm$ sample SD).",
-        "l c c", rows, notes=notes,
-        source="results/athlete_validation.csv",
-    )
-
-
 TABLES = [
     tab_inertia_params,
     tab_mens_womens,
@@ -375,7 +331,6 @@ TABLES = [
     tab_opt_vs_v0,
     tab_wind,
     tab_properties,
-    tab_athlete_validation,
 ]
 
 

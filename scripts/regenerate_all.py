@@ -22,7 +22,6 @@ REPO = Path(__file__).resolve().parents[1]
 RESULT_STEPS = [
     ["_gen_optimal_vs_v0.py"],
     ["_phase4_profile.py"],
-    ["_gen_athlete_validation.py"],
     ["_gen_mens_womens.py"],
     ["_gen_property_sensitivity.py"],
     ["wind_sweep.py", "--validate"],

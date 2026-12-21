@@ -48,10 +48,3 @@ def sample_state():
     state[6:10] = [0.0, 0.0, 0.0, 1.0]  # identity quaternion [x, y, z, w]
     state[10:13] = [0.0, 0.0, 0.0]  # angular velocity
     return state
-
-
-@pytest.fixture
-def sample_csv_file():
-    """Return path to a sample CSV file for integration testing."""
-    path = Path(__file__).parent.parent / "DataCSV" / "AH_03.csv"
-    return path if path.exists() else None

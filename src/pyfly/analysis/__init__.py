@@ -1,1 +1,1 @@
-"""Analysis helpers for the javelin article (wind, athletes, properties)."""
+"""Analysis helpers for the javelin article (wind, properties)."""

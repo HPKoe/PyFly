@@ -11,8 +11,6 @@ import pytest
     "from pyfly.physics import Javelin",
     "from pyfly.dynamics import simulate_release, validate_flight",
     "from pyfly.optimization import maximize_range",
-    "from pyfly.data import process_csv",
-    "import pyfly.dynamics.acceleration",
 ])
 def test_import_in_a_fresh_interpreter(statement):
     """A fresh process catches circular imports that depend on the order."""

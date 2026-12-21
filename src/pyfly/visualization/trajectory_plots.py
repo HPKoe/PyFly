@@ -18,7 +18,7 @@ def plot_trajectory_2d(t, y, labels=None, show=True):
     y : ndarray (N, 13)
         State history from 6-DOF simulation (or N×3 position).
     labels : tuple, optional
-        (title, athlete_label).
+        (title, note).
     show : bool
         If True, call plt.show().
 

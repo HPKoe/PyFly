@@ -1,4 +1,4 @@
-"""Generate the seven article figures from result CSVs (no re-simulation).
+"""Generate the article figures from result CSVs (no re-simulation).
 
 Usage:
     PYTHONPATH=src python scripts/_gen_article_figures.py [--output-dir DIR]
@@ -10,7 +10,6 @@ Outputs (default Doc/Paper1/figures/, design decision 7):
     wind_polar.png          theta*(phi) and dR(phi) polar panels (0 deg = headwind)
     property_sensitivity.png tip range vs property value (x normalised to nominal)
     mens_womens.png         men's vs women's parameters (ratio) and ranges
-    athlete_scatter.png     parabolic vs 6-DOF range, 28 athletes, y = x line
 """
 
 import argparse
@@ -68,13 +67,13 @@ def aero_coefficients(out_dir):
 # 2. Flight profiles at 30 m/s
 # ---------------------------------------------------------------------------
 def profiles_30ms(out_dir):
-    cases = ["athlete", "literature", "model_optimum"]
+    cases = ["typical", "literature", "model_optimum"]
     labels = {
-        "athlete": r"athlete $\theta=36^\circ,\ \alpha=5^\circ$",
+        "typical": r"typical $\theta=36^\circ,\ \alpha=5^\circ$",
         "literature": r"literature $\theta=36^\circ,\ \alpha=8^\circ$",
         "model_optimum": r"model optimum (case c)",
     }
-    colors = {"athlete": "C0", "literature": "C3", "model_optimum": "C2"}
+    colors = {"typical": "C0", "literature": "C3", "model_optimum": "C2"}
 
     fig, ax = plt.subplots(figsize=FIGSIZE)
     inset = None
@@ -258,30 +257,6 @@ def mens_womens(out_dir):
     _save(fig, out_dir, "mens_womens.png")
 
 
-# ---------------------------------------------------------------------------
-# 7. Athlete scatter: parabolic vs 6-DOF
-# ---------------------------------------------------------------------------
-def athlete_scatter(out_dir):
-    df = _read("athlete_validation.csv")
-    x = df["range_projectile"].to_numpy()
-    y = df["range_tip"].to_numpy()
-
-    fig, ax = plt.subplots(figsize=(5.6, 5.2))
-    lo = min(x.min(), y.min()) - 2.0
-    hi = max(x.max(), y.max()) + 2.0
-    ax.plot([lo, hi], [lo, hi], "k--", lw=1.0, label=r"$y = x$")
-    ax.scatter(x, y, s=42, color="C0", alpha=0.85, zorder=3,
-               label=f"n = {len(df)} athletes")
-    ax.set_xlim(lo, hi)
-    ax.set_ylim(lo, hi)
-    ax.set_xlabel("parabolic range [m]")
-    ax.set_ylabel("6-DOF tip range [m]")
-    ax.set_aspect("equal", adjustable="box")
-    ax.legend(fontsize=9, loc="upper left")
-    ax.grid(alpha=0.3)
-    _save(fig, out_dir, "athlete_scatter.png")
-
-
 FIGURES = [
     aero_coefficients,
     profiles_30ms,
@@ -289,7 +264,6 @@ FIGURES = [
     wind_polar,
     property_sensitivity,
     mens_womens,
-    athlete_scatter,
 ]
 
 

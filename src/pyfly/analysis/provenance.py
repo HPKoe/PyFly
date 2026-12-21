@@ -23,7 +23,7 @@ def git_commit():
             ["git", *args], cwd=_REPO, text=True, stderr=subprocess.DEVNULL).strip()
     try:
         commit = git("rev-parse", "--short", "HEAD")
-        changed = git("status", "--porcelain", "-uno", "--", "src", "scripts", "DataCSV")
+        changed = git("status", "--porcelain", "-uno", "--", "src", "scripts")
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
     return f"{commit}-dirty" if changed else commit

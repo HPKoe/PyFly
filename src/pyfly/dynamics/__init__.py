@@ -1,8 +1,7 @@
 """
 Dynamics subpackage.
 
-Equations of motion (6-DOF), numerical integration (ODE solvers), and
-acceleration profile models for the javelin during the throw and flight phases.
+Equations of motion (6-DOF) and numerical integration (ODE solvers).
 """
 
 from pyfly.dynamics.flight import simulate_release, validate_flight

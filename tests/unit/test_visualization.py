@@ -44,7 +44,7 @@ def test_height_is_on_the_vertical_axis(flight):
 
 def test_other_plots_run(flight):
     t, y = flight
-    plot_trajectory_2d(t, y, labels=("title", "athlete"), show=False)
+    plot_trajectory_2d(t, y, labels=("title", "note"), show=False)
     plot_sensitivity_curves("theta", np.arange(3), np.array([1.0, 3.0, 2.0]),
                             fixed_params={"v0": 30}, show=False)
     animate_flight(t, y, show=False)._draw_was_started = True
