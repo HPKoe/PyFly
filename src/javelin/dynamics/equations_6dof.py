@@ -30,15 +30,6 @@ from javelin.physics.conventions import QX, QY, QZ, QW, FWD, UP, LAT
 # Fast quaternion helpers (avoids scipy.Rotation in the hot loop)
 # ---------------------------------------------------------------------------
 
-def _quat_to_body_z(q):
-    """Extract body z-axis from quaternion [x,y,z,w] without scipy."""
-    x, y, z, w = q[0], q[1], q[2], q[3]
-    z_x = 2*(x*z + y*w)
-    z_y = 2*(y*z - x*w)
-    z_z = 1 - 2*(x*x + y*y)
-    return np.array([z_x, z_y, z_z])
-
-
 def _quat_to_rotmat(q):
     """Rotation matrix body→world from quaternion [x,y,z,w] without scipy."""
     x, y, z, w = q[0], q[1], q[2], q[3]

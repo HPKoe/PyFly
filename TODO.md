@@ -276,7 +276,7 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 - [ ] **Drag becomes negative above about 121°** — `params.py`
   - Outside its valid range the formula would push the javelin forward. Such flights are flagged as invalid. Make sure none is used in a result.
 
-- [ ] `_quat_to_body_z` in `equations_6dof.py` is unused.
+- [x] `_quat_to_body_z` in `equations_6dof.py` is unused.
 
 ### Data processor
 
