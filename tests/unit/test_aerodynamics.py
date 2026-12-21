@@ -23,12 +23,10 @@ class TestCoefficientFunctions:
             assert C_D > 0, f"C_D negative at alpha={alpha}"
     
     def test_lift_zero_at_zero(self):
-        """Lift coefficient should be approximately zero at zero attack angle."""
-        C_L = lift_coefficient_men(0.0)
-        # Legacy polynomial: C_L(0) = -2e-6*(5)^3 + 0.000235*(5)^2 + 0.001*5 ≈ 0.0106
-        # Not exactly zero due to polynomial fit, but small
-        assert abs(C_L) < 0.02
-    
+        """A symmetric body aligned with the airflow has no lift."""
+        assert lift_coefficient_men(0.0) == 0.0
+        assert lift_coefficient_women(0.0) == 0.0
+
     def test_lift_increases_with_angle(self):
         """Lift coefficient should generally increase with attack angle (for small angles)."""
         C_L_0 = lift_coefficient_men(0.0)

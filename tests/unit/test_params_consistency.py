@@ -149,12 +149,16 @@ class TestAeroCoefficientsValidRange:
         assert 0.005 < cd_men < 0.02, f"C_D_men(0°) = {cd_men:.6f}"
         assert 0.005 < cd_women < 0.02, f"C_D_women(0°) = {cd_women:.6f}"
 
-    def test_lift_small_at_zero(self):
-        """C_L must be small at alpha = 0 (> 0 because of the +5 shift in the polynomial)."""
-        cl_men = lift_coefficient_men(0)
-        cl_women = lift_coefficient_women(0)
-        assert 0.005 < cl_men < 0.05, f"C_L_men(0°) = {cl_men:.6f}"
-        assert 0.01 < cl_women < 0.05, f"C_L_women(0°) = {cl_women:.6f}"
+    @pytest.mark.parametrize("lift,raw_at_2", [
+        (lift_coefficient_men, -2e-6 * 7**3 + 0.000235 * 7**2 + 0.001 * 7),
+        (lift_coefficient_women, -1e-6 * 7**3 + 0.00012 * 7**2 + 0.0025 * 7),
+    ])
+    def test_lift_vanishes_continuously_at_zero(self, lift, raw_at_2):
+        """No jump at alpha = 0, and the published fit from 2 deg upwards."""
+        assert lift(0.0) == 0.0
+        assert abs(lift(1e-6)) < 1e-7
+        assert lift(2.0) == pytest.approx(raw_at_2, rel=1e-12)
+        assert lift(2.0 - 1e-9) == pytest.approx(lift(2.0), abs=1e-9)
 
 
 class TestParamsCrossChecks:

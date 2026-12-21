@@ -243,6 +243,6 @@ class TestAeroCoefficientSign:
 
     def test_lift_coefficient_positive_for_positive_alpha(self):
         """C_L debe ser positivo para α > 0 (convención estándar)."""
-        for alpha in np.linspace(0, 90, 19):
+        for alpha in np.linspace(5, 90, 18):
             cl = lift_coefficient_men(alpha)
             assert cl > 0, f"C_L = {cl:.6f} ≤ 0 para α = {alpha}°"

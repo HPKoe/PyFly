@@ -110,13 +110,28 @@ T_MAX_SAFE = 15.0            # Absolute maximum; simulations exceeding this are 
 # Aerodynamic coefficient functions
 # ---------------------------------------------------------------------------
 # Polynomial fits from Best et al. (1995), supported for α ∈ [0°, 90°].
-# The polynomials are evaluated as published; they are NOT clipped here.
+# The polynomials are NOT clipped here; only the lift near alpha = 0 is blended
+# to zero (see LIFT_BLEND_DEG).
 # Callers must record when α leaves the supported domain (see flight.py).
 
 
 def alpha_within_validity(alpha_deg):
     """Return True when ``alpha_deg`` lies inside the supported table domain."""
     return ALPHA_VALIDITY_MIN <= float(alpha_deg) <= ALPHA_VALIDITY_MAX
+
+
+# The lift fits are evaluated at alpha + 5 deg and do not vanish at alpha = 0,
+# although a symmetric body aligned with the airflow has no lift.  Because the
+# lift direction flips there, the force would jump.  Below this angle the fit
+# is therefore blended smoothly to zero; above it the fit is unchanged.
+# Modelling choice: 2 deg changes the range by less than 0.1 m.
+LIFT_BLEND_DEG = 2.0
+
+
+def _lift_blend(alpha_deg):
+    """Factor rising smoothly from 0 at alpha = 0 to 1 at LIFT_BLEND_DEG."""
+    a = abs(float(alpha_deg))
+    return np.sin(0.5 * np.pi * a / LIFT_BLEND_DEG) if a < LIFT_BLEND_DEG else 1.0
 
 
 def drag_coefficient_men(alpha_deg):
@@ -150,7 +165,7 @@ def lift_coefficient_men(alpha_deg):
     C_L : float
     """
     a = float(alpha_deg) + 5.0
-    return -2e-6 * a**3 + 0.000235 * a**2 + 0.001 * a
+    return _lift_blend(alpha_deg) * (-2e-6 * a**3 + 0.000235 * a**2 + 0.001 * a)
 
 
 def drag_coefficient_women(alpha_deg):
@@ -166,7 +181,7 @@ def lift_coefficient_women(alpha_deg):
     Lift coefficient C_L for women's javelin.
     """
     a = float(alpha_deg) + 5.0
-    return -1e-6 * a**3 + 0.00012 * a**2 + 0.0025 * a
+    return _lift_blend(alpha_deg) * (-1e-6 * a**3 + 0.00012 * a**2 + 0.0025 * a)
 
 
 def moment_coefficient_men(alpha_deg):
