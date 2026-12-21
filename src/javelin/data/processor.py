@@ -159,8 +159,12 @@ def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
     Tp = t[idx_max]
     a_max = ay[idx_max]
 
-    # T1 = first root (start of acceleration)
-    T1 = float(np.min(valid_roots))
+    # T1 = last root before the peak (start of the acceleration that leads to
+    # it).  The first root in the file would depend on where the recording starts.
+    roots_before_peak = valid_roots[valid_roots < Tp]
+    if len(roots_before_peak) == 0:
+        raise ValueError(f"Cannot find acceleration start in {filepath}")
+    T1 = float(np.max(roots_before_peak))
 
     # T2 = last root after peak (release)
     roots_after_peak = valid_roots[valid_roots > Tp]

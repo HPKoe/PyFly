@@ -51,62 +51,33 @@ class TestProcessCSV:
         finally:
             os.unlink(temp_path)
     
-    def test_process_valid_csv(self):
-        """Processing valid CSV should return dictionary with expected keys."""
-        # Create a synthetic CSV with enough data points and realistic acceleration
-        n_points = 1000
-        t = np.linspace(0, 0.5, n_points)
-        
-        # Simulate accelerating motion: X increases quadratically, Y constant, Z constant
-        # This gives non-zero acceleration in X (which the processor uses for T1/T2 detection)
-        a_x = 100.0  # m/s^2
-        x = 0.5 * a_x * t**2
-        y = 1.8 * np.ones_like(t)
-        z = 0.1 * np.ones_like(t)
-        
-        # Front tip (JAV_F) slightly ahead and above
-        fx = x + 0.1
-        fy = y + 0.05
-        fz = z
-        
-        # Create DataFrame
-        df = pd.DataFrame({
-            'CG_JAVX': x,
-            'CG_JAVY': z,  # Note: legacy Y→Z, Z→Y swap
-            'CG_JAVZ': y,
-            'JAV_FX': fx,
-            'JAV_FY': fz,
-            'JAV_FZ': fy,
-        })
-        
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.csv', delete=False) as f:
-            df.to_csv(f, index=False)
-            temp_path = f.name
-        
-        try:
-            # This may fail because synthetic data doesn't match expected acceleration pattern
-            # That's okay - we just want to test that the function can be called
-            try:
-                result = process_csv(temp_path, use_6dof_range=False)
-                
-                # Check result is a dictionary with expected keys
-                assert isinstance(result, dict)
-                assert "label" in result
-                assert "v0" in result
-                assert "theta" in result
-                assert "axis_elevation" in result
-                assert "range_simple" in result
-                assert "range_6dof" in result
-                
-                # Check basic sanity
-                assert result["v0"] > 0
-                assert result["range_simple"] > 0
-            except RuntimeError:
-                # Expected if synthetic data doesn't match expected pattern
-                # This is okay - the real test is with actual CSV files
-                pass
-        finally:
-            os.unlink(temp_path)
+    def test_synthetic_throw_with_known_release(self, tmp_path):
+        """Vertical acceleration 60 sin(pi (t - 0.1) / 0.3): T1 = 0.1 s, T2 = 0.4 s."""
+        t = np.arange(0.03, 0.45, 1 / 300.0)
+        phase = np.pi * (t - 0.1) / 0.3
+        c = 60.0 * 0.3 / np.pi
+        # vy = c (1 - cos(phase)), so vy(T1) = 0 and vy(T2) = 2 c
+        y = 1.2 + c * ((t - 0.1) - 0.3 / np.pi * np.sin(phase))
+        x = 6.0 * t + 0.5 * 30.0 * t**2          # vx(T2) = 18 m/s
+        z = np.full_like(t, 0.5)
+        gamma = np.radians(40.0)
+        pd.DataFrame({                            # recorded towards -X, Y and Z swapped
+            "CG_JAVX": -x, "CG_JAVY": z, "CG_JAVZ": y,
+            "JAV_FX": -(x + 0.9 * np.cos(gamma)), "JAV_FY": z,
+            "JAV_FZ": y + 0.9 * np.sin(gamma),
+        }).to_csv(tmp_path / "synthetic.csv", index=False)
+
+        r = process_csv(tmp_path / "synthetic.csv", use_6dof_range=False)
+
+        t0 = t[0]                                 # file time starts at zero
+        assert r["label"] == "synthetic"
+        assert r["T1"] + t0 == pytest.approx(0.1, abs=1e-3)
+        assert r["T2"] + t0 == pytest.approx(0.4, abs=1e-3)
+        assert r["v0x"] == pytest.approx(18.0, rel=5e-3)
+        assert r["v0y"] == pytest.approx(2 * c, rel=5e-3)
+        assert r["theta"] == pytest.approx(np.degrees(np.arctan2(2 * c, 18.0)), abs=0.3)
+        assert r["axis_elevation"] == pytest.approx(40.0, abs=1e-6)
+        assert r["pitch_rate"] == pytest.approx(0.0, abs=1e-6)
 
 
 DATA = Path(__file__).resolve().parents[2] / "DataCSV"
@@ -167,3 +138,13 @@ def test_a_gap_does_not_create_false_speeds(tmp_path):
     gap = process_csv(tmp_path / "gap.csv", use_6dof_range=False)
     assert gap["v0"] == pytest.approx(full["v0"], rel=1e-3)
     assert gap["max_power"] == pytest.approx(full["max_power"], rel=0.02)
+
+
+def test_start_of_acceleration_does_not_depend_on_the_recording(tmp_path):
+    """TR_02 has five zeros before the peak; cut the file after the first ones."""
+    cut = 40
+    pd.read_csv(DATA / "TR_02.csv").iloc[cut:].to_csv(tmp_path / "cut.csv", index=False)
+    full = process_csv(DATA / "TR_02.csv", use_6dof_range=False)
+    short = process_csv(tmp_path / "cut.csv", use_6dof_range=False)
+    assert short["T1"] + cut / 300.0 == pytest.approx(full["T1"], abs=1e-4)
+    assert short["dt"] == pytest.approx(full["dt"], abs=1e-4)
