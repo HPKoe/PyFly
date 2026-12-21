@@ -9,7 +9,6 @@ Outputs are written under audit/ and summarised in audit/phase0_report.md.
 
 import json
 import os
-import sys
 from datetime import datetime
 
 import numpy as np
@@ -232,21 +231,14 @@ def p0_f():
 
 
 def p0_d():
-    """Check whether run_height_sweep responds to release height."""
-    sys.path.insert(0, os.path.join(os.path.dirname(AUDIT_DIR), "scripts"))
-    import importlib.util
-    spec = importlib.util.spec_from_file_location(
-        "optimize_vs_v0", os.path.join(os.path.dirname(AUDIT_DIR), "scripts", "optimize_vs_v0.py"))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    source = open(mod.__file__).read()
-    override_assignments = source.count("_RELEASE_HEIGHT_OVERRIDE")
-    rows = mod.run_height_sweep(30.0, heights=[1.8, 2.2])
+    """Check whether the height sweep responds to release height."""
+    from javelin.analysis.release_speed import height_sweep
+    rows = height_sweep(30.0, heights=[1.8, 2.2]).to_dict("records")
+    ranges = [r["tip_distance_m"] for r in rows]
     return {
-        "override_symbol_occurrences_in_source": override_assignments,
         "results": rows,
-        "ranges": [r["range_opt"] for r in rows],
-        "identical": bool(abs(rows[0]["range_opt"] - rows[1]["range_opt"]) < 1e-12),
+        "ranges": ranges,
+        "identical": bool(abs(ranges[0] - ranges[1]) < 1e-12),
     }
 
 

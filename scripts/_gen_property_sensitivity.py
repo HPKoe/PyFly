@@ -3,16 +3,16 @@
 Usage:
     PYTHONPATH=src python scripts/_gen_property_sensitivity.py
 
-Sweeps run at the nominal still-air optimum (v0=30 m/s, theta=45 deg,
-alpha=0 deg) with the corrected 6-DOF model.
+Sweeps run at the still-air optimum of the nominal javelin (v0 = 30 m/s, see
+the defaults in javelin.analysis.property_sensitivity).
 """
-
-import subprocess
-from pathlib import Path
 
 import pandas as pd
 
-from javelin.analysis.property_sensitivity import sweep_parameter
+from javelin.analysis.property_sensitivity import (
+    DEFAULT_ALPHA, DEFAULT_DT, DEFAULT_THETA, DEFAULT_V0, sweep_parameter,
+)
+from javelin.analysis.provenance import model_fingerprint, write_csv
 
 PARAM_SWEEPS = [
     # WA window: m = 0.795-0.805 kg (factors on the nominal 0.8006 kg)
@@ -26,29 +26,13 @@ PARAM_SWEEPS = [
 ]
 
 
-def git_commit():
-    try:
-        return subprocess.check_output(
-            ["git", "rev-parse", "--short", "HEAD"], text=True,
-            stderr=subprocess.DEVNULL,
-        ).strip()
-    except Exception:
-        return "unknown"
-
-
 def main():
     frames = [sweep_parameter(name, values) for name, values in PARAM_SWEEPS]
     df = pd.concat(frames, ignore_index=True)
 
-    out = Path("results/property_sensitivity.csv")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    header = (
-        f"# provenance: commit={git_commit()} v0=30.0 theta=45.0 alpha=0.0 "
-        f"model=corrected-6dof dt=0.002 base=men_competition no_area_sweep"
-    )
-    with open(out, "w") as f:
-        f.write(header + "\n")
-        df.to_csv(f, index=False)
+    write_csv("results/property_sensitivity.csv", df, v0=DEFAULT_V0,
+              theta=DEFAULT_THETA, alpha=DEFAULT_ALPHA, dt=DEFAULT_DT,
+              model=model_fingerprint(), base="men_competition")
 
     print(f"rows: {len(df)}  valid: {int(df['valid'].sum())}/{len(df)}")
     for name, _ in PARAM_SWEEPS:
@@ -56,7 +40,6 @@ def main():
         span = sub["tip_range_m"].max() - sub["tip_range_m"].min()
         print(f"  {name:14s}: tip_range {sub['tip_range_m'].min():.3f} .. "
               f"{sub['tip_range_m'].max():.3f} m  (span {span:.3f} m)")
-    print(f"written: {out}")
 
 
 if __name__ == "__main__":

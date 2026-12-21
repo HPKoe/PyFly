@@ -9,46 +9,19 @@ schemas, so each gets its own CSV):
     results/mens_womens_flights.csv   — flight comparison (sex, case, ...)
 """
 
-import subprocess
-from pathlib import Path
-
 from javelin.analysis.mens_womens import compare_parameters, compare_flights
-
-
-def git_commit():
-    try:
-        return subprocess.check_output(
-            ["git", "rev-parse", "--short", "HEAD"], text=True,
-            stderr=subprocess.DEVNULL,
-        ).strip()
-    except Exception:
-        return "unknown"
-
-
-def _write(path, header, df):
-    with open(path, "w") as f:
-        f.write(header + "\n")
-        df.to_csv(f, index=False)
-    print(f"written: {path} ({len(df)} rows)")
+from javelin.analysis.provenance import model_fingerprint, write_csv
 
 
 def main():
-    commit = git_commit()
     params_df = compare_parameters()
     flights_df = compare_flights()
 
-    _write(
-        Path("results/mens_womens.csv"),
-        f"# provenance: commit={commit} base=men_competition_javelin "
-        f"womens_competition_javelin d_CP=length/2-com_from_tip",
-        params_df,
-    )
-    _write(
-        Path("results/mens_womens_flights.csv"),
-        f"# provenance: commit={commit} v0=30.0 grid=5.0 "
-        f"coefficients=per-sex(params) model=corrected-6dof",
-        flights_df,
-    )
+    info = {"model": model_fingerprint()}
+    write_csv("results/mens_womens.csv", params_df,
+              d_CP="length/2-com_from_tip", **info)
+    write_csv("results/mens_womens_flights.csv", flights_df,
+              v0="30.0", coefficients="per-sex(params)", **info)
 
     print("\nparameters:")
     print(params_df.to_string(index=False))

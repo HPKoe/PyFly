@@ -45,8 +45,8 @@ from javelin.dynamics.flight import simulate_release, validate_flight
 _TIP, _FRONT, _REAR, _GRIP, _TAIL = range(5)
 
 DEFAULT_V0 = 30.0          # [m/s] article reference speed
-DEFAULT_THETA = 45.0       # [deg] still-air optimum
-DEFAULT_ALPHA = 0.0        # [deg] still-air optimum
+DEFAULT_THETA = 43.2       # [deg] still-air optimum (results/optimal_vs_v0.csv)
+DEFAULT_ALPHA = 0.4        # [deg] still-air optimum
 DEFAULT_DT = 0.002         # [s]
 DEFAULT_T_MAX = 10.0       # [s]
 

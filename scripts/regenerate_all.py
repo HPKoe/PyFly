@@ -1,0 +1,62 @@
+"""Regenerate all results in the right order, optionally with tables and figures.
+
+Usage:
+    PYTHONPATH=src python scripts/regenerate_all.py
+    PYTHONPATH=src python scripts/regenerate_all.py --paper-dir build/paper
+
+The first form only writes to ``results/``.  Tables and figures are written to
+``<paper-dir>/tables`` and ``<paper-dir>/figures``.  They are not written by
+default, because the manuscript in ``Doc/Paper1`` has to be updated together
+with its text.
+"""
+
+import argparse
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+
+# Order matters: the phase 4 profiles read optimal_vs_v0.csv.
+RESULT_STEPS = [
+    ["_gen_optimal_vs_v0.py"],
+    ["_phase4_profile.py"],
+    ["_gen_athlete_validation.py"],
+    ["_gen_mens_womens.py"],
+    ["_gen_property_sensitivity.py"],
+    ["wind_sweep.py", "--validate"],
+    ["wind_sweep.py", "--sweep", "--restart", "--output-dir", "results"],
+    ["wind_sweep.py", "--rq4", "--output-dir", "results"],
+]
+
+
+def run(step):
+    print(f"\n=== {' '.join(step)}", flush=True)
+    start = time.time()
+    subprocess.run([sys.executable, str(REPO / "scripts" / step[0]), *step[1:]],
+                   cwd=REPO, check=True)
+    print(f"=== done in {time.time() - start:.0f} s", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Regenerate all results")
+    parser.add_argument("--paper-dir", type=Path, default=None,
+                        help="also write tables and figures below this folder")
+    parser.add_argument("--only-paper", action="store_true",
+                        help="use the existing results for tables and figures")
+    args = parser.parse_args()
+    if args.only_paper and args.paper_dir is None:
+        parser.error("--only-paper needs --paper-dir")
+
+    if not args.only_paper:
+        for step in RESULT_STEPS:
+            run(step)
+    if args.paper_dir is not None:
+        out = args.paper_dir.resolve()
+        run(["_gen_latex_tables.py", "--output-dir", str(out / "tables")])
+        run(["_gen_article_figures.py", "--output-dir", str(out / "figures")])
+
+
+if __name__ == "__main__":
+    main()

@@ -4,20 +4,17 @@ Phase 4: Flight profile analysis at v0 = 30 m/s.
 Three comparable cases:
   (a) Typical athlete:    θ=36°, α=5°
   (b) Literature optimum: θ=36°, α=8°  (Best et al. 1995)
-  (c) Model optimum:      θ*, α* read from results/optimal_vs_v0.csv at
-      v0=30 (≈45°, 0°); asserted within one grid cell of 45°/0°.
+  (c) Model optimum:      θ*, α* read from results/optimal_vs_v0.csv at v0=30
 
 Generates results/phase4_profile_<case>.csv with time-series data and a
 diagnostic table (results/phase4_diagnostic.csv).
 """
-import sys, os, time, subprocess
-from datetime import datetime
-import numpy as np, pandas as pd
-sys.path.insert(0, 'src')
+import numpy as np
+import pandas as pd
 
 from javelin.physics import params
-from javelin.geometry.hollow_shell import JavelinHollowShell
-from javelin.geometry.segments import mens_competition_javelin
+from javelin.analysis.provenance import model_fingerprint, read_csv, write_csv
+from javelin.physics.aerodynamics import aerodynamic_forces_and_moments
 from javelin.physics.javelin_class import Javelin
 from javelin.dynamics.equations_6dof import update_javelin_from_state
 from javelin.dynamics.flight import simulate_release, validate_flight
@@ -25,29 +22,10 @@ from javelin.physics.conventions import FWD, UP, LAT
 from scipy.spatial.transform import Rotation as R
 
 
-def provenance_header(script):
-    """First-line CSV comment: commit + timestamp + generating script."""
-    try:
-        commit = subprocess.check_output(
-            ["git", "rev-parse", "--short", "HEAD"], text=True,
-            stderr=subprocess.DEVNULL).strip()
-    except Exception:
-        commit = "unknown"
-    return (f"# provenance: commit={commit} "
-            f"generated={datetime.now().isoformat(timespec='seconds')} "
-            f"script={script}")
-
-
-def write_csv(path, df, script):
-    with open(path, "w") as f:
-        f.write(provenance_header(script) + "\n")
-        df.to_csv(f, index=False)
-
-
-V0 = 30.0
+V0 = params.V0
 
 # --- Case (c): model optimum derived from results/optimal_vs_v0.csv ---
-_opt = pd.read_csv("results/optimal_vs_v0.csv", comment="#")
+_opt = read_csv("results/optimal_vs_v0.csv")
 _row30 = _opt[_opt["v0"] == 30]
 if _row30.empty:
     raise SystemExit("results/optimal_vs_v0.csv has no v0=30 row")
@@ -55,9 +33,8 @@ _ref_theta = float(_row30["theta_opt"].iloc[0])
 _ref_alpha = float(_row30["alpha_pitch_opt"].iloc[0])
 print(f"case (c) from optimal_vs_v0.csv @ v0=30: "
       f"theta*={_ref_theta:.3f} deg, alpha*={_ref_alpha:.3f} deg")
-GRID_HALF = 2.5  # half of the 5 deg optimisation grid cell
-assert abs(_ref_theta - 45.0) <= GRID_HALF, _ref_theta
-assert abs(_ref_alpha - 0.0) <= GRID_HALF, _ref_alpha
+if not bool(_row30["valid"].iloc[0]):
+    raise SystemExit("the optimum at v0=30 is not a valid flight")
 
 CASES = {
     "athlete":       {"theta": 36.0, "alpha": 5.0},
@@ -81,7 +58,7 @@ for label, cfg in CASES.items():
         continue
 
     jav = Javelin.from_hollow_shell(
-        JavelinHollowShell(mens_competition_javelin()),
+        params.DEFAULT_SHELL,
         position=y[0, 0:3], velocity=y[0, 3:6], orientation=y[0, 6:10])
 
     # Extract time series diagnostics
@@ -131,28 +108,8 @@ for label, cfg in CASES.items():
         a_pitch, beta, _ = jav.pitch_sideslip_decomposition(np.zeros(3))
         alphas_pitch[i], betas[i] = np.degrees([a_pitch, beta])
 
-        # Pitching moment (body frame)
-        if sp > 1e-12:
-            v_hat = v / sp
-            z_perp = z_b - np.dot(z_b, v_hat) * v_hat
-            z_perp_n = np.linalg.norm(z_perp)
-            cd = params.drag_coefficient_men(alphas_total[i])
-            cl = params.lift_coefficient_men(alphas_total[i])
-            area = params.REFERENCE_AREA
-            q = q_dyn[i] * area
-
-            f_drag_w = -cd * q * v_hat
-            if z_perp_n > params.LIFT_DIRECTION_EPS:
-                e_lift = z_perp / z_perp_n
-                f_lift_w = cl * q * e_lift
-            else:
-                f_lift_w = np.zeros(3)
-            f_world = f_drag_w + f_lift_w
-            f_body = rot.as_matrix().T @ f_world
-            r_cp = np.array([0.0, 0.0, params.CP_OFFSET])
-            moments[i] = np.cross(r_cp, f_body)
-        else:
-            moments[i] = np.zeros(3)
+        # Aerodynamic moment (body frame), as in the simulation
+        _, moments[i] = aerodynamic_forces_and_moments(jav, np.zeros(3))
 
     # Impact state
     imp = result["impact_state"]
@@ -180,13 +137,13 @@ for label, cfg in CASES.items():
         "alpha_pitch_deg": alphas_pitch,
         "beta_deg": betas,
         "q_dyn_Pa": q_dyn,
-        "M_x_Nm": moments[:, FWD],
-        "M_y_Nm": moments[:, UP],
-        "M_z_Nm": moments[:, LAT],
+        "M_x_Nm": moments[:, 0],
+        "M_y_Nm": moments[:, 1],
+        "M_z_Nm": moments[:, 2],
     })
     profile_path = f"results/phase4_profile_{label}.csv"
-    write_csv(profile_path, csv_data, "_phase4_profile.py")
-    print(f"  Saved {profile_path} ({len(t_arr)} points)")
+    write_csv(profile_path, csv_data, model=model_fingerprint(),
+              script="_phase4_profile.py")
 
     # Diagnostic row
     row_data = {
@@ -200,7 +157,7 @@ for label, cfg in CASES.items():
         "alpha_max_deg": alpha_max,
         "impact_attitude_deg": att_impact,
         "max_height_m": float(np.max(y[:, UP])),
-        "impact_speed_ms": float(np.linalg.norm(y[-1, 3:6])) if len(y) > 0 else None,
+        "impact_speed_ms": float(np.linalg.norm(imp[3:6])) if imp is not None else None,
         "tip_first": result.get("tip_first"),
         "valid": valid,
         "validity_reasons": "; ".join(reasons) if reasons else "",
@@ -214,9 +171,9 @@ for label, cfg in CASES.items():
 # Diagnostic table
 df = pd.DataFrame(rows)
 diagnostic_path = "results/phase4_diagnostic.csv"
-write_csv(diagnostic_path, df, "_phase4_profile.py")
+write_csv(diagnostic_path, df, model=model_fingerprint(),
+          script="_phase4_profile.py")
 print(f"\n{'='*60}")
 print("DIAGNOSTIC TABLE")
 print(f"{'='*60}")
 print(df.to_string(index=False))
-print(f"\nSaved {diagnostic_path}")

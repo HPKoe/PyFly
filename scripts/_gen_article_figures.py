@@ -149,7 +149,7 @@ def wind_polar(out_dir):
     ax.fill(phi, theta, color="C0", alpha=0.15)
     ax.set_thetamin(0)
     ax.set_thetamax(360)
-    # theta* spans only ~43-45 deg: bound the radial axis so the
+    # theta* varies by only about a degree: bound the radial axis so the
     # variation is visible instead of a featureless circle.
     r_lo = np.floor(np.nanmin(theta) * 2) / 2 - 0.3
     r_hi = np.ceil(np.nanmax(theta) * 2) / 2 + 0.3

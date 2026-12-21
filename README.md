@@ -189,20 +189,17 @@ All tests must pass before submitting changes. The test suite includes:
 ## Running Simulations
 
 ```bash
-# Wind sweep (72 directions, still air + crosswind reference)
-python scripts/wind_sweep.py --sweep
+# Everything, in the right order (writes to results/ only)
+python scripts/regenerate_all.py
 
-# RQ4: Angular velocity sub-study
-python scripts/wind_sweep.py --rq4
+# The same plus tables and figures below another folder
+python scripts/regenerate_all.py --paper-dir build/paper
 
-# Generate figures from existing data
-python scripts/wind_sweep.py --plot
-
-# Optimisation vs release speed (T4)
-python scripts/optimize_vs_v0.py
-
-# Run all validation checks
-python scripts/wind_sweep.py --validate
+# Single studies
+python scripts/wind_sweep.py --validate          # physical and numerical checks
+python scripts/wind_sweep.py --sweep             # optimum for 72 wind directions
+python scripts/wind_sweep.py --rq4               # spin and pitch rate study
+python scripts/_gen_optimal_vs_v0.py             # optimum vs release speed and height
 ```
 
 For strict numerical checking (raises exception on any NaN/inf/overflow):

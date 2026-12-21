@@ -63,5 +63,5 @@ def test_sweep_returns_three_valid_rows_per_parameter():
     assert df["valid"].all()
     assert np.isfinite(df["tip_range_m"]).all()
     assert np.isfinite(df["alpha_max_deg"]).all()
-    # Sweep runs at the nominal still-air optimum (v0=30, theta=45, alpha=0).
+    # Sweep runs at the nominal still-air optimum (v0=30, theta=43.2, alpha=0.4).
     assert (df["tip_range_m"] > 80.0).all()
