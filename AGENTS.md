@@ -15,7 +15,7 @@ All design decisions, legacy findings, and detailed analysis are recorded in **`
 - `src/` — refactored package code
   - `javelin/` — main package
     - `geometry/` — `hollow_shell.py`, `segments.py` (mass distribution, inertia)
-    - `physics/` — `javelin_class.py`, `aerodynamics.py`, `forces_moments.py`, `flexibility.py`
+    - `physics/` — `javelin_class.py`, `aerodynamics.py`, `flexibility.py`
     - `dynamics/` — `equations_6dof.py`, `integrator.py`, `acceleration.py`
     - `optimization/` — `range_optimizer.py`
     - `visualization/` — `trajectory_plots.py`, `range_maps.py`
