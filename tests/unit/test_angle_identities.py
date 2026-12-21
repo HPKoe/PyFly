@@ -27,24 +27,7 @@ class TestAngleDecompositionIdentity:
     """
     Verifica la identidad: cos(α_total) = cos(α_pitch) · cos(β_sideslip).
 
-    Donde:
-    - α_total: ángulo entre el eje de la jabalina y la velocidad relativa del aire
-    - α_pitch: componente vertical del AoA (en el plano X-Y)
-    - β_sideslip: componente horizontal del AoA (derrape, en el plano X-Z)
-
-    Esta identidad se cumple cuando las componentes vertical y horizontal
-    del AoA se definen consistentemente con la descomposición del vector
-    director en los planos vertical y horizontal.
-
-    Nota: La implementación actual en Javelin.angles_of_attack() devuelve
-    α_total, α_horizontal y α_vertical, donde:
-    - α_horizontal está en el plano X-Y (plano horizontal de la velocidad)
-    - α_vertical es la diferencia de elevación
-
-    La identidad exacta cos(α_total) = cos(α_vertical) · cos(α_horizontal)
-    solo se cumple si las componentes se derivan de la misma descomposición
-    geométrica. En esta prueba verificamos la relación entre las tres
-    cantidades devueltas por angles_of_attack().
+    Las componentes vienen de Javelin.pitch_sideslip_decomposition().
     """
 
     @pytest.fixture
@@ -80,49 +63,37 @@ class TestAngleDecompositionIdentity:
         return jav
 
     def test_decomposition_identity_random_orientations(self, shell):
-        """
-        Verifica la identidad α_total para 100 orientaciones aleatorias.
-
-        cos(α_total) debería estar relacionado con las componentes mediante:
-        cos(α_total) ≈ cos(α_vertical) · cos(α_horizontal)
-
-        Esta relación es exacta cuando α_horizontal y α_vertical se definen
-        como los ángulos entre las proyecciones en los planos respectivos,
-        y α_total se define como el ángulo 3D. La identidad es una
-        consecuencia de la ley de cosenos esféricos.
-        """
+        """cos(α_total) = cos(α_pitch) · cos(β) para 100 orientaciones aleatorias."""
         rng = np.random.RandomState(42)
-
-        for i in range(100):
+        for _ in range(100):
             jav = self._make_random_javelin(shell, rng)
-            wind = np.zeros(3)
+            pitch, beta, total = jav.pitch_sideslip_decomposition(np.zeros(3))
+            assert np.cos(total) == pytest.approx(
+                np.cos(pitch) * np.cos(beta), abs=1e-12)
 
-            total_rad, horiz_rad, vert_rad = jav.angles_of_attack(wind)
+    @pytest.mark.parametrize("alpha", [-8.0, -5.0, 5.0, 8.0])
+    def test_pitch_sign_is_positive_with_nose_above_airflow(self, shell, alpha):
+        """α_pitch > 0 cuando la punta está por encima de la velocidad."""
+        theta = np.radians(30.0)
+        axis = theta + np.radians(alpha)
+        jav = Javelin.from_hollow_shell(
+            shell=shell, position=[0.0, 2.0, 0.0],
+            velocity=[28.0 * np.cos(theta), 28.0 * np.sin(theta), 0.0],
+            orientation=[np.cos(axis), np.sin(axis), 0.0])
+        pitch, beta, total = jav.pitch_sideslip_decomposition(np.zeros(3))
+        assert np.degrees(pitch) == pytest.approx(alpha, abs=1e-9)
+        assert beta == pytest.approx(0.0, abs=1e-12)
+        assert np.degrees(total) == pytest.approx(abs(alpha), abs=1e-6)
 
-            # Verificar la identidad cos(total) = cos(vert) * cos(horiz)
-            # Esto es una aproximación; la relación exacta depende de la
-            # definición de las componentes angulares.
-            cos_total = np.cos(total_rad)
-            cos_product = np.cos(vert_rad) * np.cos(horiz_rad)
-
-            # Nota: esta identidad no es exacta para la implementación
-            # actual de angles_of_attack() porque α_vertical y α_horizontal
-            # se calculan mediante proyecciones que no garantizan la ortogonalidad
-            # necesaria para la identidad esférica exacta.
-            # Usamos una tolerancia generosa.
-            diff = abs(cos_total - cos_product)
-            if diff > 0.01:
-                # Solo registramos, no fallamos - la identidad exacta
-                # depende de la definición precisa de las componentes
-                pytest.xfail(
-                    f"La identidad cos(α_total) = cos(α_v) · cos(α_h) no se cumple "
-                    f"exactamente para el caso {i}: cos(α_t)={cos_total:.6f}, "
-                    f"cos(α_v)·cos(α_h)={cos_product:.6f}, diff={diff:.6f}. "
-                    f"α_t={np.degrees(total_rad):.2f}°, "
-                    f"α_v={np.degrees(vert_rad):.2f}°, "
-                    f"α_h={np.degrees(horiz_rad):.2f}°"
-                )
-                return
+    def test_sideslip_sign_is_positive_with_nose_to_the_right(self, shell):
+        """β > 0 cuando la punta está a la derecha (+Z) de la velocidad."""
+        beta0 = np.radians(5.0)
+        jav = Javelin.from_hollow_shell(
+            shell=shell, position=[0.0, 2.0, 0.0], velocity=[28.0, 0.0, 0.0],
+            orientation=[np.cos(beta0), 0.0, np.sin(beta0)])
+        pitch, beta, _ = jav.pitch_sideslip_decomposition(np.zeros(3))
+        assert np.degrees(beta) == pytest.approx(5.0, abs=1e-9)
+        assert pitch == pytest.approx(0.0, abs=1e-12)
 
     def test_planar_throw_zero_sideslip(self, shell):
         """

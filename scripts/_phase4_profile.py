@@ -16,6 +16,10 @@ import numpy as np, pandas as pd
 sys.path.insert(0, 'src')
 
 from javelin.physics import params
+from javelin.geometry.hollow_shell import JavelinHollowShell
+from javelin.geometry.segments import mens_competition_javelin
+from javelin.physics.javelin_class import Javelin
+from javelin.dynamics.equations_6dof import update_javelin_from_state
 from javelin.dynamics.flight import simulate_release, validate_flight
 from javelin.physics.conventions import FWD, UP, LAT
 from scipy.spatial.transform import Rotation as R
@@ -76,6 +80,10 @@ for label, cfg in CASES.items():
         print("  FAILED: no trajectory")
         continue
 
+    jav = Javelin.from_hollow_shell(
+        JavelinHollowShell(mens_competition_javelin()),
+        position=y[0, 0:3], velocity=y[0, 3:6], orientation=y[0, 6:10])
+
     # Extract time series diagnostics
     n = len(t_arr)
     alphas_total = np.zeros(n)
@@ -119,22 +127,9 @@ for label, cfg in CASES.items():
         q_dyn[i] = 0.5 * params.RHO_AIR * sp ** 2
 
         # Pitch and sideslip decomposition
-        z_world = np.array([0.0, 1.0, 0.0])
-        cross_axis = np.cross(z_b, z_world)
-        cross_norm = np.linalg.norm(cross_axis)
-        if cross_norm > 1e-12 and sp > 1e-12:
-            y_p = cross_axis / cross_norm
-            x_p = np.cross(y_p, z_b)
-            x_p = x_p / np.linalg.norm(x_p)
-            v_hat = v / sp
-            u = float(np.dot(v_hat, z_b))
-            w_p = float(np.dot(v_hat, x_p))
-            s = float(np.dot(v_hat, y_p))
-            alphas_pitch[i] = np.degrees(np.arctan2(w_p, u))
-            betas[i] = np.degrees(np.arcsin(np.clip(s, -1.0, 1.0)))
-        else:
-            alphas_pitch[i] = alphas_total[i] if sp > 1e-12 else 0.0
-            betas[i] = 0.0
+        update_javelin_from_state(jav, row)
+        a_pitch, beta, _ = jav.pitch_sideslip_decomposition(np.zeros(3))
+        alphas_pitch[i], betas[i] = np.degrees([a_pitch, beta])
 
         # Pitching moment (body frame)
         if sp > 1e-12:

@@ -110,7 +110,7 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 
 ### 1.5 [V] `alpha_pitch_deg` has the wrong sign
 
-- [ ] Fix `physics/javelin_class.py:413-430` and the copy in `scripts/_phase4_profile.py`
+- [x] Fix `physics/javelin_class.py:413-430` and the copy in `scripts/_phase4_profile.py`
 
 **What happens.** By the project's convention, α is positive when the nose points above the direction of flight. `pitch_sideslip_decomposition` builds its reference axis as `z_b × up` instead of `up × z_b`, which points the other way and flips the sign.
 

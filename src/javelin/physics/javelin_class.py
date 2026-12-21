@@ -372,18 +372,20 @@ class Javelin:
         in a body-aligned frame.
 
         Pitch plane: vertical plane containing the javelin axis.
-            ŷ_p = normalize(ẑ_b × ẑ_world)   (horizontal, lateral)
-            x̂_p = ŷ_p × ẑ_b                  (perpendicular to axis, in pitch plane)
+            ŷ_p = normalize(up × ẑ_b)   (horizontal, to the left of the nose)
+            x̂_p = ŷ_p × ẑ_b             (perpendicular to axis, belly side)
         Body-aligned flow components:
             u = v̂ · ẑ_b   (axial component)
             w = v̂ · x̂_p   (pitch component, perpendicular to axis in pitch plane)
             s = v̂ · ŷ_p   (sideslip component, lateral)
 
         Angles:
-            α_p = atan2(w, u)   — pitch angle of attack [rad]
-            β   = arcsin(s)     — sideslip angle [rad]
+            α_p = atan2(w, u)   — positive when the nose points above the airflow
+            β   = arcsin(s)     — positive when the nose points to the right of it
 
-        Singularity: when ẑ_b is vertical (parallel to ẑ_world), the pitch
+        They satisfy cos(α_total) = cos(α_p) · cos(β).
+
+        Singularity: when ẑ_b is vertical (parallel to up), the pitch
         plane is undefined. In that case, we set β = total AoA and α_p = 0.
 
         Parameters
@@ -407,10 +409,10 @@ class Javelin:
 
         v_hat = v_air / speed
         z_b = self.orientation  # body z in world
-        z_world = np.array([0.0, 1.0, 0.0])
+        up = np.array([0.0, 1.0, 0.0])
 
-        # Check singularity: z_b parallel to z_world
-        cross_axis = np.cross(z_b, z_world)
+        # Check singularity: z_b parallel to up
+        cross_axis = np.cross(up, z_b)
         if np.linalg.norm(cross_axis) < 1e-12:
             # ẑ_b is vertical — pitch plane undefined
             alpha_total = np.arccos(np.clip(np.dot(z_b, v_hat), -1.0, 1.0))
