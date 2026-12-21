@@ -1,4 +1,4 @@
-# provenance: commit=c133ec8-dirty numpy=2.5.5 scipy=1.18.1 implement=javelin grid=5 model=e9d6c9e3ab script=_gen_model_comparison.py
+# provenance: commit=ce2adf2 numpy=2.5.5 scipy=1.18.1 implement=javelin grid=5 model=65b4ff7a50 script=_gen_model_comparison.py
 model,speed_per_degree,v0,theta_opt,alpha_opt,release_speed,tip_distance_m,alpha_max_deg,flight_time_s,valid
 best1995,0.0,30.0,43.12298733508214,0.48102698172442615,30.0,91.26117925586061,5.6328291639755195,4.305009356506157,True
 best1995,0.127,30.0,36.08409719297924,-0.001969627192011103,29.862319656491636,87.86452821237692,6.2048886097637,3.735060667566212,True
