@@ -131,7 +131,7 @@ def tab_mens_womens(out_dir):
     _write_table(
         out_dir, "tab_mens_womens.tex", "tab:mens_womens",
         r"Optimal and reference flights of the men's and women's "
-        r"javelins at $v_0 = 30$ m/s (own aerodynamic coefficients, "
+        r"javelins at $v_0 = 30$ m/s (model hubbard1987, scaled to each javelin, "
         r"$5^\circ$ grid).",
         "l l c c c c c", rows,
         source="results/javelin/mens_womens_flights.csv",
@@ -303,12 +303,17 @@ def tab_properties(out_dir):
         nominal = grp.iloc[(grp[prop_col] - base).abs().argmin()]
         lo = grp.loc[grp[prop_col].idxmin()]
         hi = grp.loc[grp[prop_col].idxmax()]
-        span = grp["tip_range_m"].max() - grp["tip_range_m"].min()
+        valid = grp[grp["valid"].astype(bool)]
+        span = valid["tip_range_m"].max() - valid["tip_range_m"].min()
+
+        def delta(row):
+            if not bool(row["valid"]):
+                return "invalid$^\\ddagger$"
+            return _fmt(row["tip_range_m"] - nominal["tip_range_m"], 3)
+
         rows.append(
             f"{label} & {_fmt(lo[prop_col], dp)} & {_fmt(hi[prop_col], dp)} & "
-            f"{_fmt(lo['tip_range_m'] - nominal['tip_range_m'], 3)} & "
-            f"{_fmt(hi['tip_range_m'] - nominal['tip_range_m'], 3)} & "
-            f"{_fmt(span, 3)} \\\\"
+            f"{delta(lo)} & {delta(hi)} & {_fmt(span, 3)} \\\\"
         )
 
     _write_table(
@@ -318,7 +323,9 @@ def tab_properties(out_dir):
         f"$v_0 = {float(info['v0']):g}$ m/s) as each "
         r"property is varied: World Athletics windows for mass, length and "
         r"COM position, and $\pm 10\,\%$ for $I_{\perp}$ at fixed mass and "
-        r"COM ($\Delta R$ vs.\ the nominal men's javelin).",
+        r"COM ($\Delta R$ vs.\ the nominal men's javelin; span over the "
+        r"valid flights).  $^\ddagger$The flight breaks a validity rule "
+        r"(see the text).",
         "l c c c c c", rows,
         source="results/javelin/property_sensitivity.csv",
     )

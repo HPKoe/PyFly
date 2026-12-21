@@ -4,10 +4,10 @@ Usage:
     PYTHONPATH=src python scripts/_gen_article_figures.py [--output-dir DIR]
 
 Outputs (default Doc/Paper1/figures/, design decision 7):
-    aero_coefficients.png   C_D(alpha), C_L(alpha) with validity band
+    aero_coefficients.png   forces and moment of hubbard1987 and best1995
     profiles_30ms.png       x-y trajectories of the three phase-4 cases + alpha(t) inset
     optimal_vs_v0.png       theta* and R* vs release speed (twin axes)
-    wind_polar.png          theta*(phi) and dR(phi) polar panels (0 deg = headwind)
+    wind_polar.png          range, theta*, alpha*, drift against wind direction (polar)
     property_sensitivity.png tip range vs property value (x normalised to nominal)
     mens_womens.png         men's vs women's parameters (ratio) and ranges
 """
@@ -46,20 +46,40 @@ def _save(fig, out_dir, name):
 # 1. Aerodynamic coefficients
 # ---------------------------------------------------------------------------
 def aero_coefficients(out_dir):
-    a = np.linspace(-15.0, 90.0, 400)
-    cd = np.array([params.drag_coefficient_men(x) for x in a])
-    cl = np.array([params.lift_coefficient_men(x) for x in a])
+    """Standard model hubbard1987 (forces and moment of the reference
+    javelin at 30 m/s) and the comparison polynomials best1995."""
+    from pyfly.implements.javelin.models import build_model
+    hub = build_model("hubbard1987", params.DEFAULT_SHELL)
+    a = np.linspace(0.0, 44.8, 300)
+    q = 0.5 * params.RHO_AIR * 30.0**2
 
-    fig, ax = plt.subplots(figsize=FIGSIZE)
-    ax.axvspan(0.0, 90.0, color="0.9", zorder=0, label="validity band")
-    ax.plot(a, cd, "C0", lw=1.8, label=r"$C_D(\alpha)$")
-    ax.plot(a, cl, "C3", lw=1.8, label=r"$C_L(\alpha)$")
-    ax.axhline(0.0, color="0.4", lw=0.6)
-    ax.set_xlabel(r"angle of attack $\alpha$ [deg]")
-    ax.set_ylabel("coefficient [-]")
-    ax.set_xlim(-15, 90)
-    ax.legend(loc="upper left", fontsize=9)
-    ax.grid(alpha=0.3)
+    fig, (left, right) = plt.subplots(1, 2, figsize=(10.0, 4.2))
+    left.plot(a, [hub.lift(x) * q for x in a], "C0", lw=1.8, label="lift [N]")
+    left.plot(a, [hub.drag(x) * q for x in a], "C1", lw=1.8, label="drag [N]")
+    left.plot(a, [hub.moment(x) * q for x in a], "C2", lw=1.8,
+              label="moment [N m], + nose up")
+    left.set_title("standard model hubbard1987 at 30 m/s", fontsize=10)
+    left.set_xlim(0, 45)
+
+    b = np.linspace(0.0, 90.0, 400)
+    area = params.REFERENCE_AREA
+    right.plot(b, [params.lift_coefficient_men(x) * q * area for x in b], "C0", lw=1.8,
+               label="lift [N]")
+    right.plot(b, [params.drag_coefficient_men(x) * q * area for x in b], "C1", lw=1.8,
+               label="drag [N]")
+    cp = params.DEFAULT_SHELL.com_from_tip - params.DEFAULT_SHELL.length / 2.0
+    right.plot(b, [cp * q * area * (params.lift_coefficient_men(x) * np.cos(np.radians(x))
+                                    + params.drag_coefficient_men(x) * np.sin(np.radians(x)))
+                   for x in b], "C2", lw=1.8, label="moment [N m], + nose up")
+    right.set_title("comparison model best1995 (fixed centre of pressure)", fontsize=10)
+    right.set_xlim(0, 90)
+    for ax in (left, right):
+        ax.axhline(0.0, color="0.4", lw=0.6)
+        ax.set_xlabel(r"angle of attack $\alpha$ [deg]")
+        ax.grid(alpha=0.3)
+        ax.legend(loc="upper left", fontsize=8)
+    left.set_ylabel("force [N] or moment [N m]")
+    fig.tight_layout()
     _save(fig, out_dir, "aero_coefficients.png")
 
 
@@ -135,55 +155,48 @@ def optimal_vs_v0(out_dir):
 # 4. Wind polar
 # ---------------------------------------------------------------------------
 def wind_polar(out_dir):
+    """Best range, release angle, angle of attack and drift against the
+    direction the wind comes from (top view, throw towards the top)."""
     df = _read("wind_sweep.csv").sort_values("phi_deg")
-    phi = np.radians(df["phi_deg"].to_numpy())
-    theta = df["theta_opt"].to_numpy()
-    dR = df["delta_range"].to_numpy()
+    phi = np.radians(np.append(df["phi_deg"].to_numpy(), 360.0))
+    ring = np.linspace(0.0, 2.0 * np.pi, 361)
 
-    fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.8),
+    def closed(col):
+        v = df[col].to_numpy()
+        return np.append(v, v[0])
+
+    def limits(values, ref, pad):
+        lo, hi = min(np.nanmin(values), ref), max(np.nanmax(values), ref)
+        return np.floor(lo - pad), np.ceil(hi + pad)
+
+    panels = [
+        ("range_opt", "best range [m]", df["ref_range"].iloc[0], "still air"),
+        ("theta_opt", r"release angle $\theta^*$ [deg]", df["ref_theta"].iloc[0], "still air"),
+        ("alpha_opt", r"angle of attack $\alpha^*$ [deg]", df["ref_alpha"].iloc[0], "still air"),
+        ("lateral_drift_z_m", "sideways drift [m] (+ towards +Z)", 0.0, "no drift"),
+    ]
+    labels = ["0° headwind", "45°", "90°\nfrom the left", "135°", "180° tailwind",
+              "225°", "270°\nfrom the right", "315°"]
+    fig, axes = plt.subplots(2, 2, figsize=(9.5, 10.0),
                              subplot_kw={"projection": "polar"})
-
-    ax = axes[0]
-    ax.plot(phi, theta, "C0", lw=1.8)
-    ax.fill(phi, theta, color="C0", alpha=0.15)
-    ax.set_thetamin(0)
-    ax.set_thetamax(360)
-    # theta* varies by only about a degree: bound the radial axis so the
-    # variation is visible instead of a featureless circle.
-    r_lo = np.floor(np.nanmin(theta) * 2) / 2 - 0.3
-    r_hi = np.ceil(np.nanmax(theta) * 2) / 2 + 0.3
-    ax.set_ylim(r_lo, r_hi)
-    ax.set_rticks(np.arange(np.ceil(r_lo * 2) / 2, r_hi, 0.5))
-    ax.set_title(r"optimal release angle $\theta^*(\varphi)$", pad=18,
-                 fontsize=10)
-    ax.set_rlabel_position(150)
-    ax.grid(alpha=0.3)
-
-    ax = axes[1]
-    # Radial shift so negative dR values are representable; the reference
-    # circle marks dR = 0.
-    shift = -np.nanmin(dR) + 0.05
-    r = dR + shift
-    ax.plot(phi, r, "C3", lw=1.8)
-    ax.fill(phi, r, color="C3", alpha=0.15)
-    ax.plot(np.linspace(0, 2 * np.pi, 200),
-            np.full(200, shift), "k--", lw=1.0)
-    ax.text(np.pi / 2, shift, "  dR = 0", fontsize=8, color="k")
-    ax.set_thetamin(0)
-    ax.set_thetamax(360)
-    ax.set_title(r"range change $\Delta R(\varphi)$ [m]", pad=18, fontsize=10)
-    ax.set_rlabel_position(150)
-    ax.grid(alpha=0.3)
-
-    # Radial ticks labelled with the true dR values
-    ticks_dR = np.array([-1.5, -1.0, -0.5, 0.0])
-    ax.set_ylim(0.0, shift + np.nanmax(dR) + 0.1)
-    ax.set_yticks(shift + ticks_dR)
-    ax.set_yticklabels([f"{t:+.1f}" for t in ticks_dR], fontsize=7)
-
-    fig.text(0.5, 0.01, r"$\varphi=0^\circ$: headwind; symmetric about $0^\circ$-$180^\circ$",
-             ha="center", fontsize=9)
-    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    for ax, (col, title, ref, ref_label) in zip(axes.flat, panels):
+        values = closed(col)
+        ax.set_theta_zero_location("N")
+        ax.set_theta_direction(1)
+        ax.set_rlim(*limits(values, ref, 1.0))
+        ax.plot(ring, np.full_like(ring, ref), color="0.4", lw=1.0, ls="--")
+        ax.plot(phi, values, "C0", lw=1.8)
+        ax.set_xticks(np.radians(np.arange(0, 360, 45)))
+        ax.set_xticklabels(labels, fontsize=8)
+        ax.tick_params(axis="x", pad=8)
+        ax.tick_params(axis="y", labelsize=7)
+        ax.set_rlabel_position(247.5)
+        ax.grid(alpha=0.3)
+        ax.set_title(title, pad=26, fontsize=10)
+        ax.text(np.radians(160), ref, ref_label, fontsize=7, color="0.3",
+                ha="right", va="bottom")
+    fig.subplots_adjust(top=0.93, bottom=0.04, left=0.07, right=0.93,
+                        hspace=0.42, wspace=0.42)
     _save(fig, out_dir, "wind_polar.png")
 
 
