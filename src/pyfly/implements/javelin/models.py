@@ -12,7 +12,7 @@ from pyfly.core.implement import AeroModel, Table
 from pyfly.implements.javelin import params
 from pyfly.implements.tables import column, load
 
-DEFAULT_MODEL = "best1995"
+DEFAULT_MODEL = "hubbard1987"
 _MODELS = {}
 
 
@@ -66,7 +66,8 @@ register_model(
 
 # Dimensional data: forces [N] and moments [N m] measured at one speed are
 # turned into coefficients with area 1 m² and length 1 m, so that
-# F = C * 0.5 rho V² for any speed and density.
+# F = C * 0.5 rho V² for any speed and density (reference javelin; other
+# javelins see _scaled).
 _HUBBARD_SPEED = 30.48      # [m/s] (100 ft/s), Hubbard & Rust (1984), Fig. 1
 _HUBBARD_RHO = 1.2          # [kg/m³] assumed; the papers do not print it
 _Q_HUBBARD = 0.5 * _HUBBARD_RHO * _HUBBARD_SPEED**2
@@ -80,10 +81,29 @@ def _new_rules_moment():
     return column(frame, "M_NewRules_Terauds1985_Nm", 1.0 / _Q_HUBBARD)
 
 
+def _scaled(shell):
+    """Area, length and centre-of-pressure shift that carry measured forces
+    and moments [N, N m] of the reference men's javelin to ``shell``.
+
+    Assumption: the measured javelin is ``params.DEFAULT_SHELL``, and another
+    javelin is geometrically similar.  Forces scale with the planform area,
+    lever arms with the length.  A centre of mass that lies further back
+    than in the scaled reference javelin by ``d`` adds the moment of the
+    aerodynamic force about it (``cp_offset = d``, positive towards the tip).
+    For the reference javelin itself: 1, 1, 0.
+    """
+    ref = params.DEFAULT_SHELL
+    area = shell.planform_area / ref.planform_area
+    length = shell.length / ref.length
+    shift = shell.com_from_tip - length * ref.com_from_tip
+    return area, length, shift
+
+
 def _hubbard1987(shell):
     forces = load("javelin", "hubbard_terauds1972_lift_drag_N")
+    area, length, shift = _scaled(shell)
     return AeroModel(
-        name="hubbard1987", area=1.0, length=1.0,
+        name="hubbard1987", area=area, length=length, cp_offset=shift,
         drag=column(forces, "drag_lo_N", 1.0 / _Q_HUBBARD),
         lift=column(forces, "lift_lo_N", 1.0 / _Q_HUBBARD),
         moment=_new_rules_moment(), valid_deg=(0.0, 44.8),
@@ -94,8 +114,9 @@ def _hubbard1987(shell):
 
 def _blocken2024(shell):
     areas = load("javelin", "blocken2024_CdA_ClA")
+    area, length, shift = _scaled(shell)
     return AeroModel(
-        name="blocken2024", area=1.0, length=1.0,
+        name="blocken2024", area=area, length=length, cp_offset=shift,
         drag=column(areas, "CdA_pointed_WT"), lift=column(areas, "ClA_pointed_WT"),
         moment=_new_rules_moment(), valid_deg=(0.0, 30.0),
         source="Blocken et al. (2024), Fig. 1: wind tunnel, pointed nose; "

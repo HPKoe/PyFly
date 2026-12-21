@@ -18,7 +18,7 @@ def _body_axis(state):
     return R.from_quat(state[6:10]).as_matrix()[:, 2]
 
 
-@pytest.mark.parametrize("theta,alpha", [(36.0, 5.0), (45.0, 0.0), (15.0, 0.0)])
+@pytest.mark.parametrize("theta,alpha", [(36.0, 5.0), (45.0, 0.0), (30.0, -5.0)])
 def test_impact_attitude_is_body_axis_elevation(theta, alpha):
     res = simulate_release(30.0, theta, alpha, dt=0.002)
     expected = np.degrees(np.arcsin(_body_axis(res["impact_state"])[UP]))
@@ -38,7 +38,7 @@ def test_tip_distance_uses_the_simulated_javelin(segments):
     assert res["tip_distance"] == pytest.approx(np.hypot(tip[0], tip[2]), abs=1e-9)
 
 
-@pytest.mark.parametrize("wind", [(5.0, 0.0, 0.0), (0.0, 0.0, 5.0)])
+@pytest.mark.parametrize("wind", [(-5.0, 0.0, 0.0), (0.0, 0.0, 5.0)])
 def test_alpha_max_is_measured_against_the_air(wind):
     res = simulate_release(30.0, 35.0, 0.0, wind_velocity=wind, dt=0.002)
     alphas = []

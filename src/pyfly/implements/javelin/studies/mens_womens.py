@@ -1,8 +1,9 @@
 """Men's vs women's javelin comparison: geometry parameters and flights.
 
-Each sex is simulated with its own aerodynamic model (``best1995`` and
-``best1995_women``); the reference area follows the planform area of each
-javelin.
+Both javelins use the standard model ``hubbard1987``; the women's javelin
+gets it scaled by planform area and length, with the moment carried to its
+centre of mass (see ``models._scaled``).  No measured moment of the women's
+javelin over the whole range of angles exists.
 
 ``d_CP`` follows the sign convention of ``params.py``:
 ``d_CP = x_CP - x_COM`` with x measured from the tip toward the tail
@@ -31,7 +32,7 @@ _SHELLS = {
     "men": mens_competition_javelin,
     "women": womens_competition_javelin,
 }
-_MODELS = {"men": "best1995", "women": "best1995_women"}
+_MODELS = {"men": "hubbard1987", "women": "hubbard1987"}
 
 
 def _shell(sex):

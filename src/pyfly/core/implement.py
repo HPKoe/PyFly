@@ -56,9 +56,11 @@ class AeroModel:
         Pitching moment coefficient about the centre of mass, positive when
         it raises the leading end.
     cp_offset : float, optional
-        Fixed position of the centre of pressure on the body axis [m],
-        negative when behind the centre of mass.  Used when ``moment`` is not
-        given; without either there is no moment.
+        Point on the body axis where the force acts [m], negative when behind
+        the centre of mass.  Alone: a fixed centre of pressure.  With
+        ``moment``: the moment refers to that point, and the force adds its
+        moment about the centre of mass (a measured moment carried to a body
+        with another centre of mass).  Without either there is no moment.
     damping : callable, optional
         ``f(v_air_body, omega_body, air_density) -> (Mx, My, Mz)``: additional
         moment [N·m] caused by the rotation of the body.
@@ -81,8 +83,6 @@ class AeroModel:
     def __post_init__(self):
         if self.angle not in ("axis", "plane"):
             raise ValueError("angle must be 'axis' or 'plane'")
-        if self.moment is not None and self.cp_offset is not None:
-            raise ValueError("give either moment or cp_offset, not both")
 
 
 @dataclass(frozen=True)

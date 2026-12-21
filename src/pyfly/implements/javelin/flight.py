@@ -19,16 +19,24 @@ from pyfly.implements.javelin.models import DEFAULT_MODEL, build_model
 _GROUND_REFERENCES = ("tip", "com", "none")
 
 
-def javelin(shell=None, model=DEFAULT_MODEL, drag_coeff_func=None,
+#: Model whose coefficients custom coefficient functions replace (reference area
+#: ``params.REFERENCE_AREA``): used when coefficient functions are given.
+COEFFICIENT_MODEL = "best1995"
+
+
+def javelin(shell=None, model=None, drag_coeff_func=None,
             lift_coeff_func=None, pitch_damping=False):
     """Describe a javelin for the general simulator.
 
     Parameters
     ----------
     shell : JavelinHollowShell, optional — default: men's competition javelin.
-    model : str — aerodynamic model, see :mod:`pyfly.implements.javelin.models`.
+    model : str, optional — aerodynamic model, see
+        :mod:`pyfly.implements.javelin.models`; default ``DEFAULT_MODEL``, or
+        ``"best1995"`` when coefficient functions are given.
     drag_coeff_func, lift_coeff_func : callable, optional — replace the
-        coefficient functions of the model.
+        dimensionless coefficients of a model with a reference area (not of
+        the dimensional models such as ``hubbard1987``).
     pitch_damping : bool — add the crossflow estimate of the moment that
         opposes pitching, see :func:`aerodynamics.make_pitch_damping`.
 
@@ -37,7 +45,13 @@ def javelin(shell=None, model=DEFAULT_MODEL, drag_coeff_func=None,
     Implement
     """
     shell = shell or params.DEFAULT_SHELL
+    custom = drag_coeff_func is not None or lift_coeff_func is not None
+    if model is None:
+        model = COEFFICIENT_MODEL if custom else DEFAULT_MODEL
     aero = build_model(model, shell)
+    if custom and aero.moment is not None:
+        raise ValueError(f"model {model!r} has its own moment; coefficient "
+                         f"functions need a model such as {COEFFICIENT_MODEL!r}")
     if drag_coeff_func is not None:
         aero = replace(aero, drag=drag_coeff_func)
     if lift_coeff_func is not None:
@@ -94,7 +108,7 @@ def simulate_release(v0, theta_deg, alpha_deg, release_height=None,
                      drag_coeff_func=None, lift_coeff_func=None,
                      dt=0.001, t_max=10.0,
                      ground_reference="tip", gravity=None,
-                     shell=None, air_density=None, model=DEFAULT_MODEL,
+                     shell=None, air_density=None, model=None,
                      method="rk4", pitch_damping=False):
     """
     Simulate one javelin throw from release to ground impact.

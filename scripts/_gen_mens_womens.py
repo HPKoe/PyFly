@@ -21,7 +21,7 @@ def main():
     write_csv("results/javelin/mens_womens.csv", params_df,
               d_CP="length/2-com_from_tip", **info)
     write_csv("results/javelin/mens_womens_flights.csv", flights_df,
-              v0="30.0", models="best1995,best1995_women", **info)
+              v0="30.0", models="hubbard1987(scaled)", **info)
 
     print("\nparameters:")
     print(params_df.to_string(index=False))

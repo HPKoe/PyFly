@@ -118,8 +118,14 @@ def validation_checks(ref, v_wind=WIND_SPEED, v0=V0):
 
     head, tail = fly(0.0)["tip_distance"], fly(180.0)["tip_distance"]
     calm = fly()["tip_distance"]
-    checks.append(("a headwind costs range at a fixed release", head < calm,
+    # Whether a headwind helps depends on the aerodynamic model; only the
+    # opposite effect of head- and tailwind is general.
+    checks.append(("headwind and tailwind change the range in opposite directions",
+                   (head - calm) * (tail - calm) < 0,
                    f"headwind {head:.2f} m, still {calm:.2f} m, tailwind {tail:.2f} m"))
+    drift = fly(90.0)["impact_state"][2]
+    checks.append(("a wind towards +Z drifts the javelin to +Z", drift > 0.0,
+                   f"drift {drift:+.2f} m"))
 
     rows = []
     for phi in (0.0, 30.0, 90.0, 180.0, 270.0, 330.0):

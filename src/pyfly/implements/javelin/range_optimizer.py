@@ -13,7 +13,6 @@ import numpy as np
 from scipy.optimize import minimize
 
 from pyfly.implements.javelin.flight import simulate_release
-from pyfly.implements.javelin.models import DEFAULT_MODEL
 from pyfly.implements.javelin.params import (
     ALPHA_BOUNDS, GRAVITY, GRID_ALPHA_STEP, GRID_THETA_STEP, RELEASE_HEIGHT,
     THETA_BOUNDS,
@@ -34,7 +33,7 @@ def _compute_range_single(v0, theta_deg, alpha_deg, omega_axial, omega_pitch,
                            shell, gravity, wind_velocity=None,
                            drag_coeff_func=None, lift_coeff_func=None,
                            release_height=RELEASE_HEIGHT, dt=_DT,
-                           model=DEFAULT_MODEL, speed_per_degree=0.0, env=None):
+                           model=None, speed_per_degree=0.0, env=None):
     """Run 6-DOF flight using simulate_release and return range [m]. Returns -1 for failed or invalid flights."""
     try:
         v0 = release_speed(v0, theta_deg, speed_per_degree)
@@ -107,7 +106,7 @@ def maximize_range(v0, shell=None, gravity=GRAVITY,
                    wind_velocity=None,
                    grid_theta_step=GRID_THETA_STEP, grid_alpha_step=GRID_ALPHA_STEP,
                    drag_coeff_func=None, lift_coeff_func=None,
-                   release_height=RELEASE_HEIGHT, model=DEFAULT_MODEL,
+                   release_height=RELEASE_HEIGHT, model=None,
                    speed_per_degree=0.0):
     """
     Find optimal release parameters to maximize range.
@@ -132,7 +131,8 @@ def maximize_range(v0, shell=None, gravity=GRAVITY,
         Aerodynamic coefficient overrides forwarded to ``simulate_release``
         (e.g. the women's polynomials; default: men's coefficients).
     release_height : float — COM height at release [m].
-    model : str — aerodynamic model, see :mod:`pyfly.implements.javelin.models`.
+    model : str, optional — aerodynamic model, see
+        :mod:`pyfly.implements.javelin.models`; default as in :func:`javelin`.
     speed_per_degree : float — release speed falls by this much per degree
         above 35° (rises below), see :func:`release_speed`; 0 keeps ``v0``.
 

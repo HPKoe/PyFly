@@ -23,7 +23,7 @@ def _random_state():
 
 @pytest.mark.parametrize("wind", [(0.0, 0.0, 0.0), (-4.0, 1.0, 3.0)])
 def test_fast_derivative_equals_vector_form(wind):
-    implement = javelin()
+    implement = javelin(model="best1995")      # the vector form has no moment curve
     env = Environment(wind=wind)
     fast = make_derivative(implement, env)
     body = Javelin.from_hollow_shell(params.DEFAULT_SHELL, [0, 0, 0], [1, 0, 0], [1, 0, 0])
@@ -58,3 +58,19 @@ def test_angle_of_attack_of_a_disc_is_signed():
                        [0, 1, 0])
     assert alpha_history(state, kind="plane")[0] == pytest.approx(10.0)
     assert alpha_history(state, kind="axis")[0] == pytest.approx(100.0)
+
+
+def test_moment_with_cp_offset_adds_the_moment_of_the_force():
+    """A zero moment curve with a force point behind the COM acts exactly
+    like a fixed centre of pressure."""
+    from dataclasses import replace
+    from pyfly.core import Table
+    from pyfly.implements.javelin import javelin
+    base = javelin(model="best1995")
+    zero = Table([0.0, 180.0], [0.0, 0.0])
+    both = replace(base, aero=replace(base.aero, moment=zero))
+    state = make_state([0, 2, 0], [25.0, 12.0, 0.0], [0.9, 0.42, 0.05], spin=3.0)
+    f_cp = make_derivative(base, Environment())(0.0, state)
+    f_both = make_derivative(both, Environment())(0.0, state)
+    assert np.allclose(f_cp, f_both, atol=1e-12)
+    assert abs(f_cp[10]) + abs(f_cp[11]) > 1e-3

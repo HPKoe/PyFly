@@ -40,3 +40,21 @@ def test_reference_area_scales_with_the_planform():
     assert build_model("best1995_women", women).area == pytest.approx(
         params.REFERENCE_AREA * ratio, rel=1e-12)
     assert 0.7 < ratio < 0.8
+
+
+def test_measured_models_follow_the_javelin():
+    """The reference javelin gets the data unchanged; a centre of mass
+    further back gives the force a lever towards the nose."""
+    from pyfly.implements.javelin.studies.property_sensitivity import build_variant_shell
+    ref = build_model("hubbard1987", params.DEFAULT_SHELL)
+    assert (ref.area, ref.length, ref.cp_offset) == (1.0, 1.0, 0.0)
+    back = build_variant_shell("com_shift", params.DEFAULT_SHELL.com_from_tip + 0.05)
+    model = build_model("hubbard1987", back)
+    assert model.cp_offset == pytest.approx(0.05, abs=1e-6)
+
+
+def test_coefficient_functions_need_a_model_with_a_reference_area():
+    from pyfly.implements.javelin import javelin
+    assert javelin(drag_coeff_func=lambda a: 0.0).aero.name == "best1995"
+    with pytest.raises(ValueError, match="own moment"):
+        javelin(model="hubbard1987", drag_coeff_func=lambda a: 0.0)
