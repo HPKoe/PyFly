@@ -48,56 +48,13 @@ DEFAULT_RHO = _params.RHO_AIR
 
 
 # ---------------------------------------------------------------------------
-# Coefficient functions
+# Coefficient functions (defined in params.py, available here for convenience)
 # ---------------------------------------------------------------------------
-# These re-export from params.py for backward compatibility.
-# New code should import directly from javelin.physics.params.
-
-def drag_coefficient_men(alpha):
-    """Drag coefficient C_D for men's javelin. Delegates to params."""
-    return _params.drag_coefficient_men(alpha)
-
-def lift_coefficient_men(alpha):
-    """Lift coefficient C_L for men's javelin. Delegates to params."""
-    return _params.lift_coefficient_men(alpha)
-
-def drag_coefficient_women(alpha):
-    """Drag coefficient C_D for women's javelin. Delegates to params."""
-    return _params.drag_coefficient_women(alpha)
-
-def lift_coefficient_women(alpha):
-    """Lift coefficient C_L for women's javelin. Delegates to params."""
-    return _params.lift_coefficient_women(alpha)
-
-
-# ---------------------------------------------------------------------------
-# Moment coefficient
-# ---------------------------------------------------------------------------
-
-def moment_coefficient_men(alpha):
-    """
-    Pitching moment coefficient C_M about COM for a men's javelin.
-
-    Computed from CP offset relative to COM. CP is aft of COM (towards tail),
-    so the offset is negative in body frame: d = COM - L/2.
-    C_M = C_L * d / L.
-
-    With CP aft of COM, a positive C_L produces a nose-down moment
-    (negative C_M by the usual aeronautical convention).
-
-    Parameters
-    ----------
-    alpha : float
-        Attack angle [degrees].
-
-    Returns
-    -------
-    C_M : float
-        Pitching moment coefficient.
-    """
-    d = _params.COM_FROM_TIP - (_params.LENGTH / 2.0)  # negative
-    C_L = lift_coefficient_men(alpha)
-    return C_L * d / _params.LENGTH
+drag_coefficient_men = _params.drag_coefficient_men
+lift_coefficient_men = _params.lift_coefficient_men
+drag_coefficient_women = _params.drag_coefficient_women
+lift_coefficient_women = _params.lift_coefficient_women
+moment_coefficient_men = _params.moment_coefficient_men
 
 
 def moment_coefficient_women(alpha):

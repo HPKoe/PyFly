@@ -114,3 +114,16 @@ class TestAerodynamicForces:
         )
         # Moment should be non-zero due to CP offset
         assert np.linalg.norm(moment_body) > 0
+
+
+@pytest.mark.parametrize("alpha", [1.0, 5.0, 30.0, 60.0])
+def test_moment_coefficient_matches_the_simulated_moment(alpha):
+    """C_M must contain lift and drag, like the moment used in flight."""
+    from javelin.physics import params
+    from javelin.physics.aerodynamics import aero_force_moment
+    axis = np.radians(alpha)
+    _, moment, info = aero_force_moment(
+        [1, 0, 0], [np.cos(axis), np.sin(axis), 0], 1.18, params.REFERENCE_AREA,
+        drag_coefficient_men, lift_coefficient_men, params.CP_OFFSET, speed=30.0)
+    expected = moment_coefficient_men(alpha) * info["q"] * params.LENGTH
+    assert np.linalg.norm(moment) == pytest.approx(-expected, rel=1e-9)

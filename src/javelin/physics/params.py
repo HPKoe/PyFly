@@ -188,9 +188,15 @@ def moment_coefficient_men(alpha_deg):
     """
     Pitching moment coefficient C_M about COM for men's javelin.
 
-    C_M = C_L * (CP_offset / L)
-    where CP_offset = COM - L/2 (negative in body frame).
+    Lift and drag both act at the CP; only their part across the body axis,
+    C_N = C_L cos(alpha) + C_D sin(alpha), has a lever arm::
+
+        C_M = C_N * CP_OFFSET / L
+
+    CP_OFFSET is negative (CP aft of the COM), so C_M < 0 (nose-down,
+    restoring) for alpha > 0.
     """
-    d_cp = COM_FROM_TIP - LENGTH / 2.0  # negative
-    C_L = lift_coefficient_men(alpha_deg)
-    return C_L * d_cp / LENGTH
+    a = np.radians(float(alpha_deg))
+    c_n = (lift_coefficient_men(alpha_deg) * np.cos(a)
+           + drag_coefficient_men(alpha_deg) * np.sin(a))
+    return c_n * CP_OFFSET / LENGTH
