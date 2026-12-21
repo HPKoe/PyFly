@@ -4,9 +4,9 @@ Unit tests for Javelin class.
 
 import pytest
 import numpy as np
-from javelin.physics.javelin_class import Javelin
-from javelin.geometry.segments import mens_competition_javelin
-from javelin.geometry.hollow_shell import JavelinHollowShell
+from pyfly.physics.javelin_class import Javelin
+from pyfly.geometry.segments import mens_competition_javelin
+from pyfly.geometry.hollow_shell import JavelinHollowShell
 
 
 class TestJavelinTransforms:
@@ -75,7 +75,7 @@ class TestAngleOfAttack:
 class TestDragDirection:
     def test_drag_opposes_motion(self, sample_javelin):
         """Drag force should oppose relative wind."""
-        from javelin.physics.aerodynamics import drag_coefficient_men
+        from pyfly.physics.aerodynamics import drag_coefficient_men
         wind = np.array([0.0, 0.0, 0.0])
         area = 0.04725
         rho = 1.18
@@ -148,10 +148,10 @@ class TestLiftDirection:
         assert np.allclose(force, [0.0, sign * lift, 0.0], atol=1e-12)
 
     def test_matches_the_flight_model(self, sample_javelin):
-        from javelin.physics.aerodynamics import (
+        from pyfly.physics.aerodynamics import (
             aerodynamic_forces_and_moments, compute_aerodynamic_state,
             drag_coefficient_men, lift_coefficient_men)
-        from javelin.physics.params import REFERENCE_AREA, RHO_AIR
+        from pyfly.physics.params import REFERENCE_AREA, RHO_AIR
         wind = np.array([1.0, 0.5, -3.0])
         alpha = compute_aerodynamic_state(sample_javelin, wind)["alpha_deg"]
         got = sample_javelin.aerodynamic_forces(

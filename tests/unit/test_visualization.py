@@ -6,9 +6,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 
-from javelin.dynamics.flight import simulate_release
-from javelin.visualization.range_maps import plot_range_map, plot_sensitivity_curves
-from javelin.visualization.trajectory_plots import (
+from pyfly.dynamics.flight import simulate_release
+from pyfly.visualization.range_maps import plot_range_map, plot_sensitivity_curves
+from pyfly.visualization.trajectory_plots import (
     animate_flight, plot_trajectory_2d, plot_trajectory_3d,
 )
 

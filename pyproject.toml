@@ -3,9 +3,9 @@ requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "javelin"
+name = "PyFly"
 version = "0.1.0"
-description = "6-DOF flight simulation and biomechanical modeling of javelin throws"
+description = "6-DOF flight simulation of throwing implements"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}

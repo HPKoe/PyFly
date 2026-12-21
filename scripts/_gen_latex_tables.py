@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from javelin.analysis.provenance import git_commit, read_info
+from pyfly.analysis.provenance import git_commit, read_info
 
 RESULTS = Path("results")
 DEFAULT_OUT = Path("Doc/Paper1/tables")

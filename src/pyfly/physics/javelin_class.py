@@ -18,9 +18,9 @@ Body frame:
 import numpy as np
 from scipy.spatial.transform import Rotation as R
 
-from javelin.physics.aerodynamics import compute_aero_force
-from javelin.physics.transforms import orthonormal_basis_from_z
-from javelin.geometry.hollow_shell import JavelinHollowShell, HollowShellSegment
+from pyfly.physics.aerodynamics import compute_aero_force
+from pyfly.physics.transforms import orthonormal_basis_from_z
+from pyfly.geometry.hollow_shell import JavelinHollowShell, HollowShellSegment
 
 
 class Javelin:

@@ -4,14 +4,14 @@ import numpy as np
 import pytest
 from scipy.spatial.transform import Rotation as R
 
-from javelin.dynamics.flight import (
+from pyfly.dynamics.flight import (
     alpha_history_deg, simulate_release, validate_flight,
 )
-from javelin.geometry.hollow_shell import JavelinHollowShell
-from javelin.geometry.segments import (
+from pyfly.geometry.hollow_shell import JavelinHollowShell
+from pyfly.geometry.segments import (
     mens_competition_javelin, womens_competition_javelin,
 )
-from javelin.physics.conventions import UP
+from pyfly.physics.conventions import UP
 
 
 def _body_axis(state):

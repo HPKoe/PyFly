@@ -2,8 +2,8 @@
 
 import pytest
 
-from javelin.physics import params
-from javelin.physics.aerodynamic_models import get_model, list_models
+from pyfly.physics import params
+from pyfly.physics.aerodynamic_models import get_model, list_models
 
 
 def test_best1995_is_the_simulated_model():

@@ -7,9 +7,9 @@ Prints summary statistics for the manuscript and writes the CSV with a
 ``# provenance:`` comment header (read back with ``pd.read_csv(..., comment="#")``).
 """
 
-from javelin.analysis.athlete_validation import run_validation
-from javelin.analysis.provenance import model_fingerprint, write_csv
-from javelin.data.processor import FLIGHT_DT
+from pyfly.analysis.athlete_validation import run_validation
+from pyfly.analysis.provenance import model_fingerprint, write_csv
+from pyfly.data.processor import FLIGHT_DT
 
 
 def main():

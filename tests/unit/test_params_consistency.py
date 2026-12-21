@@ -10,7 +10,7 @@ Verifies:
 import pytest
 import numpy as np
 
-from javelin.physics.params import (
+from pyfly.physics.params import (
     CP_OFFSET,
     COM_FROM_TIP,
     LENGTH,
@@ -166,12 +166,12 @@ class TestParamsCrossChecks:
 
     def test_mass_reasonable(self):
         """Mass must be near 800 g for a men's javelin."""
-        from javelin.physics.params import MASS
+        from pyfly.physics.params import MASS
         assert 0.75 < MASS < 0.85, f"MASS = {MASS} outside expected range"
 
     def test_inertia_reasonable(self):
         """I_perp must be ~0.48 kg·m², I_parallel must be small."""
-        from javelin.physics.params import I_PERP, I_PARALLEL
+        from pyfly.physics.params import I_PERP, I_PARALLEL
         assert 0.4 < I_PERP < 0.6, f"I_perp = {I_PERP} outside expected range"
         assert I_PARALLEL < 1e-3, (
             f"I_parallel = {I_PARALLEL} should be < 1e-3 (longitudinal axis)"
@@ -179,10 +179,10 @@ class TestParamsCrossChecks:
 
     def test_density_reasonable(self):
         """RHO_AIR must be ~1.18 kg/m³ at 25°C."""
-        from javelin.physics.params import RHO_AIR
+        from pyfly.physics.params import RHO_AIR
         assert 1.15 < RHO_AIR < 1.25, f"RHO_AIR = {RHO_AIR} outside range"
 
     def test_gravity_reasonable(self):
         """GRAVITY must be ~9.81 m/s²."""
-        from javelin.physics.params import GRAVITY
+        from pyfly.physics.params import GRAVITY
         assert 9.78 < GRAVITY < 9.83, f"GRAVITY = {GRAVITY} outside range"

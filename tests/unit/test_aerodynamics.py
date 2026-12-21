@@ -4,15 +4,15 @@ Unit tests for aerodynamics module.
 
 import pytest
 import numpy as np
-from javelin.physics.aerodynamics import (
+from pyfly.physics.aerodynamics import (
     drag_coefficient_men, lift_coefficient_men,
     drag_coefficient_women, lift_coefficient_women,
     moment_coefficient_men, compute_aerodynamic_state,
     aerodynamic_forces_and_moments,
 )
-from javelin.physics.javelin_class import Javelin
-from javelin.geometry.segments import mens_competition_javelin
-from javelin.geometry.hollow_shell import JavelinHollowShell
+from pyfly.physics.javelin_class import Javelin
+from pyfly.geometry.segments import mens_competition_javelin
+from pyfly.geometry.hollow_shell import JavelinHollowShell
 
 
 class TestCoefficientFunctions:
@@ -119,8 +119,8 @@ class TestAerodynamicForces:
 @pytest.mark.parametrize("alpha", [1.0, 5.0, 30.0, 60.0])
 def test_moment_coefficient_matches_the_simulated_moment(alpha):
     """C_M must contain lift and drag, like the moment used in flight."""
-    from javelin.physics import params
-    from javelin.physics.aerodynamics import aero_force_moment
+    from pyfly.physics import params
+    from pyfly.physics.aerodynamics import aero_force_moment
     axis = np.radians(alpha)
     _, moment, info = aero_force_moment(
         [1, 0, 0], [np.cos(axis), np.sin(axis), 0], 1.18, params.REFERENCE_AREA,

@@ -1,5 +1,5 @@
 # **Título del Proyecto:** 
-**"Javelin Dynamics Suite: Plataforma Integrada de Modelación Biomecánica y Simulación de Vuelo 6-GDL en Python"**
+**"PyFly: Plataforma Integrada de Modelación Biomecánica y Simulación de Vuelo 6-GDL en Python"**
 
 ---
 

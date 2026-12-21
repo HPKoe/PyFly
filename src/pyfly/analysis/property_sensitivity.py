@@ -37,9 +37,9 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import brentq
 
-from javelin.geometry.hollow_shell import HollowShellSegment, JavelinHollowShell
-from javelin.physics import params
-from javelin.dynamics.flight import simulate_release, validate_flight
+from pyfly.geometry.hollow_shell import HollowShellSegment, JavelinHollowShell
+from pyfly.physics import params
+from pyfly.dynamics.flight import simulate_release, validate_flight
 
 # Segment order in the geometry tuples: [tip, front body, rear body, grip, tail]
 _TIP, _FRONT, _REAR, _GRIP, _TAIL = range(5)

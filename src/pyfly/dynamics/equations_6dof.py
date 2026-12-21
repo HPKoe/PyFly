@@ -12,7 +12,7 @@ Translational:  m * dv/dt = F_gravity + F_aero          (world frame)
 Rotational:     I * domega/dt = M_aero - omega × (I * omega)    (body frame)
 Quaternion:     dq/dt = 0.5 * q ⊗ (0, omega_body)      (body rates)
 
-Coordinate system (see :mod:`javelin.physics.conventions`):
+Coordinate system (see :mod:`pyfly.physics.conventions`):
     X = FWD (horizontal throw direction)
     Y = UP  (vertical)
     Z = LAT (lateral right)
@@ -23,8 +23,8 @@ Angular velocity ``ω`` is expressed and integrated in the **body** frame.
 import numpy as np
 from scipy.spatial.transform import Rotation as R
 
-from javelin.physics.conventions import QX, QY, QZ, QW, FWD, UP, LAT
-from javelin.physics.params import GRAVITY
+from pyfly.physics.conventions import QX, QY, QZ, QW, FWD, UP, LAT
+from pyfly.physics.params import GRAVITY
 
 
 # ---------------------------------------------------------------------------
@@ -160,11 +160,11 @@ def make_aero_forces_func(javelin, air_density, reference_area,
     loop by computing the body→world rotation matrix from the quaternion
     components directly.
     """
-    from javelin.physics.params import (
+    from pyfly.physics.params import (
         drag_coefficient_men, lift_coefficient_men,
         drag_coefficient_women, lift_coefficient_women,
     )
-    from javelin.physics.aerodynamics import aero_force_moment as _aero_fm
+    from pyfly.physics.aerodynamics import aero_force_moment as _aero_fm
 
     if drag_coeff_func is None:
         drag_coeff_func = drag_coefficient_men if use_men_coefficients else drag_coefficient_women

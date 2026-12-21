@@ -10,8 +10,8 @@ Outputs:
 
 from concurrent.futures import ProcessPoolExecutor
 
-from javelin.analysis.provenance import model_fingerprint, write_csv
-from javelin.analysis.release_speed import GRID_STEP, height_sweep, speed_sweep
+from pyfly.analysis.provenance import model_fingerprint, write_csv
+from pyfly.analysis.release_speed import GRID_STEP, height_sweep, speed_sweep
 
 
 def main():

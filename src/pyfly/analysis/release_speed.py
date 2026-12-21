@@ -2,9 +2,9 @@
 
 import pandas as pd
 
-from javelin.dynamics.flight import simulate_release
-from javelin.optimization.range_optimizer import maximize_range
-from javelin.physics.params import RELEASE_HEIGHT, V0
+from pyfly.dynamics.flight import simulate_release
+from pyfly.optimization.range_optimizer import maximize_range
+from pyfly.physics.params import RELEASE_HEIGHT, V0
 
 GRID_STEP = 5.0     # [deg] starting grid of the optimizer
 DIAG_DT = 0.001     # [s] time step of the reported flight

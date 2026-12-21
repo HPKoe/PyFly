@@ -12,13 +12,13 @@ diagnostic table (results/phase4_diagnostic.csv).
 import numpy as np
 import pandas as pd
 
-from javelin.physics import params
-from javelin.analysis.provenance import model_fingerprint, read_csv, write_csv
-from javelin.physics.aerodynamics import aerodynamic_forces_and_moments
-from javelin.physics.javelin_class import Javelin
-from javelin.dynamics.equations_6dof import update_javelin_from_state
-from javelin.dynamics.flight import simulate_release, validate_flight
-from javelin.physics.conventions import FWD, UP, LAT
+from pyfly.physics import params
+from pyfly.analysis.provenance import model_fingerprint, read_csv, write_csv
+from pyfly.physics.aerodynamics import aerodynamic_forces_and_moments
+from pyfly.physics.javelin_class import Javelin
+from pyfly.dynamics.equations_6dof import update_javelin_from_state
+from pyfly.dynamics.flight import simulate_release, validate_flight
+from pyfly.physics.conventions import FWD, UP, LAT
 from scipy.spatial.transform import Rotation as R
 
 

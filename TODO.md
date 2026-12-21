@@ -1,4 +1,4 @@
-# TODO — Javelin Dynamics Suite
+# TODO — PyFly
 
 Findings from the code review of 2026-12-21 (branch `generalization`), updated with the detailed five-part review
 (physics, numerics, data pipeline, manuscript, tests) and the earlier analyses of 2026-12-20.

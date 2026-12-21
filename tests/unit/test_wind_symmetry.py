@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from javelin.analysis.wind_symmetry import (
+from pyfly.analysis.wind_symmetry import (
     wind_velocity_from_direction,
     mirror_phi,
     check_mirror_symmetry,

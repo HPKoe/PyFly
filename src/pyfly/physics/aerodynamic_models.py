@@ -27,7 +27,7 @@ Model 'seo2023' (not implemented): MSBS measurements from Seo et al. (2023).
     TODO(extract): coefficients need digitising from the published paper.
 """
 
-from javelin.physics.params import drag_coefficient_men, lift_coefficient_men
+from pyfly.physics.params import drag_coefficient_men, lift_coefficient_men
 
 # Registry of available models
 _MODELS = {}

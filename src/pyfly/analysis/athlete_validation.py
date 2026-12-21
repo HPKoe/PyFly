@@ -20,8 +20,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from javelin.data.processor import process_csv, simulate_launch
-from javelin.dynamics.flight import validate_flight
+from pyfly.data.processor import process_csv, simulate_launch
+from pyfly.dynamics.flight import validate_flight
 
 
 def simulate_athlete(label, launch, shell=None):

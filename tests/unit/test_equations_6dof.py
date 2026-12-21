@@ -7,13 +7,13 @@ All quaternions use the scalar-last convention [x, y, z, w] matching
 
 import pytest
 import numpy as np
-from javelin.dynamics.equations_6dof import (
+from pyfly.dynamics.equations_6dof import (
     compute_state_derivative, _quat_multiply, _quat_conjugate,
     extract_state_from_javelin, update_javelin_from_state,
 )
-from javelin.physics.javelin_class import Javelin
-from javelin.geometry.segments import mens_competition_javelin
-from javelin.geometry.hollow_shell import JavelinHollowShell
+from pyfly.physics.javelin_class import Javelin
+from pyfly.geometry.segments import mens_competition_javelin
+from pyfly.geometry.hollow_shell import JavelinHollowShell
 
 
 class TestQuaternionMath:

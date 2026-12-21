@@ -1,7 +1,7 @@
 """
 Aerodynamic force and moment calculations for javelin flight.
 
-Coordinate convention (see :mod:`javelin.physics.conventions`):
+Coordinate convention (see :mod:`pyfly.physics.conventions`):
     X = FWD (horizontal throw direction)
     Y = UP  (vertical)
     Z = LAT (lateral right)
@@ -27,9 +27,9 @@ Data sources for coefficient functions:
 
 import numpy as np
 
-from javelin.physics import params as _params
-from javelin.physics.conventions import FWD, UP, LAT
-from javelin.physics.transforms import orthonormal_basis_from_z
+from pyfly.physics import params as _params
+from pyfly.physics.conventions import FWD, UP, LAT
+from pyfly.physics.transforms import orthonormal_basis_from_z
 
 
 # ---------------------------------------------------------------------------

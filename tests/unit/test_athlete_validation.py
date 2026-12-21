@@ -3,12 +3,12 @@
 import numpy as np
 import pytest
 
-from javelin.analysis.athlete_validation import (
+from pyfly.analysis.athlete_validation import (
     simulate_athlete,
     run_validation,
 )
-from javelin.data.processor import simulate_launch
-from javelin.dynamics.flight import simulate_release
+from pyfly.data.processor import simulate_launch
+from pyfly.dynamics.flight import simulate_release
 
 
 def _row(**overrides):

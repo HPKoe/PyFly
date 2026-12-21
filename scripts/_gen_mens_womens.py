@@ -9,8 +9,8 @@ schemas, so each gets its own CSV):
     results/mens_womens_flights.csv   — flight comparison (sex, case, ...)
 """
 
-from javelin.analysis.mens_womens import compare_parameters, compare_flights
-from javelin.analysis.provenance import model_fingerprint, write_csv
+from pyfly.analysis.mens_womens import compare_parameters, compare_flights
+from pyfly.analysis.provenance import model_fingerprint, write_csv
 
 
 def main():

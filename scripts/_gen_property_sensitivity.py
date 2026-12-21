@@ -4,15 +4,15 @@ Usage:
     PYTHONPATH=src python scripts/_gen_property_sensitivity.py
 
 Sweeps run at the still-air optimum of the nominal javelin (v0 = 30 m/s, see
-the defaults in javelin.analysis.property_sensitivity).
+the defaults in pyfly.analysis.property_sensitivity).
 """
 
 import pandas as pd
 
-from javelin.analysis.property_sensitivity import (
+from pyfly.analysis.property_sensitivity import (
     DEFAULT_ALPHA, DEFAULT_DT, DEFAULT_THETA, DEFAULT_V0, sweep_parameter,
 )
-from javelin.analysis.provenance import model_fingerprint, write_csv
+from pyfly.analysis.provenance import model_fingerprint, write_csv
 
 PARAM_SWEEPS = [
     # WA window: m = 0.795-0.805 kg (factors on the nominal 0.8006 kg)

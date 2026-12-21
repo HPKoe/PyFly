@@ -23,13 +23,13 @@ import pandas as pd
 from scipy.interpolate import CubicSpline
 from pathlib import Path
 
-from javelin.dynamics.acceleration import (
+from pyfly.dynamics.acceleration import (
     fit_acceleration_model,
     compute_energy_transfer,
     compute_launch_parameters,
 )
-from javelin.dynamics.flight import simulate_release
-from javelin.physics import params
+from pyfly.dynamics.flight import simulate_release
+from pyfly.physics import params
 
 
 DEFAULT_DT = 1.0 / 300.0
@@ -297,7 +297,7 @@ def simulate_launch(launch, shell=None, gravity=DEFAULT_G, dt=FLIGHT_DT):
     Returns
     -------
     dict
-        Result of :func:`javelin.dynamics.flight.simulate_release`.
+        Result of :func:`pyfly.dynamics.flight.simulate_release`.
     """
     theta = float(launch["theta"])
     gamma = np.radians(float(launch["axis_elevation"]))

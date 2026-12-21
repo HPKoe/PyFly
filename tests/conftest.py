@@ -1,5 +1,5 @@
 """
-Pytest configuration and common fixtures for javelin simulation tests.
+Pytest configuration and common fixtures.
 """
 
 import pytest
@@ -9,16 +9,16 @@ from pathlib import Path
 # Use an installed package if there is one, otherwise the source folder.
 import importlib.util
 import sys
-if importlib.util.find_spec("javelin") is None:
+if importlib.util.find_spec("pyfly") is None:
     sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 
 @pytest.fixture
 def sample_javelin():
     """Create a sample javelin object for testing."""
-    from javelin.physics.javelin_class import Javelin
-    from javelin.geometry.segments import mens_competition_javelin
-    from javelin.geometry.hollow_shell import JavelinHollowShell
+    from pyfly.physics.javelin_class import Javelin
+    from pyfly.geometry.segments import mens_competition_javelin
+    from pyfly.geometry.hollow_shell import JavelinHollowShell
     
     shell = JavelinHollowShell(mens_competition_javelin())
     return Javelin.from_hollow_shell(
@@ -33,8 +33,8 @@ def sample_javelin():
 @pytest.fixture
 def sample_shell():
     """Create a sample hollow shell for testing."""
-    from javelin.geometry.segments import mens_competition_javelin
-    from javelin.geometry.hollow_shell import JavelinHollowShell
+    from pyfly.geometry.segments import mens_competition_javelin
+    from pyfly.geometry.hollow_shell import JavelinHollowShell
     
     return JavelinHollowShell(mens_competition_javelin())
 

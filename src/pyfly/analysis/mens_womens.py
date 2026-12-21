@@ -15,14 +15,14 @@ geometric centre L/2, so ``d_CP = length/2 - com_from_tip``.
 import numpy as np
 import pandas as pd
 
-from javelin.geometry.hollow_shell import JavelinHollowShell
-from javelin.geometry.segments import (
+from pyfly.geometry.hollow_shell import JavelinHollowShell
+from pyfly.geometry.segments import (
     mens_competition_javelin,
     womens_competition_javelin,
 )
-from javelin.physics import params
-from javelin.dynamics.flight import simulate_release, validate_flight
-from javelin.optimization.range_optimizer import maximize_range
+from pyfly.physics import params
+from pyfly.dynamics.flight import simulate_release, validate_flight
+from pyfly.optimization.range_optimizer import maximize_range
 
 _DEFAULT_V0 = 30.0         # [m/s] article reference speed
 _REF_THETA = 45.0          # [deg] shared reference case

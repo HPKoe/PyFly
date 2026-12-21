@@ -4,7 +4,7 @@ Unit tests for acceleration phase model.
 
 import pytest
 import numpy as np
-from javelin.dynamics.acceleration import (
+from pyfly.dynamics.acceleration import (
     acceleration_model, fit_acceleration_model,
     compute_energy_transfer, compute_launch_parameters,
 )
@@ -56,7 +56,7 @@ class TestFitAccelerationModel:
         assert params["n"] == pytest.approx(true_n, rel=0.2)
 
     def test_transition_cannot_be_later_than_the_peak(self, monkeypatch):
-        import javelin.dynamics.acceleration as acc
+        import pyfly.dynamics.acceleration as acc
         seen = {}
 
         def spy(f, t, a, p0, bounds):

@@ -9,7 +9,7 @@ Convención de viento del proyecto (params.py)
 - ``φ = 270°`` → viento cruzado desde la derecha (velocidad del aire en −Z)
 
 La única implementación es
-:func:`javelin.analysis.wind_symmetry.wind_velocity_from_direction`.
+:func:`pyfly.analysis.wind_symmetry.wind_velocity_from_direction`.
 
 Simetría especular
 ------------------
@@ -21,20 +21,20 @@ cambia de signo.  El modelo lo cumple exactamente.
 import pytest
 import numpy as np
 
-from javelin.analysis.wind_symmetry import wind_velocity_from_direction
-from javelin.geometry.segments import mens_competition_javelin
-from javelin.geometry.hollow_shell import JavelinHollowShell
-from javelin.physics.javelin_class import Javelin
-from javelin.dynamics.equations_6dof import (
+from pyfly.analysis.wind_symmetry import wind_velocity_from_direction
+from pyfly.geometry.segments import mens_competition_javelin
+from pyfly.geometry.hollow_shell import JavelinHollowShell
+from pyfly.physics.javelin_class import Javelin
+from pyfly.dynamics.equations_6dof import (
     make_aero_forces_func,
     compute_state_derivative,
     extract_state_from_javelin,
 )
-from javelin.dynamics.integrator import simulate_flight
-from javelin.physics.params import (
+from pyfly.dynamics.integrator import simulate_flight
+from pyfly.physics.params import (
     MASS, I_PERP, I_PARALLEL, GRAVITY, REFERENCE_AREA, RHO_AIR,
 )
-from javelin.physics.transforms import orthonormal_basis_from_z
+from pyfly.physics.transforms import orthonormal_basis_from_z
 
 # Tolerancias pedidas por la especificación
 RANGE_TOL = 0.1      # m

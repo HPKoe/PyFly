@@ -65,9 +65,12 @@ def model_fingerprint():
 
     Two results are comparable only if their fingerprints agree.
     """
-    package = _REPO / "src" / "javelin"
+    package = Path(__file__).resolve().parents[1]
     digest = hashlib.sha256()
     for folder in ("geometry", "physics", "dynamics", "optimization"):
-        for path in sorted((package / folder).glob("*.py")):
+        files = sorted((package / folder).glob("*.py"))
+        if not files:
+            raise FileNotFoundError(f"no model code in {package / folder}")
+        for path in files:
             digest.update(path.read_bytes())
     return digest.hexdigest()[:10]

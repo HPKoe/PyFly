@@ -4,7 +4,7 @@ Unit tests for numerical integrators.
 
 import pytest
 import numpy as np
-from javelin.dynamics.integrator import (
+from pyfly.dynamics.integrator import (
     rk4_step, integrate_rk4, integrate_adaptive, ground_impact_event,
     simulate_flight,
 )

@@ -16,7 +16,7 @@ T2 = release time
 import numpy as np
 from scipy.optimize import curve_fit
 
-from javelin.physics.params import GRAVITY
+from pyfly.physics.params import GRAVITY
 
 
 def acceleration_model(t, a0, Ts, n, T1, Tp, T2, a_max):

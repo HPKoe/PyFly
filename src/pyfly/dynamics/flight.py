@@ -8,16 +8,16 @@ Provides :func:`simulate_release` (single-throw entry point) and
 import numpy as np
 from scipy.spatial.transform import Rotation as R
 
-from javelin.physics import params
-from javelin.physics.conventions import FWD, UP, LAT, QX, QY, QZ, QW
-from javelin.physics.javelin_class import Javelin
-from javelin.physics.aerodynamics import compute_aero_force, aero_force_moment
-from javelin.dynamics.equations_6dof import (
+from pyfly.physics import params
+from pyfly.physics.conventions import FWD, UP, LAT, QX, QY, QZ, QW
+from pyfly.physics.javelin_class import Javelin
+from pyfly.physics.aerodynamics import compute_aero_force, aero_force_moment
+from pyfly.dynamics.equations_6dof import (
     compute_state_derivative,
     make_aero_forces_func,
     extract_state_from_javelin,
 )
-from javelin.dynamics.integrator import simulate_flight as _integrate
+from pyfly.dynamics.integrator import simulate_flight as _integrate
 
 
 # ---------------------------------------------------------------------------
@@ -233,7 +233,7 @@ def simulate_release(v0, theta_deg, alpha_deg, release_height=None,
 
     if ground_reference == "none":
         # Run to completion without ground impact detection.
-        from javelin.dynamics.integrator import integrate_rk4 as _rk4
+        from pyfly.dynamics.integrator import integrate_rk4 as _rk4
         t_out, y_out = _rk4(rhs, (0.0, t_max), state0, dt)
         out.update({
             "success": True,

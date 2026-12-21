@@ -9,7 +9,7 @@ from pathlib import Path
 import json
 import os
 
-from javelin.data.processor import process_csv, process_all_csvs
+from pyfly.data.processor import process_csv, process_all_csvs
 
 
 @pytest.fixture

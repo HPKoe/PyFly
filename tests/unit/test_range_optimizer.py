@@ -4,7 +4,7 @@ Unit tests for range optimizer.
 
 import pytest
 import numpy as np
-from javelin.optimization.range_optimizer import (
+from pyfly.optimization.range_optimizer import (
     _compute_range_single, _grid, maximize_range, simple_projectile_range,
 )
 
@@ -104,7 +104,7 @@ _BOX = {"theta_bounds": (38, 46), "alpha_bounds": (-2, 2),
 
 def test_each_release_height_is_optimised():
     """A higher release gives more range, and the result fits that height."""
-    from javelin.dynamics.flight import simulate_release
+    from pyfly.dynamics.flight import simulate_release
     low, high = (maximize_range(30.0, release_height=h, **_BOX) for h in (1.0, 3.0))
     assert high["range_opt"] > low["range_opt"] + 0.5
     for h, opt in ((1.0, low), (3.0, high)):
@@ -130,7 +130,7 @@ def test_spin_does_not_create_range(spin):
 
 def test_invalid_flights_do_not_count():
     """Steep nose-up throw in a tailwind that lands tail-first."""
-    from javelin.dynamics.flight import simulate_release
+    from pyfly.dynamics.flight import simulate_release
     wind = [10.0, 0.0, 0.0]
     invalid = [(th, al) for th in (15, 30, 45) for al in (15, 20, 25)
                if simulate_release(20.0, th, al, wind_velocity=wind,

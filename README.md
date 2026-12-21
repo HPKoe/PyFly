@@ -1,4 +1,4 @@
-# Javelin Dynamics Suite
+# PyFly
 
 **Integrated Platform for Biomechanical Modeling and 6-DOF Flight Simulation in Python**
 
@@ -10,7 +10,7 @@
 
 ## Overview
 
-The **Javelin Dynamics Suite** is a computational ecosystem that couples the biomechanics of the thrower's acceleration phase with a six-degree-of-freedom (6-DOF) rigid-body flight simulation. Its goal is to optimize the horizontal range of a competition javelin by identifying ideal release parameters and translating them into actionable training strategies.
+The **PyFly** is a computational ecosystem that couples the biomechanics of the thrower's acceleration phase with a six-degree-of-freedom (6-DOF) rigid-body flight simulation. Its goal is to optimize the horizontal range of a competition javelin by identifying ideal release parameters and translating them into actionable training strategies.
 
 The project addresses known limitations in existing javelin models:
 - **Corrected inertia model:** A three-segment hollow shell formulation replaces hardcoded, physically inconsistent moment of inertia values.
@@ -37,9 +37,9 @@ The project addresses known limitations in existing javelin models:
 ## Project Structure
 
 ```
-javelin_dynamics_suite/
+PyFly/
 │
-├── src/javelin/                 # Main package (refactored code)
+├── src/pyfly/                 # Main package (refactored code)
 │   ├── geometry/                # Hollow shell inertia model
 │   ├── physics/                 # Javelin class, aerodynamics, forces, flexibility
 │   ├── dynamics/                # 6-DOF equations, integrators, acceleration model
@@ -73,7 +73,7 @@ javelin_dynamics_suite/
 ```bash
 # Clone the repository
 git clone <repository-url>
-cd javelin_dynamics_suite
+cd PyFly
 
 # Create and activate virtual environment
 python -m venv .venv
@@ -87,7 +87,7 @@ pip install -e ".[test]"
 ### Verify Installation
 
 ```bash
-python -c "import javelin; print(javelin.__version__)"
+python -c "import pyfly; print(pyfly.__version__)"
 ```
 
 ---
@@ -95,10 +95,10 @@ python -c "import javelin; print(javelin.__version__)"
 ## Quick Start
 
 ```python
-from javelin.dynamics.flight import simulate_release
-from javelin.optimization.range_optimizer import maximize_range
-from javelin.data.processor import process_csv
-from javelin.analysis.wind_symmetry import wind_velocity_from_direction
+from pyfly.dynamics.flight import simulate_release
+from pyfly.optimization.range_optimizer import maximize_range
+from pyfly.data.processor import process_csv
+from pyfly.analysis.wind_symmetry import wind_velocity_from_direction
 
 # 1. One throw: 30 m/s, 36 deg release angle, 5 deg angle of attack
 flight = simulate_release(30.0, 36.0, 5.0)
@@ -123,7 +123,7 @@ print(launch["v0"], launch["theta"], launch["range_6dof"])
 ## Workflow
 
 1. **Data Conversion:** Raw IMU `.txt` → tab-separated `.csv` (legacy: `pyDsetToCSV.py`)
-2. **Launch Parameter Extraction:** `.csv` → v₀, θ₀, α₀, ω₀ (`src/javelin/data/processor.py`)
+2. **Launch Parameter Extraction:** `.csv` → v₀, θ₀, α₀, ω₀ (`src/pyfly/data/processor.py`)
 3. **Flight Simulation:** 6-DOF integration from release to ground impact
 4. **Optimization:** Search for release parameters that maximize range
 5. **Visualization:** Trajectory plots, range maps, sensitivity curves
@@ -213,7 +213,7 @@ This project uses an AI-assisted development workflow. Development tasks are spe
 
 Guidelines:
 - `OldStructure/` and `DataCSV/` are **read-only reference** — never modify them.
-- All new code goes in `src/javelin/` following the package structure.
+- All new code goes in `src/pyfly/` following the package structure.
 - Write unit tests for every new module.
 - Update `ResearchMemory.md` after each significant change.
 

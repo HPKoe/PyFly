@@ -9,7 +9,7 @@ from pathlib import Path
 import tempfile
 import os
 
-from javelin.data.processor import process_csv, _validate_value
+from pyfly.data.processor import process_csv, _validate_value
 
 
 class TestValidateValue:
@@ -88,7 +88,7 @@ DATA = Path(__file__).resolve().parents[2] / "DataCSV"
 class TestFlightRange:
     def test_range_6dof_is_the_simulated_tip_distance(self):
         """The axis elevation must not be added to theta a second time."""
-        from javelin.dynamics.flight import simulate_release
+        from pyfly.dynamics.flight import simulate_release
         r = process_csv(DATA / "AH_03.csv")
         gamma, yaw = np.radians([r["axis_elevation"], r["axis_yaw"]])
         res = simulate_release(
@@ -100,7 +100,7 @@ class TestFlightRange:
         assert abs(r["range_6dof"] - r["range_simple"]) < 2.0
 
     def test_invalid_flight_is_reported(self, monkeypatch):
-        import javelin.data.processor as processor
+        import pyfly.data.processor as processor
         monkeypatch.setattr(processor, "simulate_release", lambda *a, **k: {
             "success": True, "out_of_validity": True, "tip_distance": 40.0,
             "out_of_validity_reasons": ["landing not tip-first"]})

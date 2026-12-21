@@ -1,6 +1,5 @@
 """
-Javelin Dynamics Suite — 6-DOF flight simulation and biomechanical modeling
-of javelin throws.
+PyFly — 6-DOF flight simulation of throwing implements.
 
 Package structure:
 - geometry/     — Physical geometry, mass distribution, hollow shell model

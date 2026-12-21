@@ -7,7 +7,7 @@ should import from here rather than hardcoding values.
 
 Conventions
 -----------
-- World frame (see :mod:`javelin.physics.conventions`):
+- World frame (see :mod:`pyfly.physics.conventions`):
   X = FWD (horizontal throw direction), Y = UP (vertical), Z = LAT (lateral).
 - Body frame: z = longitudinal axis (COM → front tip), x, y = lateral.
 - Quaternions are scalar-last ``[x, y, z, w]`` (scipy order).
@@ -27,8 +27,8 @@ References
 """
 
 import numpy as np
-from javelin.geometry.segments import mens_competition_javelin
-from javelin.geometry.hollow_shell import JavelinHollowShell
+from pyfly.geometry.segments import mens_competition_javelin
+from pyfly.geometry.hollow_shell import JavelinHollowShell
 
 # ---------------------------------------------------------------------------
 # Physical constants

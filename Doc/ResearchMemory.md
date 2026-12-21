@@ -20,7 +20,7 @@ This document is the living memory of the project. It records design decisions, 
 - **File:** `OldStructure/ProcessCSV/processCVSJ.py`
 - **Current value:** `Ik = 0.428 kg·m²` (line 249). Comment cites Best et al. (1995).
 - **Finding:** This value is **physically reasonable** for a regulation javelin. For a uniform slender rod of 0.8 kg × 2.6 m, I_perp ≈ m·L²/12 ≈ 0.45 kg·m². The hollow shell model computes I_perp = 0.483 kg·m² for the default men's configuration. The legacy value (0.428) is ~88.5% of the computed value, well within the expected range.
-- **Correction:** The `ResearchMemory.md` initial version incorrectly claimed 0.428 was "physically inconsistent" with an expected range of 0.06–0.08. This has been corrected. The hollow shell model (`src/javelin/geometry/hollow_shell.py`) replaces the hardcoded value with a first-principles computation validated against World Athletics standards.
+- **Correction:** The `ResearchMemory.md` initial version incorrectly claimed 0.428 was "physically inconsistent" with an expected range of 0.06–0.08. This has been corrected. The hollow shell model (`src/pyfly/geometry/hollow_shell.py`) replaces the hardcoded value with a first-principles computation validated against World Athletics standards.
 - **Impact:** The legacy I_perp = 0.428 was a reasonable approximation. The new model provides geometry-based validation and support for both men's and women's javelin configurations.
 - **Updated 2026-09-27:** The hollow-shell value (0.483 kg·m²) is now the default in the Wind-Javeline simulation study. The 11 % difference is a documented geometric-model uncertainty, NOT a physical inconsistency. Earlier language calling it "erroneous" is superseded.
 
@@ -38,13 +38,13 @@ This document is the living memory of the project. It records design decisions, 
   - The same swap applies to force columns `JAV_FX/FY/FZ`.
 - **Origin:** The original IMU data from `pyDsetToCSV.py` assigns `.1` suffix → `Y` column, `.2` suffix → `Z` column. The convention in the IMU system likely differs from the world coordinate convention (X=throw, Y=up, Z=lateral). Rather than renaming columns in the converter, the processor swaps them at read time.
 - **Impact:** Any code reading `DataCSV/*.csv` directly without applying the swap will misinterpret the vertical and lateral coordinates. The already-processed output metrics from `processCVSJ.py` are correct because the swap is applied internally.
-- **Planned solution:** In the new architecture (`src/javelin/physics/javelin_class.py`), explicitly define the canonical coordinate system (X=throw, Y=vertical up, Z=lateral right, right-hand rule). The migrated data processor (`src/javelin/data/processor.py`) will apply the swap transparently. `DataCSV/` files will remain untouched for historical compatibility, with clear documentation that they contain the swapped convention.
+- **Planned solution:** In the new architecture (`src/pyfly/physics/javelin_class.py`), explicitly define the canonical coordinate system (X=throw, Y=vertical up, Z=lateral right, right-hand rule). The migrated data processor (`src/pyfly/data/processor.py`) will apply the swap transparently. `DataCSV/` files will remain untouched for historical compatibility, with clear documentation that they contain the swapped convention.
 
 ### 3. Non-Modularized Code
 - **Files:** `OldStructure/FlyModels/javelineRigid.py`, `OldStructure/ProcessCSV/processCVSJ.py`
 - **Issue:** Classes and functions exist as flat scripts with `if __name__ == "__main__"` entry points, not as importable Python packages. There is no clear separation between model, view, and control logic.
 - **Impact:** Impossible to import from `src/` without refactoring. Code duplication is likely (e.g., the RK4 integrator is implemented inline in `processCVSJ.py` but should be shared).
-- **Planned solution:** Migrate functionality to the package structure in `src/javelin/` according to the mapping defined below.
+- **Planned solution:** Migrate functionality to the package structure in `src/pyfly/` according to the mapping defined below.
 
 ---
 
@@ -87,7 +87,7 @@ This document is the living memory of the project. It records design decisions, 
 **Reusability assessment:**
 - Class architecture is clean and well-documented → **directly reusable** with minor refactoring.
 - `aerodynamic_forces()` uses a simplified model (CP at geometric centre, constant Cd/Cl) → needs extension for variable coefficients, CP position as function of AoA.
-- The `_orthonormal_basis_from_z` function is a useful utility → extract to `src/javelin/physics/transforms.py`.
+- The `_orthonormal_basis_from_z` function is a useful utility → extract to `src/pyfly/physics/transforms.py`.
 - No external dependencies beyond `numpy`.
 
 ### OldStructure/ProcessCSV/processCVSJ.py
@@ -165,7 +165,7 @@ The converter does NOT apply the Y↔Z swap — it preserves the original IMU ax
 
 ### Phase 1.1 — Package Infrastructure (2026-07-08)
 - Created `pyproject.toml` with setuptools build, core deps (numpy, scipy, pandas, matplotlib).
-- Created `src/javelin/physics/transforms.py` with extracted `orthonormal_basis_from_z`, plus `rotation_matrix_from_euler`, `quaternion_to_rotation_matrix`, `rotation_matrix_to_quaternion`.
+- Created `src/pyfly/physics/transforms.py` with extracted `orthonormal_basis_from_z`, plus `rotation_matrix_from_euler`, `quaternion_to_rotation_matrix`, `rotation_matrix_to_quaternion`.
 - Installed as editable package: `pip install -e .` → `javelin-0.1.0`.
 - Verified all imports work.
 
@@ -254,7 +254,7 @@ The converter does NOT apply the Y↔Z swap — it preserves the original IMU ax
 - Results saved to `Doc/athlete_results.csv`.
 
 ### Phase 1.3 — Migrate Javelin Class (2026-07-08)
-- Ported `Javelin` class from `OldStructure/FlyModels/javelineRigid.py` to `src/javelin/physics/javelin_class.py`.
+- Ported `Javelin` class from `OldStructure/FlyModels/javelineRigid.py` to `src/pyfly/physics/javelin_class.py`.
 - Uses `scipy.spatial.transform.Rotation` for orientation internally (matrix, quaternion, or Euler input).
 - Added `from_hollow_shell()` constructor (takes `JavelinHollowShell` for mass, COM, inertia).
 - Added `from_legacy_defaults()` constructor for backward compatibility testing.
@@ -346,15 +346,15 @@ The converter does NOT apply the Y↔Z swap — it preserves the original IMU ax
 ## Next Steps
 - [x] Phase 1.1: Package infrastructure (pyproject.toml, transforms.py, pip install -e .)
 - [x] Phase 1.2: Hollow shell model (HollowShellSegment, JavelinHollowShell, WA validation)
-- [x] Phase 1.3: Migrate Javelin class to `src/javelin/physics/javelin_class.py`
-- [x] Phase 1.4: Extract aerodynamics module (`src/javelin/physics/aerodynamics.py`)
-- [x] Phase 1.5: Implement 6-DOF equations of motion (`src/javelin/dynamics/equations_6dof.py`)
-- [x] Phase 1.6: Implement shared ODE integrator (`src/javelin/dynamics/integrator.py`)
-- [x] Phase 1.7: Extract acceleration model (`src/javelin/dynamics/acceleration.py`)
-- [x] Phase 1.8: Migrate CSV processing pipeline (`src/javelin/data/processor.py`)
-- [x] Phase 1.9: Flexibility corrections (stub — `src/javelin/physics/flexibility.py`)
-- [x] Phase 1.10: Visualization tools (`src/javelin/visualization/`)
-- [x] Phase 1.11: Range optimizer (`src/javelin/optimization/range_optimizer.py`)
+- [x] Phase 1.3: Migrate Javelin class to `src/pyfly/physics/javelin_class.py`
+- [x] Phase 1.4: Extract aerodynamics module (`src/pyfly/physics/aerodynamics.py`)
+- [x] Phase 1.5: Implement 6-DOF equations of motion (`src/pyfly/dynamics/equations_6dof.py`)
+- [x] Phase 1.6: Implement shared ODE integrator (`src/pyfly/dynamics/integrator.py`)
+- [x] Phase 1.7: Extract acceleration model (`src/pyfly/dynamics/acceleration.py`)
+- [x] Phase 1.8: Migrate CSV processing pipeline (`src/pyfly/data/processor.py`)
+- [x] Phase 1.9: Flexibility corrections (stub — `src/pyfly/physics/flexibility.py`)
+- [x] Phase 1.10: Visualization tools (`src/pyfly/visualization/`)
+- [x] Phase 1.11: Range optimizer (`src/pyfly/optimization/range_optimizer.py`)
 - [x] Work Stream 2: Validation with 28 athlete files — **DONE**
 - [x] Work Stream 3: Publication — LaTeX paper updated and compiled to PDF
 - [x] Unit tests (73 tests) and integration tests (6 tests) — **ALL PASSING**
@@ -364,7 +364,7 @@ The converter does NOT apply the Y↔Z swap — it preserves the original IMU ax
 - [x] Phase 3: Optimisation and sweeps (11-speed `optimal_vs_v0.csv`, mirror symmetry, height sweep)
 - [x] Phase 4: Flight profiles at v₀ = 30 m/s (3 cases, diagnostic CSV, profile time series)
 - [x] Phase 5: Manuscript v5/v6 (corrected v5, new v6 with numeric traceability map)
-- [x] Phase 6: Analysis package (`src/javelin/analysis/`) + generation scripts
+- [x] Phase 6: Analysis package (`src/pyfly/analysis/`) + generation scripts
 - [x] Phase 7: Tests (test_phase1_physics.py 27 annex tests; 304 total — all passing)
 - [x] Phase 8: Documentation and reporting (audit report, collaborator response, CHANGELOG, ResearchMemory)
 - [ ] Future: α-dependent CP position (COP(α) curves from González-Martínez 2019 / Seo 2023)
@@ -377,23 +377,23 @@ The converter does NOT apply the Y↔Z swap — it preserves the original IMU ax
 
 | Legacy Component | Current Location | New Location | Status |
 |---|---|---|---|
-| `Javelin` class (rigid shell, aerodynamics) | `OldStructure/FlyModels/javelineRigid.py` | `src/javelin/physics/javelin_class.py` | Done |
-| `_orthonormal_basis_from_z` utility | `OldStructure/FlyModels/javelineRigid.py` | `src/javelin/physics/transforms.py` | Done |
-| Hardcoded inertial properties (I_perp) | `OldStructure/ProcessCSV/processCVSJ.py` (line 249) | `src/javelin/geometry/hollow_shell.py` | Done |
-| Body↔world transformations | `OldStructure/FlyModels/javelineRigid.py` | `src/javelin/physics/javelin_class.py` | Done |
-| Aerodynamic force/moment calculations | `OldStructure/FlyModels/javelineRigid.py` | `src/javelin/physics/aerodynamics.py` | Done |
-| Coefficient functions (dragCm, sustCm, etc.) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/physics/aerodynamics.py` | Done |
-| CSV processing to launch parameters | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/data/processor.py` | Done |
+| `Javelin` class (rigid shell, aerodynamics) | `OldStructure/FlyModels/javelineRigid.py` | `src/pyfly/physics/javelin_class.py` | Done |
+| `_orthonormal_basis_from_z` utility | `OldStructure/FlyModels/javelineRigid.py` | `src/pyfly/physics/transforms.py` | Done |
+| Hardcoded inertial properties (I_perp) | `OldStructure/ProcessCSV/processCVSJ.py` (line 249) | `src/pyfly/geometry/hollow_shell.py` | Done |
+| Body↔world transformations | `OldStructure/FlyModels/javelineRigid.py` | `src/pyfly/physics/javelin_class.py` | Done |
+| Aerodynamic force/moment calculations | `OldStructure/FlyModels/javelineRigid.py` | `src/pyfly/physics/aerodynamics.py` | Done |
+| Coefficient functions (dragCm, sustCm, etc.) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/pyfly/physics/aerodynamics.py` | Done |
+| CSV processing to launch parameters | `OldStructure/ProcessCSV/processCVSJ.py` | `src/pyfly/data/processor.py` | Done |
 | TXT → CSV conversion | `OldStructure/DsetToCSV/pyDsetToCSV.py` | — | Open: not migrated, the legacy output does not match the processor |
-| Acceleration model (3-regime) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/dynamics/acceleration.py` | Done |
-| RK4 integrator | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/dynamics/integrator.py` | Done |
-| `Model` class (flight integrator) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/dynamics/equations_6dof.py` | Done |
-| `calcular_alcance_maximo` (simple range) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/optimization/range_optimizer.py` | Done |
-| 6-DOF equations of motion | Not yet implemented | `src/javelin/dynamics/equations_6dof.py` | Done |
-| ODE integrator (generalized) | Not yet implemented | `src/javelin/dynamics/integrator.py` | Done |
-| Range optimization | Not yet implemented | `src/javelin/optimization/range_optimizer.py` | Done |
-| Flexibility corrections | Not yet implemented | `src/javelin/physics/flexibility.py` | Stub, returns no correction |
-| Visualization | Not yet implemented | `src/javelin/visualization/` | Done |
+| Acceleration model (3-regime) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/pyfly/dynamics/acceleration.py` | Done |
+| RK4 integrator | `OldStructure/ProcessCSV/processCVSJ.py` | `src/pyfly/dynamics/integrator.py` | Done |
+| `Model` class (flight integrator) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/pyfly/dynamics/equations_6dof.py` | Done |
+| `calcular_alcance_maximo` (simple range) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/pyfly/optimization/range_optimizer.py` | Done |
+| 6-DOF equations of motion | Not yet implemented | `src/pyfly/dynamics/equations_6dof.py` | Done |
+| ODE integrator (generalized) | Not yet implemented | `src/pyfly/dynamics/integrator.py` | Done |
+| Range optimization | Not yet implemented | `src/pyfly/optimization/range_optimizer.py` | Done |
+| Flexibility corrections | Not yet implemented | `src/pyfly/physics/flexibility.py` | Stub, returns no correction |
+| Visualization | Not yet implemented | `src/pyfly/visualization/` | Done |
 | Analysis notebook | `OldStructure/Analitic1.ipynb` | — | Open |
 
 ---
@@ -448,13 +448,13 @@ An independent collaborator audit (Findings A–K) identified fundamental numeri
 **Phase 0 — Reproduce findings (audit/phase0.py):** All findings A–K reproduced numerically; `audit/phase0_report.md` records per-finding status with commands and output.
 
 **Phase 1 — Core physics fixes:**
-- `src/javelin/physics/aerodynamics.py`: Lift direction corrected from `v̂_body × ẑ_b` (lateral) to in-plane `ẑ_⊥ = ẑ_b − (ẑ_b·v̂)v̂`. Single shared `compute_aero_force` / `aero_force_moment` geometry.
-- `src/javelin/dynamics/equations_6dof.py`: Quaternion convention unified to scalar-last `[x, y, z, w]`; fast `_quat_to_rotmat` / `_quat_to_body_z` helpers added (6× speedup in hot loop).
-- `src/javelin/dynamics/integrator.py`: Geometry-aware tip/tail ground impact detection; per-step ground check in `integrate_rk4`.
-- `src/javelin/dynamics/flight.py`: New module with `simulate_release` and `validate_flight`.
-- `src/javelin/physics/params.py`: Silent α-clipping removed; `ALPHA_CLIP_MIN/MAX` → `ALPHA_VALIDITY_MIN/MAX`, `_clamp_alpha` → `alpha_within_validity`; added `PLANAR_DRIFT_TOL`, `LIFT_DIRECTION_EPS`, `GRID_THETA_STEP`, `GRID_ALPHA_STEP`; `ALPHA_BOUNDS` extended to `(-15, 25)`.
-- `src/javelin/physics/conventions.py`: New module — canonical axis indices `FWD, UP, LAT` and quaternion ordering.
-- `src/javelin/optimization/range_optimizer.py`: Uses `simulate_release` with tip-distance objective; defaults from `params.py`.
+- `src/pyfly/physics/aerodynamics.py`: Lift direction corrected from `v̂_body × ẑ_b` (lateral) to in-plane `ẑ_⊥ = ẑ_b − (ẑ_b·v̂)v̂`. Single shared `compute_aero_force` / `aero_force_moment` geometry.
+- `src/pyfly/dynamics/equations_6dof.py`: Quaternion convention unified to scalar-last `[x, y, z, w]`; fast `_quat_to_rotmat` / `_quat_to_body_z` helpers added (6× speedup in hot loop).
+- `src/pyfly/dynamics/integrator.py`: Geometry-aware tip/tail ground impact detection; per-step ground check in `integrate_rk4`.
+- `src/pyfly/dynamics/flight.py`: New module with `simulate_release` and `validate_flight`.
+- `src/pyfly/physics/params.py`: Silent α-clipping removed; `ALPHA_CLIP_MIN/MAX` → `ALPHA_VALIDITY_MIN/MAX`, `_clamp_alpha` → `alpha_within_validity`; added `PLANAR_DRIFT_TOL`, `LIFT_DIRECTION_EPS`, `GRID_THETA_STEP`, `GRID_ALPHA_STEP`; `ALPHA_BOUNDS` extended to `(-15, 25)`.
+- `src/pyfly/physics/conventions.py`: New module — canonical axis indices `FWD, UP, LAT` and quaternion ordering.
+- `src/pyfly/optimization/range_optimizer.py`: Uses `simulate_release` with tip-distance objective; defaults from `params.py`.
 - `scripts/wind_sweep.py`, `scripts/optimize_vs_v0.py`: Rewritten to import bounds from `params`; broken height-override removed.
 
 **Phase 2 — Parameter consistency:** Single `A_ref` documented in `params.py`; table generated from `params.py`; bounds unified across all scripts.
@@ -468,7 +468,7 @@ An independent collaborator audit (Findings A–K) identified fundamental numeri
 - `Doc/Paper1/Javelin_FlightModel_v6.tex` + `.pdf`: New v6 manuscript with numeric traceability map mapping every numeric literal in abstract/Sections 4–6 to CSV sources (P4/OPT/WIND/PROP/MW/MWF/ATH/K).
 - All 7 LaTeX tables regenerated from CSVs (`scripts/_gen_latex_tables.py`); provenance header → commit `6289498`.
 
-**Phase 6 — Analysis package:** New `src/javelin/analysis/` package (`athlete_validation.py`, `mens_womens.py`, `property_sensitivity.py`, `wind_symmetry.py`); generation scripts (`_gen_article_figures.py`, `_gen_latex_tables.py`, `_gen_optimal_vs_v0.py`, `_phase4_profile.py`, etc.); `results/optimal_per_wind.csv` and `results/wind_sweep.csv` added.
+**Phase 6 — Analysis package:** New `src/pyfly/analysis/` package (`athlete_validation.py`, `mens_womens.py`, `property_sensitivity.py`, `wind_symmetry.py`); generation scripts (`_gen_article_figures.py`, `_gen_latex_tables.py`, `_gen_optimal_vs_v0.py`, `_phase4_profile.py`, etc.); `results/optimal_per_wind.csv` and `results/wind_sweep.csv` added.
 
 **Phase 7 — Tests:** `tests/unit/test_phase1_physics.py` (27 annex tests A1–A4, K1–K3, V1–V2, P1×5, S1×5, S2×2, H1, L1–L2, C1, R1–R2); existing tests updated for scalar-last quaternions and new APIs; 304 tests pass.
 

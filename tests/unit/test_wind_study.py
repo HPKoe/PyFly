@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from javelin.analysis import wind_study
+from pyfly.analysis import wind_study
 
 REF = {"theta_opt": 43.2, "alpha_opt": 0.4, "range_opt": 91.31}
 

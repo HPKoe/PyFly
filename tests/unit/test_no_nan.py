@@ -10,22 +10,22 @@ Verifica que:
 import pytest
 import numpy as np
 
-from javelin.analysis.wind_symmetry import wind_velocity_from_direction
-from javelin.geometry.segments import mens_competition_javelin
-from javelin.geometry.hollow_shell import JavelinHollowShell
-from javelin.physics.javelin_class import Javelin
-from javelin.dynamics.equations_6dof import (
+from pyfly.analysis.wind_symmetry import wind_velocity_from_direction
+from pyfly.geometry.segments import mens_competition_javelin
+from pyfly.geometry.hollow_shell import JavelinHollowShell
+from pyfly.physics.javelin_class import Javelin
+from pyfly.dynamics.equations_6dof import (
     make_aero_forces_func,
     compute_state_derivative,
     extract_state_from_javelin,
 )
-from javelin.dynamics.integrator import (
+from pyfly.dynamics.integrator import (
     simulate_flight,
     integrate_rk4,
     _is_valid,
     rk4_step,
 )
-from javelin.physics.params import (
+from pyfly.physics.params import (
     MASS,
     I_PERP,
     I_PARALLEL,
