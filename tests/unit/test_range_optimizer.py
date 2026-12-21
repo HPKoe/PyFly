@@ -47,10 +47,16 @@ class TestSimpleProjectileRange:
         assert range_val == pytest.approx(0.0)
 
 
+@pytest.fixture(scope="module")
+def result_20():
+    """One optimisation at 20 m/s, shared by several tests."""
+    return maximize_range(v0=20.0, **_COARSE_GRID)
+
+
 class TestMaximizeRange:
-    def test_maximize_range_returns_valid_result(self):
+    def test_maximize_range_returns_valid_result(self, result_20):
         """maximize_range should return a dictionary with expected keys."""
-        result = maximize_range(v0=20.0, **_COARSE_GRID)
+        result = result_20
 
         assert isinstance(result, dict)
         assert "theta_opt" in result
@@ -59,14 +65,14 @@ class TestMaximizeRange:
         assert "success" in result
         assert result["success"] is True
 
-    def test_optimal_range_positive(self):
+    def test_optimal_range_positive(self, result_20):
         """Optimal range should be positive."""
-        result = maximize_range(v0=20.0, **_COARSE_GRID)
+        result = result_20
         assert result["range_opt"] > 0
 
-    def test_optimal_theta_reasonable(self):
+    def test_optimal_theta_reasonable(self, result_20):
         """Optimal theta should be in reasonable range (15-50 degrees)."""
-        result = maximize_range(v0=20.0, **_COARSE_GRID)
+        result = result_20
         assert 15 <= result["theta_opt"] <= 50
 
     def test_higher_speed_gives_longer_range(self):
@@ -75,10 +81,10 @@ class TestMaximizeRange:
         result_high = maximize_range(v0=25.0, **_COARSE_GRID)
         assert result_high["range_opt"] > result_low["range_opt"]
 
-    def test_range_vs_simple_projectile(self):
+    def test_range_vs_simple_projectile(self, result_20):
         """6-DOF range should be less than simple projectile range (drag penalty)."""
         v0 = 20.0
-        result = maximize_range(v0=v0, **_COARSE_GRID)
+        result = result_20
         
         # Simple projectile range at optimal angle (approx 35-40 deg)
         theta_opt = result["theta_opt"]
@@ -155,3 +161,32 @@ def test_numerical_breakdown_counts_as_failed_flight():
         raise OverflowError
     assert _compute_range_single(30.0, 40.0, 0.0, 0.0, 0.0, None, 9.81267,
                                  drag_coeff_func=overflow) == -1.0
+
+
+def test_refinement_never_loses_to_the_grid(result_20):
+    assert result_20["range_opt"] >= result_20["grid_range"]
+
+
+def test_optimum_does_not_depend_on_the_starting_grid():
+    a = maximize_range(30.0, **_BOX)
+    b = maximize_range(30.0, **{**_BOX, "theta_bounds": (39, 48),
+                                "grid_theta_step": 3.0, "grid_alpha_step": 1.0})
+    assert a["theta_opt"] == pytest.approx(b["theta_opt"], abs=0.1)
+    assert a["alpha_opt"] == pytest.approx(b["alpha_opt"], abs=0.2)
+    assert a["range_opt"] == pytest.approx(b["range_opt"], abs=1e-3)
+
+
+def test_optimum_beats_its_neighbours():
+    """Reference from plain simulations, without the optimizer."""
+    opt = maximize_range(30.0, **_BOX)
+    for d_theta, d_alpha in [(1, 0), (-1, 0), (0, 1), (0, -1), (2, -1), (-2, 1)]:
+        r = _compute_range_single(30.0, opt["theta_opt"] + d_theta,
+                                  opt["alpha_opt"] + d_alpha, 0.0, 0.0, None,
+                                  9.81267, dt=0.005)
+        assert opt["range_opt"] > r
+
+
+def test_no_valid_flight_is_reported():
+    opt = maximize_range(30.0, theta_bounds=(-10, -5), alpha_bounds=(0, 1),
+                         grid_theta_step=5.0, grid_alpha_step=1.0)
+    assert opt["success"] is False and np.isnan(opt["range_opt"])
