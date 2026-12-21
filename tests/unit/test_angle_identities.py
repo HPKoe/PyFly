@@ -105,13 +105,14 @@ class TestAngleDecompositionIdentity:
         - Sin guiñada (eje de la jabalina en el plano X-Y)
         - Sin viento lateral
         """
-        theta = np.radians(25)
+        # La punta 5° por encima de la velocidad: eso es cabeceo, no derrape.
+        theta, axis = np.radians(25), np.radians(30)
 
         jav = Javelin.from_hollow_shell(
             shell=shell,
             position=[0.0, 2.0, 0.0],
             velocity=[28.0 * np.cos(theta), 28.0 * np.sin(theta), 0.0],
-            orientation=[np.cos(theta), np.sin(theta), 0.0],
+            orientation=[np.cos(axis), np.sin(axis), 0.0],
         )
 
         wind = np.zeros(3)
@@ -127,16 +128,15 @@ class TestAngleDecompositionIdentity:
             f"El derrape lateral debería ser cero en lanzamiento planar: "
             f"β = {np.degrees(horiz_rad):.6f}°"
         )
+        assert jav.get_sideslip_angle(wind) == horiz_rad
+        assert np.degrees(vert_rad) == pytest.approx(5.0, abs=1e-9)
 
     def test_planar_with_crosswind(self, shell):
         """
         Con viento lateral, el ángulo de ataque total debe cambiar.
 
         Si hay una componente lateral de viento, el α_total debe ser
-        diferente al caso sin viento, aunque el ángulo horizontal
-        (definido como la proyección en el plano X-Y) pueda ser cero
-        si el eje de la jabalina y la velocidad tienen la misma
-        dirección en ese plano.
+        diferente al caso sin viento y aparece derrape horizontal.
         """
         theta = np.radians(25)
 
@@ -155,21 +155,16 @@ class TestAngleDecompositionIdentity:
 
         print(f"Sin viento: α_total = {np.degrees(total_no_wind):.4f}°")
         print(f"Con viento lateral: α_total = {np.degrees(total_with_wind):.4f}°")
-        print(f"α_horizontal (proyección X-Y) = {np.degrees(horiz_rad):.6f}°")
+        print(f"α_horizontal (proyección X-Z) = {np.degrees(horiz_rad):.6f}°")
 
         # El ángulo de ataque total debe cambiar con viento lateral
         assert total_with_wind != pytest.approx(total_no_wind, abs=1e-10), (
             "El viento lateral debería modificar el ángulo de ataque total"
         )
 
-        # El ángulo horizontal (proyección en X-Y) puede ser cero si
-        # no hay guiñada en la orientación de la jabalina, pero debe
-        # haber un ángulo vertical mayor debido al viento lateral.
-        # Esto es correcto porque la proyección elimina Z y la velocidad
-        # relativa tiene la misma dirección X-Y que la jabalina.
-        print("  (el ángulo horizontal cero es correcto: la proyección X-Y "
-              "del eje de la jabalina y de la velocidad relativa coinciden "
-              "en dirección)")
+        # El viento lateral produce derrape en el plano horizontal X-Z.
+        expected = np.arctan2(5.0, 28.0 * np.cos(theta))
+        assert horiz_rad == pytest.approx(expected, abs=1e-9)
 
     def test_planar_no_sideslip_consistent(self, shell):
         """

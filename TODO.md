@@ -238,7 +238,7 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
   - *Effect:* the simulator does not use this method, but anyone calling it gets wrong forces.
   - *Fix:* delete it or call `aerodynamics.py`.
 
-- [ ] **[V] Pitch is reported as sideslip** — `javelin_class.py:315-364`
+- [x] **[V] Pitch is reported as sideslip** — `javelin_class.py:315-364`
   - *Problem:* `angles_of_attack` treats Z as vertical, but Y is vertical in this project. Horizontal and vertical are swapped.
   - *Evidence:* a javelin pitched up by 5° with no sideways angle gives 5° of sideslip from `get_sideslip_angle`; it should be 0°. The total angle is correct.
   - *Effect:* not used by the simulator. A test hides the error (see Priority 4).

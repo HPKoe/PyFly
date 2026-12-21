@@ -311,7 +311,7 @@ class Javelin:
         total_angle : float
             Angle between javelin axis and relative air velocity [rad].
         horizontal_angle : float
-            Horizontal (azimuth) angle between projections onto XY plane [rad].
+            Horizontal (azimuth) angle between projections onto the ground (XZ) plane [rad].
         vertical_angle : float
             Elevation difference: javelin axis minus air velocity [rad].
         """
@@ -326,7 +326,7 @@ class Javelin:
         cos_total = np.clip(np.dot(u, v_dir), -1.0, 1.0)
         total = np.arccos(cos_total)
 
-        k = np.array([0., 0., 1.])
+        k = np.array([0., 1., 0.])   # up
         u_horiz = u - np.dot(u, k) * k
         v_horiz = v_dir - np.dot(v_dir, k) * k
 
@@ -340,8 +340,8 @@ class Javelin:
             cos_h = np.clip(np.dot(u_h_unit, v_h_unit), -1.0, 1.0)
             horiz_angle = np.arccos(cos_h)
 
-        elev_u = np.arcsin(np.clip(u[2], -1.0, 1.0))
-        elev_v = np.arcsin(np.clip(v_dir[2], -1.0, 1.0))
+        elev_u = np.arcsin(np.clip(u[1], -1.0, 1.0))
+        elev_v = np.arcsin(np.clip(v_dir[1], -1.0, 1.0))
         vert_angle = elev_u - elev_v
 
         return total, horiz_angle, vert_angle
