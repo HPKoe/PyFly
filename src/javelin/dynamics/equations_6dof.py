@@ -78,11 +78,9 @@ def _quat_conjugate(q):
 
 
 def _normalise_q(q):
-    """Normalise a quaternion in-place and return it."""
+    """Return a normalised copy of a quaternion (unchanged when zero)."""
     n = np.sqrt(q[QX]**2 + q[QY]**2 + q[QZ]**2 + q[QW]**2)
-    if n > 0:
-        q[:] /= n
-    return q
+    return q / n if n > 0 else np.array(q, dtype=float)
 
 
 # ---------------------------------------------------------------------------
@@ -116,7 +114,7 @@ def compute_state_derivative(t, state, mass, I_perp, I_parallel,
         return np.zeros(13)
 
     vx, vy, vz = state[3], state[4], state[5]
-    qx, qy, qz, qw = state[6], state[7], state[8], state[9]
+    q_unit = _normalise_q(state[6:10])   # the caller's state stays unchanged
     wx, wy, wz = state[10], state[11], state[12]
 
     # --- Translational dynamics (world frame) ---
@@ -124,7 +122,7 @@ def compute_state_derivative(t, state, mass, I_perp, I_parallel,
 
     if aero_forces_func is not None:
         F_aero_body, M_aero_body = aero_forces_func(state)
-        R_mat = _quat_to_rotmat(np.array([qx, qy, qz, qw]))
+        R_mat = _quat_to_rotmat(q_unit)
         F_aero_world = R_mat @ F_aero_body
         F_total_world += F_aero_world
     else:
@@ -141,11 +139,8 @@ def compute_state_derivative(t, state, mass, I_perp, I_parallel,
     domega_dt = np.linalg.solve(I_body, M_aero_body - omega_cross_I_omega)
 
     # --- Quaternion kinematics ---
-    _normalise_q(state[6:10])
-    qx, qy, qz, qw = state[6], state[7], state[8], state[9]
-
     omega_quat = np.array([wx, wy, wz, 0.0])
-    dq_dt = 0.5 * _quat_multiply(np.array([qx, qy, qz, qw]), omega_quat)
+    dq_dt = 0.5 * _quat_multiply(q_unit, omega_quat)
 
     dstate = np.zeros(13)
     dstate[0:3] = np.array([vx, vy, vz])

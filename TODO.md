@@ -225,7 +225,7 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 - [x] **`validate_flight` does not do everything it documents** — `flight.py`
   - Condition 4 (`alpha_max_deg` must be defined) is not enforced, and the "nose pointing upward" check only triggers when "tail-first" already has.
 
-- [ ] **`compute_state_derivative` changes its input** — `equations_6dof.py`
+- [x] **`compute_state_derivative` changes its input** — `equations_6dof.py`
   - It normalises the quaternion inside the caller's array, so calculating a derivative modifies the stored trajectory. It also does this *after* using the unnormalised quaternion for the force rotation. Normalise a copy first.
 
 - [ ] **Parameters that do nothing**

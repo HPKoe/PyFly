@@ -129,3 +129,22 @@ class TestStateExtraction:
         assert np.allclose(jav2.angular_velocity_body, sample_javelin.angular_velocity_body)
         # Quaternion might differ by sign, so check rotation matrix
         assert np.allclose(jav2.rotation_matrix, sample_javelin.rotation_matrix, atol=1e-10)
+
+
+def test_derivative_leaves_the_state_alone_and_uses_a_unit_quaternion():
+    """A scaled quaternion is the same rotation, so it gives the same forces."""
+    state = np.zeros(13)
+    state[0:6] = [0.0, 2.0, 0.0, 20.0, 5.0, 1.0]
+    state[6:10] = [0.5, 0.5, 0.5, 0.5]
+    state[10:13] = [0.1, 0.2, 3.0]
+    scaled = state.copy()
+    scaled[6:10] *= 1.1
+    before = scaled.copy()
+
+    def force(_):
+        return np.array([1.0, 2.0, 3.0]), np.zeros(3)
+
+    a = compute_state_derivative(0.0, state, 0.8, 0.4, 0.01, aero_forces_func=force)
+    b = compute_state_derivative(0.0, scaled, 0.8, 0.4, 0.01, aero_forces_func=force)
+    assert np.array_equal(scaled, before)
+    assert np.allclose(a, b, atol=1e-14)
