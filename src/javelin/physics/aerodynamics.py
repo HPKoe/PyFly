@@ -27,8 +27,6 @@ Data sources for coefficient functions:
 
 import numpy as np
 
-from javelin.geometry.segments import mens_competition_javelin
-from javelin.geometry.hollow_shell import JavelinHollowShell
 from javelin.physics import params as _params
 from javelin.physics.conventions import FWD, UP, LAT
 from javelin.physics.transforms import orthonormal_basis_from_z
@@ -37,7 +35,6 @@ from javelin.physics.transforms import orthonormal_basis_from_z
 # ---------------------------------------------------------------------------
 # Default reference parameters (single source: params.py)
 # ---------------------------------------------------------------------------
-_DEFAULT_SHELL = JavelinHollowShell(mens_competition_javelin())
 DEFAULT_MASS = _params.MASS
 DEFAULT_LENGTH = _params.LENGTH
 DEFAULT_COM_FRONT = _params.COM_FROM_TIP

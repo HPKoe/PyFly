@@ -12,23 +12,11 @@ gradient-based methods stall; Nelder-Mead does not need a slope.
 import numpy as np
 from scipy.optimize import minimize
 
-from javelin.physics.javelin_class import Javelin
-from javelin.physics.params import RHO_AIR, REFERENCE_AREA, RELEASE_HEIGHT, THETA_BOUNDS, ALPHA_BOUNDS, GRID_THETA_STEP, GRID_ALPHA_STEP
-from javelin.physics.aerodynamics import DEFAULT_RHO, DEFAULT_AREA
-from javelin.dynamics.equations_6dof import (
-    compute_state_derivative,
-    make_aero_forces_func,
-    extract_state_from_javelin,
-)
-from javelin.dynamics.integrator import simulate_flight
-from javelin.geometry.segments import mens_competition_javelin
-from javelin.geometry.hollow_shell import JavelinHollowShell
-
-_DEFAULT_SHELL = JavelinHollowShell(mens_competition_javelin())
-
-
 from javelin.dynamics.flight import simulate_release
-
+from javelin.physics.params import (
+    ALPHA_BOUNDS, GRAVITY, GRID_ALPHA_STEP, GRID_THETA_STEP, RELEASE_HEIGHT,
+    THETA_BOUNDS,
+)
 
 _DT = 0.02                  # [s] step for the grid search without spin
 _DT_REFINE = 0.005          # [s] step for the refinement and the result
@@ -94,7 +82,7 @@ def _start_simplex(x0, bounds, steps):
     return simplex
 
 
-def maximize_range(v0, shell=None, gravity=9.81267,
+def maximize_range(v0, shell=None, gravity=GRAVITY,
                    theta_bounds=THETA_BOUNDS, alpha_bounds=ALPHA_BOUNDS,
                    omega_axial=0.0, omega_pitch=0.0,
                    wind_velocity=None,
@@ -132,9 +120,6 @@ def maximize_range(v0, shell=None, gravity=9.81267,
         n_evaluations, success.  ``range_opt`` is never below ``grid_range``;
         ``success`` is False when no valid flight was found.
     """
-    if shell is None:
-        shell = _DEFAULT_SHELL
-
     # --- Grid search ---
     theta_grid = _grid(theta_bounds, grid_theta_step)
     alpha_grid = _grid(alpha_bounds, grid_alpha_step)
@@ -195,7 +180,7 @@ def maximize_range(v0, shell=None, gravity=9.81267,
     }
 
 
-def simple_projectile_range(v0, theta_deg, height, gravity=9.81267):
+def simple_projectile_range(v0, theta_deg, height, gravity=GRAVITY):
     """
     Compute range ignoring aerodynamics.
 

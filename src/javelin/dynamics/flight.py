@@ -63,11 +63,8 @@ def _make_javelin(v0, theta_deg, alpha_deg, release_height,
     -------
     Javelin
     """
-    from javelin.geometry.segments import mens_competition_javelin
-    from javelin.geometry.hollow_shell import JavelinHollowShell
-
     if shell is None:
-        shell = JavelinHollowShell(mens_competition_javelin())
+        shell = params.DEFAULT_SHELL
 
     theta = np.radians(theta_deg)
     vx = v0 * np.cos(theta)

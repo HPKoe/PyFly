@@ -49,15 +49,16 @@ REFERENCE_AREA = 0.04725   # Reference cross-sectional area [m²]
 # without the original wind-tunnel data.
 
 # ---------------------------------------------------------------------------
-# Javelin geometry (from hollow shell model)
+# Javelin geometry (from hollow shell model); DEFAULT_SHELL is the men's
+# competition javelin used wherever no other shell is given.
 # ---------------------------------------------------------------------------
-_DEFAULT_SHELL = JavelinHollowShell(mens_competition_javelin())
+DEFAULT_SHELL = JavelinHollowShell(mens_competition_javelin())
 
-MASS = _DEFAULT_SHELL.mass                # ≈ 0.801 kg
-LENGTH = _DEFAULT_SHELL.length            # ≈ 2.620 m
-COM_FROM_TIP = _DEFAULT_SHELL.com_from_tip  # ≈ 0.936 m
-I_PARALLEL = _DEFAULT_SHELL.I_parallel    # ≈ 8.24e-5 kg·m²
-I_PERP = _DEFAULT_SHELL.I_perp            # ≈ 0.483 kg·m²
+MASS = DEFAULT_SHELL.mass                # ≈ 0.801 kg
+LENGTH = DEFAULT_SHELL.length            # ≈ 2.620 m
+COM_FROM_TIP = DEFAULT_SHELL.com_from_tip  # ≈ 0.936 m
+I_PARALLEL = DEFAULT_SHELL.I_parallel    # ≈ 8.24e-5 kg·m²
+I_PERP = DEFAULT_SHELL.I_perp            # ≈ 0.483 kg·m²
 
 # Centre of pressure offset
 # CP assumed at geometric centre (L/2 from tip).

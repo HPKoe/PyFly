@@ -24,6 +24,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation as R
 
 from javelin.physics.conventions import QX, QY, QZ, QW, FWD, UP, LAT
+from javelin.physics.params import GRAVITY
 
 
 # ---------------------------------------------------------------------------
@@ -79,7 +80,7 @@ def _normalise_q(q):
 # ---------------------------------------------------------------------------
 
 def compute_state_derivative(t, state, mass, I_perp, I_parallel,
-                              gravity=9.81267,
+                              gravity=GRAVITY,
                               aero_forces_func=None):
     """
     Right-hand side of the 6-DOF equations of motion.

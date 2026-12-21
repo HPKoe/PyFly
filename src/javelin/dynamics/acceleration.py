@@ -16,6 +16,8 @@ T2 = release time
 import numpy as np
 from scipy.optimize import curve_fit
 
+from javelin.physics.params import GRAVITY
+
 
 def acceleration_model(t, a0, Ts, n, T1, Tp, T2, a_max):
     """
@@ -99,7 +101,7 @@ def fit_acceleration_model(t_data, a_data, T1, Tp, T2, a_max):
         raise RuntimeError(f"Acceleration model fit failed: {e}")
 
 
-def compute_energy_transfer(mass, v_start, v_end, delta_height, gravity=9.81267):
+def compute_energy_transfer(mass, v_start, v_end, delta_height, gravity=GRAVITY):
     """
     Compute kinetic and potential energy transfer during acceleration.
 

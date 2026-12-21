@@ -38,7 +38,7 @@ import pandas as pd
 from scipy.optimize import brentq
 
 from javelin.geometry.hollow_shell import HollowShellSegment, JavelinHollowShell
-from javelin.geometry.segments import mens_competition_javelin
+from javelin.physics import params
 from javelin.dynamics.flight import simulate_release, validate_flight
 
 # Segment order in the geometry tuples: [tip, front body, rear body, grip, tail]
@@ -64,7 +64,7 @@ def _build(tuples):
 
 
 def _nominal_shell():
-    return JavelinHollowShell(mens_competition_javelin())
+    return params.DEFAULT_SHELL
 
 
 def _scale_densities(tuples, factors):
