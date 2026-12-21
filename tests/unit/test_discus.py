@@ -16,13 +16,31 @@ REFERENCE = dict(speed=25.0, flight_angle_deg=38.4, pitch_deg=30.7, roll_deg=54.
 def test_reference_throw():
     """Published: 69.39 m, 3.77 s, 6.88 m to the right.
 
-    The coefficients are read from a figure, so the tolerance is 3 %.
+    The coefficients are digitised from their Fig. 2, so the tolerance is 0.5 %.
     """
     res = simulate_throw(**REFERENCE)
     assert res["valid"]
-    assert res["distance"] == pytest.approx(69.39, rel=0.03)
-    assert res["impact_time"] == pytest.approx(3.77, rel=0.03)
-    assert res["impact_state"][2] == pytest.approx(6.88, rel=0.1)
+    assert res["distance"] == pytest.approx(69.39, rel=0.005)
+    assert res["impact_time"] == pytest.approx(3.77, rel=0.005)
+    assert res["impact_state"][2] == pytest.approx(6.88, rel=0.01)
+
+
+def test_best_womens_release():
+    """Published: 72.13 m at 25 m/s and 60 rad/s."""
+    best = best_release(sex="women", n_starts=4, dt=0.01)
+    assert best.value == pytest.approx(72.13, rel=0.01)
+
+
+def test_seo_womens_discus():
+    """Seo et al. (2015): 76.6 m at 26 m/s with their own coefficients."""
+    from dataclasses import replace
+    from pyfly.implements.discus import WOMEN
+    props = replace(WOMEN, inertia_axial=0.0058,
+                    inertia_transverse=1.92 * 0.0058 - 0.00813,
+                    typical_spin=7 * 2 * np.pi)
+    best = best_release(26.0, sex="women", implement=discus("women", "seo2015", props),
+                        n_starts=4, dt=0.01)
+    assert best.value == pytest.approx(76.6, rel=0.01)
 
 
 def test_vacuum_optimum():
