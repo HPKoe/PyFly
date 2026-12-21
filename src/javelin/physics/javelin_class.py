@@ -75,15 +75,15 @@ class Javelin:
         self.com_from_front = float(com_from_front)
         self.I_parallel = float(I_parallel)
         self.I_perp = float(I_perp)
-        self.position = np.asarray(position, dtype=float).reshape(3)
-        self.velocity = np.asarray(velocity, dtype=float).reshape(3)
+        self.position = np.array(position, dtype=float).reshape(3)
+        self.velocity = np.array(velocity, dtype=float).reshape(3)
 
         self._set_orientation(orientation, roll_angle)
 
         if angular_velocity_body is None:
             self.angular_velocity_body = np.zeros(3)
         else:
-            self.angular_velocity_body = np.asarray(
+            self.angular_velocity_body = np.array(
                 angular_velocity_body, dtype=float).reshape(3)
 
     @classmethod

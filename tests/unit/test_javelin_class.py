@@ -158,3 +158,12 @@ class TestLiftDirection:
             wind, RHO_AIR, drag_coefficient_men(alpha), lift_coefficient_men(alpha),
             REFERENCE_AREA)
         assert np.allclose(got, aerodynamic_forces_and_moments(sample_javelin, wind))
+
+
+def test_javelin_does_not_share_the_callers_arrays():
+    pos, vel, omega = np.zeros(3), np.array([10.0, 0, 0]), np.zeros(3)
+    jav = Javelin.from_legacy_defaults(pos, vel, [1, 0, 0], angular_velocity_body=omega)
+    jav.position += 1.0
+    jav.velocity += 1.0
+    jav.angular_velocity_body += 1.0
+    assert np.all(pos == 0) and np.all(vel == [10, 0, 0]) and np.all(omega == 0)
