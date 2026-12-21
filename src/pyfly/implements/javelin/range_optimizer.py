@@ -13,6 +13,7 @@ import numpy as np
 from scipy.optimize import minimize
 
 from pyfly.implements.javelin.flight import simulate_release
+from pyfly.implements.javelin.models import DEFAULT_MODEL
 from pyfly.implements.javelin.params import (
     ALPHA_BOUNDS, GRAVITY, GRID_ALPHA_STEP, GRID_THETA_STEP, RELEASE_HEIGHT,
     THETA_BOUNDS,
@@ -32,14 +33,17 @@ def _time_step(omega_axial, dt=_DT):
 def _compute_range_single(v0, theta_deg, alpha_deg, omega_axial, omega_pitch,
                            shell, gravity, wind_velocity=None,
                            drag_coeff_func=None, lift_coeff_func=None,
-                           release_height=RELEASE_HEIGHT, dt=_DT):
+                           release_height=RELEASE_HEIGHT, dt=_DT,
+                           model=DEFAULT_MODEL, speed_per_degree=0.0, env=None):
     """Run 6-DOF flight using simulate_release and return range [m]. Returns -1 for failed or invalid flights."""
     try:
+        v0 = release_speed(v0, theta_deg, speed_per_degree)
         if v0 <= 0 or theta_deg <= 0 or theta_deg >= 90:
             return -1.0
 
         result = simulate_release(
             v0, theta_deg, alpha_deg, release_height=release_height,
+            model=model, air_density=None if env is None else env.air_density,
             omega_axial=omega_axial, omega_pitch=omega_pitch,
             wind_velocity=wind_velocity,
             dt=_time_step(omega_axial, dt), t_max=10.0, ground_reference="tip", gravity=gravity,
@@ -52,6 +56,21 @@ def _compute_range_single(v0, theta_deg, alpha_deg, omega_axial, omega_pitch,
         return r if r is not None and r > 0 else -1.0
     except (ArithmeticError, np.linalg.LinAlgError):   # numerical breakdown only
         return -1.0
+
+
+#: Release angle at which ``v0`` is reached when the speed depends on the angle.
+SPEED_REFERENCE_ANGLE = 35.0
+#: Measured loss of release speed per degree (Red & Zogaib 1977, as used by
+#: Hubbard & Alaways 1987) [m/s per deg].  Not applied by default.
+RED_ZOGAIB_SPEED_PER_DEGREE = 0.127
+
+
+def release_speed(v0, theta_deg, speed_per_degree=0.0):
+    """Release speed at angle ``theta``: ``v0 - k (theta - 35 deg)``.
+
+    Athletes throw slower at steeper angles; ``k = 0`` keeps the speed fixed.
+    """
+    return v0 - speed_per_degree * (theta_deg - SPEED_REFERENCE_ANGLE)
 
 
 def _grid(bounds, step):
@@ -88,7 +107,8 @@ def maximize_range(v0, shell=None, gravity=GRAVITY,
                    wind_velocity=None,
                    grid_theta_step=GRID_THETA_STEP, grid_alpha_step=GRID_ALPHA_STEP,
                    drag_coeff_func=None, lift_coeff_func=None,
-                   release_height=RELEASE_HEIGHT):
+                   release_height=RELEASE_HEIGHT, model=DEFAULT_MODEL,
+                   speed_per_degree=0.0):
     """
     Find optimal release parameters to maximize range.
 
@@ -112,6 +132,9 @@ def maximize_range(v0, shell=None, gravity=GRAVITY,
         Aerodynamic coefficient overrides forwarded to ``simulate_release``
         (e.g. the women's polynomials; default: men's coefficients).
     release_height : float — COM height at release [m].
+    model : str — aerodynamic model, see :mod:`pyfly.implements.javelin.models`.
+    speed_per_degree : float — release speed falls by this much per degree
+        above 35° (rises below), see :func:`release_speed`; 0 keeps ``v0``.
 
     Returns
     -------
@@ -133,7 +156,8 @@ def maximize_range(v0, shell=None, gravity=GRAVITY,
             v0, theta, alpha, omega_axial, omega_pitch,
             shell, gravity, wind_velocity=wind_velocity,
             drag_coeff_func=drag_coeff_func, lift_coeff_func=lift_coeff_func,
-            release_height=release_height, dt=dt,
+            release_height=release_height, dt=dt, model=model,
+            speed_per_degree=speed_per_degree,
         )
 
     points = [(flight_range(theta, alpha, _DT), float(theta), float(alpha))

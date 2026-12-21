@@ -18,12 +18,14 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 
-# Order matters: the phase 4 profiles read optimal_vs_v0.csv.
+# Order matters: the phase 4 profiles and the property sweeps read
+# optimal_vs_v0.csv.
 RESULT_STEPS = [
     ["_gen_optimal_vs_v0.py"],
     ["_phase4_profile.py"],
     ["_gen_mens_womens.py"],
     ["_gen_property_sensitivity.py"],
+    ["_gen_model_comparison.py"],
     ["wind_sweep.py", "--validate"],
     ["wind_sweep.py", "--sweep", "--restart", "--output-dir", "results"],
     ["wind_sweep.py", "--rq4", "--output-dir", "results"],

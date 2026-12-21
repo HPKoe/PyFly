@@ -1,10 +1,8 @@
 """Men's vs women's javelin comparison: geometry parameters and flights.
 
-Coefficient polynomials come from ``params.py``: the men's C_D/C_L follow
-the Best et al. wind-tunnel data; the women's polynomials are the ones
-cited in the article (design decision 12).  Each sex is optimized with its
-own coefficients via ``maximize_range(..., drag_coeff_func=...,
-lift_coeff_func=...)``.
+Each sex is simulated with its own aerodynamic model (``best1995`` and
+``best1995_women``); the reference area follows the planform area of each
+javelin.
 
 ``d_CP`` follows the sign convention of ``params.py``:
 ``d_CP = x_CP - x_COM`` with x measured from the tip toward the tail
@@ -20,7 +18,6 @@ from pyfly.implements.javelin.segments import (
     mens_competition_javelin,
     womens_competition_javelin,
 )
-from pyfly.implements.javelin import params
 from pyfly.implements.javelin.flight import simulate_release, validate_flight
 from pyfly.implements.javelin.range_optimizer import maximize_range
 
@@ -34,10 +31,7 @@ _SHELLS = {
     "men": mens_competition_javelin,
     "women": womens_competition_javelin,
 }
-_COEFFS = {
-    "men": (params.drag_coefficient_men, params.lift_coefficient_men),
-    "women": (params.drag_coefficient_women, params.lift_coefficient_women),
-}
+_MODELS = {"men": "best1995", "women": "best1995_women"}
 
 
 def _shell(sex):
@@ -73,10 +67,8 @@ def compare_parameters():
 
 
 def _flight_row(sex, case, v0, theta, alpha, shell):
-    cd, cl = _COEFFS[sex]
     res = simulate_release(
-        v0, theta, alpha,
-        shell=shell, drag_coeff_func=cd, lift_coeff_func=cl,
+        v0, theta, alpha, shell=shell, model=_MODELS[sex],
         dt=_DEFAULT_DT, t_max=_DEFAULT_T_MAX, ground_reference="tip",
     )
     valid, _reasons = validate_flight(res)
@@ -109,11 +101,9 @@ def compare_flights(v0=_DEFAULT_V0):
     rows = []
     for sex in ("men", "women"):
         shell = _shell(sex)
-        cd, cl = _COEFFS[sex]
         opt = maximize_range(
-            v0, shell=shell,
+            v0, shell=shell, model=_MODELS[sex],
             grid_theta_step=5.0, grid_alpha_step=5.0,
-            drag_coeff_func=cd, lift_coeff_func=cl,
         )
         rows.append(_flight_row(
             sex, "optimum", v0, opt["theta_opt"], opt["alpha_opt"], shell,

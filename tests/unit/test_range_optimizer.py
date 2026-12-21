@@ -190,3 +190,28 @@ def test_no_valid_flight_is_reported():
     opt = maximize_range(30.0, theta_bounds=(-10, -5), alpha_bounds=(0, 1),
                          grid_theta_step=5.0, grid_alpha_step=1.0)
     assert opt["success"] is False and np.isnan(opt["range_opt"])
+
+
+def test_release_speed_falls_with_the_angle():
+    from pyfly.implements.javelin.range_optimizer import release_speed
+    assert release_speed(30.0, 35.0, 0.127) == 30.0
+    assert release_speed(30.0, 45.0, 0.127) == pytest.approx(28.73)
+    assert release_speed(30.0, 45.0) == 30.0
+
+
+def test_falling_speed_moves_the_optimum_to_flatter_throws():
+    fixed = maximize_range(30.0, **_BOX)
+    falling = maximize_range(30.0, speed_per_degree=0.127,
+                             **{**_BOX, "theta_bounds": (32, 44)})
+    assert falling["theta_opt"] < fixed["theta_opt"] - 2.0
+
+
+def test_model_is_passed_to_the_simulation():
+    from pyfly.implements.javelin.flight import simulate_release
+    opt = maximize_range(30.0, model="hubbard1987", theta_bounds=(34, 40),
+                         alpha_bounds=(-6, -2), grid_theta_step=3.0,
+                         grid_alpha_step=2.0)
+    res = simulate_release(30.0, opt["theta_opt"], opt["alpha_opt"],
+                           model="hubbard1987", dt=0.005)
+    assert opt["range_opt"] == pytest.approx(res["tip_distance"], abs=1e-9)
+    assert opt["range_opt"] > 99.0
