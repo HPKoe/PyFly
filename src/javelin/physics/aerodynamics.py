@@ -68,7 +68,7 @@ def moment_coefficient_women(alpha):
 # Aerodynamic state
 # ---------------------------------------------------------------------------
 
-def compute_aerodynamic_state(javelin, wind_velocity):
+def compute_aerodynamic_state(javelin, wind_velocity, air_density=DEFAULT_RHO):
     """
     Compute aerodynamic state quantities: relative wind, AoA, dynamic pressure.
 
@@ -78,6 +78,8 @@ def compute_aerodynamic_state(javelin, wind_velocity):
         Javelin body with position, velocity, orientation.
     wind_velocity : array_like, shape (3,)
         Wind velocity in world coordinates [m/s].
+    air_density : float
+        Air density [kg/m³].
 
     Returns
     -------
@@ -113,7 +115,7 @@ def compute_aerodynamic_state(javelin, wind_velocity):
         "speed": speed,
         "alpha_total": alpha_total,
         "alpha_deg": np.degrees(alpha_total),
-        "q": 0.5 * DEFAULT_RHO * speed**2,
+        "q": 0.5 * air_density * speed**2,
     }
 
 
@@ -290,7 +292,7 @@ def aerodynamic_forces_and_moments(javelin, wind_velocity, air_density=None,
     if reference_area is None:
         reference_area = REFERENCE_AREA
 
-    state = compute_aerodynamic_state(javelin, wind_velocity)
+    state = compute_aerodynamic_state(javelin, wind_velocity, air_density)
     speed = state["speed"]
     if speed < 1e-12:
         return np.zeros(3), np.zeros(3)

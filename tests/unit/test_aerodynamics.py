@@ -127,3 +127,9 @@ def test_moment_coefficient_matches_the_simulated_moment(alpha):
         drag_coefficient_men, lift_coefficient_men, params.CP_OFFSET, speed=30.0)
     expected = moment_coefficient_men(alpha) * info["q"] * params.LENGTH
     assert np.linalg.norm(moment) == pytest.approx(-expected, rel=1e-9)
+
+
+def test_dynamic_pressure_uses_the_given_density(sample_javelin):
+    speed = np.linalg.norm(sample_javelin.velocity)
+    state = compute_aerodynamic_state(sample_javelin, np.zeros(3), air_density=1.0)
+    assert state["q"] == pytest.approx(0.5 * speed**2)
