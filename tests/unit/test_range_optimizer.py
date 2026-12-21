@@ -141,3 +141,17 @@ def test_grid_stays_inside_its_bounds(bounds, step):
     grid = _grid(bounds, step)
     assert grid[0] == bounds[0] and grid[-1] == bounds[1]
     assert np.all(np.diff(grid) > 1e-6) and np.diff(grid).max() <= step + 1e-9
+
+
+def test_programming_errors_are_not_hidden():
+    def broken(alpha):
+        raise TypeError("wrong coefficient function")
+    with pytest.raises(TypeError):
+        maximize_range(30.0, drag_coeff_func=broken, **_BOX)
+
+
+def test_numerical_breakdown_counts_as_failed_flight():
+    def overflow(alpha):
+        raise OverflowError
+    assert _compute_range_single(30.0, 40.0, 0.0, 0.0, 0.0, None, 9.81267,
+                                 drag_coeff_func=overflow) == -1.0

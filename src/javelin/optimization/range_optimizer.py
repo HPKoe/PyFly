@@ -59,7 +59,7 @@ def _compute_range_single(v0, theta_deg, alpha_deg, omega_axial, omega_pitch,
             return -1.0
         r = result.get("tip_distance")
         return r if r is not None and r > 0 else -1.0
-    except Exception:
+    except (ArithmeticError, np.linalg.LinAlgError):   # numerical breakdown only
         return -1.0
 
 
