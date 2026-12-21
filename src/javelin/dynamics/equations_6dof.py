@@ -124,10 +124,13 @@ def compute_state_derivative(t, state, mass, I_perp, I_parallel,
     dvz_dt = F_total_world[LAT] / mass
 
     # --- Rotational dynamics (body frame) ---
-    I_body = np.diag([I_perp, I_perp, I_parallel])
-    omega = np.array([wx, wy, wz])
-    omega_cross_I_omega = np.cross(omega, I_body @ omega)
-    domega_dt = np.linalg.solve(I_body, M_aero_body - omega_cross_I_omega)
+    # Euler's equations for the diagonal inertia (I_perp, I_perp, I_parallel).
+    d_inertia = I_perp - I_parallel
+    domega_dt = np.array([
+        (M_aero_body[0] + d_inertia * wy * wz) / I_perp,
+        (M_aero_body[1] - d_inertia * wx * wz) / I_perp,
+        M_aero_body[2] / I_parallel,
+    ])
 
     # --- Quaternion kinematics ---
     omega_quat = np.array([wx, wy, wz, 0.0])

@@ -284,9 +284,9 @@ def aero_force_moment(v_hat, z_b, air_density, area,
         body_matrix = np.asarray(body_matrix, dtype=float).reshape(3, 3)
     force_body = body_matrix.T @ force_world
 
-    # CP aft of the COM → negative body z coordinate.
-    r_cp_body = np.array([0.0, 0.0, float(cp_offset)])
-    moment_body = np.cross(r_cp_body, force_body)
+    # M = r_cp × F with r_cp = (0, 0, cp_offset); negative when the CP is aft.
+    d = float(cp_offset)
+    moment_body = np.array([-d * force_body[1], d * force_body[0], 0.0])
 
     z_perp_norm = np.linalg.norm(z_b - np.dot(z_b, v_hat) * v_hat)
     info = {

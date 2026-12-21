@@ -148,3 +148,16 @@ def test_derivative_leaves_the_state_alone_and_uses_a_unit_quaternion():
     b = compute_state_derivative(0.0, scaled, 0.8, 0.4, 0.01, aero_forces_func=force)
     assert np.array_equal(scaled, before)
     assert np.allclose(a, b, atol=1e-14)
+
+
+def test_euler_equations_match_the_matrix_form():
+    I_perp, I_par = 0.48, 0.01
+    omega, moment = np.array([0.3, -0.7, 25.0]), np.array([0.2, -0.1, 0.05])
+    state = np.zeros(13)
+    state[6:10] = [0.0, 0.0, 0.0, 1.0]
+    state[10:13] = omega
+    d = compute_state_derivative(0.0, state, 0.8, I_perp, I_par,
+                                 aero_forces_func=lambda s: (np.zeros(3), moment))
+    inertia = np.diag([I_perp, I_perp, I_par])
+    expected = np.linalg.solve(inertia, moment - np.cross(omega, inertia @ omega))
+    assert np.allclose(d[10:13], expected, atol=1e-13)
