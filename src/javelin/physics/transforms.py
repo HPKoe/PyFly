@@ -6,6 +6,7 @@ Provides body-to-world rotation matrix construction and related utilities.
 """
 
 import numpy as np
+from scipy.spatial.transform import Rotation
 
 
 def orthonormal_basis_from_z(z_axis, reference=np.array([0., 0., 1.])):
@@ -90,26 +91,19 @@ def quaternion_to_rotation_matrix(q):
     Parameters
     ----------
     q : array_like, shape (4,)
-        Quaternion [w, x, y, z].
+        Quaternion [x, y, z, w] (scalar-last); normalised internally.
 
     Returns
     -------
     R : np.ndarray, shape (3,3)
         Rotation matrix body→world.
     """
-    q = np.asarray(q, dtype=float)
-    w, x, y, z = q[0], q[1], q[2], q[3]
-    R = np.array([
-        [1 - 2*y*y - 2*z*z, 2*x*y - 2*z*w, 2*x*z + 2*y*w],
-        [2*x*y + 2*z*w, 1 - 2*x*x - 2*z*z, 2*y*z - 2*x*w],
-        [2*x*z - 2*y*w, 2*y*z + 2*x*w, 1 - 2*x*x - 2*y*y],
-    ])
-    return R
+    return Rotation.from_quat(np.asarray(q, dtype=float)).as_matrix()
 
 
 def rotation_matrix_to_quaternion(R):
     """
-    Convert a 3×3 rotation matrix to a quaternion [w, x, y, z].
+    Convert a 3×3 rotation matrix to a quaternion.
 
     Parameters
     ----------
@@ -119,12 +113,6 @@ def rotation_matrix_to_quaternion(R):
     Returns
     -------
     q : np.ndarray, shape (4,)
-        Unit quaternion [w, x, y, z].
+        Unit quaternion [x, y, z, w] (scalar-last) with w >= 0.
     """
-    R = np.asarray(R, dtype=float)
-    q = np.zeros(4)
-    q[0] = 0.5 * np.sqrt(1 + R[0,0] + R[1,1] + R[2,2])
-    q[1] = (R[2,1] - R[1,2]) / (4 * q[0])
-    q[2] = (R[0,2] - R[2,0]) / (4 * q[0])
-    q[3] = (R[1,0] - R[0,1]) / (4 * q[0])
-    return q
+    return Rotation.from_matrix(np.asarray(R, dtype=float)).as_quat(canonical=True)

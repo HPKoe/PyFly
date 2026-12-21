@@ -252,7 +252,7 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 - [ ] **[V] Mass and inertia are 0.5% too high** — `hollow_shell.py`
   - Each segment is cut into 200 slices, but the slice width is calculated for 199. One slice too many is added up (ratio 1.00503 for a plain tube). The correct mass of the modelled geometry is about 0.797 kg instead of 0.8006 kg. Use half weights for the first and last slice, or exact formulas.
 
-- [ ] **Two quaternion orders in use** — `transforms.py`, `javelin_class.py:48, 184`
+- [x] **Two quaternion orders in use** — `transforms.py`, `javelin_class.py:48, 184`
   - The project stores quaternions as `[x, y, z, w]`. The `transforms.py` helpers and two docstrings use `[w, x, y, z]`. Passing the documented "no rotation" value `[1,0,0,0]` turns the javelin by 180°. `rotation_matrix_to_quaternion` also divides by zero for 180° rotations.
 
 - [x] **`Javelin` overwrites the caller's data** — `javelin_class.py:77-78`

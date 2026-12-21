@@ -46,7 +46,7 @@ class Javelin:
     orientation : array_like or Rotation, shape (3,) or (3,3) or (4,)
         If 3-element: unit vector (COM→front) in world frame.
         If 3×3 matrix: rotation matrix body→world.
-        If 4-element: quaternion [w, x, y, z].
+        If 4-element: quaternion [x, y, z, w] (scalar-last).
         If Rotation object: used directly.
     angular_velocity_body : array_like, shape (3,), optional
         Angular velocity in body frame [rad/s]. Defaults to zero.
@@ -183,7 +183,7 @@ class Javelin:
 
     @property
     def orientation_quat(self):
-        """Orientation as quaternion [w, x, y, z]."""
+        """Orientation as quaternion [x, y, z, w] (scalar-last)."""
         return self.rotation.as_quat()
 
     @property
