@@ -47,3 +47,21 @@ def test_alpha_max_is_measured_against_the_air(wind):
     assert res["alpha_max_deg"] == pytest.approx(max(alphas), abs=1e-9)
     ground = alpha_history_deg(res["y"]).max()
     assert abs(res["alpha_max_deg"] - ground) > 1.0
+
+
+def test_unknown_ground_reference_is_rejected():
+    with pytest.raises(ValueError, match="ground_reference"):
+        simulate_release(30.0, 36.0, 0.0, ground_reference="tipp")
+
+
+def test_com_reference_reports_no_tip_distance():
+    res = simulate_release(30.0, 36.0, 0.0, ground_reference="com", dt=0.002)
+    assert res["range_com_x"] > 0.0
+    assert res["tip_distance"] is None
+
+
+def test_free_flight_is_not_a_valid_throw():
+    res = simulate_release(30.0, 36.0, 0.0, ground_reference="none",
+                           dt=0.01, t_max=1.0)
+    assert res["impact_state"] is None and res["impact_time"] is None
+    assert res["out_of_validity"]

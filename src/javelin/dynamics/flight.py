@@ -24,6 +24,9 @@ from javelin.dynamics.integrator import simulate_flight as _integrate
 # Simulation entry point
 # ---------------------------------------------------------------------------
 
+_GROUND_REFERENCES = ("tip", "com", "none")
+
+
 def _make_javelin(v0, theta_deg, alpha_deg, release_height,
                   orientation=None, omega_axial=0.0, shell=None):
     """
@@ -150,7 +153,8 @@ def simulate_release(v0, theta_deg, alpha_deg, release_height=None,
     ground_reference : str
         ``"tip"`` (default) for geometry-aware ground contact of tip or tail;
         ``"com"`` for COM-height-only (ballistic approximation);
-        ``"none"`` for free flight without ground impact.
+        ``"none"`` for free flight up to ``t_max``.  Without a landing there
+        are no impact values and the flight is flagged as out of validity.
     shell : JavelinHollowShell, optional
 
     Returns
@@ -164,13 +168,17 @@ def simulate_release(v0, theta_deg, alpha_deg, release_height=None,
             impact_state : ndarray (13,) or None
             impact_time : float or None
             impact_attitude_deg : float or None
-            tip_distance : float or None
+            tip_distance : float or None (only for ``ground_reference="tip"``)
             range_com_x : float or None
             tip_first : bool or None
             alpha_max_deg : float
             out_of_validity : bool
             out_of_validity_reasons : list[str]
     """
+    if ground_reference not in _GROUND_REFERENCES:
+        raise ValueError(
+            f"ground_reference must be one of {_GROUND_REFERENCES}, "
+            f"got {ground_reference!r}")
     if release_height is None:
         release_height = params.RELEASE_HEIGHT
     if wind_velocity is None:
@@ -223,10 +231,10 @@ def simulate_release(v0, theta_deg, alpha_deg, release_height=None,
             "success": True,
             "t": t_out,
             "y": y_out,
-            "impact_state": y_out[-1] if len(y_out) > 0 else None,
-            "impact_time": t_out[-1] if len(t_out) > 0 else None,
         })
         out["alpha_max_deg"] = float(np.max(alpha_history_deg(y_out, wind)))
+        out["out_of_validity"] = True
+        out["out_of_validity_reasons"] = ["no landing simulated"]
         return out
 
     if ground_reference == "tip":
@@ -266,9 +274,10 @@ def simulate_release(v0, theta_deg, alpha_deg, release_height=None,
     out["impact_attitude_deg"] = float(
         np.degrees(np.arcsin(np.clip(z_b[UP], -1.0, 1.0))))
 
-    # Tip distance: horizontal distance from origin to tip contact point
-    tip_dist = float(np.hypot(r_tip[FWD], r_tip[LAT]))
-    out["tip_distance"] = tip_dist
+    # Tip distance: horizontal distance from origin to tip contact point.
+    # With "com" the tip is already below ground when the flight ends.
+    if ground_reference == "tip":
+        out["tip_distance"] = float(np.hypot(r_tip[FWD], r_tip[LAT]))
 
     # Largest angle of attack during the flight
     out["alpha_max_deg"] = float(np.max(alpha_history_deg(result["y"], wind)))

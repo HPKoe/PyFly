@@ -219,7 +219,7 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 - [ ] **Misleading failure message** — `integrator.py:71-72, 222`
   - When the calculation breaks down (NaN), the trajectory is cut off before the bad value, so the message reads "no ground impact detected" instead of "invalid state".
 
-- [ ] **`ground_reference` is not checked** — `flight.py`
+- [x] **`ground_reference` is not checked** — `flight.py`
   - A misspelled value silently behaves like `"com"`. `"none"` lets the javelin fall far below ground and still counts as valid. `"com"` reports a tip distance although the tip is already underground (88.61 m instead of 87.88 m). Raise an error for unknown values.
 
 - [ ] **`validate_flight` does not do everything it documents** — `flight.py`
