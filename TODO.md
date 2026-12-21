@@ -258,7 +258,7 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 - [x] **`Javelin` overwrites the caller's data** — `javelin_class.py:77-78`
   - `np.asarray` does not copy arrays, so later updates of the javelin also change the caller's position and velocity arrays. Use `np.array(...)`.
 
-- [ ] **`roll_angle` turns the wrong way** — `javelin_class.py:165`
+- [x] **`roll_angle` turns the wrong way** — `javelin_class.py:165`
   - Positive values rotate against the right-hand rule. No effect on flight, because the javelin is round. Also: 3×3 orientations given as nested lists are rejected although the docstring allows them.
 
 - [ ] **Unfinished models return other data without saying so** — `aerodynamic_models.py`

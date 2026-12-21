@@ -167,3 +167,17 @@ def test_javelin_does_not_share_the_callers_arrays():
     jav.velocity += 1.0
     jav.angular_velocity_body += 1.0
     assert np.all(pos == 0) and np.all(vel == [10, 0, 0]) and np.all(omega == 0)
+
+
+def test_roll_angle_follows_the_right_hand_rule():
+    args = ([0, 0, 0], [10, 0, 0], [0.6, 0.8, 0.0])
+    x0 = Javelin.from_legacy_defaults(*args).rotation_matrix[:, 0]
+    jav = Javelin.from_legacy_defaults(*args, roll_angle=0.3)
+    x1 = jav.rotation_matrix[:, 0]
+    assert np.dot(np.cross(x0, x1), jav.orientation) == pytest.approx(np.sin(0.3))
+
+
+def test_matrix_orientation_accepts_nested_lists():
+    matrix = [[0.0, 0.0, 1.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]]
+    jav = Javelin.from_legacy_defaults([0, 0, 0], [10, 0, 0], matrix)
+    assert np.allclose(jav.rotation_matrix, matrix)

@@ -51,7 +51,8 @@ class Javelin:
     angular_velocity_body : array_like, shape (3,), optional
         Angular velocity in body frame [rad/s]. Defaults to zero.
     roll_angle : float, optional
-        If orientation is a vector, specifies roll about the javelin axis [rad].
+        If orientation is a vector, specifies roll about the javelin axis
+        [rad], positive by the right-hand rule about COM→tip.
 
     Attributes
     ----------
@@ -149,11 +150,11 @@ class Javelin:
     def _set_orientation(self, orientation, roll_angle=None):
         if isinstance(orientation, R):
             self.rotation = R.from_matrix(orientation.as_matrix())
-        elif isinstance(orientation, np.ndarray) and orientation.shape == (3, 3):
-            self.rotation = R.from_matrix(orientation)
         elif isinstance(orientation, (list, tuple, np.ndarray)):
-            orientation = np.asarray(orientation)
-            if orientation.shape == (4,):
+            orientation = np.asarray(orientation, dtype=float)
+            if orientation.shape == (3, 3):
+                self.rotation = R.from_matrix(orientation)
+            elif orientation.shape == (4,):
                 self.rotation = R.from_quat(orientation)
             elif orientation.shape == (3,):
                 z = orientation / np.linalg.norm(orientation)
@@ -163,7 +164,7 @@ class Javelin:
                     R0 = orthonormal_basis_from_z(z)
                     c, s = np.cos(roll_angle), np.sin(roll_angle)
                     R_roll = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
-                    mat = R0 @ R_roll.T
+                    mat = R0 @ R_roll
                 self.rotation = R.from_matrix(mat)
             else:
                 raise ValueError(
