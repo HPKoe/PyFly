@@ -24,7 +24,8 @@ def test_both_sexes_fly_validly_at_reference_case():
 def test_maximize_range_propagates_coefficient_functions():
     """Without propagation the women's optimum would use men's C_D/C_L."""
     w_shell = JavelinHollowShell(womens_competition_javelin())
-    grid = {"grid_theta_step": 5.0, "grid_alpha_step": 5.0}
+    grid = {"theta_bounds": (38, 46), "alpha_bounds": (-4, 4),
+            "grid_theta_step": 4.0, "grid_alpha_step": 4.0}
     men_coeffs = maximize_range(30.0, shell=w_shell, **grid)  # legacy: men's C_D/C_L
     women_coeffs = maximize_range(
         30.0, shell=w_shell, **grid,

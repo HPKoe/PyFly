@@ -175,25 +175,23 @@ class TestQuaternionKinematics:
                                             gravity=0.0, aero_forces_func=None)
 
         t_final, dt = 1.0, 1e-4
-        t = 0.0
-        while t < t_final - 1e-15:
+        for _ in range(round(t_final / dt)):
             state = rk4_step(rhs, 0.0, state, dt)
-            t += dt
         omega = state[10:13]
         assert omega[2] == pytest.approx(5.0, abs=1e-8)
         assert np.linalg.norm(omega[:2]) == pytest.approx(np.hypot(0.1, 0.2), abs=1e-8)
-        Omega = (I_par - I_perp) / I_perp * omega[2]
+        # Exact solution: the transverse component rotates at Omega.
+        Omega = (I_par - I_perp) / I_perp * 5.0
+        expected = (0.1 + 0.2j) * np.exp(1j * Omega * t_final)
+        assert omega[0] == pytest.approx(expected.real, abs=1e-6)
+        assert omega[1] == pytest.approx(expected.imag, abs=1e-6)
         Rmat = R.from_quat(state[6:10]).as_matrix()
-        omega_world = Rmat @ omega
         L_world = Rmat @ (np.diag([I_perp, I_perp, I_par]) @ omega)
         energy = 0.5 * (I_perp * (omega[0]**2 + omega[1]**2) + I_par * omega[2]**2)
         # Angular momentum and energy are invariants.
-        assert np.linalg.norm(L_world) == pytest.approx(
-            np.linalg.norm(np.diag([I_perp, I_perp, I_par]) @ np.array([0.1, 0.2, 5.0])), rel=1e-8)
+        assert np.allclose(L_world, [I_perp * 0.1, I_perp * 0.2, I_par * 5.0], atol=1e-7)
         assert energy == pytest.approx(
             0.5 * (I_perp * (0.1**2 + 0.2**2) + I_par * 25.0), rel=1e-8)
-        # The transverse component must rotate at Omega.
-        assert abs(Omega) > 0.0
 
 
 # ---------------------------------------------------------------------------
@@ -320,8 +318,6 @@ class TestHeightLandingConvergence:
     def test_r1_parameters_are_single_source(self):
         from javelin.physics import aerodynamics
         assert params.REFERENCE_AREA == aerodynamics.REFERENCE_AREA
-        assert params.THETA_BOUNDS == params.THETA_BOUNDS
-        assert params.ALPHA_BOUNDS == params.ALPHA_BOUNDS
         assert params.THETA_BOUNDS[0] < params.THETA_BOUNDS[1]
         assert params.ALPHA_BOUNDS[0] < params.ALPHA_BOUNDS[1]
         # Also check grid step constants exist and are positive

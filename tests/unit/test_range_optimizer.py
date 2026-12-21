@@ -77,12 +77,15 @@ class TestMaximizeRange:
 
     def test_higher_speed_gives_longer_range(self):
         """Higher release speed should give longer range."""
-        result_low = maximize_range(v0=15.0, **_COARSE_GRID)
-        result_high = maximize_range(v0=25.0, **_COARSE_GRID)
+        result_low = maximize_range(v0=15.0, **_BOX)
+        result_high = maximize_range(v0=25.0, **_BOX)
         assert result_high["range_opt"] > result_low["range_opt"]
 
     def test_range_vs_simple_projectile(self, result_20):
-        """6-DOF range should be less than simple projectile range (drag penalty)."""
+        """6-DOF range stays close to the projectile range at 20 m/s.
+
+        Drag shortens the flight, lift and the tip in front of the COM extend it.
+        """
         v0 = 20.0
         result = result_20
         
@@ -91,10 +94,7 @@ class TestMaximizeRange:
         height = 1.8
         simple_range = simple_projectile_range(v0, theta_opt, height)
         
-        # With aerodynamics, range should be less due to drag
-        # But this depends on attack angle; for optimal alpha, might be close
-        # Just check it's not wildly different
-        assert result["range_opt"] > 0.5 * simple_range  # at least 50% of simple range
+        assert result["range_opt"] == pytest.approx(simple_range, rel=0.05)
 
 
 # Small box around the still-air optimum, to keep the tests fast.

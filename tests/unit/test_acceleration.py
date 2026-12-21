@@ -22,13 +22,13 @@ class TestAccelerationModel:
     
     def test_model_piecewise_continuity(self):
         """Model should be continuous at transition points."""
-        t = np.array([0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45])
-        a = acceleration_model(t, a0=10.0, Ts=0.2, n=2.0,
-                               T1=0.1, Tp=0.3, T2=0.5, a_max=100.0)
-        # Check continuity at Ts and Tp (within numerical tolerance)
-        # This is a basic check; more rigorous would check left/right limits
-        assert len(a) == len(t)
-    
+        Ts, Tp, eps = 0.2, 0.3, 1e-7
+        for change in (Ts, Tp):
+            before, after = acceleration_model(
+                np.array([change - eps, change + eps]), a0=10.0, Ts=Ts, n=2.0,
+                T1=0.1, Tp=Tp, T2=0.5, a_max=100.0)
+            assert before == pytest.approx(after, abs=1e-3), change
+
     def test_peak_at_Tp(self):
         """Peak should occur at Tp."""
         t = np.array([0.3])  # Tp

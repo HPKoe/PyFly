@@ -13,6 +13,7 @@ import pytest
 import numpy as np
 from javelin.geometry.segments import mens_competition_javelin
 from javelin.geometry.hollow_shell import JavelinHollowShell
+from javelin.physics.aerodynamics import aerodynamic_forces_and_moments
 from javelin.physics.javelin_class import Javelin
 from javelin.dynamics.equations_6dof import (
     make_aero_forces_func,
@@ -171,21 +172,23 @@ class TestPitchingMomentSign:
 
     def test_negative_alpha_positive_moment(self):
         """
-        Para α < 0, el momento debe ser positivo (nose-up restaurador).
+        Para α < 0 el momento se invierte (restaurador hacia arriba).
 
-        Con C_L < 0 para α < 0 y CP_OFFSET < 0:
-          C_M = C_L * CP_OFFSET / L > 0 (producto de dos negativos)
+        La simulación evalúa los coeficientes con el ángulo total (≥ 0) y el
+        signo lo aporta la geometría: se comprueba el momento de la fuerza.
         """
-        for alpha in [-1.0, -5.0, -10.0]:
-            c_l = lift_coefficient_men(alpha)
-            c_m = moment_coefficient_men(alpha)
-
-            # Con α < 0 y α_clamp = 0, C_L se evalúa en 5° (por el +5)
-            # Esto da C_L > 0 incluso para α negativa, y C_M < 0
-            # Esta es una limitación del modelo: α se trunca a [0, 90]
-            # por lo que α < 0 da los mismos coeficientes que α = 0.
-            print(f"α={alpha:4.1f}°: C_L={c_l:.6f}, C_M={c_m:.6f} "
-                  f"(α truncada a 0 por ALPHA_CLIP)")
+        shell = JavelinHollowShell(mens_competition_javelin())
+        moments = {}
+        for alpha in (-5.0, 5.0):
+            axis = np.radians(alpha)
+            jav = Javelin.from_hollow_shell(
+                shell=shell, position=[0.0, 2.0, 0.0], velocity=[30.0, 0.0, 0.0],
+                orientation=[np.cos(axis), np.sin(axis), 0.0])
+            _, moment = aerodynamic_forces_and_moments(jav, np.zeros(3))
+            # En ejes del mundo, +Z levanta la punta.
+            moments[alpha] = jav.body_to_world(moment)[2]
+        assert moments[5.0] < 0 < moments[-5.0]
+        assert moments[5.0] == pytest.approx(-moments[-5.0], rel=1e-9)
 
     def test_moment_at_initial_condition(self):
         """

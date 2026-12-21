@@ -353,12 +353,9 @@ class TestWindDirectionSweep:
         for phi, rng in zip(range(0, 360, 45), ranges):
             print(f"  φ={phi:3d}°: {rng:8.3f} m")
 
-        # No debe haber saltos de más de 30 m entre direcciones adyacentes
+        # 5 m/s de viento cambian el alcance unos pocos metros, no decenas.
         diffs = np.abs(np.diff(ranges + [ranges[0]]))
-        max_diff = float(np.max(diffs))
-        print(f"  Variación máxima entre direcciones adyacentes: {max_diff:.2f} m")
-
-        assert max_diff < 30.0, (
-            f"Salto brusco en el alcance entre direcciones de viento: "
-            f"{max_diff:.2f} m"
-        )
+        assert diffs.max() < 5.0
+        # Simetría especular: φ y 360° − φ dan el mismo alcance.
+        for i in range(1, 4):
+            assert ranges[i] == pytest.approx(ranges[8 - i], abs=1e-6)

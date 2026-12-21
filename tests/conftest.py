@@ -6,9 +6,11 @@ import pytest
 import numpy as np
 from pathlib import Path
 
-# Add src to Python path for imports
+# Use an installed package if there is one, otherwise the source folder.
+import importlib.util
 import sys
-sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
+if importlib.util.find_spec("javelin") is None:
+    sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 
 @pytest.fixture

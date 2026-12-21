@@ -9,10 +9,6 @@ from pathlib import Path
 import json
 import os
 
-# Add src to path
-import sys
-sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src"))
-
 from javelin.data.processor import process_csv, process_all_csvs
 
 
