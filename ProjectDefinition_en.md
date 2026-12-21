@@ -1,46 +1,41 @@
-# **Project Title:** 
-**"PyFly: Integrated Platform for Biomechanical Modeling and 6-DOF Flight Simulation in Python"**
+# **Project Title:**
+**"PyFly: 6-DOF Flight Simulation of Throwing Implements in Python"**
 
 ---
 
 ### **1. Project Objectives**
 
-*   **General Objective:** To develop a computational ecosystem that integrates the thrower's acceleration phase with a six-degree-of-freedom (6-DOF) flight simulation model to optimize horizontal range.
+*   **General Objective:** To develop a general six-degree-of-freedom (6-DOF) flight simulation of throwing implements (javelin, discus, shot put, hammer) that finds the release conditions giving the greatest distance.
 *   **Specific Objectives:**
-    1.  Implement a **hollow shell inertia model** with three segments (nose, body, and grip) that corrects the underestimations of previous models.
-    2.  Model the **acceleration phase** using shape functions to determine the athlete's force and mechanical power requirements.
-    3.  Establish a mathematical mapping $F$ that relates the release parameters ($v_0, \theta_0, \alpha_0, \phi_0, \omega$) to the final **horizontal range**.
-    4.  Identify **optimal release conditions** and translate them into actionable training strategies.
+    1.  Implement a **hollow shell inertia model** of the javelin (tip, shaft, tail and grip) that matches the World Athletics rules.
+    2.  Separate a **general core** (equations of motion, integrators, environment, wind) from the implements, so that a new implement only needs its mass, inertia, aerodynamic model and landing rule.
+    3.  Establish a mathematical mapping $F$ that relates the release parameters (speed, angles, spin) to the **distance**.
+    4.  Identify **optimal release conditions** and how robust they are against wind and release errors.
+
+The acceleration phase of the thrower and the measured athlete data were part of an earlier plan; they were removed (see `Doc/ResearchMemory.md`).
 
 ---
 
 ### **2. Research Tasks**
 
-*   **Inertial and Geometric Modeling:** Investigate and validate material densities and thicknesses (carbon fiber, metals) for the hollow shell model, ensuring that the center of mass (COM) and moments of inertia ($I_{\parallel}, I_{\perp}$) align with *World Athletics* standards.
-*   **Aerodynamic Characterization:** Compile and synthesize experimental data from wind tunnels and CFD to integrate lift ($C_L$), drag ($C_D$), and moment ($C_M$) coefficients as functions of the angle of attack ($\alpha$).
-*   **Acceleration Dynamics:** Analyze the influence of the acceleration path ($s_{acc}$) and initial run-up velocity ($v_i$) on the final release speed ($v_0$), considering energy transfer along the kinetic chain.
-*   **Stability and Spin Study:** Investigate the effect of gyroscopic stiffness imparted by axial spin ($\omega_{\parallel,0}$) and its interaction with the pitching moment to stabilize flight in 3D crosswind scenarios.
+*   **Inertial and Geometric Modeling:** Validate material densities and wall thicknesses of the hollow shell model, so that mass, centre of mass (COM) and moments of inertia ($I_{\parallel}, I_{\perp}$) agree with the rules.
+*   **Aerodynamic Characterization:** Compile wind tunnel and CFD data for lift ($C_L$), drag ($C_D$) and moment ($C_M$) coefficients as functions of the angle of attack ($\alpha$), for every implement, and compare the published models.
+*   **Validation:** Check the simulation against published throws and wind tunnel data, since no measured flights are used.
+*   **Stability and Spin Study:** Investigate the gyroscopic stiffness from spin, its interaction with the pitching moment, and its effect in 3D crosswind; for the discus, whether more spin is better.
 
 ---
 
 ### **3. Software Development Tasks (Python)**
 
-Development will rely on scientific libraries such as **NumPy** for matrix operations, **SciPy** for numerical integration and optimization, and **Matplotlib** for trajectory visualization.
+Development relies on **NumPy**, **SciPy** (integration and optimization) and **Matplotlib**.
 
-*   **Data Processing Module:**
-    *   Develop scripts (e.g., `pyDatasetToCSV.py`) to standardize raw data from IMU sensors and force platforms.
-*   **Physics Simulation Engine:**
-    *   Create a `Javelin` class that encapsulates physical properties, kinematic state, and coordinate transformations between the body frame and the world frame.
-    *   Implement methods for calculating instantaneous aerodynamic forces and moments based on dynamic pressure and projectile orientation.
-*   **Numerical Integration Module (Dynamics Engine):**
-    *   Solve rigid body equations of motion using ODE integrators (such as `scipy.integrate.solve_ivp`) for both planar and 3D flight scenarios with *spin*.
-*   **Optimization Algorithm:**
-    *   Implement search routines (using `scipy.optimize`) to find $\operatorname{argmax}(R)$, determining the values of $\theta_0$ and $\alpha_0$ that maximize distance for a given athlete's physical capacity.
-*   **Flexibility Analysis Module:**
-    *   Incorporate theoretical corrections for javelin elastic flexibility and its impact on drag increase ($C_{D,flex}$) during high-frequency oscillations.
+*   **Core:** rigid-body equations of motion with quaternions, RK4 and adaptive integrators (`scipy.integrate.solve_ivp`), environment and wind.
+*   **Implements:** javelin, discus, shot put and hammer, each with its properties, aerodynamic models from the literature and its landing rule.
+*   **Optimization:** a general search over any set of release variables that keeps every distinct optimum.
+*   **Flexibility Analysis Module:** corrections for the elastic vibration of the javelin and its effect on drag.
 
 ---
 
 ### **4. Expected Outcomes and Application**
 
-This framework will enable the generation of **Range Maps** showing distance sensitivity to specific variables, serving as a decision-making tool for both **equipment design** (stiffness and COM tuning) and **technical training** (optimization of angle of attack and run-up speed).
+Range maps that show how the distance depends on each variable, as a tool for **equipment design** (stiffness and COM tuning) and **technique** (release angle, angle of attack, spin).

@@ -528,8 +528,59 @@ Release height 1.8–2.2 m at 30 m/s: about 9.4 cm of range per 10 cm of height.
 
 Mirrored directions agree within 1e-13 m in range.
 
-### Assumptions to confirm
-- The capture frame of `DataCSV/` is right-handed; this decides the sign of the sideways angle.
-- Spin and yaw rate are not measured and are set to zero for the athletes.
-- The reference area of 0.04725 m² has no documented source and is used for both javelins.
+### Assumptions to confirm (December 2026)
+- The reference area of 0.04725 m² has no documented source (see the PyFly section below).
 - The drag fit becomes negative above α ≈ 121°; such flights are marked invalid.
+
+---
+
+## PyFly: general package for throwing implements (December 2026)
+
+The numbers in the "Code Review Fixes" section above were made before the
+geometry correction below; the current ones are in `results/javelin/`.
+
+### Why the athlete study was removed
+The 28 recordings (`DataCSV/`, 28 throws by about 10 people) gave release
+states from marker data that vibration and filtering distorted (release
+speed, angle and especially pitch rate), the capture frame and the meaning of
+two columns (`NOFI`, `AWX`) were never documented, and no landing distances
+were measured, so the "validation" compared the model with a point-mass
+reference only.  The study, the data processor, the three-regime
+acceleration model and `DataCSV/` were deleted (the files remain in the git
+history).  Validation now uses published throws and wind tunnel data, and
+tests with exactly known motions (vacuum parabola, lift circle, gyroscopic
+precession) replace the checks the athlete data used to provide.
+
+### Design decisions
+| Decision | Reason |
+|---|---|
+| Package renamed `javelin` → `pyfly` (the name `pyfly` is taken on PyPI by an unrelated project; choose another name before publishing) | The package now covers several implements |
+| General core (`core/`) with `Implement` and `AeroModel`; implements in `implements/` | A new implement needs only mass, two inertias, aerodynamics and a landing rule |
+| Aerodynamic data as tables (`Table`, linear interpolation) with a validity range | Digitised literature curves; flights outside the data are marked invalid, not extrapolated silently |
+| Angle of attack from the symmetry axis (javelin) or from the disc plane (`angle="plane"`) | One sign convention for the moment: positive raises the leading end |
+| Fast scalar derivative in `core/flight.py`, tested against the vector form to 1e-10 | About 10× faster; whole regeneration in about 2 minutes instead of 3 hours |
+| General optimizer: Sobol starts + Nelder-Mead, all distinct optima kept | The discus has several optima at low spin; the javelin grid search remains for the published studies |
+| Time step limited to 0.25 rad of spin per step | Needed for the discus (42–60 rad/s) |
+| Javelin shell integrated exactly (Gauss-Legendre); grip as a cord layer around the COM; wall thickness tuned to the rule minimum mass | The slice sum was 0.5 % heavy and the grip sat near the tail |
+| Reference area of other javelins scaled by planform area | The women's javelin had the men's area |
+| Pitch damping (crossflow along the shaft) optional, off by default | No measured coefficient exists; at 30 m/s it lengthens the throw by 0.35 m (polynomials) and 3.4 m (hubbard1987) |
+| Release speed falling with angle optional (`speed_per_degree`, Red & Zogaib 0.127 m/s per degree) | Changes the optimum from 43° to 36°; off by default so that the published studies stay comparable |
+| Results per implement (`results/javelin/`, `results/discus/`) | |
+
+### Literature findings (javelin)
+- The default C_D/C_L polynomials ("Best et al. 1995") are the cubic fits printed by González-Martínez et al. (2019).  The paper's drag constant is **0.077**; the code has **0.0077**.  The paper defines its coefficients with the planform area Ss (not printed; about 0.062 m² men, 0.052 m² women inferred).  Not changed until the original Best, Bartlett & Sawyer (1995) paper has been checked.
+- With the fixed centre of pressure the default model pushes the nose down far more strongly than measured moments.  Hubbard & Alaways' "new rules" moment curve is itself an estimate (Terauds 1985, ±30 %, ends at 44.8°); their lift and drag are old-rules javelins (Terauds 1972).
+- `results/javelin/model_comparison.csv` (30 m/s): polynomials 91.26 m at 43.1°; with falling speed 87.87 m at 36.1°; hubbard1987 100.27 m at 36.9°/−4.8°; blocken2024 96.07 m.  Hubbard & Alaways' published throws are reproduced within 1 % by `hubbard1987`.
+- Rules: men ≥ 0.800 kg, COM 0.90–1.06 m; women ≥ 0.600 kg, COM 0.80–0.92 m (confirmed by World Athletics material; the 2025 rule change for the women's javelin is not yet checked).
+
+### Discus: where the papers disagree
+- Moment curves: Hubbard & Cheng (2007) and Seo et al. (2015) disagree clearly in C_M, and the moment decides how the disc rolls in flight.  Both are offered (`hubbard2007`, default, and `seo2015`).
+- Stall: about 26° (Hubbard & Cheng) against 28–32° (Seo); one source says 40°.  Kept as measured, not smoothed.
+- Seo et al. measured different curves at different speeds; the 20 m/s columns are used.
+- The data are dimensional in some papers: they are converted with q_ref = ½·1.2·30.48² (density 1.2 assumed, not printed).
+- Reproduced: Hubbard & Cheng's reference throw 69.34 m (paper 69.39), vacuum optimum 65.48 m (65.49), women's optimum 72.34 m (72.13); Seo 2015 at 26 m/s 76.97 m (76.6).
+- More spin is not always better: the best distance at 25 m/s is greatest at 25 rad/s (men, Seo women) or 42 rad/s (women, Hubbard & Cheng) and falls slowly above; Hubbard & Cheng report 25 and 46 rad/s (`results/discus/spin.csv`).
+- Robustness: errors of 1°/1°/2° in flight angle, pitch and roll cost on average 0.05–0.15 m (`results/discus/robustness.csv`).
+
+### Current key numbers (javelin, 30 m/s, still air)
+Optimum θ* = 43.12°, α* = 0.48°, 91.26 m; from 41.8° at 24 m/s to 43.4° at 34 m/s.  Release height: 9.4 cm of range per 10 cm.  5 m/s wind: headwind +0.05 m (α* −5.9°), tailwind −0.25 m (α* +7.6°), crosswind −1.84 m with 1.59 m drift.

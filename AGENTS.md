@@ -1,75 +1,58 @@
 # AGENTS.md — PyFly
 
 ## Project
-PyFly: 6-DOF flight simulation + biomechanical modeling of javelin throws. Python-only.
+PyFly: general 6-DOF flight simulation of throwing implements (javelin, discus, shot put, hammer). Python-only.
 
 ## Research Memory
-All design decisions, legacy findings, and detailed analysis are recorded in **`Doc/ResearchMemory.md`**. Always consult it before starting work.
+All design decisions, legacy findings, and detailed analysis are recorded in **`Doc/ResearchMemory.md`**. Always consult it before starting work. Open work is in `TODO.md`.
 
 ## Setup
 - Activate `.venv/` before running Python: `source .venv/bin/activate`
-- Dependencies: `requeriments.txt` (pip freeze — numpy, scipy, pandas, matplotlib, pingouin, statsmodels, scikit-learn, seaborn, plotly, jupyter)
+- Dependencies: `requirements.txt` (exact versions of numpy, scipy, pandas, matplotlib, pytest that the results were made with)
 - Development install with pytest: `pip install -e ".[test]"`
 
 ## Directory Layout
-- `src/` — refactored package code
-  - `pyfly/` — main package
-    - `geometry/` — `hollow_shell.py`, `segments.py` (mass distribution, inertia)
-    - `physics/` — `params.py` (all constants), `javelin_class.py`, `aerodynamics.py`, `flexibility.py` (stub)
-    - `dynamics/` — `flight.py` (`simulate_release`: entry point for one throw), `equations_6dof.py`, `integrator.py`, `acceleration.py`
-    - `optimization/` — `range_optimizer.py`
-    - `visualization/` — `trajectory_plots.py`, `range_maps.py`
-    - `data/` — `processor.py`
-    - `analysis/` — the studies behind `results/`, `provenance.py` (CSV headers)
-- `scripts/` — command line scripts; `regenerate_all.py` runs them all in order
-- `results/` — generated CSV files, never edited by hand
+- `src/pyfly/` — the package
+  - `core/` — general simulation: `implement.py` (`Implement`, `AeroModel`, `Table`), `environment.py`, `flight.py` (`fly`, `make_state`, fast derivative), `integrator.py`, `equations.py`, `aerodynamics.py`, `rigid_body.py`, `transforms.py`, `conventions.py`, `wind.py`
+  - `implements/javelin/` — `flight.py` (`simulate_release`: one throw), `models.py` (aerodynamic models), `params.py` (javelin constants), `hollow_shell.py`, `segments.py`, `aerodynamics.py` (incl. pitch damping), `javelin_class.py`, `range_optimizer.py`, `flexibility.py` (stub), `studies/`, `data/` (digitised literature curves)
+  - `implements/discus/` — properties, release angles, `simulate_throw`, `best_release`, `models.py`, `studies.py`, `data/`
+  - `implements/ball.py` — shot put and hammer; `implements/tables.py` — loads the data CSVs
+  - `optimization/search.py` — general search (Sobol starts + Nelder-Mead)
+  - `analysis/` — `provenance.py` (CSV headers), `robustness.py`, `wind_symmetry.py`
+  - `visualization/` — `trajectory_plots.py`, `range_maps.py`
+- `scripts/` — one script per result file; `regenerate_all.py` runs them all in order
+- `results/javelin/`, `results/discus/` — generated CSV files, never edited by hand
 - `tests/` — pytest suite
 - `OldStructure/` — all original legacy code (DO NOT MODIFY)
-  - `FlyModels/javelineRigid.py` — `Javelin` class (reference only)
-  - `DsetToCSV/pyDsetToCSV.py` — raw IMU `.txt` → tab-separated `.csv`
-  - `ProcessCSV/processCVSJ.py` — processes CSV sensor data into launch parameters
-  - `Analitic1.ipynb` — analysis notebook
-- `DataCSV/` — 28 pre-processed athlete CSV files (300 Hz, already in CSV format)
-- `Doc/` — `ResearchMemory.md` (living memory), `Paper1/` (LaTeX paper source)
+- `Doc/` — `ResearchMemory.md` (living memory), `Paper1/` (LaTeX manuscript; old versions in `Paper1/archive/`), `archive/` (outputs from before the physics correction)
 - `ProjectDefinition_en.md` / `ProjectDefinition_es.md` — project specs (EN/ES)
+- `literatur/` — papers, kept locally and not tracked (copyright)
 
 ## Key Gotchas
-- **Coordinate system**: X = horizontal (throw direction), Y = vertical (up), Z = lateral. Old CSV code has `Y <--> Z are exchanges` — `CG_JAVY` maps to Z, `CG_JAVZ` maps to Y. The new `src/pyfly/data/processor.py` applies this correction transparently.
-- **Wind direction φ**: 0° = headwind, 90° = blowing towards +Z (from the left), 180° = tailwind. Always use `analysis.wind_symmetry.wind_velocity_from_direction`.
-- **Sampling**: `dt = 1/300.0` (300 Hz capture)
-- **Javelin physical constants** (legacy `processCVSJ.py`): mass = 0.814 kg, g = 9.81267 m/s², I_perp = 0.428 kg·m² (the new shell model gives 0.483), area = 0.04725 m², rho = 1.18 kg/m³
-- **`OldStructure/` and `DataCSV/` are reference-only — never modify.** All refactoring happens in `src/pyfly/`.
-- **`src/` is not on PYTHONPATH by default.** Either use `pip install -e .` or run scripts from the repo root with `PYTHONPATH=src`.
+- **Coordinate system**: X = horizontal (throw direction), Y = vertical (up), Z = lateral (right). Body z is the symmetry axis. State vector: `[x,y,z, vx,vy,vz, qx,qy,qz,qw, wx,wy,wz]`, quaternion scalar-last.
+- **Wind direction φ**: 0° = headwind, 90° = blowing towards +Z (from the left), 180° = tailwind. Always use `pyfly.core.wind_velocity_from_direction`. Hildebrand et al. count from the tailwind: φ = 180° − γ (`core.wind.wind_from_hildebrand`).
+- **Discus mirror symmetry** needs the other hand: a mirrored wind gives the mirrored flight only with the spin reversed.
+- **Javelin constants**: g = 9.81267 m/s², rho = 1.18 kg/m³, reference area 0.04725 m² (men; other javelins scaled by planform area). Shell model: 0.800 kg, COM 0.9445 m from the tip, I_perp 0.4905 kg·m². The legacy values (0.814 kg, I_perp 0.428) are not used.
+- **Discus studies** use rho = 1.23 and g = 9.81 (Hubbard & Cheng).
+- **`src/` is not on PYTHONPATH by default.** Use `pip install -e .` or run scripts with `PYTHONPATH=src`.
 
 ## Tests
-`python -m pytest tests/` (about 3 minutes; the optimizer tests are the slow ones). No CI.
+`python -m pytest tests/` (about 10 s). No CI.
 
 ## Commands
 ```bash
-# Activate environment
 source .venv/bin/activate
-
-# Install package in development mode
 pip install -e ".[test]"
 
-# Regenerate all results (writes to results/ only)
+# Regenerate all results (writes to results/<implement>/ only)
 python scripts/regenerate_all.py
+python scripts/regenerate_all.py --implement discus
+# plus tables and figures of the manuscript
+python scripts/regenerate_all.py --paper-dir Doc/Paper1
 
-# Data conversion (TXT → CSV) — legacy
-python OldStructure/DsetToCSV/pyDsetToCSV.py input.txt output.csv
-
-# Process athlete CSV → launch metrics — legacy
-python OldStructure/ProcessCSV/processCVSJ.py input.csv output_metrics.csv
-
-# Javelin class standalone demo — legacy
+# Legacy javelin demo
 python OldStructure/FlyModels/javelineRigid.py
-
-# Run new package code (with PYTHONPATH)
-PYTHONPATH=src python -c "import pyfly; print(pyfly.__version__)"
 ```
 
-## Workflow
-1. Convert raw IMU `.txt` → `.csv` (`pyDsetToCSV.py`, legacy; its output does not have the column names the processor expects)
-2. Process `.csv` → launch parameters (`src/pyfly/data/processor.py`)
-3. Use `Javelin` class for flight simulation / optimization (`src/pyfly/physics/javelin_class.py`)
-4. Visualize with `src/pyfly/visualization/`
+## Adding an implement
+Build a `core.Implement` (mass, inertias, `AeroModel`, `lowest_point`, optional `check_landing`/`measure`), fly it with `core.fly`, and add it to `tests/unit/test_all_implements.py`. See the README.

@@ -1,46 +1,41 @@
-# **Título del Proyecto:** 
-**"PyFly: Plataforma Integrada de Modelación Biomecánica y Simulación de Vuelo 6-GDL en Python"**
+# **Título del Proyecto:**
+**"PyFly: Simulación de Vuelo 6-GDL de Implementos de Lanzamiento en Python"**
 
 ---
 
 ### **1. Objetivos del Proyecto**
 
-*   **Objetivo General:** Desarrollar un ecosistema computacional que integre la fase de aceleración del lanzador con un modelo de simulación de vuelo de seis grados de libertad (6-GDL) para optimizar el alcance horizontal.
+*   **Objetivo General:** Desarrollar una simulación general de vuelo de seis grados de libertad (6-GDL) para implementos de lanzamiento (jabalina, disco, bala, martillo) que determine las condiciones de lanzamiento de máximo alcance.
 *   **Objetivos Específicos:**
-    1.  Implementar un **modelo de inercia de cascarón hueco** de tres segmentos (punta, cuerpo y empuñadura) que corrija las subestimaciones de modelos previos.
-    2.  Modelar la **fase de aceleración** mediante funciones de forma para determinar los requisitos de fuerza y potencia mecánica del atleta.
-    3.  Establecer un mapeo matemático $F$ que relacione los parámetros de lanzamiento ($v_0, \theta_0, \alpha_0, \phi_0, \omega$) con el **alcance horizontal** final.
-    4.  Identificar las **condiciones óptimas de lanzamiento** y traducirlas en estrategias de entrenamiento realizables.
+    1.  Implementar un **modelo de inercia de cascarón hueco** de la jabalina (punta, cuerpo, cola y empuñadura) conforme a las reglas de World Athletics.
+    2.  Separar un **núcleo general** (ecuaciones de movimiento, integradores, entorno, viento) de los implementos, de modo que un implemento nuevo solo necesite su masa, inercia, modelo aerodinámico y regla de aterrizaje.
+    3.  Establecer un mapeo matemático $F$ que relacione los parámetros de lanzamiento (velocidad, ángulos, giro) con el **alcance**.
+    4.  Identificar las **condiciones óptimas de lanzamiento** y su robustez frente al viento y a errores de lanzamiento.
+
+La fase de aceleración del lanzador y los datos medidos de atletas formaban parte de un plan anterior; fueron eliminados (ver `Doc/ResearchMemory.md`).
 
 ---
 
 ### **2. Tareas de Investigación**
 
-*   **Modelación Inercial y Geométrica:** Investigar y validar las densidades y espesores de materiales (fibra de carbono, metales) para el modelo de cascarón hueco, asegurando que el centro de masas (COM) y los momentos de inercia ($I_{\parallel}, I_{\perp}$) coincidan con los estándares de la *World Athletics*.
-*   **Caracterización Aerodinámica:** Recopilar y sintetizar datos experimentales de túneles de viento y CFD para integrar coeficientes de sustentación ($C_L$), arrastre ($C_D$) y momento ($C_M$) dependientes del ángulo de ataque ($\alpha$).
-*   **Dinámica de la Aceleración:** Analizar la influencia del camino de aceleración ($s_{acc}$) y la velocidad inicial del *run-up* ($v_i$) en la velocidad de salida final ($v_0$), considerando la transferencia de energía en la cadena cinética.
-*   **Estudio de Estabilidad y Giro:** Investigar el efecto de la rigidez giroscópica impartida por el giro axial ($\omega_{\parallel,0}$) y su interacción con el momento de cabeceo para estabilizar el vuelo en escenarios 3D con viento cruzado.
+*   **Modelación Inercial y Geométrica:** Validar las densidades y espesores del modelo de cascarón hueco, de modo que la masa, el centro de masa (COM) y los momentos de inercia ($I_{\parallel}, I_{\perp}$) cumplan las reglas.
+*   **Caracterización Aerodinámica:** Recopilar datos de túnel de viento y CFD de los coeficientes de sustentación ($C_L$), arrastre ($C_D$) y momento ($C_M$) en función del ángulo de ataque ($\alpha$) para cada implemento, y comparar los modelos publicados.
+*   **Validación:** Contrastar la simulación con lanzamientos publicados y datos de túnel de viento, ya que no se usan vuelos medidos.
+*   **Estudio de Estabilidad y Giro:** Investigar la rigidez giroscópica del giro, su interacción con el momento de cabeceo y su efecto con viento cruzado en 3D; para el disco, si más giro es mejor.
 
 ---
 
 ### **3. Tareas de Desarrollo de Software (Python)**
 
-El desarrollo se basará en el uso de librerías científicas como **NumPy** para operaciones matriciales, **SciPy** para integración numérica y optimización, y **Matplotlib** para visualización de trayectorias.
+El desarrollo se basa en **NumPy**, **SciPy** (integración y optimización) y **Matplotlib**.
 
-*   **Módulo de Procesamiento de Datos:**
-    *   Desarrollar scripts (e.g., `pyDatasetToCSV.py`) para estandarizar datos crudos provenientes de sensores IMU y plataformas de fuerza.
-*   **Motor de Simulación Física:**
-    *   Crear una clase `Javelin` que encapsule las propiedades físicas, el estado cinemático y las transformaciones de coordenadas entre el marco del cuerpo y el mundo.
-    *   Implementar métodos para el cálculo de fuerzas y momentos aerodinámicos instantáneos basados en la presión dinámica y la orientación del proyectil.
-*   **Módulo de Integración Numérica (Dynamics Engine):**
-    *   Resolver las ecuaciones de movimiento del sólido rígido utilizando integradores de ODE (como `scipy.integrate.solve_ivp`) para escenarios de vuelo plano y 3D con *spin*.
-*   **Algoritmo de Optimización:**
-    *   Implementar rutinas de búsqueda (usando `scipy.optimize`) para hallar el $argmax(R)$, determinando los valores de $\theta_0$ y $\alpha_0$ que maximizan la distancia para una capacidad física dada del atleta.
-*   **Módulo de Análisis de Flexibilidad:**
-    *   Incorporar correcciones teóricas para la flexibilidad elástica de la jabalina y su impacto en el incremento del arrastre ($C_{D,flex}$) durante oscilaciones de alta frecuencia.
+*   **Núcleo:** ecuaciones de movimiento del sólido rígido con cuaterniones, integradores RK4 y adaptativos (`scipy.integrate.solve_ivp`), entorno y viento.
+*   **Implementos:** jabalina, disco, bala y martillo, cada uno con sus propiedades, modelos aerodinámicos de la literatura y su regla de aterrizaje.
+*   **Optimización:** una búsqueda general sobre cualquier conjunto de variables de lanzamiento que conserva todos los óptimos distintos.
+*   **Módulo de Análisis de Flexibilidad:** correcciones por la vibración elástica de la jabalina y su efecto en el arrastre.
 
 ---
 
 ### **4. Resultados Esperados y Aplicación**
 
-Este diseño permitirá generar **mapas de alcance** (Range Maps) que muestren la sensibilidad de la distancia a variables específicas, sirviendo como una herramienta de toma de decisiones tanto para el **diseño de equipamiento** (ajuste de rigidez y COM) como para el **entrenamiento técnico** (optimización del ángulo de ataque y la velocidad de carrera).
+Mapas de alcance que muestren cómo depende la distancia de cada variable, como herramienta para el **diseño de equipamiento** (rigidez y ajuste del COM) y la **técnica** (ángulo de lanzamiento, ángulo de ataque, giro).

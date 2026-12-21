@@ -1,5 +1,31 @@
 # Changelog
 
+## December 2026 — PyFly: a general package for throwing implements
+
+### Changed results
+- Javelin geometry: the hollow shell is integrated exactly (the slice sum was 0.5 % heavy), the grip is a cord layer centred on the centre of mass, and the wall thickness gives the rule minimum mass.  Men: 0.800 kg, COM 0.9445 m, I_perp 0.4905 kg·m²; women: 0.600 kg, COM 0.833 m, I_perp 0.269 kg·m².
+- The women's javelin gets a reference area scaled by its planform area.
+- 30 m/s optimum: 43.12°/0.48°, 91.26 m.  All results, tables and figures regenerated; results now live in `results/javelin/` and `results/discus/`.
+
+### Changed interfaces
+- Package renamed from `javelin` to `pyfly`; the javelin code is in `pyfly.implements.javelin`, the general simulation in `pyfly.core`.
+- `maximize_range`: new `model` and `speed_per_degree` (release speed falling with angle; default 0, unchanged).
+- `simulate_release` and `javelin()`: new `pitch_damping` (default off); `simulate_release` takes `model`, `air_density` and `method`.
+- `regenerate_all.py --implement javelin|discus`.
+- `requeriments.txt` replaced by `requirements.txt` with exact versions.
+
+### Added
+- General core: `Implement`, `AeroModel`, `Table`, `Environment`, `fly`, `make_state`; a fast derivative tested against the vector form.
+- Discus (Hubbard & Cheng 2007, Seo et al. 2015), shot put and hammer.
+- Javelin aerodynamic models from the literature: `hubbard1987`, `blocken2024`, `seo2023_women`, besides the default polynomials (`best1995`, `best1995_women`).
+- General search with several starting points (`pyfly.optimization.search.maximize`).
+- Studies: javelin model comparison; discus optimum, wind directions, spin and robustness.
+- Tests with known motions (lift circle, gyroscopic precession), physical checks for every implement, and checks against published throws.
+
+### Removed
+- The athlete study, the data processor, the acceleration-phase model and the recorded throws in `DataCSV/` (they remain in the git history).
+- Stale outputs from before the physics correction moved to `Doc/archive/`; old manuscripts to `Doc/Paper1/archive/`; LaTeX build files are no longer tracked.
+
 ## December 2026 — Code review fixes
 
 One commit per fix; see `git log` for details. The javelin geometry is unchanged.
