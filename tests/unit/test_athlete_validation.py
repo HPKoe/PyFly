@@ -15,7 +15,7 @@ def _row(**overrides):
         "label": "TEST_01",
         "v0": 25.0,
         "theta": 35.0,          # velocity elevation [deg]
-        "attack_angle": 38.0,   # measured body-axis elevation gamma [deg]
+        "axis_elevation": 38.0,   # measured body-axis elevation gamma [deg]
         "release_height": 1.8,
         "pitch_rate": 0.35,     # nose rising [rad/s]
         "range_simple": 40.0,
@@ -41,7 +41,7 @@ def test_simulate_athlete_uses_alpha_as_gamma_minus_theta():
 
     # ...and must NOT match the legacy double-counted call (alpha = gamma).
     legacy = simulate_release(
-        row["v0"], row["theta"], row["attack_angle"],
+        row["v0"], row["theta"], row["axis_elevation"],
         release_height=row["release_height"], omega_pitch=row["pitch_rate"],
         dt=0.002, t_max=10.0, ground_reference="tip",
     )

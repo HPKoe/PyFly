@@ -94,7 +94,7 @@ class TestProcessCSV:
                 assert "label" in result
                 assert "v0" in result
                 assert "theta" in result
-                assert "attack_angle" in result
+                assert "axis_elevation" in result
                 assert "range_simple" in result
                 assert "range_6dof" in result
                 
@@ -107,3 +107,30 @@ class TestProcessCSV:
                 pass
         finally:
             os.unlink(temp_path)
+
+
+DATA = Path(__file__).resolve().parents[2] / "DataCSV"
+
+
+class TestFlightRange:
+    def test_range_6dof_is_the_simulated_tip_distance(self):
+        """The axis elevation must not be added to theta a second time."""
+        from javelin.dynamics.flight import simulate_release
+        r = process_csv(DATA / "AH_03.csv")
+        res = simulate_release(
+            r["v0"], r["theta"], r["axis_elevation"] - r["theta"],
+            release_height=r["release_height"], omega_pitch=r["pitch_rate"], dt=0.002)
+        assert r["range_6dof"] == pytest.approx(res["tip_distance"], abs=1e-9)
+        assert abs(r["range_6dof"] - r["range_simple"]) < 2.0
+
+    def test_invalid_flight_is_reported(self, monkeypatch):
+        import javelin.data.processor as processor
+        monkeypatch.setattr(processor, "simulate_release", lambda *a, **k: {
+            "success": True, "out_of_validity": True, "tip_distance": 40.0,
+            "out_of_validity_reasons": ["landing not tip-first"]})
+        with pytest.warns(UserWarning, match="not tip-first"):
+            r = process_csv(DATA / "AH_03.csv")
+        assert np.isnan(r["range_6dof"])
+
+    def test_range_is_not_filled_in_without_a_simulation(self):
+        assert np.isnan(process_csv(DATA / "AH_03.csv", use_6dof_range=False)["range_6dof"])

@@ -16,6 +16,8 @@ Legacy CSV columns contain a Y↔Z swap:
 This module applies the correction transparently.
 """
 
+import warnings
+
 import numpy as np
 import pandas as pd
 from scipy.interpolate import CubicSpline
@@ -26,23 +28,14 @@ from javelin.dynamics.acceleration import (
     compute_energy_transfer,
     compute_launch_parameters,
 )
-from javelin.dynamics.equations_6dof import (
-    compute_state_derivative,
-    make_aero_forces_func,
-    extract_state_from_javelin,
-    update_javelin_from_state,
-)
-from javelin.dynamics.integrator import simulate_flight
-from javelin.physics.javelin_class import Javelin
-from javelin.physics.aerodynamics import DEFAULT_RHO, DEFAULT_AREA
-from javelin.geometry.segments import mens_competition_javelin
-from javelin.geometry.hollow_shell import JavelinHollowShell
+from javelin.dynamics.flight import simulate_release
+from javelin.physics import params
 
 
 DEFAULT_DT = 1.0 / 300.0
-DEFAULT_G = 9.81267
-DEFAULT_MASS = 0.814
-DEFAULT_CP_OFFSET = 0.2
+DEFAULT_G = params.GRAVITY
+DEFAULT_MASS = params.MASS
+FLIGHT_DT = 0.002          # [s] integration step of the flight simulation
 
 
 def _validate_value(x):
@@ -51,8 +44,7 @@ def _validate_value(x):
 
 
 def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
-                cp_offset=DEFAULT_CP_OFFSET, dt=DEFAULT_DT,
-                use_6dof_range=True):
+                dt=DEFAULT_DT, use_6dof_range=True):
     """
     Process a single athlete CSV file and compute launch metrics.
 
@@ -61,20 +53,22 @@ def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
     filepath : str or Path
         Path to the CSV file.
     mass : float
-        Athlete + javelin mass [kg]. Default 0.814.
+        Javelin mass [kg] for energy and power.  The simulated flight always
+        uses the mass of the modelled javelin (``params.MASS``, the default).
     gravity : float
-        Gravitational acceleration [m/s²]. Default 9.81267.
-    cp_offset : float
-        CP-COM offset [m]. Default 0.2.
+        Gravitational acceleration [m/s²]. Default ``params.GRAVITY``.
     dt : float
         Sampling interval [s]. Default 1/300.
     use_6dof_range : bool
-        If True, compute 6-DOF flight simulation range.
+        If True, simulate the flight.  Otherwise ``range_6dof`` is NaN.
 
     Returns
     -------
     dict
-        Launch metrics dictionary.
+        Launch metrics.  ``axis_elevation`` is the javelin's angle above the
+        horizontal at release [deg]; the angle of attack is
+        ``axis_elevation - theta``.  ``range_6dof`` is the tip distance of
+        the simulated flight, NaN (with a warning) if it is not valid.
     """
     filepath = Path(filepath)
     label = filepath.stem
@@ -131,15 +125,15 @@ def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
     a_total = np.sqrt(ax**2 + ay**2 + az**2)
 
     # ------------------------------------------------------------------
-    # 4. Attack angle (from front-tip and COM positions)
+    # 4. Elevation of the javelin axis (from front-tip and COM positions)
     # ------------------------------------------------------------------
     dx_f = fx - x
     dy_f = fy - y
     dz_f = fz - z
     dist_f = np.sqrt(dx_f**2 + dy_f**2 + dz_f**2)
     sin_angle = np.where(dist_f > 0, dy_f / dist_f, 0)
-    attack_angle = np.degrees(np.arcsin(np.clip(sin_angle, -1, 1)))
-    pitch_rate = np.gradient(np.radians(attack_angle), dt)  # [rad/s], nose up > 0
+    axis_elevation = np.degrees(np.arcsin(np.clip(sin_angle, -1, 1)))
+    pitch_rate = np.gradient(np.radians(axis_elevation), dt)  # [rad/s], nose up > 0
 
     # ------------------------------------------------------------------
     # 5. Cubic splines for interpolation and root-finding
@@ -182,9 +176,9 @@ def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
 
     launch = compute_launch_parameters(t, pos, vel, T2)
 
-    # Attack angle at release
-    spline_angle = CubicSpline(t, attack_angle, bc_type="natural")
-    RA_A = float(spline_angle(T2))
+    # Axis elevation and pitch rate at release
+    spline_angle = CubicSpline(t, axis_elevation, bc_type="natural")
+    elevation_A = float(spline_angle(T2))
     spline_pitch = CubicSpline(t, pitch_rate, bc_type="natural")
     pitch_rate_A = float(spline_pitch(T2))
 
@@ -225,20 +219,10 @@ def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
     t_flight_simple = (vy0 + np.sqrt(vy0**2 + 2 * gravity * launch["height"])) / gravity
     range_simple = forward_speed * t_flight_simple
 
-    # 6-DOF flight simulation range
-    if use_6dof_range and launch["v0"] > 1.0:
-        try:
-            range_6dof = _simulate_6dof_range(
-                launch, RA_A, pitch_rate_A, mass, gravity)
-        except Exception:
-            range_6dof = range_simple
-    else:
-        range_6dof = range_simple
-
     # ------------------------------------------------------------------
     # 10. Build result
     # ------------------------------------------------------------------
-    return {
+    result = {
         "label": label,
         "T1": float(T1),
         "Tp": float(Tp),
@@ -255,7 +239,7 @@ def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
         "v0": float(np.sqrt(forward_speed**2 + vy0**2 + vz0**2)),
         "v_start": float(v_start),
         "theta": float(launch["theta"]),
-        "attack_angle": float(RA_A),
+        "axis_elevation": float(elevation_A),
         "pitch_rate": float(pitch_rate_A),
         "release_height": float(launch["height"]),
         "dE_k": float(dE_k),
@@ -264,53 +248,47 @@ def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
         "mean_power": float(mean_power),
         "max_power": float(max_power),
         "range_simple": float(range_simple),
-        "range_6dof": float(range_6dof),
+        "range_6dof": float("nan"),
     }
+    if use_6dof_range:
+        flight = simulate_launch(result, gravity=gravity)
+        if flight["out_of_validity"] or not flight["success"]:
+            reasons = "; ".join(flight["out_of_validity_reasons"]) or "no landing"
+            warnings.warn(f"{label}: no valid 6-DOF flight ({reasons})")
+        else:
+            result["range_6dof"] = flight["tip_distance"]
+    return result
 
 
-def _simulate_6dof_range(launch, attack_angle_deg, pitch_rate,
-                         mass, gravity):
+def simulate_launch(launch, shell=None, gravity=DEFAULT_G, dt=FLIGHT_DT):
     """
-    Run 6-DOF flight simulation from release conditions.
+    Simulate the flight of a processed throw.
+
+    Parameters
+    ----------
+    launch : dict
+        Output of :func:`process_csv`.
+    shell : JavelinHollowShell, optional
+        Defaults to the men's competition javelin.
+    gravity, dt : float
+
+    Returns
+    -------
+    dict
+        Result of :func:`javelin.dynamics.flight.simulate_release`.
     """
-    shell = JavelinHollowShell(mens_competition_javelin())
-
-    theta_rad = np.radians(launch["theta"])
-    alpha_rad = np.radians(attack_angle_deg)
-
-    # Orientation: javelin axis at (theta + attack_angle) from horizontal
-    # Actually, attack angle = angle between javelin axis and velocity
-    # So javelin axis = velocity direction rotated by attack angle
-    axis_x = np.cos(theta_rad + alpha_rad)
-    axis_y = np.sin(theta_rad + alpha_rad)
-
-    forward_vx = abs(launch["vx"])
-    javelin = Javelin.from_hollow_shell(
-        shell=shell,
-        position=[0, launch["height"], 0],
-        velocity=[forward_vx, launch["vy"], launch["vz"]],
-        orientation=[axis_x, axis_y, 0],
-        angular_velocity_body=[0, pitch_rate, 0],
+    theta = float(launch["theta"])
+    return simulate_release(
+        float(launch["v0"]), theta,
+        float(launch["axis_elevation"]) - theta,
+        release_height=float(launch["release_height"]),
+        omega_pitch=float(launch["pitch_rate"]),
+        dt=dt, gravity=gravity, shell=shell,
     )
-
-    aero_func = make_aero_forces_func(
-        javelin, DEFAULT_RHO, DEFAULT_AREA, use_men_coefficients=True)
-
-    def rhs(t, y):
-        return compute_state_derivative(
-            t, y, javelin.mass, javelin.I_perp, javelin.I_parallel,
-            gravity=gravity, aero_forces_func=aero_func,
-        )
-
-    state0 = extract_state_from_javelin(javelin)
-    result = simulate_flight(rhs, state0, dt=0.001, t_max=15.0)
-
-    return result["range"] if result["range"] is not None else 0.0
 
 
 def process_all_csvs(directory, mass=DEFAULT_MASS, gravity=DEFAULT_G,
-                     cp_offset=DEFAULT_CP_OFFSET, dt=DEFAULT_DT,
-                     use_6dof_range=True):
+                     dt=DEFAULT_DT, use_6dof_range=True):
     """
     Process all CSV files in a directory.
 
@@ -318,7 +296,7 @@ def process_all_csvs(directory, mass=DEFAULT_MASS, gravity=DEFAULT_G,
     ----------
     directory : str or Path
         Directory containing CSV files.
-    mass, gravity, cp_offset, dt, use_6dof_range :
+    mass, gravity, dt, use_6dof_range :
         Passed to process_csv.
 
     Returns
@@ -332,7 +310,7 @@ def process_all_csvs(directory, mass=DEFAULT_MASS, gravity=DEFAULT_G,
 
     for f in csv_files:
         try:
-            res = process_csv(f, mass, gravity, cp_offset, dt, use_6dof_range)
+            res = process_csv(f, mass, gravity, dt, use_6dof_range)
             results.append(res)
             status = "OK"
         except Exception as e:

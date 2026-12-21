@@ -25,22 +25,11 @@ def reference_results():
 
 
 @pytest.fixture
-def sample_csv_file():
-    """Return path to a sample CSV file."""
-    csv_dir = Path(__file__).parent.parent.parent / "DataCSV"
-    if csv_dir.exists():
-        csv_files = list(csv_dir.glob("*.csv"))
-        if csv_files:
-            return csv_files[0]
-    return None
-
-
-@pytest.fixture
 def all_csv_files():
     """Return list of all CSV files."""
     csv_dir = Path(__file__).parent.parent.parent / "DataCSV"
     if csv_dir.exists():
-        return list(csv_dir.glob("*.csv"))
+        return sorted(csv_dir.glob("*.csv"))
     return []
 
 
@@ -60,21 +49,18 @@ class TestSingleFileProcessing:
         assert "range_simple" in result
         assert "range_6dof" in result
         
-        # Check that values are within reasonable range of reference
-        ref = reference_results["single_file"]
-        # Allow 10% tolerance for numerical differences
-        assert result["v0"] == pytest.approx(ref["v0"], rel=0.1)
-        assert result["theta"] == pytest.approx(ref["theta"], rel=0.1)
-        assert result["range_simple"] == pytest.approx(ref["range_simple"], rel=0.1)
-        # 6-DOF range may differ more due to different integration settings
-        assert result["range_6dof"] == pytest.approx(ref["range_6dof"], rel=0.2)
-    
+        for key, expected in reference_results["single_file"].items():
+            if key == "label":
+                assert result[key] == expected
+            else:
+                assert result[key] == pytest.approx(expected, rel=1e-3), key
+
     def test_no_nan_in_result(self, sample_csv_file):
         """Result should not contain NaN values."""
         if sample_csv_file is None:
             pytest.skip("No CSV files found in DataCSV/")
         
-        result = process_csv(sample_csv_file, use_6dof_range=False)
+        result = process_csv(sample_csv_file, use_6dof_range=True)
         
         for key, value in result.items():
             if isinstance(value, float):
@@ -115,34 +101,16 @@ class TestBatchProcessing:
         assert len(results) == len(all_csv_files)
     
     def test_statistics_match_reference(self, all_csv_files, reference_results):
-        """Summary statistics should match reference within tolerance."""
+        """Summary statistics over all files must match the reference."""
         if not all_csv_files:
             pytest.skip("No CSV files found in DataCSV/")
-        
-        # Process a subset for speed (first 5 files)
-        subset = all_csv_files[:5]
-        results = []
-        
-        for csv_file in subset:
-            try:
-                result = process_csv(csv_file, use_6dof_range=False)
-                results.append(result)
-            except:
-                continue
-        
-        if not results:
-            pytest.skip("No files processed successfully")
-        
-        df = pd.DataFrame(results)
-        
-        # Check that mean v0 is within reasonable range of overall mean
-        # (subset may differ from full set)
-        overall_mean_v0 = reference_results["all_athletes"]["mean_v0"]
-        subset_mean_v0 = df["v0"].mean()
-        
-        # Allow 20% tolerance (subset may have different distribution)
-        assert subset_mean_v0 == pytest.approx(overall_mean_v0, rel=0.2)
-        
+        df = pd.DataFrame([process_csv(f, use_6dof_range=False)
+                           for f in all_csv_files])
+        ref = reference_results["all_athletes"]
+        assert len(df) == ref["count"]
+        for column in ("v0", "theta", "range_simple"):
+            assert df[column].mean() == pytest.approx(ref[f"mean_{column}"], rel=1e-3)
+
         # Check that all v0 values are positive
         assert all(df["v0"] > 0)
         
@@ -163,5 +131,5 @@ class TestConsistency:
         # Results should be identical (deterministic)
         for key in result1:
             if isinstance(result1[key], float):
-                assert result1[key] == pytest.approx(result2[key]), \
+                assert result1[key] == pytest.approx(result2[key], nan_ok=True), \
                     f"Different results for {key}: {result1[key]} vs {result2[key]}"
