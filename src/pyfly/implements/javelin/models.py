@@ -6,8 +6,11 @@ reference area and reference length of a model belong together and must not be
 mixed.
 """
 
-from pyfly.core.implement import AeroModel
+from math import pi
+
+from pyfly.core.implement import AeroModel, Table
 from pyfly.implements.javelin import params
+from pyfly.implements.tables import column, load
 
 DEFAULT_MODEL = "best1995"
 _MODELS = {}
@@ -40,7 +43,8 @@ def _polynomial(name, drag, lift):
             drag=drag, lift=lift,
             cp_offset=shell.com_from_tip - shell.length / 2.0,
             valid_deg=(params.ALPHA_VALIDITY_MIN, params.ALPHA_VALIDITY_MAX),
-            source="Best et al. (1995)")
+            source="cubic fits printed by Gonzalez-Martinez et al. (2019), "
+                   "attributed to Best et al. (1995); see the note below")
     return build
 
 
@@ -49,6 +53,71 @@ register_model(
     _polynomial("best1995", params.drag_coefficient_men, params.lift_coefficient_men),
     "polynomials for the men's javelin attributed to Best et al. (1995), "
     "fixed centre of pressure at half the length")
+
+# Note on the polynomials.  They are the cubic fits printed by
+# Gonzalez-Martinez et al. (2019, eqs. for Ca and Cs), with one difference:
+# the paper's drag constant is 0.077, here it is 0.0077.  The paper divides
+# the forces by Ss cos(alpha) or Ss sin(alpha), with the planform area Ss,
+# which it does not state.  Best et al. (1995) is not available to check the
+# attribution.  The pair with REFERENCE_AREA is kept unchanged until then.
+
+# Dimensional data: forces [N] and moments [N m] measured at one speed are
+# turned into coefficients with area 1 m² and length 1 m, so that
+# F = C * 0.5 rho V² for any speed and density.
+_HUBBARD_SPEED = 30.48      # [m/s] (100 ft/s), Hubbard & Rust (1984), Fig. 1
+_HUBBARD_RHO = 1.2          # [kg/m³] assumed; the papers do not print it
+_Q_HUBBARD = 0.5 * _HUBBARD_RHO * _HUBBARD_SPEED**2
+
+
+def _new_rules_moment():
+    """Estimated moment of the new-rules men's javelin (Terauds 1985), as
+    shown by Hubbard & Alaways (1987, Fig. 2b); the authors call it probably
+    within 30 %.  Not readable beyond 44.8 deg."""
+    frame = load("javelin", "hubbard_terauds_pitching_moment_Nm")
+    return column(frame, "M_NewRules_Terauds1985_Nm", 1.0 / _Q_HUBBARD)
+
+
+def _hubbard1987(shell):
+    forces = load("javelin", "hubbard_terauds1972_lift_drag_N")
+    return AeroModel(
+        name="hubbard1987", area=1.0, length=1.0,
+        drag=column(forces, "drag_lo_N", 1.0 / _Q_HUBBARD),
+        lift=column(forces, "lift_lo_N", 1.0 / _Q_HUBBARD),
+        moment=_new_rules_moment(), valid_deg=(0.0, 44.8),
+        source="Hubbard & Alaways (1987), Fig. 2: lift and drag of old-rules "
+               "javelins (Terauds 1972, lower envelope), moment estimate for "
+               "the new-rules javelin (Terauds 1985)")
+
+
+def _blocken2024(shell):
+    areas = load("javelin", "blocken2024_CdA_ClA")
+    return AeroModel(
+        name="blocken2024", area=1.0, length=1.0,
+        drag=column(areas, "CdA_pointed_WT"), lift=column(areas, "ClA_pointed_WT"),
+        moment=_new_rules_moment(), valid_deg=(0.0, 30.0),
+        source="Blocken et al. (2024), Fig. 1: wind tunnel, pointed nose; "
+               "moment from Hubbard & Alaways (1987)")
+
+
+def _seo2023_women(shell):
+    frame = load("javelin", "seo2023_javelin_msbs")
+    return AeroModel(
+        name="seo2023_women", area=pi * 0.0247**2 / 4.0, length=2.21,
+        drag=column(frame, "CD_static"), lift=column(frame, "CL_static"),
+        moment=column(frame, "Cm_static"), valid_deg=(0.0, 18.0),
+        source="Seo et al. (2023), Fig. 12: magnetic suspension, women's "
+               "javelin, static")
+
+
+register_model("hubbard1987", _hubbard1987,
+               "forces of old-rules javelins with the estimated moment of the "
+               "new-rules men's javelin, as used by Hubbard & Alaways (1987)")
+register_model("blocken2024", _blocken2024,
+               "measured forces up to 30 deg (Blocken et al. 2024) with the "
+               "moment of hubbard1987")
+register_model("seo2023_women", _seo2023_women,
+               "measured forces and moment of a women's javelin up to 18 deg; "
+               "nose-up moment below about 12 deg")
 register_model(
     "best1995_women",
     _polynomial("best1995_women", params.drag_coefficient_women,

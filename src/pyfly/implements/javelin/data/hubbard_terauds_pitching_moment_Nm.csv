@@ -1,0 +1,58 @@
+# Pitching moment M [N m] vs alpha. New Rules = estimate from Terauds (1985) App. C, Fig. 2b of Hubbard & Alaways 1987 (NOT measured, authors say probably within 30%)
+# H-90 (Held 90 m, old rules) = Terauds (1972) wind tunnel; mean of Hubbard-Alaways 1987 Fig.2b and Hubbard-Rust 1984 (J Appl Mech) Fig.1b, which agree within 0.01 N m
+# measured at V = 30.48 m/s (100 ft/s) (Hubbard-Rust 1984 Fig.1 caption); density not printed; scale with dynamic pressure; positive = nose-up (curves have positive region 10-30 deg for old javelins)
+# moment point: javelin centre of mass (H-90: cm 1.080 m from tip, mass 809.6 g, I=0.4094 kg m2 per Hubbard-Rust). Read error: +-0.006 N m for |M|<0.4, +-0.02 above; x +-0.2 deg
+# New Rules curve leaves the plot (-2.0 N m) at alpha=44.8 deg; values beyond are unknown. H-90 at 50 deg is +-0.03 (curve ends on frame)
+alpha_deg,M_H90_Nm,M_NewRules_Terauds1985_Nm
+0,0,0
+1,-0.009,-0.011
+2,-0.019,-0.019
+3,-0.026,-0.028
+4,-0.032,-0.035
+5,-0.035,-0.045
+6,-0.035,-0.051
+7,-0.034,-0.058
+8,-0.029,-0.062
+9,-0.026,-0.066
+10,-0.018,-0.066
+11,0.005,-0.06
+12,0.021,-0.053
+13,0.038,-0.045
+14,0.057,-0.035
+15,0.079,-0.026
+16,0.094,-0.018
+17,0.115,-0.01
+18,0.136,-0.016
+19,0.165,-0.022
+20,0.198,-0.037
+21,0.234,-0.055
+22,0.272,-0.083
+23,0.292,-0.113
+24,0.306,-0.158
+25,0.31,-0.231
+26,0.308,-0.333
+27,0.296,-0.507
+28,0.275,-0.702
+29,0.24,-0.862
+30,0.197,-0.942
+31,0.154,-0.993
+32,0.104,-1.02
+33,0.052,-1.038
+34,-0.001,-1.062
+35,-0.061,-1.089
+36,-0.12,-1.124
+37,-0.181,-1.162
+38,-0.24,-1.208
+39,-0.299,-1.262
+40,-0.355,-1.327
+41,-0.411,-1.41
+42,-0.465,-1.502
+43,-0.519,-1.626
+44,-0.577,-1.794
+44.8,,-2
+45,-0.631,
+46,-0.687,
+47,-0.745,
+48,-0.803,
+49,-0.895,
+50,-1.05,

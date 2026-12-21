@@ -1,0 +1,18 @@
+# Seo et al. 2023 Sci Rep 13:391, Fig.12 (static EFD, MSBS wind tunnel, women javelin Nishi Hybrid Genome X) and Fig.10 (dynamic = vibrating, open triangles)
+# CD=D/(q A), CL=L/(q A), Cm=M/(q A l); A = cross-section at max diameter d=0.0247 m (A=pi d^2/4=4.79e-4 m2, printed as 0.0247 mm = typo), l=2.21 m
+# moment about CG (920 mm from tip), Cm>0 = nose-up; AoA varied in horizontal plane; U = 25 m/s (CFD inlet 25 m/s; tunnel speed not printed separately)
+# markers at measured AoA only. Read error: CD/CL +-0.03, Cm +-0.003 (static from Fig12), dynamic from Fig10: CD/CL +-0.04, Cm +-0.004. CL(0) read as -0.03 = marker-centre bias; paper says CL,Cm ~0 at 0 deg
+# error bars (95% CI) not digitised: large at 16 and 18 deg for Cm (about +-0.10 and +-0.3 at 16/18 deg in Fig 10)
+alpha_deg,CD_static,CL_static,Cm_static,CD_dynamic,CL_dynamic,Cm_dynamic
+0,1.2546,-0.0259,-0.008,1.293,-0.0351,-0.0025
+2,1.5,0.1741,0.0048,1.507,0.1289,0.0066
+4,1.7,0.4935,0.0132,1.6789,0.4439,0.0158
+5,1.787,0.663,0.0212,1.7648,0.643,0.0175
+6,1.8,0.863,0.0284,1.793,0.8079,0.0275
+8,1.9741,1.4194,0.0484,1.9648,1.4211,0.0417
+10,2.1259,2.3306,0.0362,2.1141,2.364,0.0075
+12,2.4194,3.4259,0.0066,2.4282,3.5421,-0.0368
+14,2.8565,4.663,-0.0576,2.8718,4.95,-0.1376
+15,3.1259,5.5,-0.1388,3.1507,5.693,-0.2101
+16,3.5065,6.3806,-0.2476,3.5141,6.3649,-0.3259
+18,4.613,9.1259,-0.562,4.4507,8.3289,-0.6542

@@ -1,0 +1,12 @@
+# Blocken et al. 2024 ISEA (Loughborough repository), Fig.1: drag area CdA and lift area ClA [m^2] vs AoA
+# wind tunnel (plate-mounted, up to ~25 m/s, Ti 0.3%) and CFD (RANS, k-omega baseline); blunt-nosed = blue panels (left), pointed-nosed = red panels (right)
+# javelin type/size and reference not stated; no pitching moment data. read error +-0.00003 m^2 (CdA) / +-0.00004 (ClA); CFD at 0 deg ClA hidden under WT marker (taken 0)
+# markers only at 0,5,...,30 deg
+alpha_deg,CdA_blunt_WT,CdA_blunt_CFD,CdA_pointed_WT,CdA_pointed_CFD,ClA_blunt_WT,ClA_blunt_CFD,ClA_pointed_WT,ClA_pointed_CFD
+0,0.00098,0.00082,0.00089,0.00079,0,0,0,0
+5,0.00107,0.00115,0.00119,0.00109,0.00058,0.00079,0.00046,0.00076
+10,0.00148,0.0017,0.00148,0.00166,0.00178,0.00252,0.00166,0.00251
+15,0.00238,0.00268,0.00239,0.0026,0.00416,0.00474,0.00398,0.00471
+20,0.00408,0.0043,0.00429,0.00415,0.00737,0.00761,0.00799,0.00733
+25,0.00658,0.00666,0.00688,0.00652,0.01058,0.01077,0.01108,0.01035
+30,0.01019,0.0107,0.01018,0.01044,0.01446,0.01565,0.01506,0.01524
