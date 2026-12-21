@@ -76,3 +76,20 @@ def test_validate_flight_requires_all_documented_values(key, reason):
     assert validate_flight(res) == (True, [])
     ok, reasons = validate_flight({**res, key: None})
     assert not ok and reason in reasons[0]
+
+
+def test_pitch_rate_turns_the_nose_up_without_spin():
+    res = simulate_release(30.0, 35.0, 0.0, omega_pitch=0.5, dt=1e-3)
+    elevation = np.degrees(np.arcsin([_body_axis(s)[UP] for s in res["y"][:11]]))
+    rate = (elevation[10] - elevation[0]) / (res["t"][10] - res["t"][0])
+    assert rate == pytest.approx(np.degrees(0.5), rel=0.02)
+    assert abs(res["y"][0, 12]) < 1e-12      # no spin about the long axis
+    assert np.abs(res["y"][:, 2]).max() < 1e-9  # the flight stays planar
+
+
+def test_pitch_rate_and_spin_are_different_inputs():
+    base = simulate_release(30.0, 35.0, 0.0, dt=0.002)["tip_distance"]
+    spin = simulate_release(30.0, 35.0, 0.0, omega_axial=0.5, dt=0.002)["tip_distance"]
+    pitch = simulate_release(30.0, 35.0, 0.0, omega_pitch=0.5, dt=0.002)["tip_distance"]
+    assert spin == pytest.approx(base, abs=1e-3)
+    assert abs(pitch - base) > 0.05

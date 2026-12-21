@@ -84,7 +84,7 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 
 ### 1.3 [V] Pitch rate is passed to the simulator as spin, in the wrong unit
 
-- [ ] Fix `processor.py:142, 189, 232, 293` and `analysis/athlete_validation.py:57, 62`
+- [x] Fix `processor.py:142, 189, 232, 293` and `analysis/athlete_validation.py:57, 62`
 
 **What happens.** `omega = np.gradient(attack_angle, dt)` is how fast the javelin's nose rises or drops (pitch rate), in degrees per second. The simulator receives it as `omega_axial`, the rotation around the long axis (spin), in radians per second. Both the axis and the unit are wrong.
 

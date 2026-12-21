@@ -28,7 +28,8 @@ _GROUND_REFERENCES = ("tip", "com", "none")
 
 
 def _make_javelin(v0, theta_deg, alpha_deg, release_height,
-                  orientation=None, omega_axial=0.0, shell=None):
+                  orientation=None, omega_axial=0.0, omega_pitch=0.0,
+                  shell=None):
     """
     Build a Javelin from release parameters.
 
@@ -53,6 +54,8 @@ def _make_javelin(v0, theta_deg, alpha_deg, release_height,
         Spin about the longitudinal axis [rad/s], positive = right-hand rule
         about the body z axis (positive produces positive roll moment from
         the perspective of the thrower).
+    omega_pitch : float
+        Pitch rate at release [rad/s], positive = nose rising.
     shell : JavelinHollowShell, optional
         Defaults to the men's competition javelin.
 
@@ -83,8 +86,12 @@ def _make_javelin(v0, theta_deg, alpha_deg, release_height,
         position=[0.0, release_height, 0.0],
         velocity=[vx, vy, 0.0],
         orientation=axis.tolist(),
-        angular_velocity_body=[0.0, 0.0, omega_axial],
     )
+    # Nose-up rotation is a positive rotation about the lateral (Z) axis.
+    pitch = np.zeros(3)
+    pitch[LAT] = omega_pitch
+    jav.angular_velocity_body = (
+        jav.world_to_body(pitch) + np.array([0.0, 0.0, omega_axial]))
     return jav
 
 
@@ -119,7 +126,7 @@ def alpha_history_deg(y, wind=None):
 
 
 def simulate_release(v0, theta_deg, alpha_deg, release_height=None,
-                     orientation=None, omega_axial=0.0,
+                     orientation=None, omega_axial=0.0, omega_pitch=0.0,
                      wind_velocity=None,
                      drag_coeff_func=None, lift_coeff_func=None,
                      dt=0.001, t_max=10.0,
@@ -142,6 +149,8 @@ def simulate_release(v0, theta_deg, alpha_deg, release_height=None,
         Explicit world-frame body-axis unit vector.  Overrides ``alpha_deg``.
     omega_axial : float
         Spin about the javelin axis [rad/s].
+    omega_pitch : float
+        Pitch rate at release [rad/s], positive = nose rising.
     wind_velocity : array_like, shape (3,), optional
         Wind velocity in world coordinates [m/s].
     drag_coeff_func, lift_coeff_func : callable, optional
@@ -190,7 +199,7 @@ def simulate_release(v0, theta_deg, alpha_deg, release_height=None,
 
     jav = _make_javelin(v0, theta_deg, alpha_deg, release_height,
                         orientation=orientation, omega_axial=omega_axial,
-                        shell=shell)
+                        omega_pitch=omega_pitch, shell=shell)
 
     aero = make_aero_forces_func(
         jav, params.RHO_AIR, params.REFERENCE_AREA,

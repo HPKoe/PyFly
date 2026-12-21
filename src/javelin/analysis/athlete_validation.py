@@ -39,14 +39,14 @@ def simulate_athlete(label, launch, shell=None):
     ----------
     label : str — athlete/throw identifier.
     launch : dict — output of ``process_csv`` (keys ``v0``, ``theta``,
-        ``attack_angle``, ``release_height``, ``omega``, ``range_simple``).
+        ``attack_angle``, ``release_height``, ``pitch_rate``, ``range_simple``).
     shell : JavelinHollowShell, optional — defaults to the men's competition
         javelin (``params``-based default inside ``simulate_release``).
 
     Returns
     -------
     dict with keys ``label``, ``v0``, ``theta_deg``, ``gamma_deg``,
-    ``alpha_deg``, ``release_height``, ``omega``, ``range_projectile``,
+    ``alpha_deg``, ``release_height``, ``pitch_rate`` [rad/s], ``range_projectile``,
     ``range_tip``, ``range_com``, ``alpha_max_deg``, ``valid``, ``reasons``.
     """
     theta = float(launch["theta"])
@@ -54,12 +54,12 @@ def simulate_athlete(label, launch, shell=None):
     alpha = gamma - theta            # ruling: attack_angle is axis elevation
     v0 = float(launch["v0"])
     height = float(launch["release_height"])
-    omega = float(launch["omega"])
+    pitch_rate = float(launch["pitch_rate"])
 
     res = simulate_release(
         v0, theta, alpha,
         release_height=height,
-        omega_axial=omega,
+        omega_pitch=pitch_rate,
         dt=DEFAULT_DT, t_max=DEFAULT_T_MAX,
         ground_reference="tip",
         shell=shell,
@@ -77,7 +77,7 @@ def simulate_athlete(label, launch, shell=None):
         "gamma_deg": gamma,
         "alpha_deg": alpha,
         "release_height": height,
-        "omega": omega,
+        "pitch_rate": pitch_rate,
         "range_projectile": float(launch["range_simple"]),
         "range_tip": float(tip) if tip is not None else np.nan,
         "range_com": float(com) if com is not None else np.nan,

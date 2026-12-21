@@ -139,7 +139,7 @@ def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
     dist_f = np.sqrt(dx_f**2 + dy_f**2 + dz_f**2)
     sin_angle = np.where(dist_f > 0, dy_f / dist_f, 0)
     attack_angle = np.degrees(np.arcsin(np.clip(sin_angle, -1, 1)))
-    omega = np.gradient(attack_angle, dt)
+    pitch_rate = np.gradient(np.radians(attack_angle), dt)  # [rad/s], nose up > 0
 
     # ------------------------------------------------------------------
     # 5. Cubic splines for interpolation and root-finding
@@ -185,8 +185,8 @@ def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
     # Attack angle at release
     spline_angle = CubicSpline(t, attack_angle, bc_type="natural")
     RA_A = float(spline_angle(T2))
-    spline_omega = CubicSpline(t, omega, bc_type="natural")
-    omega_A = float(spline_omega(T2))
+    spline_pitch = CubicSpline(t, pitch_rate, bc_type="natural")
+    pitch_rate_A = float(spline_pitch(T2))
 
     # ------------------------------------------------------------------
     # 8. Energy and power
@@ -229,7 +229,7 @@ def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
     if use_6dof_range and launch["v0"] > 1.0:
         try:
             range_6dof = _simulate_6dof_range(
-                launch, RA_A, omega_A, mass, gravity)
+                launch, RA_A, pitch_rate_A, mass, gravity)
         except Exception:
             range_6dof = range_simple
     else:
@@ -256,7 +256,7 @@ def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
         "v_start": float(v_start),
         "theta": float(launch["theta"]),
         "attack_angle": float(RA_A),
-        "omega": float(omega_A),
+        "pitch_rate": float(pitch_rate_A),
         "release_height": float(launch["height"]),
         "dE_k": float(dE_k),
         "dE_h": float(dE_h),
@@ -268,7 +268,7 @@ def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
     }
 
 
-def _simulate_6dof_range(launch, attack_angle_deg, omega_rad_s,
+def _simulate_6dof_range(launch, attack_angle_deg, pitch_rate,
                          mass, gravity):
     """
     Run 6-DOF flight simulation from release conditions.
@@ -290,7 +290,7 @@ def _simulate_6dof_range(launch, attack_angle_deg, omega_rad_s,
         position=[0, launch["height"], 0],
         velocity=[forward_vx, launch["vy"], launch["vz"]],
         orientation=[axis_x, axis_y, 0],
-        angular_velocity_body=[0, 0, omega_rad_s],
+        angular_velocity_body=[0, pitch_rate, 0],
     )
 
     aero_func = make_aero_forces_func(
