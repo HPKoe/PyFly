@@ -123,14 +123,14 @@ def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
     # ------------------------------------------------------------------
     # 3. Velocities and accelerations
     # ------------------------------------------------------------------
-    vx = np.gradient(x, dt)
-    vy = np.gradient(y, dt)
-    vz = np.gradient(z, dt)
+    vx = np.gradient(x, t)
+    vy = np.gradient(y, t)
+    vz = np.gradient(z, t)
     speed = np.sqrt(vx**2 + vy**2 + vz**2)
 
-    ax = np.gradient(vx, dt)
-    ay = np.gradient(vy, dt)
-    az = np.gradient(vz, dt)
+    ax = np.gradient(vx, t)
+    ay = np.gradient(vy, t)
+    az = np.gradient(vz, t)
     a_total = np.sqrt(ax**2 + ay**2 + az**2)
 
     # ------------------------------------------------------------------
@@ -142,7 +142,7 @@ def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
     dist_f = np.sqrt(dx_f**2 + dy_f**2 + dz_f**2)
     sin_angle = np.where(dist_f > 0, dy_f / dist_f, 0)
     axis_elevation = np.degrees(np.arcsin(np.clip(sin_angle, -1, 1)))
-    pitch_rate = np.gradient(np.radians(axis_elevation), dt)  # [rad/s], nose up > 0
+    pitch_rate = np.gradient(np.radians(axis_elevation), t)  # [rad/s], nose up > 0
 
     # ------------------------------------------------------------------
     # 5. Cubic splines for interpolation and root-finding

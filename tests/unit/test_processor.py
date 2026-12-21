@@ -157,3 +157,13 @@ def test_throw_direction_does_not_matter(tmp_path):
     assert a["v0x"] > 0
     for key in a.keys() - {"label"}:
         assert a[key] == pytest.approx(b[key], rel=1e-9), key
+
+
+def test_a_gap_does_not_create_false_speeds(tmp_path):
+    df = pd.read_csv(DATA / "AH_03.csv")
+    full = process_csv(DATA / "AH_03.csv", use_6dof_range=False)
+    df.loc[40:42, "CG_JAVX"] = np.nan       # three lost frames during the run-up
+    df.to_csv(tmp_path / "gap.csv", index=False)
+    gap = process_csv(tmp_path / "gap.csv", use_6dof_range=False)
+    assert gap["v0"] == pytest.approx(full["v0"], rel=1e-3)
+    assert gap["max_power"] == pytest.approx(full["max_power"], rel=0.02)
