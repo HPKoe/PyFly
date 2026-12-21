@@ -89,3 +89,19 @@ class TestMaximizeRange:
         # But this depends on attack angle; for optimal alpha, might be close
         # Just check it's not wildly different
         assert result["range_opt"] > 0.5 * simple_range  # at least 50% of simple range
+
+
+# Small box around the still-air optimum, to keep the tests fast.
+_BOX = {"theta_bounds": (38, 46), "alpha_bounds": (-2, 2),
+        "grid_theta_step": 4.0, "grid_alpha_step": 2.0}
+
+
+def test_each_release_height_is_optimised():
+    """A higher release gives more range, and the result fits that height."""
+    from javelin.dynamics.flight import simulate_release
+    low, high = (maximize_range(30.0, release_height=h, **_BOX) for h in (1.0, 3.0))
+    assert high["range_opt"] > low["range_opt"] + 0.5
+    for h, opt in ((1.0, low), (3.0, high)):
+        res = simulate_release(30.0, opt["theta_opt"], opt["alpha_opt"],
+                               release_height=h, dt=0.001)
+        assert opt["range_opt"] == pytest.approx(res["tip_distance"], abs=0.05)

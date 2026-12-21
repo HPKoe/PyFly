@@ -115,8 +115,9 @@ def run_height_sweep(v0, heights=None):
             wind_velocity=WIND_VELOCITY,
             grid_theta_step=GRID_THETA_STEP,
             grid_alpha_step=GRID_ALPHA_STEP,
+            release_height=h,
         )
-        # Re-run with explicit height using the optimal theta/alpha.
+        # Re-run the optimum of this height with a fine time step.
         from javelin.dynamics.flight import simulate_release
         diag = simulate_release(
             v0, opt["theta_opt"], opt["alpha_opt"],
