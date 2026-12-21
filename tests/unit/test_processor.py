@@ -144,3 +144,16 @@ def test_potential_energy_uses_the_rise_during_the_throw():
     assert 0.0 < rise < 1.5
     assert r["dy"] == pytest.approx(rise, abs=1e-3)
     assert r["dE_h"] == pytest.approx(0.8006 * 9.81267 * rise, rel=0.01)
+
+
+def test_throw_direction_does_not_matter(tmp_path):
+    """The same throw recorded towards +X (turned by 180 deg about the vertical)."""
+    df = pd.read_csv(DATA / "MV_01.csv")
+    for col in ("CG_JAVX", "JAV_FX", "CG_JAVY", "JAV_FY"):
+        df[col] = -df[col]
+    df.to_csv(tmp_path / "MV_01.csv", index=False)
+    a = process_csv(DATA / "MV_01.csv")
+    b = process_csv(tmp_path / "MV_01.csv")
+    assert a["v0x"] > 0
+    for key in a.keys() - {"label"}:
+        assert a[key] == pytest.approx(b[key], rel=1e-9), key

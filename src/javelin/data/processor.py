@@ -111,6 +111,15 @@ def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
     if len(t) < 10:
         raise ValueError(f"Too few valid data points in {filepath}: {len(t)}")
 
+    # Turn the recording so that the throw goes towards +X with +Z to the right.
+    # Assumes the usual right-handed capture frame (X, CG_JAVY, CG_JAVZ = up);
+    # exchanging Y and
+    # Z mirrors it, so exactly one of X and Z has to change sign.
+    if x[-1] < x[0]:
+        x, fx = -x, -fx
+    else:
+        z, fz = -z, -fz
+
     # ------------------------------------------------------------------
     # 3. Velocities and accelerations
     # ------------------------------------------------------------------
@@ -211,8 +220,7 @@ def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
     # ------------------------------------------------------------------
     # 9. Range estimation
     # ------------------------------------------------------------------
-    # Legacy convention: use |vx| as forward speed (X may be inverted in mocap)
-    forward_speed = abs(launch["vx"])
+    forward_speed = launch["vx"]
     vy0, vz0 = launch["vy"], launch["vz"]
 
     t_flight_simple = (vy0 + np.sqrt(vy0**2 + 2 * gravity * launch["height"])) / gravity
