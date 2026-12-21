@@ -70,7 +70,7 @@ def profiles_30ms(out_dir):
     cases = ["typical", "literature", "model_optimum"]
     labels = {
         "typical": r"typical $\theta=36^\circ,\ \alpha=5^\circ$",
-        "literature": r"literature $\theta=36^\circ,\ \alpha=8^\circ$",
+        "literature": r"nose-up comparison $\theta=36^\circ,\ \alpha=8^\circ$",
         "model_optimum": r"model optimum (case c)",
     }
     colors = {"typical": "C0", "literature": "C3", "model_optimum": "C2"}

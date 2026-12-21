@@ -145,7 +145,7 @@ def tab_profiles(out_dir):
     df = _read("phase4_diagnostic.csv")
     labels = {
         "typical": "Typical release",
-        "literature": "Literature optimum",
+        "literature": "Nose-up comparison",
         "model_optimum": "Model optimum",
     }
     rows = [

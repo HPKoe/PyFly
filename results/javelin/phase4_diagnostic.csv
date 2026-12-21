@@ -1,4 +1,4 @@
-# provenance: commit=32fea75 numpy=2.5.5 scipy=1.18.1 model=4da6c1faae script=_phase4_profile.py
+# provenance: commit=c133ec8-dirty numpy=2.5.5 scipy=1.18.1 implement=javelin model=e9d6c9e3ab script=_phase4_profile.py
 case,theta_deg,alpha_deg,tip_distance_m,com_range_x_m,lateral_drift_z_m,flight_time_s,alpha_max_deg,impact_attitude_deg,max_height_m,impact_speed_ms,tip_first,valid,validity_reasons
 typical,36.0,5.0,87.94588378581182,87.22746788680035,7.064029871476373e-16,3.733639148964755,7.39672381297285,-40.48282994212357,18.61313570371785,29.619684798492624,True,True,
 literature,36.0,8.0,87.17816605182372,86.46476872603547,7.039696649418329e-17,3.7217233308475604,9.383402383147937,-40.9495206573538,18.596780394330807,29.48102814060075,True,True,

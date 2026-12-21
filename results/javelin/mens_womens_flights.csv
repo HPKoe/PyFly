@@ -1,4 +1,4 @@
-# provenance: commit=32fea75 numpy=2.5.5 scipy=1.18.1 v0=30.0 models=best1995,best1995_women model=4da6c1faae
+# provenance: commit=c133ec8-dirty numpy=2.5.5 scipy=1.18.1 implement=javelin v0=30.0 models=best1995,best1995_women model=e9d6c9e3ab
 sex,case,theta_deg,alpha_deg,tip_range_m,alpha_max_deg,valid
 men,optimum,43.12298733508214,0.48102698172442615,91.26117462709294,5.632829147520371,True
 men,reference,45.0,0.0,91.05553071944306,5.659950695641097,True

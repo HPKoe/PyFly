@@ -3,7 +3,7 @@ Phase 4: Flight profile analysis at v0 = 30 m/s.
 
 Three comparable cases:
   (a) Typical release:    θ=36°, α=5°
-  (b) Literature optimum: θ=36°, α=8°  (Best et al. 1995)
+  (b) Nose-up comparison: θ=36°, α=8° (not a published optimum)
   (c) Model optimum:      θ*, α* read from results/javelin/optimal_vs_v0.csv at v0=30
 
 Generates results/javelin/phase4_profile_<case>.csv with time-series data and a
