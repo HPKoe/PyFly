@@ -48,3 +48,14 @@ def test_other_plots_run(flight):
     plot_sensitivity_curves("theta", np.arange(3), np.array([1.0, 3.0, 2.0]),
                             fixed_params={"v0": 30}, show=False)
     animate_flight(t, y, show=False)._draw_was_started = True
+
+
+def test_disc_flight_plot():
+    import matplotlib
+    matplotlib.use("Agg")
+    from pyfly.implements.discus import simulate_throw
+    from pyfly.visualization.trajectory_plots import plot_disc_flight
+    throw = simulate_throw(25.0, 35.0, 30.0, 55.0, dt=0.01)
+    fig = plot_disc_flight(throw["t"], throw["y"], show=False)
+    assert len(fig.axes) == 3
+    assert len(fig.axes[0].patches) > 5          # disc outlines drawn

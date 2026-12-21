@@ -149,3 +149,49 @@ def animate_flight(t, y, show=True):
     if show:
         plt.show()
     return ani
+
+
+def plot_disc_flight(t, y, stride=25, radius=1.5, show=True):
+    """Top view and side view of a discus flight with the disc plane.
+
+    The disc is drawn as an ellipse (scaled by ``radius`` [m] to be visible)
+    every ``stride`` samples: in the side view its tilt shows the pitch, in
+    the view from behind its roll.  The top view shows the sideways drift.
+
+    Parameters
+    ----------
+    t : array (N,) — time [s].
+    y : array (N, 13) — states as returned by :func:`pyfly.core.fly`.
+    """
+    from pyfly.core.flight import body_axis
+
+    y = np.asarray(y)
+    x, h, z = y[:, 0], y[:, 1], y[:, 2]
+    fig, (top, side, back) = plt.subplots(1, 3, figsize=(15, 4.5),
+                                          gridspec_kw={"width_ratios": [2, 2, 1]})
+    top.plot(x, z, "k-")
+    top.set(xlabel="X forward [m]", ylabel="Z right [m]", title="Top view: drift")
+    side.plot(x, h, "k-")
+    side.set(xlabel="X forward [m]", ylabel="Y up [m]", title="Side view: pitch")
+    back.plot(z, h, "k-")
+    back.set(xlabel="Z right [m]", ylabel="Y up [m]", title="From behind: roll")
+
+    phi = np.linspace(0.0, 2.0 * np.pi, 60)
+    for i in range(0, len(y), stride):
+        n = body_axis(y[i])                          # normal of the disc
+        a = np.cross(n, [0.0, 0.0, 1.0])
+        if np.linalg.norm(a) < 1e-9:
+            a = np.array([1.0, 0.0, 0.0])
+        a /= np.linalg.norm(a)
+        b = np.cross(n, a)
+        rim = radius * (np.outer(np.cos(phi), a) + np.outer(np.sin(phi), b))
+        px, ph, pz = x[i] + rim[:, 0], h[i] + rim[:, 1], z[i] + rim[:, 2]
+        for ax, u, v in ((top, px, pz), (side, px, ph), (back, pz, ph)):
+            ax.fill(u, v, color="C0", alpha=0.25, lw=0.5)
+    for ax in (top, side, back):
+        ax.set_aspect("equal", adjustable="datalim")
+        ax.grid(True, alpha=0.3)
+    fig.tight_layout()
+    if show:
+        plt.show()
+    return fig
