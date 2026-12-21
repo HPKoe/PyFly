@@ -122,7 +122,7 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 
 ### 1.6 [V] Tip distance is measured with the wrong javelin
 
-- [ ] Fix `src/javelin/dynamics/flight.py:242-243`
+- [x] Fix `src/javelin/dynamics/flight.py:242-243`
 
 **What happens.** `simulate_release` can simulate any javelin through `shell=`, and the flight itself uses that javelin. The position of the tip at landing is then calculated from `params.COM_FROM_TIP` and `params.LENGTH`, which always describe the standard men's javelin.
 

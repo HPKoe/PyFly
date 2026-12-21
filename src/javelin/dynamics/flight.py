@@ -238,8 +238,8 @@ def simulate_release(v0, theta_deg, alpha_deg, release_height=None,
     # Range: COM x coordinate
     out["range_com_x"] = float(y_impact[FWD])
 
-    r_tip = y_impact[0:3] + params.COM_FROM_TIP * z_b
-    r_tail = y_impact[0:3] - (params.LENGTH - params.COM_FROM_TIP) * z_b
+    r_tip = y_impact[0:3] + jav.com_from_front * z_b
+    r_tail = y_impact[0:3] - (jav.length - jav.com_from_front) * z_b
     z_tip = r_tip[UP]
     z_tail = r_tail[UP]
 
