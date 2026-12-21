@@ -42,7 +42,7 @@ def _compute_range_single(v0, theta_deg, alpha_deg, omega_axial, omega_pitch,
                            shell, gravity, wind_velocity=None,
                            drag_coeff_func=None, lift_coeff_func=None,
                            release_height=RELEASE_HEIGHT):
-    """Run 6-DOF flight using simulate_release and return range [m]. Returns -1 on failure."""
+    """Run 6-DOF flight using simulate_release and return range [m]. Returns -1 for failed or invalid flights."""
     try:
         if v0 <= 0 or theta_deg <= 0 or theta_deg >= 90:
             return -1.0
@@ -55,6 +55,8 @@ def _compute_range_single(v0, theta_deg, alpha_deg, omega_axial, omega_pitch,
             shell=shell,
             drag_coeff_func=drag_coeff_func, lift_coeff_func=lift_coeff_func,
         )
+        if result["out_of_validity"]:
+            return -1.0
         r = result.get("tip_distance")
         return r if r is not None and r > 0 else -1.0
     except Exception:

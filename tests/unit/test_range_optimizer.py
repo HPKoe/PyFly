@@ -120,3 +120,16 @@ def test_spin_does_not_create_range(spin):
         _compute_range_single(30.0, 45.0, 0.0, w, 0.0, None, 9.81267)
         for w in (0.0, spin))
     assert spinning == pytest.approx(still, abs=0.05)
+
+
+def test_invalid_flights_do_not_count():
+    """Steep nose-up throw in a tailwind that lands tail-first."""
+    from javelin.dynamics.flight import simulate_release
+    wind = [10.0, 0.0, 0.0]
+    invalid = [(th, al) for th in (15, 30, 45) for al in (15, 20, 25)
+               if simulate_release(20.0, th, al, wind_velocity=wind,
+                                   dt=0.02)["out_of_validity"]]
+    assert invalid, "the case must contain an invalid flight"
+    for th, al in invalid:
+        assert _compute_range_single(20.0, th, al, 0.0, 0.0, None, 9.81267,
+                                     wind_velocity=wind) == -1.0
