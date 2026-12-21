@@ -67,7 +67,9 @@ def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
     dict
         Launch metrics.  ``axis_elevation`` is the javelin's angle above the
         horizontal at release [deg]; the angle of attack is
-        ``axis_elevation - theta``.  ``range_6dof`` is the tip distance of
+        ``axis_elevation - theta``.  ``axis_yaw`` is the sideways angle
+        between javelin and flight direction, positive with the nose to the
+        right [deg].  ``range_6dof`` is the tip distance of
         the simulated flight, NaN (with a warning) if it is not valid.
     """
     filepath = Path(filepath)
@@ -144,6 +146,10 @@ def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
     axis_elevation = np.degrees(np.arcsin(np.clip(sin_angle, -1, 1)))
     pitch_rate = np.gradient(np.radians(axis_elevation), t)  # [rad/s], nose up > 0
 
+    # Sideways angle between javelin and flight direction, seen from above;
+    # positive when the nose points to the right (+Z) of the velocity.
+    axis_yaw = np.degrees(np.arctan2(dz_f * vx - dx_f * vz, dx_f * vx + dz_f * vz))
+
     # ------------------------------------------------------------------
     # 5. Cubic splines for interpolation and root-finding
     # ------------------------------------------------------------------
@@ -192,6 +198,7 @@ def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
     # Axis elevation and pitch rate at release
     spline_angle = CubicSpline(t, axis_elevation, bc_type="natural")
     elevation_A = float(spline_angle(T2))
+    yaw_A = float(CubicSpline(t, axis_yaw, bc_type="natural")(T2))
     spline_pitch = CubicSpline(t, pitch_rate, bc_type="natural")
     pitch_rate_A = float(spline_pitch(T2))
 
@@ -251,6 +258,7 @@ def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
         "v_start": float(v_start),
         "theta": float(launch["theta"]),
         "axis_elevation": float(elevation_A),
+        "axis_yaw": yaw_A,
         "pitch_rate": float(pitch_rate_A),
         "release_height": float(launch["height"]),
         "dE_k": float(dE_k),
@@ -275,6 +283,9 @@ def simulate_launch(launch, shell=None, gravity=DEFAULT_G, dt=FLIGHT_DT):
     """
     Simulate the flight of a processed throw.
 
+    The X axis is the horizontal direction of the release velocity.  Yaw rate
+    and spin are not measured and taken as zero.
+
     Parameters
     ----------
     launch : dict
@@ -289,9 +300,13 @@ def simulate_launch(launch, shell=None, gravity=DEFAULT_G, dt=FLIGHT_DT):
         Result of :func:`javelin.dynamics.flight.simulate_release`.
     """
     theta = float(launch["theta"])
+    gamma = np.radians(float(launch["axis_elevation"]))
+    yaw = np.radians(float(launch["axis_yaw"]))
     return simulate_release(
         float(launch["v0"]), theta,
         float(launch["axis_elevation"]) - theta,
+        orientation=[np.cos(gamma) * np.cos(yaw), np.sin(gamma),
+                     np.cos(gamma) * np.sin(yaw)],
         release_height=float(launch["release_height"]),
         omega_pitch=float(launch["pitch_rate"]),
         dt=dt, gravity=gravity, shell=shell,

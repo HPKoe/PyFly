@@ -60,10 +60,11 @@ class TestProcessCSV:
         y = 1.2 + c * ((t - 0.1) - 0.3 / np.pi * np.sin(phase))
         x = 6.0 * t + 0.5 * 30.0 * t**2          # vx(T2) = 18 m/s
         z = np.full_like(t, 0.5)
-        gamma = np.radians(40.0)
+        gamma, yaw = np.radians(40.0), np.radians(5.0)      # nose 5 deg to the right
         pd.DataFrame({                            # recorded towards -X, Y and Z swapped
             "CG_JAVX": -x, "CG_JAVY": z, "CG_JAVZ": y,
-            "JAV_FX": -(x + 0.9 * np.cos(gamma)), "JAV_FY": z,
+            "JAV_FX": -(x + 0.9 * np.cos(gamma) * np.cos(yaw)),
+            "JAV_FY": z + 0.9 * np.cos(gamma) * np.sin(yaw),
             "JAV_FZ": y + 0.9 * np.sin(gamma),
         }).to_csv(tmp_path / "synthetic.csv", index=False)
 
@@ -77,6 +78,7 @@ class TestProcessCSV:
         assert r["v0y"] == pytest.approx(2 * c, rel=5e-3)
         assert r["theta"] == pytest.approx(np.degrees(np.arctan2(2 * c, 18.0)), abs=0.3)
         assert r["axis_elevation"] == pytest.approx(40.0, abs=1e-6)
+        assert r["axis_yaw"] == pytest.approx(5.0, abs=1e-6)
         assert r["pitch_rate"] == pytest.approx(0.0, abs=1e-6)
 
 
@@ -88,8 +90,11 @@ class TestFlightRange:
         """The axis elevation must not be added to theta a second time."""
         from javelin.dynamics.flight import simulate_release
         r = process_csv(DATA / "AH_03.csv")
+        gamma, yaw = np.radians([r["axis_elevation"], r["axis_yaw"]])
         res = simulate_release(
-            r["v0"], r["theta"], r["axis_elevation"] - r["theta"],
+            r["v0"], r["theta"], 0.0,
+            orientation=[np.cos(gamma) * np.cos(yaw), np.sin(gamma),
+                         np.cos(gamma) * np.sin(yaw)],
             release_height=r["release_height"], omega_pitch=r["pitch_rate"], dt=0.002)
         assert r["range_6dof"] == pytest.approx(res["tip_distance"], abs=1e-9)
         assert abs(r["range_6dof"] - r["range_simple"]) < 2.0

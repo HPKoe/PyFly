@@ -93,3 +93,11 @@ def test_pitch_rate_and_spin_are_different_inputs():
     pitch = simulate_release(30.0, 35.0, 0.0, omega_pitch=0.5, dt=0.002)["tip_distance"]
     assert spin == pytest.approx(base, abs=1e-3)
     assert abs(pitch - base) > 0.05
+
+
+def test_pitch_rate_adds_no_spin_to_a_yawed_javelin():
+    axis = np.array([np.cos(0.6) * np.cos(0.3), np.sin(0.6), np.cos(0.6) * np.sin(0.3)])
+    res = simulate_release(30.0, 35.0, 0.0, orientation=axis, omega_pitch=1.0, dt=0.01)
+    assert abs(res["y"][0, 12]) < 1e-12
+    assert np.linalg.norm(res["y"][0, 10:12]) == pytest.approx(1.0)
+    assert _body_axis(res["y"][1])[UP] > axis[UP]

@@ -11,8 +11,8 @@ Angle convention:
     attack is alpha = gamma - theta (mean 2.45 deg).
 
 Coherence: lift, drag and the pitch rate at release move the tip range away
-from the parabolic range by less than 2 m, except for JN_03 (fast rising
-nose at release).
+from the parabolic range by less than 2 m, except for JN_03 and MV_01 (nose
+rising fast or pointing far to the side at release).
 """
 
 from pathlib import Path
@@ -31,14 +31,14 @@ def simulate_athlete(label, launch, shell=None):
     ----------
     label : str — athlete/throw identifier.
     launch : dict — output of ``process_csv`` (keys ``v0``, ``theta``,
-        ``axis_elevation``, ``release_height``, ``pitch_rate``, ``range_simple``).
+        ``axis_elevation``, ``axis_yaw``, ``release_height``, ``pitch_rate``, ``range_simple``).
     shell : JavelinHollowShell, optional — defaults to the men's competition
         javelin (``params``-based default inside ``simulate_release``).
 
     Returns
     -------
     dict with keys ``label``, ``v0``, ``theta_deg``, ``gamma_deg``,
-    ``alpha_deg``, ``release_height``, ``pitch_rate`` [rad/s], ``range_projectile``,
+    ``alpha_deg``, ``yaw_deg``, ``release_height``, ``pitch_rate`` [rad/s], ``range_projectile``,
     ``range_tip``, ``range_com``, ``alpha_max_deg``, ``valid``, ``reasons``.
     """
     theta = float(launch["theta"])
@@ -61,6 +61,7 @@ def simulate_athlete(label, launch, shell=None):
         "theta_deg": theta,
         "gamma_deg": gamma,
         "alpha_deg": alpha,
+        "yaw_deg": float(launch["axis_yaw"]),
         "release_height": height,
         "pitch_rate": pitch_rate,
         "range_projectile": float(launch["range_simple"]),

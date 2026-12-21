@@ -87,11 +87,13 @@ def _make_javelin(v0, theta_deg, alpha_deg, release_height,
         velocity=[vx, vy, 0.0],
         orientation=axis.tolist(),
     )
-    # Nose-up rotation is a positive rotation about the lateral (Z) axis.
-    pitch = np.zeros(3)
-    pitch[LAT] = omega_pitch
+    # Nose-up rotation is a positive rotation about the horizontal axis to the
+    # right of the javelin (+Z for a throw without sideways angle).
+    right = np.cross(axis, [0.0, 1.0, 0.0])
+    norm = np.linalg.norm(right)
+    right = right / norm if norm > 1e-12 else np.array([0.0, 0.0, 1.0])
     jav.angular_velocity_body = (
-        jav.world_to_body(pitch) + np.array([0.0, 0.0, omega_axial]))
+        jav.world_to_body(omega_pitch * right) + np.array([0.0, 0.0, omega_axial]))
     return jav
 
 
