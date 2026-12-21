@@ -29,6 +29,15 @@ _DEFAULT_SHELL = JavelinHollowShell(mens_competition_javelin())
 from javelin.dynamics.flight import simulate_release
 
 
+_DT = 0.02                  # [s] step for the search without spin
+_MAX_SPIN_PER_STEP = 0.25   # [rad] RK4 needs a small turn per step
+
+
+def _time_step(omega_axial, dt=_DT):
+    """Largest step up to ``dt`` that still resolves the axial spin."""
+    return min(dt, _MAX_SPIN_PER_STEP / max(abs(omega_axial), 1e-12))
+
+
 def _compute_range_single(v0, theta_deg, alpha_deg, omega_axial, omega_pitch,
                            shell, gravity, wind_velocity=None,
                            drag_coeff_func=None, lift_coeff_func=None,
@@ -42,7 +51,7 @@ def _compute_range_single(v0, theta_deg, alpha_deg, omega_axial, omega_pitch,
             v0, theta_deg, alpha_deg, release_height=release_height,
             omega_axial=omega_axial, omega_pitch=omega_pitch,
             wind_velocity=wind_velocity,
-            dt=0.02, t_max=10.0, ground_reference="tip", gravity=gravity,
+            dt=_time_step(omega_axial), t_max=10.0, ground_reference="tip", gravity=gravity,
             shell=shell,
             drag_coeff_func=drag_coeff_func, lift_coeff_func=lift_coeff_func,
         )

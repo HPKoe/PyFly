@@ -5,7 +5,7 @@ Unit tests for range optimizer.
 import pytest
 import numpy as np
 from javelin.optimization.range_optimizer import (
-    maximize_range, simple_projectile_range,
+    _compute_range_single, maximize_range, simple_projectile_range,
 )
 
 # Coarse grid for fast tests (5x5 = 25 evaluations instead of 35x31 = 1085)
@@ -111,3 +111,12 @@ def test_pitch_rate_reaches_the_simulation():
     still = maximize_range(30.0, **_BOX)
     rising = maximize_range(30.0, omega_pitch=1.0, **_BOX)
     assert abs(rising["range_opt"] - still["range_opt"]) > 0.05
+
+
+@pytest.mark.parametrize("spin", [50.0, 100.0, 150.0])
+def test_spin_does_not_create_range(spin):
+    """The javelin is so thin that spin has practically no effect on range."""
+    still, spinning = (
+        _compute_range_single(30.0, 45.0, 0.0, w, 0.0, None, 9.81267)
+        for w in (0.0, spin))
+    assert spinning == pytest.approx(still, abs=0.05)
