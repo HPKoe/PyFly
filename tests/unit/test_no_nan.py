@@ -11,21 +11,21 @@ import pytest
 import numpy as np
 
 from pyfly.analysis.wind_symmetry import wind_velocity_from_direction
-from pyfly.geometry.segments import mens_competition_javelin
-from pyfly.geometry.hollow_shell import JavelinHollowShell
-from pyfly.physics.javelin_class import Javelin
-from pyfly.dynamics.equations_6dof import (
-    make_aero_forces_func,
+from pyfly.implements.javelin.segments import mens_competition_javelin
+from pyfly.implements.javelin.hollow_shell import JavelinHollowShell
+from pyfly.implements.javelin.javelin_class import Javelin
+from pyfly.implements.javelin.aerodynamics import make_aero_forces_func
+from pyfly.core.equations import (
     compute_state_derivative,
-    extract_state_from_javelin,
+    extract_state,
 )
-from pyfly.dynamics.integrator import (
+from pyfly.core.integrator import (
     simulate_flight,
     integrate_rk4,
     _is_valid,
     rk4_step,
 )
-from pyfly.physics.params import (
+from pyfly.implements.javelin.params import (
     MASS,
     I_PERP,
     I_PARALLEL,
@@ -71,7 +71,7 @@ class TestWindDirectionSweep:
         """Ninguna dirección de viento debe producir NaN/Inf."""
         wind = wind_velocity_from_direction(phi, self.WIND_SPEED)
 
-        state = extract_state_from_javelin(standard_javelin)
+        state = extract_state(standard_javelin)
         aero_func = make_aero_forces_func(
             standard_javelin, RHO_AIR, REFERENCE_AREA,
             use_men_coefficients=True,

@@ -3,7 +3,8 @@
 import pandas as pd
 import pytest
 
-from pyfly.analysis import provenance, release_speed
+from pyfly.analysis import provenance
+from pyfly.implements.javelin.studies import release_speed
 
 
 def test_csv_roundtrip_with_provenance(tmp_path):

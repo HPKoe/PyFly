@@ -1,5 +1,5 @@
 """
-Six-degree-of-freedom equations of motion for a rigid javelin.
+Six-degree-of-freedom equations of motion for a rigid body with a symmetry axis.
 
 State vector (13 components)::
 
@@ -12,10 +12,13 @@ Translational:  m * dv/dt = F_gravity + F_aero          (world frame)
 Rotational:     I * domega/dt = M_aero - omega × (I * omega)    (body frame)
 Quaternion:     dq/dt = 0.5 * q ⊗ (0, omega_body)      (body rates)
 
-Coordinate system (see :mod:`pyfly.physics.conventions`):
+Coordinate system (see :mod:`pyfly.core.conventions`):
     X = FWD (horizontal throw direction)
     Y = UP  (vertical)
     Z = LAT (lateral right)
+
+This is the readable vector form.  Flights are calculated with the faster
+:func:`pyfly.core.flight.make_derivative`; the tests compare both.
 
 Angular velocity ``ω`` is expressed and integrated in the **body** frame.
 """
@@ -23,8 +26,8 @@ Angular velocity ``ω`` is expressed and integrated in the **body** frame.
 import numpy as np
 from scipy.spatial.transform import Rotation as R
 
-from pyfly.physics.conventions import QX, QY, QZ, QW, FWD, UP, LAT
-from pyfly.physics.params import GRAVITY
+from pyfly.core.conventions import QX, QY, QZ, QW, FWD, UP, LAT
+from pyfly.core.environment import GRAVITY
 
 
 # ---------------------------------------------------------------------------
@@ -95,8 +98,7 @@ def compute_state_derivative(t, state, mass, I_perp, I_parallel,
     I_parallel : float
     gravity : float
     aero_forces_func : callable, optional
-        ``f(state) -> (F_aero_body, M_aero_body)``.  Wind belongs in here,
-        see :func:`make_aero_forces_func`.
+        ``f(state) -> (F_aero_body, M_aero_body)``.  Wind belongs in here.
 
     Returns
     -------
@@ -146,92 +148,22 @@ def compute_state_derivative(t, state, mass, I_perp, I_parallel,
 
 
 # ---------------------------------------------------------------------------
-# Aerodynamics callback factory
-# ---------------------------------------------------------------------------
-
-def make_aero_forces_func(javelin, air_density, reference_area,
-                           use_men_coefficients=True,
-                           drag_coeff_func=None, lift_coeff_func=None,
-                           wind_velocity=None):
-    """
-    Build a fast aerodynamics callback for ``compute_state_derivative``.
-
-    Uses a precomputed CP offset and avoids scipy Rotation inside the hot
-    loop by computing the body→world rotation matrix from the quaternion
-    components directly.
-    """
-    from pyfly.physics.params import (
-        drag_coefficient_men, lift_coefficient_men,
-        drag_coefficient_women, lift_coefficient_women,
-    )
-    from pyfly.physics.aerodynamics import aero_force_moment as _aero_fm
-
-    if drag_coeff_func is None:
-        drag_coeff_func = drag_coefficient_men if use_men_coefficients else drag_coefficient_women
-    if lift_coeff_func is None:
-        lift_coeff_func = lift_coefficient_men if use_men_coefficients else lift_coefficient_women
-
-    cp_offset = javelin.com_from_front - (javelin.length / 2.0)
-
-    if wind_velocity is not None:
-        wind = np.asarray(wind_velocity, dtype=float).reshape(3)
-    else:
-        wind = np.zeros(3)
-
-    def aero_func(state):
-        if np.any(np.isnan(state)) or np.any(np.isinf(state)):
-            return np.zeros(3), np.zeros(3)
-
-        v = state[3:6]
-        q_raw = state[6:10]
-
-        qn = np.linalg.norm(q_raw)
-        if qn < 1e-12:
-            return np.zeros(3), np.zeros(3)
-        q = q_raw / qn
-        R_mat = _quat_to_rotmat(q)
-        z_b = R_mat[:, 2]
-        z_b = z_b / np.linalg.norm(z_b)
-
-        v_air_world = v - wind
-        speed = np.linalg.norm(v_air_world)
-        if speed < 1e-12:
-            return np.zeros(3), np.zeros(3)
-        v_hat = v_air_world / speed
-
-        f_world, m_body, _ = _aero_fm(
-            v_hat, z_b,
-            air_density=air_density,
-            area=reference_area,
-            cd_func=drag_coeff_func,
-            cl_func=lift_coeff_func,
-            cp_offset=cp_offset,
-            speed=speed,
-            body_matrix=R_mat,
-        )
-        f_body = R_mat.T @ f_world
-        return f_body, m_body
-
-    return aero_func
-
-
-# ---------------------------------------------------------------------------
 # State packing / unpacking
 # ---------------------------------------------------------------------------
 
-def extract_state_from_javelin(javelin):
-    """Pack a Javelin object into the 13-element state vector."""
+def extract_state(body):
+    """Pack a RigidBody into the 13-element state vector."""
     state = np.zeros(13)
-    state[0:3] = javelin.position
-    state[3:6] = javelin.velocity
-    state[6:10] = javelin.orientation_quat
-    state[10:13] = javelin.angular_velocity_body
+    state[0:3] = body.position
+    state[3:6] = body.velocity
+    state[6:10] = body.orientation_quat
+    state[10:13] = body.angular_velocity_body
     return state
 
 
-def update_javelin_from_state(javelin, state):
-    """Update a Javelin object's state from the 13-element state vector."""
-    javelin.position[:] = state[0:3]
-    javelin.velocity[:] = state[3:6]
-    javelin.rotation = R.from_quat(state[6:10])
-    javelin.angular_velocity_body[:] = state[10:13]
+def update_body_from_state(body, state):
+    """Update a RigidBody from the 13-element state vector."""
+    body.position[:] = state[0:3]
+    body.velocity[:] = state[3:6]
+    body.rotation = R.from_quat(state[6:10])
+    body.angular_velocity_body[:] = state[10:13]

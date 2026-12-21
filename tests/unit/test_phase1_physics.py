@@ -9,10 +9,10 @@ import numpy as np
 import pytest
 from scipy.spatial.transform import Rotation as R
 
-from pyfly.physics import params
-from pyfly.physics.javelin_class import Javelin
-from pyfly.geometry.segments import mens_competition_javelin
-from pyfly.geometry.hollow_shell import JavelinHollowShell
+from pyfly.implements.javelin import params
+from pyfly.implements.javelin.javelin_class import Javelin
+from pyfly.implements.javelin.segments import mens_competition_javelin
+from pyfly.implements.javelin.hollow_shell import JavelinHollowShell
 
 FWD, UP, LAT = 0, 1, 2
 
@@ -33,7 +33,7 @@ def _unit(v):
 
 class TestLiftGeometry:
     def _force_pair(self, tilt_deg):
-        from pyfly.physics.aerodynamics import compute_aero_force
+        from pyfly.implements.javelin.aerodynamics import compute_aero_force
         v_hat = np.array([np.cos(np.radians(36.0)), np.sin(np.radians(36.0)), 0.0])
         attitude = np.radians(36.0 + tilt_deg)
         z_b = np.array([np.cos(attitude), np.sin(attitude), 0.0])
@@ -57,7 +57,7 @@ class TestLiftGeometry:
         assert abs(np.dot(f_lift, v_hat)) < 1e-10
 
     def test_a3_pure_drag_analytic_decay(self):
-        from pyfly.dynamics.flight import simulate_release
+        from pyfly.implements.javelin.flight import simulate_release
         cd = 0.30
         result = simulate_release(
             30.0, 0.0, 0.0, release_height=1000.0, gravity=0.0,
@@ -70,12 +70,12 @@ class TestLiftGeometry:
         assert speed_final == pytest.approx(expected, rel=1e-6)
 
     def test_a4_moment_is_pure_pitch_and_restoring(self, shell):
-        from pyfly.physics.aerodynamics import aero_force_moment
-        from pyfly.dynamics.equations_6dof import (
+        from pyfly.implements.javelin.aerodynamics import aero_force_moment
+        from pyfly.core.equations import (
             compute_state_derivative,
-            make_aero_forces_func, extract_state_from_javelin,
+            extract_state,
         )
-        from pyfly.dynamics.integrator import rk4_step
+        from pyfly.core.integrator import rk4_step
         attitude = np.radians(8.0)
         z_b = np.array([np.cos(attitude), np.sin(attitude), 0.0])
 
@@ -97,6 +97,7 @@ class TestLiftGeometry:
         jav = Javelin.from_hollow_shell(
             shell, [0.0, 100.0, 0.0], [20.0, 0.0, 0.0], z_b.tolist(),
         )
+        from pyfly.implements.javelin.aerodynamics import make_aero_forces_func
         aero_func = make_aero_forces_func(
             jav, params.RHO_AIR, params.REFERENCE_AREA,
             wind_velocity=None,
@@ -109,7 +110,7 @@ class TestLiftGeometry:
                 aero_forces_func=aero_func,
             )
 
-        state = extract_state_from_javelin(jav)
+        state = extract_state(jav)
         alpha0 = np.radians(8.0)
         for _ in range(200):
             state = rk4_step(rhs, 0.0, state, 1e-4)
@@ -126,8 +127,8 @@ class TestLiftGeometry:
 class TestQuaternionKinematics:
     def _propagate(self, state0, t_final, dt=1e-4,
                     I_perp=None, I_parallel=None):
-        from pyfly.dynamics.equations_6dof import compute_state_derivative
-        from pyfly.dynamics.integrator import rk4_step
+        from pyfly.core.equations import compute_state_derivative
+        from pyfly.core.integrator import rk4_step
         if I_perp is None:
             I_perp = 0.5
         if I_parallel is None:
@@ -167,8 +168,8 @@ class TestQuaternionKinematics:
         state[6:10] = [0.0, 0.0, 0.0, 1.0]
         state[10:13] = [0.1, 0.2, 5.0]
         I_perp, I_par = 0.5, 0.01
-        from pyfly.dynamics.equations_6dof import compute_state_derivative
-        from pyfly.dynamics.integrator import rk4_step
+        from pyfly.core.equations import compute_state_derivative
+        from pyfly.core.integrator import rk4_step
 
         def rhs(t, y):
             return compute_state_derivative(t, y, 0.8, I_perp, I_par,
@@ -201,7 +202,7 @@ class TestQuaternionKinematics:
 class TestVacuum:
     @pytest.mark.parametrize("theta_deg", [20.0, 36.0, 45.0])
     def test_v1_com_range_matches_closed_form(self, theta_deg):
-        from pyfly.dynamics.flight import simulate_release
+        from pyfly.implements.javelin.flight import simulate_release
         v0, h, g = 30.0, 2.0, params.GRAVITY
         result = simulate_release(
             v0, theta_deg, 0.0, release_height=h,
@@ -214,7 +215,7 @@ class TestVacuum:
         assert result["range_com_x"] == pytest.approx(expected, abs=1e-5)
 
     def test_v2_energy_conserved(self, shell):
-        from pyfly.dynamics.flight import simulate_release
+        from pyfly.implements.javelin.flight import simulate_release
         result = simulate_release(
             30.0, 36.0, 5.0, release_height=2.0,
             drag_coeff_func=lambda a: 0.0, lift_coeff_func=lambda a: 0.0,
@@ -234,13 +235,13 @@ class TestPlanarAndSymmetry:
     @pytest.mark.parametrize("theta,alpha", [(36.0, 8.0), (36.0, 0.0), (36.0, -8.0),
                                              (44.5, -7.1), (39.0, -5.0)])
     def test_p1_planar_flight_has_zero_lateral_drift(self, theta, alpha):
-        from pyfly.dynamics.flight import simulate_release
+        from pyfly.implements.javelin.flight import simulate_release
         result = simulate_release(30.0, theta, alpha, release_height=2.0,
                                   dt=0.001, t_max=10.0)
         assert result["success"]
         assert np.max(np.abs(result["y"][:, LAT])) < 1e-9
         assert abs(result["impact_state"][LAT]) < 1e-9
-        assert abs(result["impact_state"][10]) < 1e-12  # roll rate
+        assert abs(result["impact_state"][12]) < 1e-12  # roll rate
 
     def _wind(self, phi_deg, speed=5.0):
         phi = np.radians(phi_deg)
@@ -248,7 +249,7 @@ class TestPlanarAndSymmetry:
 
     @pytest.mark.parametrize("phi", [15.0, 45.0, 90.0, 135.0, 165.0])
     def test_s1_mirror_symmetry_without_spin(self, phi):
-        from pyfly.dynamics.flight import simulate_release
+        from pyfly.implements.javelin.flight import simulate_release
         a = simulate_release(30.0, 36.0, 5.0, release_height=2.0,
                              wind_velocity=self._wind(phi), dt=0.001, t_max=10.0)
         b = simulate_release(30.0, 36.0, 5.0, release_height=2.0,
@@ -258,7 +259,7 @@ class TestPlanarAndSymmetry:
 
     @pytest.mark.parametrize("phi", [45.0, 90.0])
     def test_s2_spin_inversion(self, phi):
-        from pyfly.dynamics.flight import simulate_release
+        from pyfly.implements.javelin.flight import simulate_release
         a = simulate_release(30.0, 36.0, 5.0, release_height=2.0,
                              wind_velocity=self._wind(phi), omega_axial=50.0,
                              dt=0.001, t_max=10.0)
@@ -275,7 +276,7 @@ class TestPlanarAndSymmetry:
 
 class TestHeightLandingConvergence:
     def test_h1_height_is_an_argument(self):
-        from pyfly.dynamics.flight import simulate_release
+        from pyfly.implements.javelin.flight import simulate_release
         ranges = []
         for h in (1.8, 2.0, 2.2):
             r = simulate_release(30.0, 36.0, 0.0, release_height=h,
@@ -287,7 +288,7 @@ class TestHeightLandingConvergence:
         assert ranges[2] - ranges[0] > 0.1
 
     def test_l1_tip_first_landing_uses_tip_contact(self):
-        from pyfly.dynamics.flight import simulate_release
+        from pyfly.implements.javelin.flight import simulate_release
         result = simulate_release(
             30.0, 36.0, 5.0, release_height=2.0, dt=0.001, t_max=10.0)
         impact = result["impact_state"]
@@ -299,7 +300,7 @@ class TestHeightLandingConvergence:
         assert result["tip_distance"] > 0.0
 
     def test_l2_tail_first_is_invalid(self):
-        from pyfly.dynamics.flight import simulate_release, validate_flight
+        from pyfly.implements.javelin.flight import simulate_release, validate_flight
         result = simulate_release(
             0.0, 0.0, 0.0, release_height=5.0,
             orientation=[0.0, 1.0, 0.0], dt=1e-4, t_max=10.0,
@@ -310,13 +311,13 @@ class TestHeightLandingConvergence:
         assert any("not tip-first" in reason for reason in reasons)
 
     def test_c1_time_convergence(self):
-        from pyfly.dynamics.flight import simulate_release
+        from pyfly.implements.javelin.flight import simulate_release
         a = simulate_release(30.0, 36.0, 5.0, release_height=2.0, dt=0.02)
         b = simulate_release(30.0, 36.0, 5.0, release_height=2.0, dt=0.01)
         assert abs(a["tip_distance"] - b["tip_distance"]) < 5e-3
 
     def test_r1_parameters_are_single_source(self):
-        from pyfly.physics import aerodynamics
+        from pyfly.implements.javelin import aerodynamics
         assert params.REFERENCE_AREA == aerodynamics.REFERENCE_AREA
         assert params.THETA_BOUNDS[0] < params.THETA_BOUNDS[1]
         assert params.ALPHA_BOUNDS[0] < params.ALPHA_BOUNDS[1]

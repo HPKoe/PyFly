@@ -4,8 +4,8 @@ Unit tests for hollow shell geometry module.
 
 import pytest
 import numpy as np
-from pyfly.geometry.hollow_shell import HollowShellSegment, JavelinHollowShell
-from pyfly.geometry.segments import mens_competition_javelin, womens_competition_javelin
+from pyfly.implements.javelin.hollow_shell import HollowShellSegment, JavelinHollowShell
+from pyfly.implements.javelin.segments import mens_competition_javelin, womens_competition_javelin
 
 
 class TestHollowShellSegment:

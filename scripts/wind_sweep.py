@@ -1,7 +1,7 @@
 """
 Wind study: optimal release angles per wind direction.
 
-The calculations are in ``pyfly.analysis.wind_study``; this script runs them,
+The calculations are in ``pyfly.implements.javelin.studies.wind_study``; this script runs them,
 stores the results and draws the figures.
 
 Usage:
@@ -28,15 +28,15 @@ import pandas as pd
 from pyfly.analysis.provenance import (
     model_fingerprint, provenance_header, read_csv, read_info, write_csv,
 )
-from pyfly.analysis.wind_study import (
+from pyfly.implements.javelin.studies.wind_study import (
     GRID_STEP, WIND_SPEED, angular_velocity_study, still_air_reference,
     validation_checks, wind_direction_row,
 )
 from pyfly.analysis.wind_symmetry import (
     check_mirror_symmetry, wind_velocity_from_direction,
 )
-from pyfly.dynamics.flight import simulate_release
-from pyfly.physics.params import V0
+from pyfly.implements.javelin.flight import simulate_release
+from pyfly.implements.javelin.params import V0
 
 SWEEP_CSV = "wind_sweep.csv"
 RQ4_CSV = "angular_velocity_study.csv"

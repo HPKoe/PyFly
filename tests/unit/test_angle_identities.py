@@ -13,10 +13,10 @@ import pytest
 import numpy as np
 from scipy.spatial.transform import Rotation as R
 
-from pyfly.geometry.segments import mens_competition_javelin
-from pyfly.geometry.hollow_shell import JavelinHollowShell
-from pyfly.physics.javelin_class import Javelin
-from pyfly.physics.aerodynamics import compute_aerodynamic_state
+from pyfly.implements.javelin.segments import mens_competition_javelin
+from pyfly.implements.javelin.hollow_shell import JavelinHollowShell
+from pyfly.implements.javelin.javelin_class import Javelin
+from pyfly.implements.javelin.aerodynamics import compute_aerodynamic_state
 
 
 # Tolerancia angular en radianes

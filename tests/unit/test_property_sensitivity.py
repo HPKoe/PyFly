@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from pyfly.analysis.property_sensitivity import (
+from pyfly.implements.javelin.studies.property_sensitivity import (
     build_variant_shell,
     sweep_parameter,
 )

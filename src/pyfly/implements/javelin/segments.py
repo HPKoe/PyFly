@@ -10,7 +10,7 @@ Material densities:
 - Rubber/cork grip: 700 kg/m³
 """
 
-from .hollow_shell import HollowShellSegment
+from pyfly.implements.javelin.hollow_shell import HollowShellSegment
 
 
 _mens_geometry = [

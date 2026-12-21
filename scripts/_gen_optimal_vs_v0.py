@@ -11,7 +11,7 @@ Outputs:
 from concurrent.futures import ProcessPoolExecutor
 
 from pyfly.analysis.provenance import model_fingerprint, write_csv
-from pyfly.analysis.release_speed import GRID_STEP, height_sweep, speed_sweep
+from pyfly.implements.javelin.studies.release_speed import GRID_STEP, height_sweep, speed_sweep
 
 
 def main():

@@ -12,13 +12,13 @@ diagnostic table (results/phase4_diagnostic.csv).
 import numpy as np
 import pandas as pd
 
-from pyfly.physics import params
+from pyfly.implements.javelin import params
 from pyfly.analysis.provenance import model_fingerprint, read_csv, write_csv
-from pyfly.physics.aerodynamics import aerodynamic_forces_and_moments
-from pyfly.physics.javelin_class import Javelin
-from pyfly.dynamics.equations_6dof import update_javelin_from_state
-from pyfly.dynamics.flight import simulate_release, validate_flight
-from pyfly.physics.conventions import FWD, UP, LAT
+from pyfly.implements.javelin.aerodynamics import aerodynamic_forces_and_moments
+from pyfly.implements.javelin.javelin_class import Javelin
+from pyfly.core.equations import update_body_from_state
+from pyfly.implements.javelin.flight import simulate_release, validate_flight
+from pyfly.core.conventions import FWD, UP, LAT
 from scipy.spatial.transform import Rotation as R
 
 
@@ -104,7 +104,7 @@ for label, cfg in CASES.items():
         q_dyn[i] = 0.5 * params.RHO_AIR * sp ** 2
 
         # Pitch and sideslip decomposition
-        update_javelin_from_state(jav, row)
+        update_body_from_state(jav, row)
         a_pitch, beta, _ = jav.pitch_sideslip_decomposition(np.zeros(3))
         alphas_pitch[i], betas[i] = np.degrees([a_pitch, beta])
 

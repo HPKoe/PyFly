@@ -7,13 +7,13 @@ All quaternions use the scalar-last convention [x, y, z, w] matching
 
 import pytest
 import numpy as np
-from pyfly.dynamics.equations_6dof import (
+from pyfly.core.equations import (
     compute_state_derivative, _quat_multiply, _quat_conjugate,
-    extract_state_from_javelin, update_javelin_from_state,
+    extract_state, update_body_from_state,
 )
-from pyfly.physics.javelin_class import Javelin
-from pyfly.geometry.segments import mens_competition_javelin
-from pyfly.geometry.hollow_shell import JavelinHollowShell
+from pyfly.implements.javelin.javelin_class import Javelin
+from pyfly.implements.javelin.segments import mens_competition_javelin
+from pyfly.implements.javelin.hollow_shell import JavelinHollowShell
 
 
 class TestQuaternionMath:
@@ -109,7 +109,7 @@ class TestStateDerivative:
 class TestStateExtraction:
     def test_extract_and_update_roundtrip(self, sample_javelin):
         """Extract state then update javelin should recover original state."""
-        state0 = extract_state_from_javelin(sample_javelin)
+        state0 = extract_state(sample_javelin)
 
         # Create a new javelin with different state
         shell = JavelinHollowShell(mens_competition_javelin())
@@ -121,7 +121,7 @@ class TestStateExtraction:
         )
 
         # Update jav2 from state0
-        update_javelin_from_state(jav2, state0)
+        update_body_from_state(jav2, state0)
 
         # Check that jav2 now matches sample_javelin
         assert np.allclose(jav2.position, sample_javelin.position)

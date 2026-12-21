@@ -11,17 +11,17 @@ Verifica que:
 
 import pytest
 import numpy as np
-from pyfly.geometry.segments import mens_competition_javelin
-from pyfly.geometry.hollow_shell import JavelinHollowShell
-from pyfly.physics.aerodynamics import aerodynamic_forces_and_moments
-from pyfly.physics.javelin_class import Javelin
-from pyfly.dynamics.equations_6dof import (
-    make_aero_forces_func,
+from pyfly.implements.javelin.segments import mens_competition_javelin
+from pyfly.implements.javelin.hollow_shell import JavelinHollowShell
+from pyfly.implements.javelin.aerodynamics import aerodynamic_forces_and_moments
+from pyfly.implements.javelin.javelin_class import Javelin
+from pyfly.implements.javelin.aerodynamics import make_aero_forces_func
+from pyfly.core.equations import (
     compute_state_derivative,
-    extract_state_from_javelin,
+    extract_state,
 )
-from pyfly.dynamics.integrator import simulate_flight
-from pyfly.physics.params import (
+from pyfly.core.integrator import simulate_flight
+from pyfly.implements.javelin.params import (
     CP_OFFSET,
     COM_FROM_TIP,
     LENGTH,
@@ -86,7 +86,7 @@ class TestDragSlowsJavelin:
             orientation=[1.0, 0.0, 0.0],  # apuntando en la dirección del movimiento
         )
 
-        state = extract_state_from_javelin(jav)
+        state = extract_state(jav)
         wind = np.zeros(3)
         aero_func = make_aero_forces_func(
             jav, RHO_AIR, REFERENCE_AREA,
@@ -94,7 +94,7 @@ class TestDragSlowsJavelin:
             wind_velocity=wind,
         )
 
-        from pyfly.dynamics.flight import simulate_release
+        from pyfly.implements.javelin.flight import simulate_release
 
         result = simulate_release(30.0, 0.0, 0.0, release_height=2.0,
                                   wind_velocity=np.zeros(3), dt=0.001, t_max=15.0,
@@ -128,7 +128,7 @@ class TestDragSlowsJavelin:
             orientation=[1.0, 0.0, 0.0],
         )
 
-        state = extract_state_from_javelin(jav)
+        state = extract_state(jav)
         wind = np.zeros(3)
         aero_func = make_aero_forces_func(
             jav, RHO_AIR, REFERENCE_AREA,
@@ -208,7 +208,7 @@ class TestPitchingMomentSign:
             orientation=[np.cos(theta), np.sin(theta), 0.0],
         )
 
-        state = extract_state_from_javelin(jav)
+        state = extract_state(jav)
         wind = np.zeros(3)
         aero_func = make_aero_forces_func(
             jav, RHO_AIR, REFERENCE_AREA,

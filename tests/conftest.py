@@ -16,9 +16,9 @@ if importlib.util.find_spec("pyfly") is None:
 @pytest.fixture
 def sample_javelin():
     """Create a sample javelin object for testing."""
-    from pyfly.physics.javelin_class import Javelin
-    from pyfly.geometry.segments import mens_competition_javelin
-    from pyfly.geometry.hollow_shell import JavelinHollowShell
+    from pyfly.implements.javelin.javelin_class import Javelin
+    from pyfly.implements.javelin.segments import mens_competition_javelin
+    from pyfly.implements.javelin.hollow_shell import JavelinHollowShell
     
     shell = JavelinHollowShell(mens_competition_javelin())
     return Javelin.from_hollow_shell(
@@ -33,8 +33,8 @@ def sample_javelin():
 @pytest.fixture
 def sample_shell():
     """Create a sample hollow shell for testing."""
-    from pyfly.geometry.segments import mens_competition_javelin
-    from pyfly.geometry.hollow_shell import JavelinHollowShell
+    from pyfly.implements.javelin.segments import mens_competition_javelin
+    from pyfly.implements.javelin.hollow_shell import JavelinHollowShell
     
     return JavelinHollowShell(mens_competition_javelin())
 

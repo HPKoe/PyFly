@@ -7,10 +7,10 @@ import pytest
 
 
 @pytest.mark.parametrize("statement", [
-    "from pyfly.geometry import JavelinHollowShell, mens_competition_javelin",
-    "from pyfly.physics import Javelin",
-    "from pyfly.dynamics import simulate_release, validate_flight",
-    "from pyfly.optimization import maximize_range",
+    "from pyfly.core import Environment, fly",
+    "from pyfly.implements.javelin import maximize_range, mens_competition_javelin",
+    "from pyfly.implements.javelin.models import build_model",
+    "from pyfly.implements.javelin.javelin_class import Javelin",
 ])
 def test_import_in_a_fresh_interpreter(statement):
     """A fresh process catches circular imports that depend on the order."""

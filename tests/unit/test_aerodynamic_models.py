@@ -1,27 +1,32 @@
-"""Tests for the registry of aerodynamic models."""
+"""Tests for the aerodynamic models of the javelin."""
 
 import pytest
 
-from pyfly.physics import params
-from pyfly.physics.aerodynamic_models import get_model, list_models
+from pyfly.implements.javelin import params, womens_competition_javelin
+from pyfly.implements.javelin.hollow_shell import JavelinHollowShell
+from pyfly.implements.javelin.models import build_model, list_models
 
 
-def test_best1995_is_the_simulated_model():
-    model = get_model("best1995")
+def test_polynomial_model_uses_the_documented_values():
+    aero = build_model("best1995", params.DEFAULT_SHELL)
     for alpha in (0.0, 1.0, 10.0, 95.0):        # no clamp beyond 90 deg
-        assert model["cd"](alpha) == params.drag_coefficient_men(alpha)
-        assert model["cl"](alpha) == params.lift_coefficient_men(alpha)
-    assert model["cp"](5.0, 0.8, 2.3) == pytest.approx(-0.35)   # any javelin
-    assert model["cp"](0.0, params.COM_FROM_TIP, params.LENGTH) == params.CP_OFFSET
+        assert aero.drag(alpha) == params.drag_coefficient_men(alpha)
+        assert aero.lift(alpha) == params.lift_coefficient_men(alpha)
+    assert aero.cp_offset == params.CP_OFFSET and aero.moment is None
 
 
-@pytest.mark.parametrize("name", ["gonzalez2019", "seo2023"])
-def test_unfinished_models_do_not_return_other_data(name):
-    assert name in list_models()
-    with pytest.raises(NotImplementedError, match=name):
-        get_model(name)
+def test_centre_of_pressure_belongs_to_the_given_javelin():
+    shell = JavelinHollowShell(womens_competition_javelin())
+    aero = build_model("best1995_women", shell)
+    assert aero.cp_offset == shell.com_from_tip - shell.length / 2
+
+
+@pytest.mark.parametrize("name", list_models())
+def test_every_listed_model_can_be_built(name):
+    aero = build_model(name, params.DEFAULT_SHELL)
+    assert aero.drag(5.0) > 0 and aero.lift(5.0) > 0 and aero.source
 
 
 def test_unknown_model():
-    with pytest.raises(KeyError):
-        get_model("nope")
+    with pytest.raises(KeyError, match="nope"):
+        build_model("nope", params.DEFAULT_SHELL)

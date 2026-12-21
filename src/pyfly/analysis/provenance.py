@@ -67,8 +67,9 @@ def model_fingerprint():
     """
     package = Path(__file__).resolve().parents[1]
     digest = hashlib.sha256()
-    for folder in ("geometry", "physics", "dynamics", "optimization"):
-        files = sorted((package / folder).glob("*.py"))
+    for folder in ("core", "implements", "optimization"):
+        files = sorted(f for f in (package / folder).rglob("*.py")
+                       if "studies" not in f.parts)
         if not files:
             raise FileNotFoundError(f"no model code in {package / folder}")
         for path in files:

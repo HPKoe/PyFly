@@ -1,13 +1,13 @@
 """
-Central configuration parameters for the Javelin Dynamics Suite.
+Parameters of the javelin.
 
-Single source of truth for all physical constants, release conditions,
-and simulation settings. Every script, figure, and manuscript table
+Single source of truth for its aerodynamic constants, release conditions and
+simulation settings; gravity and air density come from core.environment. Every script, figure, and manuscript table
 should import from here rather than hardcoding values.
 
 Conventions
 -----------
-- World frame (see :mod:`pyfly.physics.conventions`):
+- World frame (see :mod:`pyfly.core.conventions`):
   X = FWD (horizontal throw direction), Y = UP (vertical), Z = LAT (lateral).
 - Body frame: z = longitudinal axis (COM → front tip), x, y = lateral.
 - Quaternions are scalar-last ``[x, y, z, w]`` (scipy order).
@@ -27,14 +27,14 @@ References
 """
 
 import numpy as np
-from pyfly.geometry.segments import mens_competition_javelin
-from pyfly.geometry.hollow_shell import JavelinHollowShell
+from pyfly.core.aerodynamics import LIFT_DIRECTION_EPS
+from pyfly.core.environment import GRAVITY, RHO_AIR
+from pyfly.implements.javelin.segments import mens_competition_javelin
+from pyfly.implements.javelin.hollow_shell import JavelinHollowShell
 
 # ---------------------------------------------------------------------------
 # Physical constants
 # ---------------------------------------------------------------------------
-GRAVITY = 9.81267          # Local gravitational acceleration [m/s²]
-RHO_AIR = 1.18             # Air density at 25 °C [kg/m³]
 REFERENCE_AREA = 0.04725   # Reference cross-sectional area [m²]
 # NOTE: This value (0.04725 m²) comes from the legacy code
 # (OldStructure/ProcessCSV/processCVSJ.py line 251):
@@ -94,10 +94,6 @@ GRID_ALPHA_STEP = 1.0       # Step for α₀ grid [degrees]
 # clipped) but the simulation flags the result as out of validity.
 ALPHA_VALIDITY_MIN = 0.0     # Minimum supported AoA [deg]
 ALPHA_VALIDITY_MAX = 90.0    # Maximum supported AoA [deg]
-
-# Geometric tolerance below which the lift direction is undefined
-# (α = 0° or 180°); lift is exactly zero there.
-LIFT_DIRECTION_EPS = 1e-10
 
 # Tolerance for lateral drift in a perfectly planar flight test [m].
 PLANAR_DRIFT_TOL = 1e-9

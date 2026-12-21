@@ -1,7 +1,7 @@
 """Wind study: optimal release per wind direction, and effect of spin and pitch rate.
 
 Wind convention: :func:`pyfly.analysis.wind_symmetry.wind_velocity_from_direction`.
-All flights go through :func:`pyfly.dynamics.flight.simulate_release`; ranges
+All flights go through :func:`pyfly.implements.javelin.flight.simulate_release`; ranges
 are tip distances.
 """
 
@@ -13,9 +13,9 @@ import pandas as pd
 from pyfly.analysis.wind_symmetry import (
     check_mirror_symmetry, wind_velocity_from_direction,
 )
-from pyfly.dynamics.flight import simulate_release
-from pyfly.optimization.range_optimizer import maximize_range
-from pyfly.physics.params import V0
+from pyfly.implements.javelin.flight import simulate_release
+from pyfly.implements.javelin.range_optimizer import maximize_range
+from pyfly.implements.javelin.params import V0
 
 WIND_SPEED = 5.0        # [m/s]
 GRID_STEP = 5.0         # [deg] starting grid of the optimizer

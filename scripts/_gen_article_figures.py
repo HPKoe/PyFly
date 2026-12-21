@@ -21,7 +21,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from pyfly.physics import params
+from pyfly.implements.javelin import params
 
 RESULTS = Path("results")
 DEFAULT_OUT = Path("Doc/Paper1/figures")

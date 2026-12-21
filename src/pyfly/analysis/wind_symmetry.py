@@ -20,14 +20,9 @@ Verified numerically with the corrected model: R(30) = R(330) to 0.0000 m,
 whereas R(30) != R(150) (headwind vs tailwind are *not* mirror images).
 """
 
-import numpy as np
 import pandas as pd
 
-
-def wind_velocity_from_direction(phi_deg: float, speed: float) -> np.ndarray:
-    """Return the world-frame wind velocity vector for azimuth ``phi_deg``."""
-    r = np.radians(phi_deg)
-    return np.array([-speed * np.cos(r), 0.0, speed * np.sin(r)])
+from pyfly.core.wind import wind_velocity_from_direction    # noqa: F401 (re-export)
 
 
 def mirror_phi(phi_deg: float) -> float:

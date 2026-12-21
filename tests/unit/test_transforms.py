@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from scipy.spatial.transform import Rotation
 
-from pyfly.physics.transforms import (
+from pyfly.core.transforms import (
     quaternion_to_rotation_matrix, rotation_matrix_to_quaternion,
 )
 

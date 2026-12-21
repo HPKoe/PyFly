@@ -1,8 +1,7 @@
 """
-Javelin rigid body class.
+Rigid body with a symmetry axis.
 
-Represents the javelin as a rigid body with mass, inertia, position, velocity,
-orientation, and angular velocity. Provides body↔world coordinate transformations
+Holds mass, inertia, position, velocity, orientation, and angular velocity. Provides body↔world coordinate transformations
 and kinematic computations.
 
 Coordinate system (right-hand rule):
@@ -11,30 +10,24 @@ Coordinate system (right-hand rule):
     Z = lateral (right, when facing throw direction)
 
 Body frame:
-    z = longitudinal axis (COM → front tip)
+    z = longitudinal axis (symmetry axis, COM → leading end)
     x, y = lateral axes (perpendicular to z, symmetric)
 """
 
 import numpy as np
 from scipy.spatial.transform import Rotation as R
 
-from pyfly.physics.aerodynamics import compute_aero_force
-from pyfly.physics.transforms import orthonormal_basis_from_z
-from pyfly.geometry.hollow_shell import JavelinHollowShell, HollowShellSegment
+from pyfly.core.transforms import orthonormal_basis_from_z
 
 
-class Javelin:
+class RigidBody:
     """
-    A javelin rigid body for flight simulation.
+    A rigid body with a symmetry axis: mass, attitude and motion.
 
     Parameters
     ----------
     mass : float
         Total mass [kg].
-    length : float
-        Total length [m].
-    com_from_front : float
-        Distance from front tip to COM [m].
     I_parallel : float
         Moment of inertia about the longitudinal axis [kg·m²].
     I_perp : float
@@ -51,14 +44,12 @@ class Javelin:
     angular_velocity_body : array_like, shape (3,), optional
         Angular velocity in body frame [rad/s]. Defaults to zero.
     roll_angle : float, optional
-        If orientation is a vector, specifies roll about the javelin axis
+        If orientation is a vector, specifies roll about the symmetry axis
         [rad], positive by the right-hand rule about COM→tip.
 
     Attributes
     ----------
     mass : float
-    length : float
-    com_from_front : float
     I_parallel : float
     I_perp : float
     rotation : Rotation
@@ -68,12 +59,10 @@ class Javelin:
     angular_velocity_body : ndarray (3,)
     """
 
-    def __init__(self, mass, length, com_from_front, I_parallel, I_perp,
+    def __init__(self, mass, I_parallel, I_perp,
                  position, velocity, orientation, angular_velocity_body=None,
                  roll_angle=None):
         self.mass = float(mass)
-        self.length = float(length)
-        self.com_from_front = float(com_from_front)
         self.I_parallel = float(I_parallel)
         self.I_perp = float(I_perp)
         self.position = np.array(position, dtype=float).reshape(3)
@@ -86,63 +75,6 @@ class Javelin:
         else:
             self.angular_velocity_body = np.array(
                 angular_velocity_body, dtype=float).reshape(3)
-
-    @classmethod
-    def from_hollow_shell(cls, shell, position, velocity, orientation,
-                          angular_velocity_body=None, roll_angle=None):
-        """
-        Construct a Javelin from a JavelinHollowShell geometry.
-
-        Parameters
-        ----------
-        shell : JavelinHollowShell
-            Pre-computed hollow shell with mass, COM, inertia.
-        position, velocity, orientation, angular_velocity_body, roll_angle :
-            Same as __init__.
-        """
-        return cls(
-            mass=shell.mass,
-            length=shell.length,
-            com_from_front=shell.com_from_tip,
-            I_parallel=shell.I_parallel,
-            I_perp=shell.I_perp,
-            position=position,
-            velocity=velocity,
-            orientation=orientation,
-            angular_velocity_body=angular_velocity_body,
-            roll_angle=roll_angle,
-        )
-
-    @classmethod
-    def from_legacy_defaults(cls, position, velocity, orientation,
-                             angular_velocity_body=None, roll_angle=None):
-        """
-        Construct a Javelin using the legacy hardcoded constants.
-
-        Useful for backward compatibility testing.
-        """
-        return cls(
-            mass=0.814, length=2.6, com_from_front=1.0,
-            I_parallel=0.01, I_perp=0.428,
-            position=position, velocity=velocity,
-            orientation=orientation,
-            angular_velocity_body=angular_velocity_body,
-            roll_angle=roll_angle,
-        )
-
-    @classmethod
-    def from_front_velocity(cls, mass, length, com_from_front, I_parallel, I_perp,
-                            position, velocity, front_velocity, orientation,
-                            roll_angle=None):
-        """
-        Alternative constructor computing angular velocity from front-end velocity.
-
-        Spin about the longitudinal axis is set to zero.
-        """
-        obj = cls(mass, length, com_from_front, I_parallel, I_perp,
-                  position, velocity, orientation, roll_angle=roll_angle)
-        obj.set_angular_velocity_from_front(front_velocity)
-        return obj
 
     # ------------------------------------------------------------------
     # Orientation
@@ -178,7 +110,7 @@ class Javelin:
     # ------------------------------------------------------------------
     @property
     def orientation(self):
-        """Unit vector from COM to front tip (world frame)."""
+        """Unit vector from COM to the leading end (world frame)."""
         return self.rotation.as_matrix()[:, 2].copy()
 
     @property
@@ -190,11 +122,6 @@ class Javelin:
     def rotation_matrix(self):
         """Rotation matrix body→world (3×3)."""
         return self.rotation.as_matrix().copy()
-
-    @property
-    def front_offset(self):
-        """Vector from COM to front tip in world frame."""
-        return self.orientation * self.com_from_front
 
     # ------------------------------------------------------------------
     # Transform methods
@@ -272,30 +199,6 @@ class Javelin:
     # ------------------------------------------------------------------
     # Kinematics
     # ------------------------------------------------------------------
-    def front_position(self):
-        """Position of the front tip in world coordinates."""
-        return self.position + self.front_offset
-
-    def front_velocity(self):
-        """Velocity of the front tip in world coordinates."""
-        omega_world = self.angular_velocity_world()
-        return self.velocity + np.cross(omega_world, self.front_offset)
-
-    def set_angular_velocity_from_front(self, front_velocity):
-        """
-        Set angular velocity from front-tip velocity (zero longitudinal spin).
-
-        v_front = v_com + ω × r_front
-        """
-        front_vel = np.asarray(front_velocity, dtype=float).reshape(3)
-        r = self.front_offset
-        delta_v = front_vel - self.velocity
-        r2 = np.dot(r, r)
-        if r2 < 1e-12:
-            raise ValueError("Front offset is zero; cannot determine angular velocity.")
-        omega_perp_world = np.cross(r, delta_v) / r2
-        self.angular_velocity_body = self.world_to_body(omega_perp_world)
-
     # ------------------------------------------------------------------
     # Aerodynamic angles
     # ------------------------------------------------------------------
@@ -311,11 +214,11 @@ class Javelin:
         Returns
         -------
         total_angle : float
-            Angle between javelin axis and relative air velocity [rad].
+            Angle between symmetry axis and relative air velocity [rad].
         horizontal_angle : float
             Horizontal (azimuth) angle between projections onto the ground (XZ) plane [rad].
         vertical_angle : float
-            Elevation difference: javelin axis minus air velocity [rad].
+            Elevation difference: symmetry axis minus air velocity [rad].
         """
         v_air = self.velocity - np.asarray(wind_velocity, dtype=float).reshape(3)
         v_norm = np.linalg.norm(v_air)
@@ -352,7 +255,7 @@ class Javelin:
         """
         Total angle of attack (scalar) [rad].
 
-        This is the angle between the javelin axis and the relative wind.
+        This is the angle between the symmetry axis and the relative wind.
         """
         return self.angles_of_attack(wind_velocity)[0]
 
@@ -360,7 +263,7 @@ class Javelin:
         """
         Sideslip angle [rad] — horizontal component of AoA.
 
-        The angle between the projection of the javelin axis and the relative
+        The angle between the projection of the symmetry axis and the relative
         wind onto the horizontal (XZ) plane.
         """
         return self.angles_of_attack(wind_velocity)[1]
@@ -373,7 +276,7 @@ class Javelin:
         Decompose the relative airflow into pitch and sideslip components
         in a body-aligned frame.
 
-        Pitch plane: vertical plane containing the javelin axis.
+        Pitch plane: vertical plane containing the symmetry axis.
             ŷ_p = normalize(up × ẑ_b)   (horizontal, to the left of the nose)
             x̂_p = ŷ_p × ẑ_b             (perpendicular to axis, belly side)
         Body-aligned flow components:
@@ -439,70 +342,3 @@ class Javelin:
         alpha_total = np.arccos(cos_total)
 
         return float(alpha_pitch), float(beta_sideslip), float(alpha_total)
-
-    # ------------------------------------------------------------------
-    # Aerodynamic forces for given coefficients
-    # ------------------------------------------------------------------
-    def aerodynamic_forces(self, wind_velocity, air_density,
-                           drag_coefficient, lift_coefficient, reference_area):
-        """
-        Aerodynamic force and moment in body frame for given coefficients.
-
-        The force geometry comes from :func:`aerodynamics.compute_aero_force`,
-        the same one the flight simulation uses.  Centre of pressure is assumed at the geometric centre.
-
-        Parameters
-        ----------
-        wind_velocity : array_like, shape (3,)
-            Wind velocity in world coordinates [m/s].
-        air_density : float
-            Air density [kg/m³].
-        drag_coefficient : float
-            Drag coefficient (dimensionless, positive).
-        lift_coefficient : float
-            Lift coefficient (dimensionless).
-        reference_area : float
-            Reference cross-sectional area [m²].
-
-        Returns
-        -------
-        force_body : ndarray, shape (3,)
-            Aerodynamic force in body frame [N].
-        moment_body : ndarray, shape (3,)
-            Aerodynamic moment about COM in body frame [N·m].
-        """
-        v_air = self.velocity - np.asarray(wind_velocity, dtype=float).reshape(3)
-        speed = np.linalg.norm(v_air)
-        if speed < 1e-12:
-            return np.zeros(3), np.zeros(3)
-
-        q = 0.5 * air_density * speed**2 * reference_area
-        f_drag, f_lift = compute_aero_force(
-            v_air / speed, self.orientation, drag_coefficient, lift_coefficient, q)
-        force_body = self.world_to_body(f_drag + f_lift)
-
-        # CP is aft of COM (towards tail) in the physical javelin.
-        # Body z = COM → tip; CP position → negative z.
-        d = self.com_from_front - (self.length / 2.0)
-        cp_offset_body = np.array([0., 0., d])
-        moment_body = np.cross(cp_offset_body, force_body)
-
-        return force_body, moment_body
-
-    def aerodynamic_forces_world(self, wind_velocity, air_density,
-                                 drag_coefficient, lift_coefficient, reference_area):
-        """
-        Simplified aerodynamic force and moment in world frame.
-        """
-        force_body, moment_body = self.aerodynamic_forces(
-            wind_velocity, air_density, drag_coefficient, lift_coefficient, reference_area)
-        force_world = self.body_to_world(force_body)
-        moment_world = self.body_to_world(moment_body)
-        return force_world, moment_world
-
-    def __repr__(self):
-        return (
-            f"Javelin(mass={self.mass:.3f}, L={self.length:.3f}, "
-            f"COM={self.com_from_front:.3f} from front, "
-            f"I_perp={self.I_perp:.4f})"
-        )

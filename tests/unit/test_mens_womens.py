@@ -1,10 +1,10 @@
 """Tests for men's vs women's comparison (Task 6)."""
 
-from pyfly.analysis.mens_womens import compare_parameters, compare_flights
-from pyfly.geometry.hollow_shell import JavelinHollowShell
-from pyfly.geometry.segments import womens_competition_javelin
-from pyfly.optimization.range_optimizer import maximize_range
-from pyfly.physics import params
+from pyfly.implements.javelin.studies.mens_womens import compare_parameters, compare_flights
+from pyfly.implements.javelin.hollow_shell import JavelinHollowShell
+from pyfly.implements.javelin.segments import womens_competition_javelin
+from pyfly.implements.javelin.range_optimizer import maximize_range
+from pyfly.implements.javelin import params
 
 
 def test_parameters_match_world_athletics_windows():

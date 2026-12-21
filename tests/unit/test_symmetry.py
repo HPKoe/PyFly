@@ -22,19 +22,19 @@ import pytest
 import numpy as np
 
 from pyfly.analysis.wind_symmetry import wind_velocity_from_direction
-from pyfly.geometry.segments import mens_competition_javelin
-from pyfly.geometry.hollow_shell import JavelinHollowShell
-from pyfly.physics.javelin_class import Javelin
-from pyfly.dynamics.equations_6dof import (
-    make_aero_forces_func,
+from pyfly.implements.javelin.segments import mens_competition_javelin
+from pyfly.implements.javelin.hollow_shell import JavelinHollowShell
+from pyfly.implements.javelin.javelin_class import Javelin
+from pyfly.implements.javelin.aerodynamics import make_aero_forces_func
+from pyfly.core.equations import (
     compute_state_derivative,
-    extract_state_from_javelin,
+    extract_state,
 )
-from pyfly.dynamics.integrator import simulate_flight
-from pyfly.physics.params import (
+from pyfly.core.integrator import simulate_flight
+from pyfly.implements.javelin.params import (
     MASS, I_PERP, I_PARALLEL, GRAVITY, REFERENCE_AREA, RHO_AIR,
 )
-from pyfly.physics.transforms import orthonormal_basis_from_z
+from pyfly.core.transforms import orthonormal_basis_from_z
 
 # Tolerancias pedidas por la especificación
 RANGE_TOL = 0.1      # m
@@ -65,7 +65,7 @@ def _build_javelin(shell, velocity, orientation, angular_velocity=None,
 
 def _simulate_with_wind(javelin, wind_vector):
     """Ejecuta la simulación completa con un viento dado y devuelve el resultado."""
-    state = extract_state_from_javelin(javelin)
+    state = extract_state(javelin)
     aero_func = make_aero_forces_func(
         javelin, RHO_AIR, REFERENCE_AREA,
         use_men_coefficients=True,
@@ -89,7 +89,7 @@ def _initial_world_acceleration(javelin, wind_vector):
     -------
     ndarray (3,)
     """
-    state = extract_state_from_javelin(javelin)
+    state = extract_state(javelin)
     aero_func = make_aero_forces_func(
         javelin, RHO_AIR, REFERENCE_AREA,
         use_men_coefficients=True,

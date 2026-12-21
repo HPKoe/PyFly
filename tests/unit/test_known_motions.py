@@ -7,10 +7,10 @@ import numpy as np
 import pytest
 from scipy.spatial.transform import Rotation as R
 
-from pyfly.dynamics.equations_6dof import compute_state_derivative
-from pyfly.dynamics.flight import simulate_release
-from pyfly.dynamics.integrator import rk4_step
-from pyfly.physics import params
+from pyfly.core.equations import compute_state_derivative
+from pyfly.implements.javelin.flight import simulate_release
+from pyfly.core.integrator import rk4_step
+from pyfly.implements.javelin import params
 
 
 def test_lift_bends_the_path_into_a_circle():

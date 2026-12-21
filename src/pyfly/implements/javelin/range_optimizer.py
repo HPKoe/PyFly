@@ -12,8 +12,8 @@ gradient-based methods stall; Nelder-Mead does not need a slope.
 import numpy as np
 from scipy.optimize import minimize
 
-from pyfly.dynamics.flight import simulate_release
-from pyfly.physics.params import (
+from pyfly.implements.javelin.flight import simulate_release
+from pyfly.implements.javelin.params import (
     ALPHA_BOUNDS, GRAVITY, GRID_ALPHA_STEP, GRID_THETA_STEP, RELEASE_HEIGHT,
     THETA_BOUNDS,
 )
