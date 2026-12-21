@@ -231,7 +231,6 @@ def simulate_release(v0, theta_deg, alpha_deg, release_height=None,
         return out
 
     y_impact = result["impact_state"]
-    v_impact = y_impact[3:6]
     q_impact = y_impact[6:10]
     rot = R.from_quat(q_impact)
     z_b = rot.as_matrix()[:, 2]
@@ -246,15 +245,9 @@ def simulate_release(v0, theta_deg, alpha_deg, release_height=None,
 
     out["tip_first"] = bool(z_tip <= z_tail)
 
-    # Attitude at impact
-    v_horiz = np.array([v_impact[FWD], 0.0, v_impact[LAT]])
-    v_horiz_norm = np.linalg.norm(v_horiz)
-    if v_horiz_norm > 1e-12:
-        v_horiz_hat = v_horiz / v_horiz_norm
-        att = float(np.degrees(np.arcsin(np.clip(np.dot(z_b, v_horiz_hat), -1.0, 1.0))))
-    else:
-        att = 0.0
-    out["impact_attitude_deg"] = att
+    # Attitude at impact: elevation of the body axis (negative = nose down)
+    out["impact_attitude_deg"] = float(
+        np.degrees(np.arcsin(np.clip(z_b[UP], -1.0, 1.0))))
 
     # Tip distance: horizontal distance from origin to tip contact point
     tip_dist = float(np.hypot(r_tip[FWD], r_tip[LAT]))
@@ -343,8 +336,6 @@ def validate_flight(result, raw_result=None):
     if result.get("tip_first") is False:
         reasons.append("landing not tip-first")
 
-    # Impact attitude (rough: must be negative for tip-first with forward velocity)
-    att = result.get("impact_attitude_deg")
     z_b_has_positive_up = False
     if result["impact_state"] is not None:
         q = result["impact_state"][6:10]

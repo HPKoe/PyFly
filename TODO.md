@@ -97,7 +97,7 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 
 ### 1.4 [V] `impact_attitude_deg` reports the wrong angle
 
-- [ ] Fix `src/javelin/dynamics/flight.py:249-257`
+- [x] Fix `src/javelin/dynamics/flight.py:249-257`
 
 **What happens.** The code calculates `arcsin(z_b · v_horizontal)`. The dot product of the javelin axis with the horizontal direction is the *cosine* of its angle to the horizontal, so `arcsin` returns 90° minus the angle. The sign is lost as well, so a nose-down javelin looks nose-up.
 
