@@ -134,3 +134,13 @@ class TestFlightRange:
 
     def test_range_is_not_filled_in_without_a_simulation(self):
         assert np.isnan(process_csv(DATA / "AH_03.csv", use_6dof_range=False)["range_6dof"])
+
+
+def test_potential_energy_uses_the_rise_during_the_throw():
+    r = process_csv(DATA / "AH_03.csv", use_6dof_range=False)
+    df = pd.read_csv(DATA / "AH_03.csv")
+    height = lambda T: np.interp(T, np.arange(len(df)) / 300.0, df["CG_JAVZ"])
+    rise = height(r["T2"]) - height(r["T1"])
+    assert 0.0 < rise < 1.5
+    assert r["dy"] == pytest.approx(rise, abs=1e-3)
+    assert r["dE_h"] == pytest.approx(0.8006 * 9.81267 * rise, rel=0.01)

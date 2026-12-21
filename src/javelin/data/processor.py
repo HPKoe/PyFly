@@ -190,11 +190,10 @@ def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
     v_release = float(spline_v(T2))
 
     spline_y = CubicSpline(t, y, bc_type="natural")
-    release_y = float(spline_y(T2))
-    delta_height = release_y  # Legacy: D_Y = |yp(T2)| (T1 term commented out)
+    delta_height = float(spline_y(T2) - spline_y(T1))   # rise during the throw
 
     dE_k, dE_h, total_work = compute_energy_transfer(
-        mass, v_start, v_release, max(delta_height, 0), gravity)
+        mass, v_start, v_release, delta_height, gravity)
 
     accel_duration = T2 - T1
     mean_power = total_work / max(accel_duration, 1e-6)
@@ -234,7 +233,7 @@ def process_csv(filepath, mass=DEFAULT_MASS, gravity=DEFAULT_G,
         "Ts": model_params["Ts"],
         "a_max": float(a_max),
         "dx": float(np.abs(np.interp(T2, t, x) - np.interp(T1, t, x))),
-        "dy": float(np.abs(np.interp(T2, t, y))),
+        "dy": float(np.abs(np.interp(T2, t, y) - np.interp(T1, t, y))),
         "v0x": float(forward_speed), "v0y": float(vy0), "v0z": float(vz0),
         "v0": float(np.sqrt(forward_speed**2 + vy0**2 + vz0**2)),
         "v_start": float(v_start),
