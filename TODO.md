@@ -473,7 +473,7 @@ Four more were caught only by luck or by a single unrelated test: the gyroscopic
 - [ ] Move superseded manuscripts (Article2-base, v3, v4, `oldversion/`) into `Doc/Paper1/archive/`.
 - [ ] Decide whether to track `.idea/`, `.mimocode/`, `opencode.json` and the 16 MB `Doc/Javelin_Dynamics_Suite.pptx`.
 - [ ] Replace or rename `requeriments.txt` (full Jupyter freeze).
-- [ ] `literatur/` holds 18 PDFs but 16 different papers: Hubbard & Alaways 1989 and Hubbard & Laporte 1997 are each there twice. Decide whether to track the folder (check copyright first).
+- [ ] `literatur/` holds 19 PDFs but 17 different papers: Hubbard & Alaways 1989 and Hubbard & Laporte 1997 are each there twice. Decide whether to track the folder (check copyright first).
 - [ ] Drop the `sys.path.insert` hacks once `pip install -e .` is the documented setup.
 
 ## PyFly — general package for throwing implements
@@ -623,8 +623,8 @@ Four more were caught only by luck or by a single unrelated test: the gyroscopic
 - Hubbard & Cheng (2007), J. Biomech. 40, 3650–3659: 3D model, coefficients, best release, wind and spin. Best starting point.
 - Seo et al. (2015, online 2014), Sports Eng. 18, 55–65: wind tunnel data, equations, distance against robustness.
 - Seo et al. (2014), Procedia Eng. 72, 756–761: shape and release optimised together, women's discus.
-- Hildebrand, Schüler & Waldmann (`sarahclarke,+3294…`): best release for all wind directions.
-- Hildebrand (2001), ISBS (`sarahclarke,+3932…`): earlier 3D model, wind increasing with height.
+- Hildebrand, Schüler & Waldmann (2009), ISBS: best release for all wind directions.
+- Hildebrand (2001), ISBS: earlier 3D model, wind increasing with height.
 
 ## Future work
 
