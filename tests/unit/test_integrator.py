@@ -157,3 +157,10 @@ class TestFlightEnd:
     def test_rk4_rejects_events_it_cannot_handle(self):
         with pytest.raises(ValueError, match="events"):
             simulate_flight(_ballistic, _ballistic_start(), events=[lambda t, y: 1.0])
+
+    def test_numerical_breakdown_is_named(self):
+        def breaks(t, y):
+            return _ballistic(t, y) if t < 0.5 else np.full(13, np.nan)
+        res = simulate_flight(breaks, _ballistic_start(), dt=0.01, t_max=5.0)
+        assert not res["success"]
+        assert res["failure_reason"] == "invalid state (NaN/inf)"

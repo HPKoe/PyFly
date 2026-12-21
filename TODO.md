@@ -216,7 +216,7 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
   - If the time limit is reached in mid-air, the last position is returned as impact with `success=True`. With a 1 s limit it reports a range of 24.3 m; RK4 correctly reports failure. Only a test uses this path today.
   - Additional events passed by the caller are ignored by RK4 and reported as ground impact by the adaptive solver.
 
-- [ ] **Misleading failure message** — `integrator.py:71-72, 222`
+- [x] **Misleading failure message** — `integrator.py:71-72, 222`
   - When the calculation breaks down (NaN), the trajectory is cut off before the bad value, so the message reads "no ground impact detected" instead of "invalid state".
 
 - [x] **`ground_reference` is not checked** — `flight.py`

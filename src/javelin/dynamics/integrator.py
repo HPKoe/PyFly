@@ -256,6 +256,8 @@ def simulate_flight(rhs_func, y0, dt=0.001, t_max=10.0, method="rk4",
                 "range": float(y_impact[0]),
             }
         else:
+            # integrate_rk4 stops early only when a step turns NaN or infinite.
+            aborted = t_out[-1] < t_span[1] - 0.5 * dt
             return {
                 "t": t_out,
                 "y": y_out,
@@ -263,7 +265,8 @@ def simulate_flight(rhs_func, y0, dt=0.001, t_max=10.0, method="rk4",
                 "impact_time": None,
                 "impact_state": None,
                 "range": None,
-                "failure_reason": "no ground impact detected",
+                "failure_reason": ("invalid state (NaN/inf)" if aborted
+                                   else "no ground impact detected"),
             }
     else:
         result = integrate_adaptive(
