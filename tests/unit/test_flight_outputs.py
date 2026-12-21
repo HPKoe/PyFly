@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from scipy.spatial.transform import Rotation as R
 
-from javelin.dynamics.flight import simulate_release
+from javelin.dynamics.flight import alpha_history_deg, simulate_release
 from javelin.geometry.hollow_shell import JavelinHollowShell
 from javelin.geometry.segments import (
     mens_competition_javelin, womens_competition_javelin,
@@ -34,3 +34,16 @@ def test_tip_distance_uses_the_simulated_javelin(segments):
     # Tip-first landing: the real tip touches the ground at impact.
     assert abs(tip[UP]) < 1e-4
     assert res["tip_distance"] == pytest.approx(np.hypot(tip[0], tip[2]), abs=1e-9)
+
+
+@pytest.mark.parametrize("wind", [(5.0, 0.0, 0.0), (0.0, 0.0, 5.0)])
+def test_alpha_max_is_measured_against_the_air(wind):
+    res = simulate_release(30.0, 35.0, 0.0, wind_velocity=wind, dt=0.002)
+    alphas = []
+    for state in res["y"]:
+        v_air = state[3:6] - np.array(wind)
+        cos_a = _body_axis(state) @ v_air / np.linalg.norm(v_air)
+        alphas.append(np.degrees(np.arccos(np.clip(cos_a, -1.0, 1.0))))
+    assert res["alpha_max_deg"] == pytest.approx(max(alphas), abs=1e-9)
+    ground = alpha_history_deg(res["y"]).max()
+    assert abs(res["alpha_max_deg"] - ground) > 1.0

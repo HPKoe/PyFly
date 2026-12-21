@@ -195,7 +195,7 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
   - *Effect:* the angular-velocity study (RQ4) is unreliable from about 30 rad/s, and the benefit of spin it shows is a numerical error. Check V5 ("spin coupling") passes because of this error: it sees -0.93 m, the real effect is +0.03 m. Published v6 results do not vary spin. Without spin the error was at most 15 mm in the cases tested.
   - *Fix:* choose dt so that spin × dt stays below about 0.25, or use the adaptive solver.
 
-- [ ] **[V] Maximum angle of attack ignores the wind** — `flight.py:201-212, 263-277`
+- [x] **[V] Maximum angle of attack ignores the wind** — `flight.py:201-212, 263-277`
   - *Problem:* the angle of attack is the angle between the javelin and the *air* flow. `alpha_max_deg` uses the speed over the ground instead. The forces themselves are calculated correctly.
   - *Evidence:* 5 m/s tailwind: 19.3° reported, 13.4° correct. 5 m/s crosswind (θ = 35°, α = 0°): 20.1° reported, 9.5° correct.
   - *Effect:* `validate_flight` compares the wrong angle with its 90° limit and can reject valid flights in strong wind.

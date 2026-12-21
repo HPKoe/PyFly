@@ -85,6 +85,36 @@ def _make_javelin(v0, theta_deg, alpha_deg, release_height,
     return jav
 
 
+def alpha_history_deg(y, wind=None):
+    """
+    Total angle of attack for every state of a trajectory [degrees].
+
+    This is the angle between the body axis and the velocity relative to the
+    air, i.e. the wind is subtracted from the ground velocity.
+
+    Parameters
+    ----------
+    y : ndarray, shape (N, 13)
+        States, quaternion scalar-last.
+    wind : array_like, shape (3,), optional
+        Wind velocity in world coordinates [m/s].
+
+    Returns
+    -------
+    ndarray, shape (N,)
+        Zero wherever the air speed vanishes.
+    """
+    y = np.atleast_2d(y)
+    v_air = y[:, 3:6] if wind is None else y[:, 3:6] - np.asarray(wind, dtype=float)
+    speed = np.linalg.norm(v_air, axis=1)
+    z_b = R.from_quat(y[:, 6:10]).as_matrix()[:, :, 2]
+    moving = speed > 1e-12
+    alpha = np.zeros(len(y))
+    cos_a = np.einsum("ij,ij->i", z_b[moving], v_air[moving]) / speed[moving]
+    alpha[moving] = np.degrees(np.arccos(np.clip(cos_a, -1.0, 1.0)))
+    return alpha
+
+
 def simulate_release(v0, theta_deg, alpha_deg, release_height=None,
                      orientation=None, omega_axial=0.0,
                      wind_velocity=None,
@@ -196,20 +226,7 @@ def simulate_release(v0, theta_deg, alpha_deg, release_height=None,
             "impact_state": y_out[-1] if len(y_out) > 0 else None,
             "impact_time": t_out[-1] if len(t_out) > 0 else None,
         })
-        # Compute alpha history for validation.
-        if len(y_out) > 0:
-            alphas = []
-            for row in y_out:
-                vv = row[3:6]
-                sp = np.linalg.norm(vv)
-                if sp > 1e-12:
-                    rq = R.from_quat(row[6:10])
-                    zb = rq.as_matrix()[:, 2]
-                    ca = np.clip(np.dot(zb, vv / sp), -1.0, 1.0)
-                    alphas.append(np.degrees(np.arccos(ca)))
-                else:
-                    alphas.append(0.0)
-            out["alpha_max_deg"] = float(np.max(alphas)) if alphas else None
+        out["alpha_max_deg"] = float(np.max(alpha_history_deg(y_out, wind)))
         return out
 
     if ground_reference == "tip":
@@ -253,21 +270,8 @@ def simulate_release(v0, theta_deg, alpha_deg, release_height=None,
     tip_dist = float(np.hypot(r_tip[FWD], r_tip[LAT]))
     out["tip_distance"] = tip_dist
 
-    # Alpha history
-    if result["y"] is not None and len(result["y"]) > 0:
-        y_all = result["y"]
-        alphas = []
-        for row in y_all:
-            vv = row[3:6]
-            sp = np.linalg.norm(vv)
-            if sp > 1e-12:
-                rq = R.from_quat(row[6:10])
-                zb = rq.as_matrix()[:, 2]
-                ca = np.clip(np.dot(zb, vv / sp), -1.0, 1.0)
-                alphas.append(np.degrees(np.arccos(ca)))
-            else:
-                alphas.append(0.0)
-        out["alpha_max_deg"] = float(np.max(alphas))
+    # Largest angle of attack during the flight
+    out["alpha_max_deg"] = float(np.max(alpha_history_deg(result["y"], wind)))
 
     # Validity check
     ok, reasons = validate_flight(out, result)
