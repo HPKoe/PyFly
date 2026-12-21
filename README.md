@@ -3,7 +3,7 @@
 **Integrated Platform for Biomechanical Modeling and 6-DOF Flight Simulation in Python**
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](Licence.txt)
 [![Status](https://img.shields.io/badge/Status-Active%20Development-orange.svg)]()
 
 ---
@@ -44,6 +44,7 @@ javelin_dynamics_suite/
 │   ├── physics/                 # Javelin class, aerodynamics, forces, flexibility
 │   ├── dynamics/                # 6-DOF equations, integrators, acceleration model
 │   ├── optimization/            # Range maximization routines
+│   ├── analysis/                # Studies behind the result tables
 │   ├── visualization/           # Trajectory and range map plotting
 │   └── data/                    # Sensor data processing pipeline
 │
@@ -56,8 +57,7 @@ javelin_dynamics_suite/
 ├── Doc/                         # Research memory and LaTeX paper source
 ├── scripts/                     # Utility scripts
 ├── tests/                       # Unit and integration tests
-├── notebooks/                   # Analysis notebooks
-└── venv/                        # Python virtual environment
+└── results/                     # Generated result tables (CSV)
 ```
 
 ---
@@ -76,15 +76,12 @@ git clone <repository-url>
 cd javelin_dynamics_suite
 
 # Create and activate virtual environment
-python -m venv venv
-source venv/bin/activate  # Linux/macOS
-# venv\Scripts\activate   # Windows
+python -m venv .venv
+source .venv/bin/activate  # Linux/macOS
+# .venv\Scripts\activate   # Windows
 
-# Install dependencies
-pip install -r requirements.txt
-
-# Install package in development mode
-pip install -e .
+# Install the package with its dependencies and pytest
+pip install -e ".[test]"
 ```
 
 ### Verify Installation
@@ -98,33 +95,27 @@ python -c "import javelin; print(javelin.__version__)"
 ## Quick Start
 
 ```python
-from javelin.geometry.hollow_shell import JavelinHollowShell
-from javelin.physics.javelin_class import Javelin
-from javelin.dynamics.integrator import integrate_flight
+from javelin.dynamics.flight import simulate_release
 from javelin.optimization.range_optimizer import maximize_range
+from javelin.data.processor import process_csv
+from javelin.analysis.wind_symmetry import wind_velocity_from_direction
 
-# 1. Build a regulation javelin from hollow shell model
-config = [...]  # nose, body, grip segment definitions
-shell = JavelinHollowShell(config)
-props = shell.get_all_properties()
+# 1. One throw: 30 m/s, 36 deg release angle, 5 deg angle of attack
+flight = simulate_release(30.0, 36.0, 5.0)
+print(f"{flight['tip_distance']:.2f} m, tip first: {flight['tip_first']}")
 
-# 2. Create a Javelin instance with initial launch conditions
-javelin = Javelin(
-    mass=props['mass'],
-    I_parallel=props['I_parallel'],
-    I_perp=props['I_perp'],
-    com_position=props['com_position'],
-    length=props['total_length']
-)
-javelin.position = [0, 1.8, 0]     # Release point
-javelin.velocity = [28, 8, 0]      # 28 m/s at 16° release angle
+# 2. The same throw in a 5 m/s headwind (0 deg = headwind, 180 deg = tailwind)
+wind = wind_velocity_from_direction(0.0, 5.0)
+flight = simulate_release(30.0, 36.0, 5.0, wind_velocity=wind)
 
-# 3. Simulate 6-DOF flight
-state_history = integrate_flight(javelin, t_span=(0, 10), dt=0.01)
+# 3. Best release angles for this speed (takes about half a minute)
+best = maximize_range(30.0, grid_theta_step=5.0, grid_alpha_step=5.0)
+print(f"theta {best['theta_opt']:.1f} deg, alpha {best['alpha_opt']:.1f} deg, "
+      f"{best['range_opt']:.2f} m")
 
-# 4. Optimize release conditions
-optimal = maximize_range(javelin, max_speed=30.0)
-print(f"Optimal θ0: {optimal.theta0:.2f}°, Range: {optimal.range:.2f} m")
+# 4. Release parameters and simulated range of a recorded throw
+launch = process_csv("DataCSV/AH_03.csv", use_6dof_range=True)
+print(launch["v0"], launch["theta"], launch["range_6dof"])
 ```
 
 ---
@@ -158,7 +149,7 @@ print(f"Optimal θ0: {optimal.theta0:.2f}°, Range: {optimal.range:.2f} m")
 | Mass (men's) | 0.800 kg | World Athletics |
 | Length (men's) | 2.60–2.70 m | World Athletics |
 | COM from tip (men's) | 0.90–1.06 m | World Athletics |
-| I⊥ (transverse) | ~0.06–0.08 kg·m² | Hollow shell model (this work) |
+| I⊥ (transverse) | 0.483 kg·m² | Hollow shell model (this work) |
 | Reference area | 0.04725 m² | Estimated from max diameter |
 | Air density (standard) | 1.18 kg/m³ | 25°C, sea level |
 
@@ -169,7 +160,7 @@ print(f"Optimal θ0: {optimal.theta0:.2f}°, Range: {optimal.range:.2f} m")
 The project uses `pytest` for automated testing:
 
 ```bash
-source venv/bin/activate
+source .venv/bin/activate
 python -m pytest tests/ -v
 ```
 

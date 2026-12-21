@@ -1,5 +1,28 @@
 # Changelog
 
+## December 2026 — Code review fixes
+
+One commit per fix; see `git log` for details. The javelin geometry is unchanged.
+
+### Changed results
+- The optimizer finds the true optimum (30 m/s: 43.2°/0.4°, 91.31 m instead of 45°/0°, 91.2 m), never returns less than its best grid point and ignores invalid flights.
+- C_L goes smoothly to zero below α = 2° (`LIFT_BLEND_DEG`); ranges change by at most 7 cm.
+- Athlete simulations use the measured pitch rate and sideways angle. Failed simulations give NaN and a warning instead of the parabolic range.
+- `tip_distance`, `impact_attitude_deg`, α in wind and flight validation are computed correctly.
+- All files in `results/` regenerated.
+
+### Changed interfaces
+- `process_csv`: `axis_elevation`, `axis_yaw` and `pitch_rate` (rad/s) in the result; new `simulate_launch`.
+- `maximize_range`: new `release_height`; `success=False` and NaN if no valid flight exists.
+- `compute_state_derivative`: unused `wind_velocity` parameter removed.
+- `physics/forces_moments.py`, `scripts/optimize_vs_v0.py` and `scripts/generate_figures.py` removed.
+
+### Added
+- `scripts/regenerate_all.py` runs all studies in order.
+- `javelin.analysis`: `wind_study`, `release_speed`, `provenance`.
+- `scripts/wind_sweep.py` runs in parallel, only resumes with identical settings and model code, and no longer writes to `Doc/ResearchMemory.md`.
+- Tests for flight outputs, transforms, visualization, the public API, the wind study and the sweep script; tests that could not fail were repaired.
+
 ## fix/7.11.2026 — Physics core correction
 
 ### Changed

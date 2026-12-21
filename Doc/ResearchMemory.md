@@ -7,8 +7,8 @@ This document is the living memory of the project. It records design decisions, 
 
 ## Current Project Status
 - **Phase:** COMPLETE — All 3 work streams implemented, validated, documented, and tested; v5/v6 manuscript finalised; results regenerated from corrected model; numeric traceability map added.
-- **Last updated:** 2026-11-08 (correction cycle closed, results regenerated, v6 manuscript compiled)
-- **Test status:** 304 unit tests — all passing (pytest).
+- **Last updated:** 2026-12-21 (code review fixes, see the last section; the v6 manuscript still contains the numbers from before them)
+- **Test status:** run `python -m pytest tests/`; counts in this file are those of the date given.
 - **Delivery branch:** `modelFly` (upstream: `origin/modelFly`, synced).
 - **Correction branch:** `fix/7.11.2026` (merged into `modelFly`).
 
@@ -246,11 +246,11 @@ The converter does NOT apply the Y↔Z swap — it preserves the original IMU ax
 - **Key findings:**
   - Mean release speed: 21.1 ± 1.2 m/s (range: 18.6–23.2)
   - Mean release angle: 34.4 ± 3.5° (range: 28.1–42.2°)
-  - Mean attack angle: 36.8 ± 4.2° (range: 28.8–46.8°) — **very high**
+  - Mean elevation of the javelin axis: 36.8 ± 4.2° (range: 28.8–46.8°)
   - Projectile range: 44.6 ± 5.1 m
   - 6-DOF aerodynamic range: 32.4 ± 2.9 m
   - Aerodynamic penalty: −27.4% average (range reduction from drag)
-- **Critical finding:** The mean attack angle of 36.8° is far above the optimal range (5–15°). This suggests all athletes release with the javelin pitched up significantly relative to the flight path, incurring substantial drag penalty. The high attack angles cost ~12–15 m of range compared to optimal technique.
+- **Retracted:** 36.8° was reported here as the mean attack angle, with a loss of 12–15 m. It is the elevation of the javelin axis above the ground. The attack angle is that minus the release angle, 2.5° on average. The 6-DOF range of 32.4 m and the −27.4% penalty come from the old model; the current mean is 44.2 m, 0.4 m below the parabola.
 - Results saved to `Doc/athlete_results.csv`.
 
 ### Phase 1.3 — Migrate Javelin Class (2026-07-08)
@@ -377,24 +377,24 @@ The converter does NOT apply the Y↔Z swap — it preserves the original IMU ax
 
 | Legacy Component | Current Location | New Location | Status |
 |---|---|---|---|
-| `Javelin` class (rigid shell, aerodynamics) | `OldStructure/FlyModels/javelineRigid.py` | `src/javelin/physics/javelin_class.py` | To refactor |
-| `_orthonormal_basis_from_z` utility | `OldStructure/FlyModels/javelineRigid.py` | `src/javelin/physics/transforms.py` | To extract |
-| Hardcoded inertial properties (I_perp) | `OldStructure/ProcessCSV/processCVSJ.py` (line 249) | `src/javelin/geometry/hollow_shell.py` | To replace with hollow shell model |
-| Body↔world transformations | `OldStructure/FlyModels/javelineRigid.py` | `src/javelin/physics/javelin_class.py` | To refactor |
-| Aerodynamic force/moment calculations | `OldStructure/FlyModels/javelineRigid.py` | `src/javelin/physics/aerodynamics.py` | To extract |
-| Coefficient functions (dragCm, sustCm, etc.) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/physics/aerodynamics.py` | To extract |
-| CSV processing to launch parameters | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/data/processor.py` | To refactor |
-| TXT → CSV conversion | `OldStructure/DsetToCSV/pyDsetToCSV.py` | `scripts/pyDatasetToCSV.py` | Migrate with adjustments |
-| Acceleration model (3-regime) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/dynamics/acceleration.py` | To extract |
-| RK4 integrator | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/dynamics/integrator.py` | To extract and generalize |
-| `Model` class (flight integrator) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/dynamics/equations_6dof.py` | To extract |
-| `calcular_alcance_maximo` (simple range) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/optimization/range_optimizer.py` | To refactor |
-| 6-DOF equations of motion | Not yet implemented | `src/javelin/dynamics/equations_6dof.py` | New |
-| ODE integrator (generalized) | Not yet implemented | `src/javelin/dynamics/integrator.py` | New |
-| Range optimization | Not yet implemented | `src/javelin/optimization/range_optimizer.py` | New |
-| Flexibility corrections | Not yet implemented | `src/javelin/physics/flexibility.py` | New |
-| Visualization | Not yet implemented | `src/javelin/visualization/` | New |
-| Analysis notebook | `OldStructure/Analitic1.ipynb` | `notebooks/` | To migrate |
+| `Javelin` class (rigid shell, aerodynamics) | `OldStructure/FlyModels/javelineRigid.py` | `src/javelin/physics/javelin_class.py` | Done |
+| `_orthonormal_basis_from_z` utility | `OldStructure/FlyModels/javelineRigid.py` | `src/javelin/physics/transforms.py` | Done |
+| Hardcoded inertial properties (I_perp) | `OldStructure/ProcessCSV/processCVSJ.py` (line 249) | `src/javelin/geometry/hollow_shell.py` | Done |
+| Body↔world transformations | `OldStructure/FlyModels/javelineRigid.py` | `src/javelin/physics/javelin_class.py` | Done |
+| Aerodynamic force/moment calculations | `OldStructure/FlyModels/javelineRigid.py` | `src/javelin/physics/aerodynamics.py` | Done |
+| Coefficient functions (dragCm, sustCm, etc.) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/physics/aerodynamics.py` | Done |
+| CSV processing to launch parameters | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/data/processor.py` | Done |
+| TXT → CSV conversion | `OldStructure/DsetToCSV/pyDsetToCSV.py` | — | Open: not migrated, the legacy output does not match the processor |
+| Acceleration model (3-regime) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/dynamics/acceleration.py` | Done |
+| RK4 integrator | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/dynamics/integrator.py` | Done |
+| `Model` class (flight integrator) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/dynamics/equations_6dof.py` | Done |
+| `calcular_alcance_maximo` (simple range) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/javelin/optimization/range_optimizer.py` | Done |
+| 6-DOF equations of motion | Not yet implemented | `src/javelin/dynamics/equations_6dof.py` | Done |
+| ODE integrator (generalized) | Not yet implemented | `src/javelin/dynamics/integrator.py` | Done |
+| Range optimization | Not yet implemented | `src/javelin/optimization/range_optimizer.py` | Done |
+| Flexibility corrections | Not yet implemented | `src/javelin/physics/flexibility.py` | Stub, returns no correction |
+| Visualization | Not yet implemented | `src/javelin/visualization/` | Done |
+| Analysis notebook | `OldStructure/Analitic1.ipynb` | — | Open |
 
 ---
 
@@ -423,6 +423,8 @@ From `ToDo/Wind-Javeline-Fly.md §2` and the hollow-shell model:
 | 270° | Crosswind (−Z) | 38.85 | −3.16 | 44.66 | −3.81 |
 
 ### Model Limitations
+*Points 1 and 3 described an error in the lift direction and no longer apply: mirrored wind now gives the mirrored flight.*
+
 1. **Total AoA only:** The aerodynamic model uses total α (angle between body z and relative wind), not decomposed into pitch AoA and sideslip β. This means crosswind sign reversal (φ=90° vs 270°) does not produce antisymmetric lateral displacement — lift always projects in +body-Y (= +world-Z) direction.
 2. **Polynomial coefficients:** C_D(α), C_L(α) are from Best et al. (1995) fits. Seo et al. (2023) reported positive (nose-up) pitching moment at α < 12°, contrary to the current polynomial which gives nose-down for all positive α. A configurable sign-flip stub exists for future sensitivity analysis.
 3. **Initial roll asymmetry:** The `orthonormal_basis_from_z` function produces a fixed roll that breaks Z↔−Z symmetry in crosswind. This is inherent to the body-axis convention.
@@ -491,252 +493,43 @@ An independent collaborator audit (Findings A–K) identified fundamental numeri
 ### Reproducibility
 Single-command regeneration: `python scripts/_gen_optimal_vs_v0.py` → `python scripts/_phase4_profile.py` → `pdflatex` cycle on `Javelin_FlightModel_v5.tex`. Manuscript figures/tables generated from CSVs; no hand-written numbers in text.
 
-## Checkpoint: sweep salva 0
-- Parameters: φ∈[0°, 20°]
-- Rows appended: 5, cumulative: 5
-- Timestamp: 2026-11-04T08:40:05.120187
+## Code Review Fixes (December 2026)
 
-## Checkpoint: sweep salva 1
-- Parameters: φ∈[25°, 45°]
-- Rows appended: 5, cumulative: 10
-- Timestamp: 2026-11-04T08:48:08.785156
+Every fix is a separate commit; `CHANGELOG.md` has the overview. The geometry of the
+javelin was left unchanged, and so was the manuscript.
 
-## Checkpoint: sweep salva 2
-- Parameters: φ∈[50°, 70°]
-- Rows appended: 5, cumulative: 15
-- Timestamp: 2026-11-04T08:54:01.799848
+### Changes that move results
+- **Optimizer:** the search now finds the true optimum instead of stopping at its starting
+  point. At 30 m/s in still air it is θ* = 43.2°, α* = 0.4°, 91.31 m (before: 45.0°, 0°, 91.2 m).
+- **Lift near α = 0:** C_L is blended to zero below 2°, because the fit gives a lift force at
+  zero angle of attack, which would jump when α changes sign. Ranges change by at most 7 cm.
+- **Athletes:** the measured pitch rate and sideways angle of the javelin now enter the
+  simulation. Mean 6-DOF range 44.18 m, 0.43 m below the parabola; all 28 flights valid.
+  JN_03 (3.1 m) and MV_01 (2.2 m) differ from the parabola by more than 2 m.
+- **Invalid flights** (tail-first landing, α > 90°) no longer count as optima.
 
-## Checkpoint: sweep salva 3
-- Parameters: φ∈[75°, 95°]
-- Rows appended: 5, cumulative: 20
-- Timestamp: 2026-11-04T08:59:24.982132
+### Still-air optimum by release speed (`results/optimal_vs_v0.csv`)
+| v₀ [m/s] | θ* [°] | α* [°] | Tip distance [m] |
+|---|---|---|---|
+| 24 | 41.9 | −1.9 | 59.37 |
+| 27 | 42.6 | −0.3 | 74.30 |
+| 30 | 43.2 | 0.4 | 91.31 |
+| 34 | 43.5 | 0.0 | 116.53 |
 
-## Checkpoint: sweep salva 4
-- Parameters: φ∈[100°, 120°]
-- Rows appended: 5, cumulative: 25
-- Timestamp: 2026-11-04T09:05:03.720086
+Release height 1.8–2.2 m at 30 m/s: about 9.4 cm of range per 10 cm of height.
 
-## Checkpoint: sweep salva 5
-- Parameters: φ∈[125°, 145°]
-- Rows appended: 5, cumulative: 30
-- Timestamp: 2026-11-04T09:10:41.570278
+### 5 m/s wind, 30 m/s release (`results/wind_sweep.csv`)
+| φ | Wind | θ* [°] | α* [°] | ΔR [m] | Drift [m] |
+|---|---|---|---|---|---|
+| 0° | headwind | 43.2 | -5.9 | +0.01 | 0.00 |
+| 90° | from the left | 43.0 | 0.4 | -1.85 | 1.55 |
+| 180° | tailwind | 43.1 | 7.6 | -0.27 | 0.00 |
+| 270° | from the right | 43.0 | 0.4 | -1.85 | -1.55 |
 
-## Checkpoint: sweep salva 6
-- Parameters: φ∈[150°, 170°]
-- Rows appended: 5, cumulative: 35
-- Timestamp: 2026-11-04T09:16:10.116474
+Mirrored directions agree within 1e-13 m in range.
 
-## Checkpoint: sweep salva 7
-- Parameters: φ∈[175°, 195°]
-- Rows appended: 5, cumulative: 40
-- Timestamp: 2026-11-04T09:24:48.054645
-
-## Checkpoint: sweep salva 8
-- Parameters: φ∈[200°, 220°]
-- Rows appended: 5, cumulative: 45
-- Timestamp: 2026-11-04T09:31:59.087593
-
-## Checkpoint: sweep salva 9
-- Parameters: φ∈[225°, 245°]
-- Rows appended: 5, cumulative: 50
-- Timestamp: 2026-11-04T09:41:52.581288
-
-## Checkpoint: sweep salva 10
-- Parameters: φ∈[250°, 270°]
-- Rows appended: 5, cumulative: 55
-- Timestamp: 2026-11-04T09:50:21.656458
-
-## Checkpoint: sweep salva 11
-- Parameters: φ∈[275°, 295°]
-- Rows appended: 5, cumulative: 60
-- Timestamp: 2026-11-04T09:59:30.880693
-
-## Checkpoint: sweep salva 12
-- Parameters: φ∈[300°, 320°]
-- Rows appended: 5, cumulative: 65
-- Timestamp: 2026-11-04T10:08:48.773001
-
-## Checkpoint: sweep salva 13
-- Parameters: φ∈[325°, 345°]
-- Rows appended: 5, cumulative: 70
-- Timestamp: 2026-11-04T10:18:03.122008
-
-## Checkpoint: sweep salva 14
-- Parameters: φ∈[350°, 355°]
-- Rows appended: 2, cumulative: 72
-- Timestamp: 2026-11-04T10:22:51.913658
-
-## Checkpoint: rq4 salva 15
-- Parameters: 10 combos (axial=-50, pitch=-2.0, ...)
-- Rows appended: 10, cumulative: 10
-- Timestamp: 2026-11-04T10:23:32.123026
-
-## Checkpoint: rq4 salva 16
-- Parameters: 10 combos (axial=-40, pitch=-1.5, ...)
-- Rows appended: 10, cumulative: 20
-- Timestamp: 2026-11-04T10:23:37.048354
-
-## Checkpoint: rq4 salva 17
-- Parameters: 10 combos (axial=-30, pitch=-1.0, ...)
-- Rows appended: 10, cumulative: 30
-- Timestamp: 2026-11-04T10:23:43.449303
-
-## Checkpoint: rq4 salva 18
-- Parameters: 10 combos (axial=-20, pitch=-0.5, ...)
-- Rows appended: 10, cumulative: 40
-- Timestamp: 2026-11-04T10:23:49.231997
-
-## Checkpoint: rq4 salva 19
-- Parameters: 10 combos (axial=-10, pitch=0.0, ...)
-- Rows appended: 10, cumulative: 50
-- Timestamp: 2026-11-04T10:23:54.440401
-
-## Checkpoint: rq4 salva 20
-- Parameters: 10 combos (axial=0, pitch=0.5, ...)
-- Rows appended: 10, cumulative: 60
-- Timestamp: 2026-11-04T10:23:58.783615
-
-## Checkpoint: rq4 salva 21
-- Parameters: 10 combos (axial=10, pitch=1.0, ...)
-- Rows appended: 10, cumulative: 70
-- Timestamp: 2026-11-04T10:24:03.216398
-
-## Checkpoint: rq4 salva 22
-- Parameters: 10 combos (axial=20, pitch=1.5, ...)
-- Rows appended: 10, cumulative: 80
-- Timestamp: 2026-11-04T10:24:07.991080
-
-## Checkpoint: rq4 salva 23
-- Parameters: 10 combos (axial=30, pitch=2.0, ...)
-- Rows appended: 10, cumulative: 90
-- Timestamp: 2026-11-04T10:24:12.788695
-
-## Checkpoint: rq4 salva 24
-- Parameters: 10 combos (axial=50, pitch=-2.0, ...)
-- Rows appended: 10, cumulative: 100
-- Timestamp: 2026-11-04T10:24:17.624349
-
-## Checkpoint: rq4 salva 25
-- Parameters: 10 combos (axial=-50, pitch=-1.5, ...)
-- Rows appended: 10, cumulative: 110
-- Timestamp: 2026-11-04T10:24:22.647125
-
-## Checkpoint: rq4 salva 26
-- Parameters: 10 combos (axial=-40, pitch=-1.0, ...)
-- Rows appended: 10, cumulative: 120
-- Timestamp: 2026-11-04T10:24:27.381648
-
-## Checkpoint: rq4 salva 27
-- Parameters: 10 combos (axial=-30, pitch=-0.5, ...)
-- Rows appended: 10, cumulative: 130
-- Timestamp: 2026-11-04T10:24:31.924876
-
-## Checkpoint: rq4 salva 28
-- Parameters: 10 combos (axial=-20, pitch=0.0, ...)
-- Rows appended: 10, cumulative: 140
-- Timestamp: 2026-11-04T10:24:36.651483
-
-## Checkpoint: rq4 salva 29
-- Parameters: 10 combos (axial=-10, pitch=0.5, ...)
-- Rows appended: 10, cumulative: 150
-- Timestamp: 2026-11-04T10:24:41.283705
-
-## Checkpoint: rq4 salva 30
-- Parameters: 10 combos (axial=0, pitch=1.0, ...)
-- Rows appended: 10, cumulative: 160
-- Timestamp: 2026-11-04T10:24:45.938914
-
-## Checkpoint: rq4 salva 31
-- Parameters: 10 combos (axial=10, pitch=1.5, ...)
-- Rows appended: 10, cumulative: 170
-- Timestamp: 2026-11-04T10:24:50.738999
-
-## Checkpoint: rq4 salva 32
-- Parameters: 10 combos (axial=20, pitch=2.0, ...)
-- Rows appended: 10, cumulative: 180
-- Timestamp: 2026-11-04T10:24:55.334881
-
-## Checkpoint: rq4 salva 33
-- Parameters: 10 combos (axial=40, pitch=-2.0, ...)
-- Rows appended: 10, cumulative: 190
-- Timestamp: 2026-11-04T10:24:59.916799
-
-## Checkpoint: rq4 salva 34
-- Parameters: 8 combos (axial=50, pitch=-1.5, ...)
-- Rows appended: 8, cumulative: 198
-- Timestamp: 2026-11-04T10:25:03.640890
-
-## Checkpoint: sweep salva 0
-- Parameters: φ∈[0°, 20°]
-- Rows appended: 5, cumulative: 5
-- Timestamp: 2026-11-07T18:27:41.440694
-
-## Checkpoint: sweep salva 1
-- Parameters: φ∈[25°, 45°]
-- Rows appended: 5, cumulative: 10
-- Timestamp: 2026-11-07T18:30:10.171632
-
-## Checkpoint: sweep salva 2
-- Parameters: φ∈[50°, 70°]
-- Rows appended: 5, cumulative: 15
-- Timestamp: 2026-11-07T18:32:07.215865
-
-## Checkpoint: sweep salva 3
-- Parameters: φ∈[75°, 95°]
-- Rows appended: 5, cumulative: 20
-- Timestamp: 2026-11-07T18:34:45.782531
-
-## Checkpoint: sweep salva 4
-- Parameters: φ∈[100°, 120°]
-- Rows appended: 5, cumulative: 25
-- Timestamp: 2026-11-07T18:37:21.965112
-
-## Checkpoint: sweep salva 5
-- Parameters: φ∈[125°, 145°]
-- Rows appended: 5, cumulative: 30
-- Timestamp: 2026-11-07T18:39:41.636207
-
-## Checkpoint: sweep salva 6
-- Parameters: φ∈[150°, 170°]
-- Rows appended: 5, cumulative: 35
-- Timestamp: 2026-11-07T18:42:45.682063
-
-## Checkpoint: sweep salva 7
-- Parameters: φ∈[175°, 195°]
-- Rows appended: 5, cumulative: 40
-- Timestamp: 2026-11-07T18:46:43.737384
-
-## Checkpoint: sweep salva 8
-- Parameters: φ∈[200°, 220°]
-- Rows appended: 5, cumulative: 45
-- Timestamp: 2026-11-07T18:48:46.329035
-
-## Checkpoint: sweep salva 9
-- Parameters: φ∈[225°, 245°]
-- Rows appended: 5, cumulative: 50
-- Timestamp: 2026-11-07T18:51:58.119387
-
-## Checkpoint: sweep salva 10
-- Parameters: φ∈[250°, 270°]
-- Rows appended: 5, cumulative: 55
-- Timestamp: 2026-11-07T18:53:38.557709
-
-## Checkpoint: sweep salva 11
-- Parameters: φ∈[275°, 295°]
-- Rows appended: 5, cumulative: 60
-- Timestamp: 2026-11-07T18:56:22.824877
-
-## Checkpoint: sweep salva 12
-- Parameters: φ∈[300°, 320°]
-- Rows appended: 5, cumulative: 65
-- Timestamp: 2026-11-07T18:58:32.086583
-
-## Checkpoint: sweep salva 13
-- Parameters: φ∈[325°, 345°]
-- Rows appended: 5, cumulative: 70
-- Timestamp: 2026-11-07T19:00:36.293276
-
-## Checkpoint: sweep salva 14
-- Parameters: φ∈[350°, 355°]
-- Rows appended: 2, cumulative: 72
-- Timestamp: 2026-11-07T19:01:29.748274
+### Assumptions to confirm
+- The capture frame of `DataCSV/` is right-handed; this decides the sign of the sideways angle.
+- Spin and yaw rate are not measured and are set to zero for the athletes.
+- The reference area of 0.04725 m² has no documented source and is used for both javelins.
+- The drag fit becomes negative above α ≈ 121°; such flights are marked invalid.
