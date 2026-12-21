@@ -4,46 +4,24 @@ Test de simetría especular para el barrido de viento en la dinámica de la jaba
 Convención de viento del proyecto (params.py)
 ---------------------------------------------
 - ``φ = 0°``   → viento de cara (sopla hacia el lanzador; velocidad del aire en −X)
-- ``φ = 90°``  → viento cruzado desde la derecha (velocidad del aire en −Z)
+- ``φ = 90°``  → viento cruzado desde la izquierda (velocidad del aire en +Z)
 - ``φ = 180°`` → viento de cola (sopla en la dirección del lanzamiento; +X)
-- ``φ = 270°`` → viento cruzado desde la izquierda (velocidad del aire en +Z)
+- ``φ = 270°`` → viento cruzado desde la derecha (velocidad del aire en −Z)
 
-Por lo tanto, el vector de velocidad del viento para una dirección ``φ`` es::
+La única implementación es
+:func:`javelin.analysis.wind_symmetry.wind_velocity_from_direction`.
 
-    wind_velocity(φ) = V · [−cos φ, 0, −sin φ]
-
-Fundamento físico de la simetría
----------------------------------
-Con spin nulo (ω∥ = 0), guiñada inicial nula y lanzamiento en el plano X-Y
-(velocidad y eje de la jabalina sin componente Z), el sistema debería poseer
-simetría especular bajo reflexión Z → −Z combinada con reflexión del viento.
-
-Sin embargo, la simetría simple ``range(φ) = range(−φ)`` **no se cumple** en el
-modelo actual, por dos razones independientes:
-
-1. **Asimetría del marco del cuerpo.** La función
-   :func:`javelin.physics.transforms.orthonormal_basis_from_z` construye los
-   ejes x/y del cuerpo usando ``ref = [0,0,1]``. Para un eje longitudinal en el
-   plano X-Y, esto produce ``x_body = mundo Y``. La dirección de sustentación
-   ``cross(v_body_dir, z_body)`` tiene por tanto una componente vertical que
-   cambia de signo al invertir el viento cruzado.
-
-2. **Reflexión del cuaternión.** Una simetría especular exacta requiere
-   reflejar también la orientación (``R → M·R·M`` con ``M = diag(1,1,−1)``),
-   lo que en cuaterniones equivale a ``[w,x,y,z] → [w,−x,−y,z]`` y **invierte
-   la dirección del eje longitudinal** (la jabalina reflejada apunta hacia
-   atrás). Esa no es la configuración física de un lanzamiento.
-
-Las pruebas de este módulo:
-- Verifican la antisimetría de la **aceleración lateral inicial** (que sí se
-  cumple exactamente).
-- Documentan mediante ``xfail`` la asimetría de alcance esperada.
-- Verifican el comportamiento cualitativo correcto de viento de cara/cola.
+Simetría especular
+------------------
+Un lanzamiento en el plano X-Y es simétrico respecto a ese plano: al reflejar
+el viento (φ → −φ) e invertir el spin, el alcance no cambia y la deriva lateral
+cambia de signo.  El modelo lo cumple exactamente.
 """
 
 import pytest
 import numpy as np
 
+from javelin.analysis.wind_symmetry import wind_velocity_from_direction
 from javelin.geometry.segments import mens_competition_javelin
 from javelin.geometry.hollow_shell import JavelinHollowShell
 from javelin.physics.javelin_class import Javelin
@@ -66,28 +44,6 @@ DRIFT_TOL = 0.1      # m
 # ---------------------------------------------------------------------------
 # Utilidades
 # ---------------------------------------------------------------------------
-
-def wind_velocity_from_direction(phi_deg, speed):
-    """
-    Vector de velocidad del viento según la convención del proyecto.
-
-    ``φ = 0°`` es viento de cara (sopla hacia el lanzador), por lo que la
-    velocidad del aire apunta en −X.
-
-    Parameters
-    ----------
-    phi_deg : float
-        Dirección desde la que sopla el viento [grados].
-    speed : float
-        Rapidez del viento [m/s].
-
-    Returns
-    -------
-    ndarray (3,)
-    """
-    rad = np.radians(phi_deg)
-    return speed * np.array([-np.cos(rad), 0.0, -np.sin(rad)])
-
 
 @pytest.fixture
 def default_shell():
@@ -119,7 +75,7 @@ def _simulate_with_wind(javelin, wind_vector):
     def rhs(t, y):
         return compute_state_derivative(
             t, y, MASS, I_PERP, I_PARALLEL,
-            GRAVITY, aero_func,
+            gravity=GRAVITY, aero_forces_func=aero_func,
         )
 
     return simulate_flight(rhs, state.copy(), dt=0.001, t_max=15.0, method="rk4")
@@ -254,8 +210,8 @@ class TestCrosswindSymmetry:
         jav = _planar_javelin(shell)
 
         r_calm = _simulate_with_wind(jav, np.zeros(3))
-        r_right = _simulate_with_wind(jav, wind_velocity_from_direction(90.0, 8.0))
-        r_left = _simulate_with_wind(jav, wind_velocity_from_direction(270.0, 8.0))
+        r_right = _simulate_with_wind(jav, wind_velocity_from_direction(270.0, 8.0))
+        r_left = _simulate_with_wind(jav, wind_velocity_from_direction(90.0, 8.0))
 
         print(f"\nAire en calma: {r_calm['range']:.3f} m")
         print(f"Viento dcha.:  {r_right['range']:.3f} m")
@@ -270,100 +226,25 @@ class TestCrosswindSymmetry:
             f"Δdcha={delta_right:.3f} m, Δizq={delta_left:.3f} m"
         )
 
-    def test_range_symmetry_is_broken_documented(self, default_shell):
-        """
-        Documenta que ``range(φ) ≠ range(−φ)`` para viento cruzado.
-
-        Esta asimetría es un efecto real del modelo actual:
-
-        - El marco del cuerpo asigna a ``x_body`` una componente vertical
-          cuando el eje longitudinal está en el plano X-Y.
-        - La sustentación ``cross(v_body_dir, z_body)`` adquiere una
-          componente vertical cuyo signo depende del viento cruzado.
-        - El resultado es una trayectoria vertical distinta y, por tanto,
-          un alcance distinto.
-
-        La prueba usa ``xfail`` cuando la asimetría supera la tolerancia,
-        de modo que queda registrada como comportamiento conocido y no
-        como fallo silencioso.
-        """
-        shell = default_shell
-        jav = _planar_javelin(shell)
-
-        r_plus = _simulate_with_wind(jav, wind_velocity_from_direction(90.0, 8.0))
-        r_minus = _simulate_with_wind(jav, wind_velocity_from_direction(270.0, 8.0))
-
-        range_diff = abs(r_plus["range"] - r_minus["range"])
-        drift_plus = r_plus["impact_state"][2]
-        drift_minus = r_minus["impact_state"][2]
-
-        print(f"\n[Asimetría documentada] viento cruzado ±90°:")
-        print(f"  range(+90°) = {r_plus['range']:.4f} m")
-        print(f"  range(−90°) = {r_minus['range']:.4f} m")
-        print(f"  |Δrange|    = {range_diff:.4f} m  (tolerancia {RANGE_TOL} m)")
-        print(f"  deriva Z(+90°) = {drift_plus:+.4f} m")
-        print(f"  deriva Z(−90°) = {drift_minus:+.4f} m")
-
-        if range_diff > RANGE_TOL:
-            pytest.xfail(
-                "Asimetría esperada: la sustentación tiene componente vertical "
-                "cuyo signo depende del viento cruzado. Ver docstring del módulo."
-            )
-
-        # Si por algún motivo la asimetría es pequeña, comprobamos que
-        # la deriva lateral sea antisimétrica.
-        assert abs(drift_plus + drift_minus) < DRIFT_TOL
-
-    def test_symmetry_with_spin_requires_state_reflection(self, default_shell):
-        """
-        Simetría con spin: requiere reflejar el estado COMPLETO.
-
-        La afirmación de la especificación ``range(φ, +ω∥) = range(−φ, −ω∥)``
-        solo es válida si, además de invertir el viento y el spin, se refleja
-        la orientación inicial (``R → M·R·M``), lo que invierte el eje
-        longitudinal de la jabalina. Sin esa reflexión, la asimetría del
-        marco del cuerpo persiste.
-
-        Esta prueba documenta la condición de validez con ``xfail``.
-        """
-        shell = default_shell
+    @pytest.mark.parametrize("spin", [0.0, 50.0])
+    def test_mirrored_wind_and_spin_mirror_the_flight(self, default_shell, spin):
+        """range(φ, ω) = range(−φ, −ω) y la deriva lateral cambia de signo."""
         theta = np.radians(30.0)
-        spin_rate = 50.0  # rad/s
-
-        jav_a = _build_javelin(
-            shell,
-            velocity=[25.0 * np.cos(theta), 25.0 * np.sin(theta), 0.0],
-            orientation=[np.cos(theta), np.sin(theta), 0.0],
-            angular_velocity=np.array([0.0, 0.0, spin_rate]),
-        )
-        jav_b = _build_javelin(
-            shell,
-            velocity=[25.0 * np.cos(theta), 25.0 * np.sin(theta), 0.0],
-            orientation=[np.cos(theta), np.sin(theta), 0.0],
-            angular_velocity=np.array([0.0, 0.0, -spin_rate]),
-        )
-
-        wind_a = wind_velocity_from_direction(90.0, 5.0)
-        wind_b = wind_velocity_from_direction(270.0, 5.0)
-
-        r_a = _simulate_with_wind(jav_a, wind_a)
-        r_b = _simulate_with_wind(jav_b, wind_b)
-
-        range_diff = abs(r_a["range"] - r_b["range"])
-
-        print(f"\nrange(+viento, +spin) = {r_a['range']:.4f} m")
-        print(f"range(−viento, −spin) = {r_b['range']:.4f} m")
-        print(f"|Δrange| = {range_diff:.4f} m  (tolerancia {RANGE_TOL} m)")
-
-        if range_diff > RANGE_TOL:
-            pytest.xfail(
-                "La simetría con spin requiere reflejar el estado completo "
-                "(R → M·R·M), lo que invierte el eje longitudinal. Sin esa "
-                "reflexión, la asimetría del marco del cuerpo persiste. "
-                "Ver docstring del módulo."
+        results = []
+        for phi, omega in ((90.0, spin), (270.0, -spin)):
+            jav = _build_javelin(
+                default_shell,
+                velocity=[25.0 * np.cos(theta), 25.0 * np.sin(theta), 0.0],
+                orientation=[np.cos(theta), np.sin(theta), 0.0],
+                angular_velocity=np.array([0.0, 0.0, omega]),
             )
-
-        assert range_diff <= RANGE_TOL
+            results.append(_simulate_with_wind(
+                jav, wind_velocity_from_direction(phi, 8.0)))
+        plus, minus = results
+        assert plus["range"] == pytest.approx(minus["range"], abs=1e-6)
+        assert plus["impact_state"][2] == pytest.approx(
+            -minus["impact_state"][2], abs=1e-6)
+        assert plus["impact_state"][2] > 0.1    # 90° sopla hacia +Z
 
 
 # ---------------------------------------------------------------------------

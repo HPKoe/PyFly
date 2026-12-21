@@ -11,7 +11,9 @@ Conventions
   X = FWD (horizontal throw direction), Y = UP (vertical), Z = LAT (lateral).
 - Body frame: z = longitudinal axis (COM → front tip), x, y = lateral.
 - Quaternions are scalar-last ``[x, y, z, w]`` (scipy order).
-- Wind direction: 0° = headwind (blowing towards thrower), 90° = crosswind from right.
+- Wind direction φ: v_wind = V·(−cos φ, 0, sin φ).  0° = headwind, 90° = crosswind
+  from the left (blowing towards +Z, the thrower's right), 180° = tailwind,
+  270° = crosswind from the right.  See analysis.wind_symmetry.
 - Angle of attack α: angle between javelin axis (ẑ_b) and relative air velocity.
 - Release angle θ: elevation of COM velocity vector above horizontal.
 - Attitude angle ϑ: elevation of javelin axis above horizontal.

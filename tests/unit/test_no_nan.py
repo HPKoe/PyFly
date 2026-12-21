@@ -10,6 +10,7 @@ Verifica que:
 import pytest
 import numpy as np
 
+from javelin.analysis.wind_symmetry import wind_velocity_from_direction
 from javelin.geometry.segments import mens_competition_javelin
 from javelin.geometry.hollow_shell import JavelinHollowShell
 from javelin.physics.javelin_class import Javelin
@@ -68,12 +69,7 @@ class TestWindDirectionSweep:
     @pytest.mark.parametrize("phi", WIND_ANGLES)
     def test_wind_direction_no_nan(self, standard_javelin, phi):
         """Ninguna dirección de viento debe producir NaN/Inf."""
-        rad = np.radians(phi)
-        wind = np.array([
-            self.WIND_SPEED * np.cos(rad),
-            0.0,
-            self.WIND_SPEED * np.sin(rad),
-        ])
+        wind = wind_velocity_from_direction(phi, self.WIND_SPEED)
 
         state = extract_state_from_javelin(standard_javelin)
         aero_func = make_aero_forces_func(
@@ -124,12 +120,7 @@ class TestWindDirectionSweep:
         # Las 8 direcciones ya se prueban individualmente en test_wind_direction_no_nan
         quick_angles = [0, 90, 180, 270]
         for phi in quick_angles:
-            rad = np.radians(phi)
-            wind = np.array([
-                self.WIND_SPEED * np.cos(rad),
-                0.0,
-                self.WIND_SPEED * np.sin(rad),
-            ])
+            wind = wind_velocity_from_direction(phi, self.WIND_SPEED)
 
             state = extract_state_from_javelin(standard_javelin)
             aero_func = make_aero_forces_func(
