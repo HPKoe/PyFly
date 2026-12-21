@@ -52,7 +52,7 @@ class TestStateDerivative:
 
         dstate = compute_state_derivative(
             0.0, sample_state, mass, I_perp, I_parallel,
-            gravity=9.81, wind_velocity=None, aero_forces_func=None
+            gravity=9.81, aero_forces_func=None
         )
 
         # Acceleration should be -g in Y direction
@@ -72,7 +72,7 @@ class TestStateDerivative:
 
         dstate = compute_state_derivative(
             0.0, sample_state, mass, I_perp, I_parallel,
-            gravity=0.0, wind_velocity=None, aero_forces_func=constant_force
+            gravity=0.0, aero_forces_func=constant_force
         )
 
         # Acceleration should be F/m = 10 m/s² in X
@@ -88,7 +88,7 @@ class TestStateDerivative:
 
         dstate = compute_state_derivative(
             0.0, sample_state, mass, I_perp, I_parallel,
-            gravity=9.81, wind_velocity=None, aero_forces_func=None
+            gravity=9.81, aero_forces_func=None
         )
 
         # Angular acceleration should be zero
@@ -101,7 +101,7 @@ class TestStateDerivative:
         state = np.full(13, np.nan)
         dstate = compute_state_derivative(
             0.0, state, 0.8, 0.428, 0.01,
-            gravity=9.81, wind_velocity=None, aero_forces_func=None
+            gravity=9.81, aero_forces_func=None
         )
         assert np.all(dstate == 0.0)
 

@@ -40,7 +40,8 @@ def _compute_range_single(v0, theta_deg, alpha_deg, omega_axial, omega_pitch,
 
         result = simulate_release(
             v0, theta_deg, alpha_deg, release_height=release_height,
-            omega_axial=omega_axial, wind_velocity=wind_velocity,
+            omega_axial=omega_axial, omega_pitch=omega_pitch,
+            wind_velocity=wind_velocity,
             dt=0.02, t_max=10.0, ground_reference="tip", gravity=gravity,
             shell=shell,
             drag_coeff_func=drag_coeff_func, lift_coeff_func=lift_coeff_func,
@@ -73,7 +74,7 @@ def maximize_range(v0, shell=None, gravity=9.81267,
     theta_bounds : tuple (min, max) — release angle range [degrees].
     alpha_bounds : tuple (min, max) — angle of attack range [degrees].
     omega_axial : float — initial axial spin [rad/s] (body z).
-    omega_pitch : float — initial pitch rate [rad/s] (body y).
+    omega_pitch : float — initial pitch rate [rad/s], positive = nose rising.
     wind_velocity : array_like (3,), optional — wind in world [m/s].
     grid_theta_step : float — grid step for theta [degrees].
     grid_alpha_step : float — grid step for alpha [degrees].

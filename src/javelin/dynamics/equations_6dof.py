@@ -79,7 +79,7 @@ def _normalise_q(q):
 # ---------------------------------------------------------------------------
 
 def compute_state_derivative(t, state, mass, I_perp, I_parallel,
-                              gravity=9.81267, wind_velocity=None,
+                              gravity=9.81267,
                               aero_forces_func=None):
     """
     Right-hand side of the 6-DOF equations of motion.
@@ -93,9 +93,9 @@ def compute_state_derivative(t, state, mass, I_perp, I_parallel,
     I_perp : float
     I_parallel : float
     gravity : float
-    wind_velocity : ndarray (3,), optional
     aero_forces_func : callable, optional
-        ``f(state) -> (F_aero_body, M_aero_body)``.
+        ``f(state) -> (F_aero_body, M_aero_body)``.  Wind belongs in here,
+        see :func:`make_aero_forces_func`.
 
     Returns
     -------

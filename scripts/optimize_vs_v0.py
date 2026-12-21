@@ -7,7 +7,6 @@ depends on release speed.
 
 Usage:
     python scripts/optimize_vs_v0.py
-    python scripts/optimize_vs_v0.py --include-spin
 """
 
 import os
@@ -36,7 +35,7 @@ OUTPUT_DIR = "."
 CSV_NAME = "optimal_vs_v0.csv"
 
 
-def run_single(v0, include_spin=False):
+def run_single(v0):
     """Run optimisation for a single release speed, returning diagnostics."""
     opt = maximize_range(
         v0, shell=SHELL, gravity=GRAVITY,
@@ -136,8 +135,6 @@ def run_height_sweep(v0, heights=None):
 
 def main():
     parser = argparse.ArgumentParser(description="Optimise release parameters vs v0")
-    parser.add_argument("--include-spin", action="store_true",
-                        help="Also optimise axial spin")
     parser.add_argument("--output-dir", default=".",
                         help="Output directory")
     parser.add_argument("--v0-min", type=float, default=24.0)
@@ -163,7 +160,7 @@ def main():
 
     rows = []
     for v0 in v0_range:
-        row = run_single(v0, include_spin=args.include_spin)
+        row = run_single(v0)
         rows.append(row)
         tip = row["tip_distance_m"]
         amax = row["alpha_max_deg"]

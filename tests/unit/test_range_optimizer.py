@@ -105,3 +105,9 @@ def test_each_release_height_is_optimised():
         res = simulate_release(30.0, opt["theta_opt"], opt["alpha_opt"],
                                release_height=h, dt=0.001)
         assert opt["range_opt"] == pytest.approx(res["tip_distance"], abs=0.05)
+
+
+def test_pitch_rate_reaches_the_simulation():
+    still = maximize_range(30.0, **_BOX)
+    rising = maximize_range(30.0, omega_pitch=1.0, **_BOX)
+    assert abs(rising["range_opt"] - still["range_opt"]) > 0.05

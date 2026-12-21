@@ -119,7 +119,7 @@ def _simulate_with_wind(javelin, wind_vector):
     def rhs(t, y):
         return compute_state_derivative(
             t, y, MASS, I_PERP, I_PARALLEL,
-            GRAVITY, None, aero_func,
+            GRAVITY, aero_func,
         )
 
     return simulate_flight(rhs, state.copy(), dt=0.001, t_max=15.0, method="rk4")
