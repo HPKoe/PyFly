@@ -3,9 +3,10 @@
 ## December 2026 — PyFly: a general package for throwing implements
 
 ### Changed results
+- **The standard javelin model is now `hubbard1987`** (measured forces and moment); the polynomials remain as `best1995`.  All javelin results change; see `results/javelin/`.
 - Javelin geometry: the hollow shell is integrated exactly (the slice sum was 0.5 % heavy), the grip is a cord layer centred on the centre of mass, and the wall thickness gives the rule minimum mass.  Men: 0.800 kg, COM 0.9445 m, I_perp 0.4905 kg·m²; women: 0.600 kg, COM 0.833 m, I_perp 0.269 kg·m².
 - The women's javelin gets a reference area scaled by its planform area.
-- 30 m/s optimum: 43.12°/0.48°, 91.26 m.  All results, tables and figures regenerated; results now live in `results/javelin/` and `results/discus/`.
+- All results, tables and figures regenerated; results now live in `results/javelin/` and `results/discus/`.
 
 ### Changed interfaces
 - Package renamed from `javelin` to `pyfly`; the javelin code is in `pyfly.implements.javelin`, the general simulation in `pyfly.core`.

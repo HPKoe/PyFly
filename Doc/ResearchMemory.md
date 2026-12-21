@@ -566,6 +566,7 @@ precession) replace the checks the athlete data used to provide.
 | Pitch damping (crossflow along the shaft) optional, off by default | No measured coefficient exists; at 30 m/s it lengthens the throw by 0.35 m (polynomials) and 3.4 m (hubbard1987) |
 | Release speed falling with angle optional (`speed_per_degree`, Red & Zogaib 0.127 m/s per degree) | Changes the optimum from 43° to 36°; off by default so that the published studies stay comparable |
 | Results per implement (`results/javelin/`, `results/discus/`) | |
+| Standard javelin model `hubbard1987` (decided by the owner, December 2026) | The polynomials with a fixed centre of pressure push the nose down about ten times more strongly than the measured moment.  The measured data are carried to other javelins by planform area, length and centre-of-mass shift (assumption: geometric similarity with the reference javelin).  The polynomials stay available as `best1995`.  Consequences: throws below about 18 m/s land tail-first; a headwind lengthens the throw at a fixed release |
 
 ### Literature findings (javelin)
 - The default C_D/C_L polynomials ("Best et al. 1995") are the cubic fits printed by González-Martínez et al. (2019).  The paper's drag constant is **0.077**; the code has **0.0077**.  The paper defines its coefficients with the planform area Ss (not printed; about 0.062 m² men, 0.052 m² women inferred).  Not changed until the original Best, Bartlett & Sawyer (1995) paper has been checked.

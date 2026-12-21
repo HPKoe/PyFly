@@ -19,7 +19,7 @@ Implements included:
 
 | Implement | Module | Aerodynamics |
 |-----------|--------|--------------|
-| Javelin (men, women) | `pyfly.implements.javelin` | Several models: cubic C_D/C_L polynomials with a fixed centre of pressure (default), Hubbard & Alaways 1987, Blocken et al. 2024, Seo et al. 2023 (women) |
+| Javelin (men, women) | `pyfly.implements.javelin` | Measured forces and moment of Hubbard & Alaways 1987 (standard); alternatives: Blocken et al. 2024, Seo et al. 2023 (women), cubic C_D/C_L polynomials with a fixed centre of pressure (`best1995`) |
 | Discus (men, women) | `pyfly.implements.discus` | Hubbard & Cheng 2007 (default), Seo et al. 2015 |
 | Shot put, hammer | `pyfly.implements.ball` | Constant drag (point mass) |
 
@@ -51,7 +51,7 @@ pip install -e ".[test]"
 from pyfly.implements.javelin import simulate_release, maximize_range
 from pyfly.core import wind_velocity_from_direction
 
-# 30 m/s, release angle 36 deg, angle of attack 5 deg, default model
+# 30 m/s, release angle 36 deg, angle of attack 5 deg, standard model
 flight = simulate_release(30.0, 36.0, 5.0)
 print(f"{flight['tip_distance']:.2f} m, tip first: {flight['tip_first']}")
 
@@ -59,8 +59,9 @@ print(f"{flight['tip_distance']:.2f} m, tip first: {flight['tip_first']}")
 flight = simulate_release(30.0, 36.0, 5.0,
                           wind_velocity=wind_velocity_from_direction(0.0, 5.0))
 
-# Another aerodynamic model, with the optional pitch damping
-flight = simulate_release(30.0, 36.0, -4.0, model="hubbard1987", pitch_damping=True)
+# Another aerodynamic model, and the optional pitch damping
+flight = simulate_release(30.0, 43.0, 0.5, model="best1995")
+flight = simulate_release(30.0, 36.9, -4.8, pitch_damping=True)
 
 # Best release angles at 30 m/s (a few seconds)
 best = maximize_range(30.0, grid_theta_step=5.0, grid_alpha_step=5.0)
