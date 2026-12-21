@@ -55,6 +55,18 @@ class TestFitAccelerationModel:
         assert params["Ts"] == pytest.approx(true_Ts, rel=0.1)
         assert params["n"] == pytest.approx(true_n, rel=0.2)
 
+    def test_transition_cannot_be_later_than_the_peak(self, monkeypatch):
+        import javelin.dynamics.acceleration as acc
+        seen = {}
+
+        def spy(f, t, a, p0, bounds):
+            seen["Ts"] = (bounds[0][1], bounds[1][1])
+            return np.array(p0), None
+        monkeypatch.setattr(acc, "curve_fit", spy)
+        t = np.linspace(0.1, 0.5, 50)
+        fit_acceleration_model(t, t, T1=0.1, Tp=0.35, T2=0.5, a_max=100.0)
+        assert 0.1 < seen["Ts"][0] < seen["Ts"][1] < 0.35
+
 
 class TestEnergyTransfer:
     def test_energy_conservation(self):

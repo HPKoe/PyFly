@@ -84,7 +84,7 @@ def fit_acceleration_model(t_data, a_data, T1, Tp, T2, a_max):
         return acceleration_model(t, a0, Ts, n, T1, Tp, T2, a_max)
 
     params_guess = [a_max * 0.15, (T1 + Tp) * 0.5, 4.0]
-    bounds = ([0, T1 + 1e-6, 0.1], [a_max, T2 - 1e-6, 10])
+    bounds = ([0, T1 + 1e-6, 0.1], [a_max, Tp - 1e-6, 10])   # T1 < Ts < Tp
 
     t_dense = np.linspace(T1, T2, 500)
     a_interp = np.interp(t_dense, t_data, a_data)
