@@ -105,3 +105,28 @@ def test_models_are_odd_in_lift_and_moment_and_stall(name):
     assert 20 <= peak <= 40, "stall angle"
     assert aero.lift(peak + 6) < 0.9 * aero.lift(peak), "lift drops after the stall"
     assert aero.drag(90.0) > aero.drag(0.0)
+
+
+def test_mirrored_wind_needs_the_other_hand():
+    """A spinning discus is not mirror-symmetric on its own: a wind from the
+    left on a right-handed throw equals a wind from the right on a
+    left-handed one, but not on a right-handed one."""
+    from dataclasses import replace as _replace
+    from pyfly.core.wind import wind_velocity_from_direction
+    from pyfly.implements.discus.studies import AIR
+
+    def thrown(phi, hand):
+        env = _replace(AIR, wind=tuple(wind_velocity_from_direction(phi, 5.0)))
+        return simulate_throw(**REFERENCE, hand=hand, env=env)
+
+    right, left = thrown(30.0, "right"), thrown(330.0, "left")
+    assert left["distance"] == pytest.approx(right["distance"], abs=1e-4)
+    assert left["impact_state"][2] == pytest.approx(-right["impact_state"][2], abs=1e-4)
+    assert abs(thrown(330.0, "right")["distance"] - right["distance"]) > 0.5
+
+
+def test_robustness_of_a_fixed_throw():
+    from pyfly.analysis.robustness import release_spread
+    spread = release_spread(lambda x: 70.0 - (x[0] - 1.0) ** 2, [1.0], [0.1], n=400)
+    assert spread["nominal"] == 70.0 and spread["mean"] < 70.0
+    assert spread["invalid"] == 0.0 and 0.0 < spread["std"] < 0.05

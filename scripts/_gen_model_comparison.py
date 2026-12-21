@@ -1,4 +1,4 @@
-"""Generate results/model_comparison.csv: best release per aerodynamic model.
+"""Generate results/javelin/model_comparison.csv: best release per aerodynamic model.
 
 Usage:
     PYTHONPATH=src python scripts/_gen_model_comparison.py
@@ -13,7 +13,7 @@ from pyfly.implements.javelin.studies.model_comparison import GRID_STEP, compare
 def main():
     with ProcessPoolExecutor() as pool:
         df = compare_models(map=pool.map)
-    write_csv("results/model_comparison.csv", df, grid=f"{GRID_STEP:g}",
+    write_csv("results/javelin/model_comparison.csv", df, grid=f"{GRID_STEP:g}",
               model=model_fingerprint(), script="_gen_model_comparison.py")
     print(df.round(3).to_string(index=False))
 

@@ -5,8 +5,8 @@ Usage:
 
 Outputs (the brief named a single file; the two tables have different
 schemas, so each gets its own CSV):
-    results/mens_womens.csv           — geometry parameters (parameter, mens, womens, unit)
-    results/mens_womens_flights.csv   — flight comparison (sex, case, ...)
+    results/javelin/mens_womens.csv           — geometry parameters (parameter, mens, womens, unit)
+    results/javelin/mens_womens_flights.csv   — flight comparison (sex, case, ...)
 """
 
 from pyfly.implements.javelin.studies.mens_womens import compare_parameters, compare_flights
@@ -18,9 +18,9 @@ def main():
     flights_df = compare_flights()
 
     info = {"model": model_fingerprint()}
-    write_csv("results/mens_womens.csv", params_df,
+    write_csv("results/javelin/mens_womens.csv", params_df,
               d_CP="length/2-com_from_tip", **info)
-    write_csv("results/mens_womens_flights.csv", flights_df,
+    write_csv("results/javelin/mens_womens_flights.csv", flights_df,
               v0="30.0", models="best1995,best1995_women", **info)
 
     print("\nparameters:")

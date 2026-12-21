@@ -262,7 +262,7 @@ def main():
     parser.add_argument("--restart", action="store_true",
                         help="discard an existing sweep instead of continuing it")
     parser.add_argument("--jobs", type=int, default=None, help="parallel processes")
-    parser.add_argument("--output-dir", default="results")
+    parser.add_argument("--output-dir", default="results/javelin")
     args = parser.parse_args()
     if not any([args.validate, args.sweep, args.rq4, args.plot, args.all]):
         parser.print_help()

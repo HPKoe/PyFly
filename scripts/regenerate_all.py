@@ -3,8 +3,9 @@
 Usage:
     PYTHONPATH=src python scripts/regenerate_all.py
     PYTHONPATH=src python scripts/regenerate_all.py --paper-dir build/paper
+    PYTHONPATH=src python scripts/regenerate_all.py --implement discus
 
-The first form only writes to ``results/``.  Tables and figures are written to
+The first form only writes to ``results/javelin/``.  Tables and figures are written to
 ``<paper-dir>/tables`` and ``<paper-dir>/figures``.  They are not written by
 default, because the manuscript in ``Doc/Paper1`` has to be updated together
 with its text.
@@ -20,16 +21,18 @@ REPO = Path(__file__).resolve().parents[1]
 
 # Order matters: the phase 4 profiles and the property sweeps read
 # optimal_vs_v0.csv.
-RESULT_STEPS = [
+RESULT_STEPS = {"javelin": [
     ["_gen_optimal_vs_v0.py"],
     ["_phase4_profile.py"],
     ["_gen_mens_womens.py"],
     ["_gen_property_sensitivity.py"],
     ["_gen_model_comparison.py"],
     ["wind_sweep.py", "--validate"],
-    ["wind_sweep.py", "--sweep", "--restart", "--output-dir", "results"],
-    ["wind_sweep.py", "--rq4", "--output-dir", "results"],
-]
+    ["wind_sweep.py", "--sweep", "--restart", "--output-dir", "results/javelin"],
+    ["wind_sweep.py", "--rq4", "--output-dir", "results/javelin"],
+], "discus": [
+    ["_gen_discus.py"],
+]}
 
 
 def run(step):
@@ -44,6 +47,8 @@ def main():
     parser = argparse.ArgumentParser(description="Regenerate all results")
     parser.add_argument("--paper-dir", type=Path, default=None,
                         help="also write tables and figures below this folder")
+    parser.add_argument("--implement", choices=[*RESULT_STEPS, "all"], default="all",
+                        help="regenerate the results of one implement only")
     parser.add_argument("--only-paper", action="store_true",
                         help="use the existing results for tables and figures")
     args = parser.parse_args()
@@ -51,8 +56,10 @@ def main():
         parser.error("--only-paper needs --paper-dir")
 
     if not args.only_paper:
-        for step in RESULT_STEPS:
-            run(step)
+        chosen = RESULT_STEPS if args.implement == "all" else [args.implement]
+        for implement in chosen:
+            for step in RESULT_STEPS[implement]:
+                run(step)
     if args.paper_dir is not None:
         out = args.paper_dir.resolve()
         run(["_gen_latex_tables.py", "--output-dir", str(out / "tables")])

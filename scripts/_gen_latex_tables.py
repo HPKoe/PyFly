@@ -4,12 +4,12 @@ Usage:
     PYTHONPATH=src python scripts/_gen_latex_tables.py [--output-dir DIR]
 
 Reads (the "# provenance:" first line is skipped via comment="#"):
-    results/mens_womens.csv           -> tables/tab_inertia_params.tex
-    results/mens_womens_flights.csv   -> tables/tab_mens_womens.tex
-    results/phase4_diagnostic.csv     -> tables/tab_profiles.tex
-    results/optimal_vs_v0.csv         -> tables/tab_opt_vs_v0.tex
-    results/wind_sweep.csv            -> tables/tab_wind.tex
-    results/property_sensitivity.csv  -> tables/tab_properties.tex
+    results/javelin/mens_womens.csv           -> tables/tab_inertia_params.tex
+    results/javelin/mens_womens_flights.csv   -> tables/tab_mens_womens.tex
+    results/javelin/phase4_diagnostic.csv     -> tables/tab_profiles.tex
+    results/javelin/optimal_vs_v0.csv         -> tables/tab_opt_vs_v0.tex
+    results/javelin/wind_sweep.csv            -> tables/tab_wind.tex
+    results/javelin/property_sensitivity.csv  -> tables/tab_properties.tex
 
 Numbers are formatted, never recomputed: ranges 2 dp, angles 1 dp,
 percentages 1 dp.  Delta-range differences use 3 dp so sub-centimetre
@@ -24,7 +24,7 @@ import pandas as pd
 
 from pyfly.analysis.provenance import git_commit, read_info
 
-RESULTS = Path("results")
+RESULTS = Path("results/javelin")
 DEFAULT_OUT = Path("Doc/Paper1/tables")
 
 
@@ -102,7 +102,7 @@ def tab_inertia_params(out_dir):
         "Geometry and inertial parameters of the men's and women's "
         "competition javelins.",
         "l r r l", rows,
-        source="results/mens_womens.csv",
+        source="results/javelin/mens_womens.csv",
     )
 
 
@@ -134,7 +134,7 @@ def tab_mens_womens(out_dir):
         r"javelins at $v_0 = 30$ m/s (own aerodynamic coefficients, "
         r"$5^\circ$ grid).",
         "l l c c c c c", rows,
-        source="results/mens_womens_flights.csv",
+        source="results/javelin/mens_womens_flights.csv",
     )
 
 
@@ -170,7 +170,7 @@ def tab_profiles(out_dir):
         r"Flight profiles of the three release cases at $v_0 = 30$ m/s "
         r"(RK4, $dt = 0.001$ s).",
         "l c c c c c c c", rows,
-        source="results/phase4_diagnostic.csv",
+        source="results/javelin/phase4_diagnostic.csv",
     )
 
 
@@ -200,7 +200,7 @@ def tab_opt_vs_v0(out_dir):
         r"Optimal release parameters and resulting tip range versus "
         r"release speed (men's javelin, still air).",
         "c c c c c c c", rows,
-        source="results/optimal_vs_v0.csv",
+        source="results/javelin/optimal_vs_v0.csv",
     )
 
 
@@ -268,7 +268,7 @@ def tab_wind(out_dir):
         r"Optimal release parameters and range change under a 5 m/s wind "
         r"as a function of wind direction $\varphi$.",
         "l c c c", rows, notes=notes,
-        source="results/wind_sweep.csv",
+        source="results/javelin/wind_sweep.csv",
     )
 
 
@@ -320,7 +320,7 @@ def tab_properties(out_dir):
         r"COM position, and $\pm 10\,\%$ for $I_{\perp}$ at fixed mass and "
         r"COM ($\Delta R$ vs.\ the nominal men's javelin).",
         "l c c c c c", rows,
-        source="results/property_sensitivity.csv",
+        source="results/javelin/property_sensitivity.csv",
     )
 
 

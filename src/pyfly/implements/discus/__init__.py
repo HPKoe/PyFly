@@ -176,7 +176,7 @@ def simulate_throw(speed, flight_angle_deg, pitch_deg, roll_deg, spin=None,
 
 
 #: Search limits for flight angle, pitch and roll [deg].
-RELEASE_BOUNDS = [(20.0, 50.0), (0.0, 50.0), (-10.0, 90.0)]
+RELEASE_BOUNDS = [(20.0, 50.0), (0.0, 50.0), (-30.0, 120.0)]
 
 
 def best_release(speed=25.0, sex="men", spin=None, implement=None, env=None,

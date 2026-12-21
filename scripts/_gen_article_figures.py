@@ -23,7 +23,7 @@ import pandas as pd
 
 from pyfly.implements.javelin import params
 
-RESULTS = Path("results")
+RESULTS = Path("results/javelin")
 DEFAULT_OUT = Path("Doc/Paper1/figures")
 
 DPI = 150

@@ -4,10 +4,10 @@ Phase 4: Flight profile analysis at v0 = 30 m/s.
 Three comparable cases:
   (a) Typical release:    θ=36°, α=5°
   (b) Literature optimum: θ=36°, α=8°  (Best et al. 1995)
-  (c) Model optimum:      θ*, α* read from results/optimal_vs_v0.csv at v0=30
+  (c) Model optimum:      θ*, α* read from results/javelin/optimal_vs_v0.csv at v0=30
 
-Generates results/phase4_profile_<case>.csv with time-series data and a
-diagnostic table (results/phase4_diagnostic.csv).
+Generates results/javelin/phase4_profile_<case>.csv with time-series data and a
+diagnostic table (results/javelin/phase4_diagnostic.csv).
 """
 import numpy as np
 import pandas as pd
@@ -24,11 +24,11 @@ from scipy.spatial.transform import Rotation as R
 
 V0 = params.V0
 
-# --- Case (c): model optimum derived from results/optimal_vs_v0.csv ---
-_opt = read_csv("results/optimal_vs_v0.csv")
+# --- Case (c): model optimum derived from results/javelin/optimal_vs_v0.csv ---
+_opt = read_csv("results/javelin/optimal_vs_v0.csv")
 _row30 = _opt[_opt["v0"] == 30]
 if _row30.empty:
-    raise SystemExit("results/optimal_vs_v0.csv has no v0=30 row")
+    raise SystemExit("results/javelin/optimal_vs_v0.csv has no v0=30 row")
 _ref_theta = float(_row30["theta_opt"].iloc[0])
 _ref_alpha = float(_row30["alpha_pitch_opt"].iloc[0])
 print(f"case (c) from optimal_vs_v0.csv @ v0=30: "
@@ -141,7 +141,7 @@ for label, cfg in CASES.items():
         "M_y_Nm": moments[:, 1],
         "M_z_Nm": moments[:, 2],
     })
-    profile_path = f"results/phase4_profile_{label}.csv"
+    profile_path = f"results/javelin/phase4_profile_{label}.csv"
     write_csv(profile_path, csv_data, model=model_fingerprint(),
               script="_phase4_profile.py")
 
@@ -170,7 +170,7 @@ for label, cfg in CASES.items():
 
 # Diagnostic table
 df = pd.DataFrame(rows)
-diagnostic_path = "results/phase4_diagnostic.csv"
+diagnostic_path = "results/javelin/phase4_diagnostic.csv"
 write_csv(diagnostic_path, df, model=model_fingerprint(),
           script="_phase4_profile.py")
 print(f"\n{'='*60}")

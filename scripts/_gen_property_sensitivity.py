@@ -1,4 +1,4 @@
-"""Generate results/property_sensitivity.csv (4 parameters x 3 values).
+"""Generate results/javelin/property_sensitivity.csv (4 parameters x 3 values).
 
 Usage:
     PYTHONPATH=src python scripts/_gen_property_sensitivity.py
@@ -29,8 +29,8 @@ PARAM_SWEEPS = [
 
 
 def still_air_optimum(v0=DEFAULT_V0):
-    """Release angles of the optimum at v0, from results/optimal_vs_v0.csv."""
-    opt = read_csv("results/optimal_vs_v0.csv")
+    """Release angles of the optimum at v0, from results/javelin/optimal_vs_v0.csv."""
+    opt = read_csv("results/javelin/optimal_vs_v0.csv")
     row = opt[opt["v0"] == v0].iloc[0]
     return float(row["theta_opt"]), float(row["alpha_pitch_opt"])
 
@@ -41,7 +41,7 @@ def main():
               for name, values in PARAM_SWEEPS]
     df = pd.concat(frames, ignore_index=True)
 
-    write_csv("results/property_sensitivity.csv", df, v0=DEFAULT_V0,
+    write_csv("results/javelin/property_sensitivity.csv", df, v0=DEFAULT_V0,
               theta=f"{theta:.3f}", alpha=f"{alpha:.3f}", dt=DEFAULT_DT,
               model=model_fingerprint(), base="men_competition")
 
