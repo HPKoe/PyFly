@@ -9,32 +9,39 @@ References
 ----------
 Model 'best1995': polynomial fits from Best et al. (1995).
     C_D = −2e−6·α³ + 2.42e−4·α² + 7.7e−3
-    C_L = −2e−6·(α+5)³ + 2.35e−4·(α+5)² + 1e−3·(α+5)
+    C_L = −2e−6·(α+5)³ + 2.35e−4·(α+5)² + 1e−3·(α+5), blended to zero
+    below params.LIFT_BLEND_DEG.
     CP position: fixed at L/2 (geometric centre).
-    Valid range: 0° ≤ α ≤ 90° (clamped outside).
+    Valid range: 0° ≤ α ≤ 90° (not clamped; flights that leave it are flagged).
 
-Model 'gonzalez2019': CFD-based curves from González-Martínez et al. (2019).
+Model 'gonzalez2019' (not implemented): CFD-based curves from González-Martínez et al. (2019).
     Polynomial fits of 4th order with R² ≈ 0.99.
     Independent of relative air velocity Vr.
     References S_s (longitudinal cross-section area) instead of πR².
     CP position: α-dependent (see Fig. 11 in the paper).
     TODO(extract): coefficients need digitising from published figures.
 
-Model 'seo2023': MSBS measurements from Seo et al. (2023).
+Model 'seo2023' (not implemented): MSBS measurements from Seo et al. (2023).
     Full-size women's javelin, magnetic suspension (no support interference).
     Shows C_M sign change below α ≈ 12° (nose-up moment at low α).
     TODO(extract): coefficients need digitising from the published paper.
 """
 
-import numpy as np
-from javelin.physics.params import COM_FROM_TIP, LENGTH
+from javelin.physics.params import drag_coefficient_men, lift_coefficient_men
 
 # Registry of available models
 _MODELS = {}
 
 
 def register_model(name, cd_func, cl_func, cp_func=None, description=""):
-    """Register an aerodynamic model for runtime selection."""
+    """
+    Register an aerodynamic model for runtime selection.
+
+    ``cd_func`` and ``cl_func`` take alpha [deg]; ``cp_func`` takes
+    ``(alpha_deg, com_from_tip, length)`` and returns the CP position on the
+    body z axis [m], negative when aft of the COM.  A model without
+    coefficient functions is listed but cannot be used yet.
+    """
     _MODELS[name] = {
         "cd": cd_func,
         "cl": cl_func,
@@ -44,11 +51,17 @@ def register_model(name, cd_func, cl_func, cp_func=None, description=""):
 
 
 def get_model(name):
-    """Retrieve an aerodynamic model by name. Raises KeyError if not found."""
+    """Retrieve an aerodynamic model by name. Raises KeyError if not found and
+    NotImplementedError if its coefficients are not available yet."""
     if name not in _MODELS:
         available = ", ".join(_MODELS.keys())
         raise KeyError(f"Unknown aerodynamic model '{name}'. Available: {available}")
-    return _MODELS[name]
+    model = _MODELS[name]
+    if model["cd"] is None or model["cl"] is None:
+        raise NotImplementedError(
+            f"Aerodynamic model '{name}' has no coefficients yet: "
+            f"{model['description']}")
+    return model
 
 
 def list_models():
@@ -60,31 +73,16 @@ def list_models():
 # Model: Best et al. (1995) — polynomial fits
 # ---------------------------------------------------------------------------
 
-def _clamp_alpha(alpha_deg, min_val=0.0, max_val=90.0):
-    """Clamp α to valid range for polynomial coefficients."""
-    return float(np.clip(alpha_deg, min_val, max_val))
-
-
-def _cd_best1995(alpha_deg):
-    a = _clamp_alpha(alpha_deg)
-    return -2e-6 * a**3 + 0.000242 * a**2 + 0.0077
-
-
-def _cl_best1995(alpha_deg):
-    a = _clamp_alpha(alpha_deg) + 5.0
-    return -2e-6 * a**3 + 0.000235 * a**2 + 0.001 * a
-
-
-def _cp_best1995(_alpha_deg=None):
-    """Fixed CP at geometric centre. Returns offset in body frame (negative z)."""
-    return COM_FROM_TIP - LENGTH / 2.0
+def _cp_geometric_centre(_alpha_deg, com_from_tip, length):
+    """Fixed CP at the geometric centre of the given javelin."""
+    return com_from_tip - length / 2.0
 
 
 register_model(
     "best1995",
-    _cd_best1995,
-    _cl_best1995,
-    cp_func=_cp_best1995,
+    drag_coefficient_men,
+    lift_coefficient_men,
+    cp_func=_cp_geometric_centre,
     description="Polynomial fits from Best et al. (1995), fixed CP at L/2",
 )
 
@@ -100,15 +98,13 @@ register_model(
 #   α values tested: 0°, 5°, 15°, 35°, 45°, 60°, 75°, 90°
 #   Vr values tested: 5, 15, 20, 25, 30 m/s (coefficients independent of Vr)
 #
-# Until then this model wraps best1995 as a fallback.
+# Until then the model is listed but raises NotImplementedError.
 
 register_model(
     "gonzalez2019",
-    _cd_best1995,
-    _cl_best1995,
-    cp_func=_cp_best1995,
-    description="TODO(extract): CFD curves from González-Martínez et al. (2019). "
-                "Currently falls back to best1995 coefficients.",
+    None,
+    None,
+    description="TODO(extract): CFD curves from González-Martínez et al. (2019). ",
 )
 
 
@@ -121,9 +117,7 @@ register_model(
 
 register_model(
     "seo2023",
-    _cd_best1995,
-    _cl_best1995,
-    cp_func=_cp_best1995,
-    description="TODO(extract): MSBS data from Seo et al. (2023). "
-                "Currently falls back to best1995 coefficients.",
+    None,
+    None,
+    description="TODO(extract): MSBS data from Seo et al. (2023). ",
 )
