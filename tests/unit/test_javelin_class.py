@@ -132,3 +132,29 @@ class TestConstructors:
         )
         assert jav.mass == 0.814
         assert jav.I_perp == 0.428
+
+
+class TestLiftDirection:
+    @pytest.mark.parametrize("alpha,sign", [(10.0, 1.0), (-10.0, -1.0)])
+    def test_lift_acts_in_the_pitch_plane(self, alpha, sign):
+        """Nose above the airflow lifts up, never sideways."""
+        axis = np.radians(alpha)
+        jav = Javelin.from_hollow_shell(
+            JavelinHollowShell(mens_competition_javelin()),
+            position=[0, 2, 0], velocity=[25, 0, 0],
+            orientation=[np.cos(axis), np.sin(axis), 0])
+        force, _ = jav.aerodynamic_forces_world(np.zeros(3), 1.18, 0.0, 0.1, 0.04725)
+        lift = 0.5 * 1.18 * 25**2 * 0.04725 * 0.1
+        assert np.allclose(force, [0.0, sign * lift, 0.0], atol=1e-12)
+
+    def test_matches_the_flight_model(self, sample_javelin):
+        from javelin.physics.aerodynamics import (
+            aerodynamic_forces_and_moments, compute_aerodynamic_state,
+            drag_coefficient_men, lift_coefficient_men)
+        from javelin.physics.params import REFERENCE_AREA, RHO_AIR
+        wind = np.array([1.0, 0.5, -3.0])
+        alpha = compute_aerodynamic_state(sample_javelin, wind)["alpha_deg"]
+        got = sample_javelin.aerodynamic_forces(
+            wind, RHO_AIR, drag_coefficient_men(alpha), lift_coefficient_men(alpha),
+            REFERENCE_AREA)
+        assert np.allclose(got, aerodynamic_forces_and_moments(sample_javelin, wind))

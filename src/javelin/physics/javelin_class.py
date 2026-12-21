@@ -18,6 +18,7 @@ Body frame:
 import numpy as np
 from scipy.spatial.transform import Rotation as R
 
+from javelin.physics.aerodynamics import compute_aero_force
 from javelin.physics.transforms import orthonormal_basis_from_z
 from javelin.geometry.hollow_shell import JavelinHollowShell, HollowShellSegment
 
@@ -439,15 +440,15 @@ class Javelin:
         return float(alpha_pitch), float(beta_sideslip), float(alpha_total)
 
     # ------------------------------------------------------------------
-    # Aerodynamic forces (simplified — enhanced version in aerodynamics.py)
+    # Aerodynamic forces for given coefficients
     # ------------------------------------------------------------------
     def aerodynamic_forces(self, wind_velocity, air_density,
                            drag_coefficient, lift_coefficient, reference_area):
         """
-        Simplified aerodynamic force and moment in body frame.
+        Aerodynamic force and moment in body frame for given coefficients.
 
-        Centre of pressure is assumed at the geometric centre.
-        Enhanced model in `javelin.physics.aerodynamics`.
+        The force geometry comes from :func:`aerodynamics.compute_aero_force`,
+        the same one the flight simulation uses.  Centre of pressure is assumed at the geometric centre.
 
         Parameters
         ----------
@@ -474,18 +475,10 @@ class Javelin:
         if speed < 1e-12:
             return np.zeros(3), np.zeros(3)
 
-        v_air_body = self.world_to_body(v_air)
-        v_air_body_dir = v_air_body / speed
         q = 0.5 * air_density * speed**2 * reference_area
-
-        force_body = -drag_coefficient * q * v_air_body_dir
-
-        z_body = np.array([0., 0., 1.])
-        lift_dir = np.cross(v_air_body_dir, z_body)
-        lift_norm = np.linalg.norm(lift_dir)
-        if lift_norm > 1e-12:
-            lift_dir /= lift_norm
-            force_body += lift_coefficient * q * lift_dir
+        f_drag, f_lift = compute_aero_force(
+            v_air / speed, self.orientation, drag_coefficient, lift_coefficient, q)
+        force_body = self.world_to_body(f_drag + f_lift)
 
         # CP is aft of COM (towards tail) in the physical javelin.
         # Body z = COM → tip; CP position → negative z.

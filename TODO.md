@@ -233,7 +233,7 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 
 ### Javelin class, aerodynamics, geometry
 
-- [ ] **Old sideways-lift bug is still in the class** — `javelin_class.py:482-486`
+- [x] **Old sideways-lift bug is still in the class** — `javelin_class.py:482-486`
   - *Problem:* `Javelin.aerodynamic_forces` calculates the lift direction as `v × z_b`, which is perpendicular to the flight plane. Lift pushes sideways instead of up. This is audit Finding A, fixed in `aerodynamics.py` but not here.
   - *Effect:* the simulator does not use this method, but anyone calling it gets wrong forces.
   - *Fix:* delete it or call `aerodynamics.py`.
