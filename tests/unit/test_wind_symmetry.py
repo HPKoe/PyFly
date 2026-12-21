@@ -41,3 +41,22 @@ def test_check_mirror_symmetry_flags_broken_pair():
     })
     fails = check_mirror_symmetry(df)
     assert len(fails) == 1 and "30" in fails[0]
+
+
+def test_check_mirror_symmetry_requires_no_drift_in_head_and_tailwind():
+    df = pd.DataFrame({
+        "phi_deg": [0.0, 180.0],
+        "range_opt": [60.0, 61.0],
+        "lateral_drift_z_m": [0.0, 0.3],
+    })
+    fails = check_mirror_symmetry(df)
+    assert len(fails) == 1 and "180" in fails[0]
+
+
+def test_check_mirror_symmetry_flags_missing_values():
+    df = pd.DataFrame({
+        "phi_deg": [30.0, 330.0],
+        "range_opt": [60.0, np.nan],
+        "lateral_drift_z_m": [1.0, -1.0],
+    })
+    assert len(check_mirror_symmetry(df)) == 1

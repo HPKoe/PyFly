@@ -41,26 +41,38 @@ def check_mirror_symmetry(
     range_col: str = "range_opt",
     z_col: str = "lateral_drift_z_m",
     tol: float = 1e-6,
+    z_tol: float = None,
 ) -> list:
     """Check R(phi) = R(mirror) and z(phi) = -z(mirror) for every paired row.
 
     Returns a list of human-readable failure strings; an empty list means the
-    symmetry holds within ``tol``.  Unpaired azimuths are skipped.
+    symmetry holds within ``tol`` for range and ``z_tol`` for drift (default:
+    ``tol``).  Unpaired azimuths are skipped.  The default suits flights with
+    identical release; for separately optimised releases use about 1e-3 m for
+    the range and 0.05 m for the drift, which follows the small differences
+    in the optimal angles.
     """
+    if z_tol is None:
+        z_tol = tol
     failures = []
     indexed = {float(row[phi_col]): row for _, row in df.iterrows()}
     for phi, row in indexed.items():
         partner = mirror_phi(phi)
-        if partner == phi or partner not in indexed:
+        if partner not in indexed:
+            continue
+        if partner == phi:      # 0 and 180 deg: no sideways force, so no drift
+            z = float(row[z_col])
+            if not abs(z) <= z_tol:
+                failures.append(f"phi={phi:g}: drift z={z:+.3e} m (tol {z_tol:g})")
             continue
         if phi > partner:
             continue  # report each mirror pair once
         other = indexed[partner]
         d_r = float(row[range_col]) - float(other[range_col])
         d_z = float(row[z_col]) + float(other[z_col])
-        if abs(d_r) > tol or abs(d_z) > tol:
+        if not (abs(d_r) <= tol and abs(d_z) <= z_tol):     # also catches NaN
             failures.append(
                 f"phi={phi:g} vs mirror={partner:g}: dR={d_r:+.3e} m, "
-                f"z(phi)+z(mirror)={d_z:+.3e} m (tol {tol:g})"
+                f"z(phi)+z(mirror)={d_z:+.3e} m (tol {tol:g} / {z_tol:g})"
             )
     return failures
