@@ -40,7 +40,7 @@ class TestJavelinHollowShell:
         """Men's javelin mass should be within WA specifications."""
         shell = JavelinHollowShell(mens_competition_javelin())
         # WA specification: 800g ± 5g
-        assert 0.795 <= shell.mass <= 0.805
+        assert 0.7995 <= shell.mass <= 0.8005      # rule minimum 0.800 kg
     
     def test_mens_javelin_length(self):
         """Men's javelin length should be within WA specifications."""
@@ -64,8 +64,7 @@ class TestJavelinHollowShell:
     def test_womens_javelin_mass(self):
         """Women's javelin mass should be within WA specifications."""
         shell = JavelinHollowShell(womens_competition_javelin())
-        # WA specification: 600g ± 5g
-        assert 0.595 <= shell.mass <= 0.605
+        assert 0.5995 <= shell.mass <= 0.6005      # rule minimum 0.600 kg
     
     def test_womens_javelin_length(self):
         """Women's javelin length should be within WA specifications."""
@@ -76,9 +75,15 @@ class TestJavelinHollowShell:
     def test_womens_javelin_com(self):
         """Women's javelin COM should be within WA specifications."""
         shell = JavelinHollowShell(womens_competition_javelin())
-        # WA specification: 0.80-0.95 m from tip
-        assert 0.80 <= shell.com_from_tip <= 0.95
+        # rules: 0.80-0.92 m from the tip
+        assert 0.80 <= shell.com_from_tip <= 0.92
     
+    def test_grip_covers_the_centre_of_mass(self):
+        for segments in (mens_competition_javelin, womens_competition_javelin):
+            shell = JavelinHollowShell(segments())
+            grip = shell.segments[-1]
+            assert grip.position < shell.com_from_tip < grip.position + grip.length
+
     def test_mass_sum_consistency(self):
         """Total mass should equal sum of segment masses."""
         shell = JavelinHollowShell(mens_competition_javelin())
@@ -102,3 +107,14 @@ class TestJavelinHollowShell:
                          "I_parallel", "I_perp"]
         assert all(key in summary for key in expected_keys)
         assert summary["com_from_tip"] + summary["com_from_tail"] == pytest.approx(summary["length"])
+
+def test_tube_and_cone_match_closed_forms():
+    tube = HollowShellSegment(2.0, 0.0125, 0.0125, 0.002, 1550.0, 0.0)
+    mass = 1550.0 * np.pi * (0.0125**2 - 0.0105**2) * 2.0
+    assert tube.mass == pytest.approx(mass, rel=1e-12)
+    assert tube.I_perp_local == pytest.approx(
+        mass * ((0.0125**2 + 0.0105**2) / 4 + 4.0 / 12), rel=1e-12)
+    cone = HollowShellSegment(0.3, 0.0, 0.03, 0.03, 7850.0, 0.0)   # solid
+    mass = 7850.0 * np.pi * 0.03**2 * 0.3 / 3
+    assert cone.mass == pytest.approx(mass, rel=1e-12)
+    assert cone.com_local == pytest.approx(0.225, rel=1e-12)

@@ -6,7 +6,7 @@ segmented geometry (inner/outer radii, material densities, segment lengths).
 Replaces the hardcoded I_perp = 0.428 kg·m² from the legacy code.
 
 Each segment is a thin-walled conical shell (truncated hollow cone).
-Mass properties are computed via numerical integration along the segment axis.
+Mass properties are integrated exactly along the segment axis.
 """
 
 import numpy as np
@@ -42,35 +42,38 @@ class HollowShellSegment:
 
         self._compute_properties()
 
-    def _compute_properties(self, n_slices=200):
-        """Numerically integrate mass properties along the segment axis."""
-        L = self.length
-        r1 = self.r_start
-        r2 = self.r_end
-        t = self.thickness
-        rho = self.density
+    def _compute_properties(self, n_nodes=24):
+        """Integrate mass properties along the segment axis.
 
-        xi = np.linspace(0, L, n_slices)
-        dL = L / (n_slices - 1)
+        Gauss-Legendre quadrature is exact for the polynomial integrands of a
+        cone shell; the segment is split where the bore closes (inner radius
+        reaches zero), because the integrand has a kink there.
+        """
+        L, r1, r2 = self.length, self.r_start, self.r_end
+        t, rho = self.thickness, self.density
+        slope = (r2 - r1) / L
+        cuts = [0.0, L]
+        if slope != 0.0:
+            closes = (t - r1) / slope            # where r_outer = thickness
+            if 0.0 < closes < L:
+                cuts = [0.0, closes, L]
 
-        r_outer = r1 + (r2 - r1) * xi / L
+        nodes, weights = np.polynomial.legendre.leggauss(n_nodes)
+        xi, w = [], []
+        for lo, hi in zip(cuts, cuts[1:]):
+            xi.append(lo + (hi - lo) * (nodes + 1.0) / 2.0)
+            w.append(weights * (hi - lo) / 2.0)
+        xi, w = np.concatenate(xi), np.concatenate(w)
+
+        r_outer = r1 + slope * xi
         r_inner = np.clip(r_outer - t, 0, None)
+        dm = rho * np.pi * (r_outer**2 - r_inner**2) * w     # mass per node
 
-        area = np.pi * (r_outer**2 - r_inner**2)
-        dm = rho * area * dL
-
-        self.mass = np.sum(dm)
-
-        com_local = np.sum(xi * dm) / self.mass
-        self.com_local = float(com_local)
-
-        dI_parallel = 0.5 * dm * (r_outer**2 + r_inner**2)
-        self.I_parallel = float(np.sum(dI_parallel))
-
-        dI_perp_local = dm * (3 * (r_outer**2 + r_inner**2) + dL**2) / 12
-        local_offset = xi - com_local
-        dI_perp_shifted = dI_perp_local + dm * local_offset**2
-        self.I_perp_local = float(np.sum(dI_perp_shifted))
+        self.mass = float(np.sum(dm))
+        self.com_local = float(np.sum(xi * dm) / self.mass)
+        self.I_parallel = float(np.sum(0.5 * dm * (r_outer**2 + r_inner**2)))
+        self.I_perp_local = float(np.sum(
+            dm * ((r_outer**2 + r_inner**2) / 4.0 + (xi - self.com_local)**2)))
 
     def global_com_offset(self, global_com_pos):
         """Distance from segment's own COM to the global COM."""

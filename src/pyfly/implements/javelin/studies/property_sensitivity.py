@@ -1,14 +1,14 @@
 """Javelin property sensitivity sweeps: mass, length, COM and I_perp.
 
 All variants are built by transforming the nominal men's competition
-geometry (World Athletics window: m = 0.795-0.805 kg, L = 2.60-2.70 m,
+geometry (rules: m >= 0.800 kg, L = 2.60-2.70 m,
 x_com = 0.90-1.06 m from the tip).
 
 Transformations
 ---------------
 ``mass_scale``
     All segment densities scaled by the factor.  Mass moves inside the WA
-    window (0.795-0.805 kg); length, COM and I_perp follow passively.
+    range allowed by the rules; length, COM and I_perp follow passively.
 
 ``length_scale``
     Axial positions and segment lengths scaled uniformly, then a global
@@ -22,7 +22,7 @@ Transformations
 
 ``inertia_scale``
     I_perp multiplier.  Mass is redistributed between three axial groups
-    (tip / bodies / grip+tail): the group factors are solved from the two
+    (tip / shaft and grip / tail): the group factors are solved from the two
     exact constraints (total mass and COM) with one degree of freedom, which
     is bisected until I_perp hits ``value * I_perp_base``.  This moves I_perp
     at constant mass and COM — a redistribution coupling remains (densities
@@ -41,12 +41,12 @@ from pyfly.implements.javelin.hollow_shell import HollowShellSegment, JavelinHol
 from pyfly.implements.javelin import params
 from pyfly.implements.javelin.flight import simulate_release, validate_flight
 
-# Segment order in the geometry tuples: [tip, front body, rear body, grip, tail]
-_TIP, _FRONT, _REAR, _GRIP, _TAIL = range(5)
+# Segment order in the geometry tuples: [tip, front body, rear body, tail, grip]
+_TIP, _FRONT, _REAR, _TAIL, _GRIP = range(5)
 
 DEFAULT_V0 = 30.0          # [m/s] article reference speed
-DEFAULT_THETA = 43.2       # [deg] still-air optimum (results/optimal_vs_v0.csv)
-DEFAULT_ALPHA = 0.4        # [deg] still-air optimum
+DEFAULT_THETA = 43.2       # [deg] about the still-air optimum; the script
+DEFAULT_ALPHA = 0.4        # [deg] reads the exact one from optimal_vs_v0.csv
 DEFAULT_DT = 0.002         # [s]
 DEFAULT_T_MAX = 10.0       # [s]
 
@@ -77,7 +77,7 @@ def _scale_densities(tuples, factors):
 def _com_shift_shell(base, target):
     """Tail-density bisection for the target COM, then mass restoration."""
     tuples = _to_tuples(base)
-    tail = len(tuples) - 1
+    tail = _TAIL
 
     def shell_with_tail_factor(ft):
         factors = [ft if i == tail else 1.0 for i in range(len(tuples))]
@@ -104,7 +104,7 @@ def _com_shift_shell(base, target):
 def _inertia_shell(base, multiplier):
     """Move I_perp by mass redistribution at constant mass and COM.
 
-    Three axial groups (tip / bodies / grip+tail): for a given grip+tail
+    Three axial groups (tip / shaft and grip / tail): for a given tail
     factor ``c`` the tip and body factors ``(a, b)`` follow from the exact
     mass and COM constraints (2x2 linear system); ``c`` is then bisected
     until I_perp equals ``multiplier * I_perp_base``.
@@ -114,9 +114,9 @@ def _inertia_shell(base, multiplier):
     def group(i):
         if i == _TIP:
             return 0
-        if i >= _GRIP:
+        if i == _TAIL:
             return 2
-        return 1
+        return 1                  # shaft and the grip around the COM
 
     # Group masses and first moments (mass * distance from tip)
     m = [0.0, 0.0, 0.0]
@@ -148,9 +148,10 @@ def _inertia_shell(base, multiplier):
     def residual(c):
         return shell_at(c).I_perp - target
 
-    # Bracket verified monotonic over [0.3, 3.0] for the nominal geometry
-    # (I_perp spans roughly -30 % .. +60 %).
-    c = brentq(residual, 0.3, 3.0, xtol=1e-12, rtol=1e-12)
+    # I_perp rises monotonically with the tail factor: about -11 % at 0.05
+    # and +80 % at 8 for the nominal geometry.  -10 % needs a tail at about
+    # a tenth of its density, an extreme javelin.
+    c = brentq(residual, 0.05, 8.0, xtol=1e-12, rtol=1e-12)
     return shell_at(c)
 
 

@@ -9,7 +9,7 @@ from pyfly.implements.javelin import params
 
 def test_parameters_match_world_athletics_windows():
     df = compare_parameters().set_index("parameter")
-    assert 0.795 <= df.loc["mass", "mens"] <= 0.805
+    assert 0.7995 <= df.loc["mass", "mens"] <= 0.8005
     assert 0.595 <= df.loc["mass", "womens"] <= 0.605   # women: 600 g ±5 g
     assert 2.60 <= df.loc["length", "mens"] <= 2.70
     assert 2.20 <= df.loc["length", "womens"] <= 2.30

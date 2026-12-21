@@ -13,31 +13,34 @@ Material densities:
 from pyfly.implements.javelin.hollow_shell import HollowShellSegment
 
 
+# The shaft is continuous from the tip to the tail.  The grip is a cord layer
+# on top of it, centred on the centre of mass, as the rules require.  The wall
+# thickness of the shaft gives the minimum mass of the rules (0.800 / 0.600 kg).
 _mens_geometry = [
     # (length, r_start, r_end, thickness, density, position)
     # Steel tip — conical, thick-walled
     (0.280, 0.002, 0.0125, 0.0042, 7850.0, 0.000),
     # Front body — carbon fibre tube
-    (1.000, 0.0125, 0.0125, 0.0020, 1550.0, 0.280),
+    (1.000, 0.0125, 0.0125, 0.00193, 1550.0, 0.280),
     # Rear body — carbon fibre tube
-    (0.960, 0.0125, 0.0125, 0.0020, 1550.0, 1.280),
-    # Grip — rubber winding
-    (0.160, 0.0135, 0.0135, 0.0030, 700.0, 2.240),
+    (1.120, 0.0125, 0.0125, 0.00193, 1550.0, 1.280),
     # Tail — tapered carbon fibre
-    (0.220, 0.0125, 0.004, 0.0020, 1550.0, 2.400),
+    (0.220, 0.0125, 0.004, 0.00193, 1550.0, 2.400),
+    # Grip — 1 mm cord layer around the shaft
+    (0.160, 0.0135, 0.0135, 0.0010, 700.0, 0.865),
 ]
 
 _womens_geometry = [
     # Steel tip
     (0.220, 0.002, 0.011, 0.0042, 7850.0, 0.000),
     # Front body
-    (0.870, 0.011, 0.011, 0.0022, 1550.0, 0.220),
+    (0.870, 0.011, 0.011, 0.002076, 1550.0, 0.220),
     # Rear body
-    (0.820, 0.011, 0.011, 0.0022, 1550.0, 1.090),
-    # Grip
-    (0.140, 0.012, 0.012, 0.0025, 700.0, 1.910),
+    (0.960, 0.011, 0.011, 0.002076, 1550.0, 1.090),
     # Tail
-    (0.180, 0.011, 0.003, 0.0022, 1550.0, 2.050),
+    (0.180, 0.011, 0.003, 0.002076, 1550.0, 2.050),
+    # Grip
+    (0.140, 0.012, 0.012, 0.0010, 700.0, 0.763),
 ]
 
 
@@ -46,7 +49,7 @@ def mens_competition_javelin():
     Create a men's competition javelin with typical geometry.
 
     World Athletics specifications met:
-    - Mass: ~800 g (±5 g)
+    - Mass: 800 g (rule minimum)
     - Length: 2.60-2.70 m
     - COM: 0.90-1.06 m from tip
     - Max diameter: ~25 mm
@@ -63,9 +66,9 @@ def womens_competition_javelin():
     Create a women's competition javelin with typical geometry.
 
     World Athletics specifications met:
-    - Mass: ~600 g (±5 g)
+    - Mass: 600 g (rule minimum)
     - Length: 2.20-2.30 m
-    - COM: 0.80-0.95 m from tip
+    - COM: 0.80-0.92 m from tip
     - Max diameter: ~22 mm
 
     Returns

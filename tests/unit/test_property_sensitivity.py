@@ -14,10 +14,10 @@ def _nominal():
 
 
 def test_mass_variant_hits_wa_limits():
-    lo = build_variant_shell("mass_scale", 0.99375)
+    lo = build_variant_shell("mass_scale", 1.0)
     hi = build_variant_shell("mass_scale", 1.00625)
-    assert abs(lo.mass - 0.795) < 0.002
-    assert abs(hi.mass - 0.805) < 0.002
+    assert abs(lo.mass - 0.800) < 0.0005
+    assert abs(hi.mass - 0.805) < 0.0005
 
 
 def test_length_variant_hits_wa_limits_and_holds_mass():
@@ -33,7 +33,7 @@ def test_length_variant_hits_wa_limits_and_holds_mass():
 
 def test_com_shift_reaches_wa_targets_with_mass_held():
     base = _nominal()
-    for target in (0.90, 0.936, 1.06):
+    for target in (0.90, 0.9445, 1.06):
         s = build_variant_shell("com_shift", target)
         assert abs(s.com_from_tip - target) < 1e-4
         assert abs(s.mass - base.mass) < 1e-6
@@ -56,7 +56,7 @@ def test_unknown_parameter_raises():
 
 def test_sweep_returns_three_valid_rows_per_parameter():
     df = sweep_parameter(
-        "mass_scale", [0.99375, 1.0, 1.00625], _nominal(),
+        "mass_scale", [1.0, 1.0025, 1.00625], _nominal(),
     )
     assert len(df) == 3
     assert list(df["parameter"]) == ["mass_scale"] * 3

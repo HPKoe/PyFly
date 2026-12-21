@@ -9,29 +9,40 @@ the defaults in pyfly.implements.javelin.studies.property_sensitivity).
 
 import pandas as pd
 
+from pyfly.implements.javelin import params
 from pyfly.implements.javelin.studies.property_sensitivity import (
-    DEFAULT_ALPHA, DEFAULT_DT, DEFAULT_THETA, DEFAULT_V0, sweep_parameter,
+    DEFAULT_DT, DEFAULT_V0, sweep_parameter,
 )
-from pyfly.analysis.provenance import model_fingerprint, write_csv
+from pyfly.analysis.provenance import model_fingerprint, read_csv, write_csv
 
+_NOMINAL = params.DEFAULT_SHELL
 PARAM_SWEEPS = [
-    # WA window: m = 0.795-0.805 kg (factors on the nominal 0.8006 kg)
-    ("mass_scale", [0.99375, 1.0, 1.00625]),
-    # WA window: L = 2.60-2.70 m (factors on the nominal 2.620 m)
-    ("length_scale", [2.60 / 2.620, 1.0, 2.70 / 2.620]),
-    # WA window: x_com = 0.90-1.06 m from the tip (targets; nominal 0.936)
-    ("com_shift", [0.90, 0.936, 1.06]),
+    # Rules: at least 0.800 kg; the nominal javelin has exactly that mass.
+    ("mass_scale", [1.0, 1.0025, 1.00625]),
+    # Rules: L = 2.60-2.70 m (factors on the nominal length)
+    ("length_scale", [2.60 / _NOMINAL.length, 1.0, 2.70 / _NOMINAL.length]),
+    # Rules: x_com = 0.90-1.06 m from the tip (targets)
+    ("com_shift", [0.90, round(_NOMINAL.com_from_tip, 4), 1.06]),
     # No WA range for I_perp: +/-10 % engineering range (design decision 4)
     ("inertia_scale", [0.9, 1.0, 1.1]),
 ]
 
 
+def still_air_optimum(v0=DEFAULT_V0):
+    """Release angles of the optimum at v0, from results/optimal_vs_v0.csv."""
+    opt = read_csv("results/optimal_vs_v0.csv")
+    row = opt[opt["v0"] == v0].iloc[0]
+    return float(row["theta_opt"]), float(row["alpha_pitch_opt"])
+
+
 def main():
-    frames = [sweep_parameter(name, values) for name, values in PARAM_SWEEPS]
+    theta, alpha = still_air_optimum()
+    frames = [sweep_parameter(name, values, theta_deg=theta, alpha_deg=alpha)
+              for name, values in PARAM_SWEEPS]
     df = pd.concat(frames, ignore_index=True)
 
     write_csv("results/property_sensitivity.csv", df, v0=DEFAULT_V0,
-              theta=DEFAULT_THETA, alpha=DEFAULT_ALPHA, dt=DEFAULT_DT,
+              theta=f"{theta:.3f}", alpha=f"{alpha:.3f}", dt=DEFAULT_DT,
               model=model_fingerprint(), base="men_competition")
 
     print(f"rows: {len(df)}  valid: {int(df['valid'].sum())}/{len(df)}")

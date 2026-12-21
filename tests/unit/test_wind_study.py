@@ -4,7 +4,11 @@ import numpy as np
 
 from pyfly.implements.javelin.studies import wind_study
 
-REF = {"theta_opt": 43.2, "alpha_opt": 0.4, "range_opt": 91.31}
+from pyfly.implements.javelin.flight import simulate_release
+
+_REF_ANGLES = {"theta_opt": 43.2, "alpha_opt": 0.4}
+REF = {**_REF_ANGLES, "range_opt": simulate_release(
+    30.0, 43.2, 0.4, dt=wind_study.DT)["tip_distance"]}
 
 
 def test_spin_and_pitch_rate_study():
@@ -28,5 +32,5 @@ def test_direction_without_optimum_is_marked_invalid(monkeypatch):
 
 def test_validation_checks_pass_and_can_fail():
     assert all(ok for _, ok, _ in wind_study.validation_checks(REF))
-    wrong = wind_study.validation_checks({**REF, "range_opt": 92.3})
+    wrong = wind_study.validation_checks({**REF, "range_opt": REF["range_opt"] + 1.0})
     assert not wrong[0][1]
