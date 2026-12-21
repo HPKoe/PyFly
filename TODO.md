@@ -22,9 +22,9 @@ Findings from the code review of 2026-12-21 (branch `generalization`), updated w
 
 ## Open questions (blocking)
 
-- [ ] **What do the `NOFI` and `AWX` columns in `DataCSV/` mean?** Assumed: `NOFI` = not filtered, `AWX` = release time ("Abwurf"). The data fits both, but nothing in the repo documents them. Ask the data supplier before regenerating athlete results.
+- [ ] **What do the `NOFI` and `AWX` columns in `DataCSV/` mean?** Assumed: `NOFI` = not filtered, `AWX` = release time ("Abwurf"). The data fits both, but nothing in the repo documents them. Ask the data supplier before regenerating athlete results. *Dropped, see G5: the athlete study will be deleted.*
 - [ ] **Which side does a 90° crosswind come from?** `params.py:14` says from the right; `wind_symmetry.py:27` blows toward +Z (the thrower's right), so from the left. Tests exist for both conventions, and `test_no_nan.py:72` even treats 0° as a tailwind.
-- [ ] **Where does `REFERENCE_AREA = 0.04725` come from?** The comment (`params.py:36-49`) quotes 25 mm × 2.7/2, which is 0.03375 m²; 0.04725 needs 35 mm. The planform area of the modelled javelins is 0.0610 m² (men) and 0.0459 m² (women).
+- [ ] **Where does `REFERENCE_AREA = 0.04725` come from?** The comment (`params.py:36-49`) quotes 25 mm × 2.7/2, which is 0.03375 m²; 0.04725 needs 35 mm. The planform area of the modelled javelins is 0.0610 m² (men) and 0.0459 m² (women). *Literature check:* with this area the forces have the right order of magnitude, so it belongs with the current polynomials. Using the frontal area (about 0.00049 m²) would make them roughly 100 times too small. The origin is still unknown.
 - [ ] **Not checked against the primary sources:** the C_D/C_L polynomials against the original Best et al. (1995) paper, and the World Athletics shaft-taper limits.
 
 ---
@@ -61,6 +61,8 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 
 ### 1.2 [V] Athlete release speed and angle come from distorted marker data
 
+*Dropped, see G5: the athlete study will be deleted.*
+
 - [ ] Fix the release state in `src/javelin/data/processor.py:89-94, 123-131, 147-167, 183` (after the open question on `NOFI`/`AWX`)
 
 **What happens.** The processor calculates release speed from the columns `CG_JAV*` and `JAV_F*`, which appear to be low-pass filtered. Such a filter rounds off sudden changes, and release is a sudden change: strong acceleration stops within a few frames. The filtered track is therefore too slow around release.
@@ -84,7 +86,9 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 
 ### 1.3 [V] Pitch rate is passed to the simulator as spin, in the wrong unit
 
-- [x] Fix `processor.py:142, 189, 232, 293` and `analysis/athlete_validation.py:57, 62`
+*The processor and athlete parts are dropped, see G5.*
+
+- [ ] Fix `processor.py:142, 189, 232, 293` and `analysis/athlete_validation.py:57, 62`
 
 **What happens.** `omega = np.gradient(attack_angle, dt)` is how fast the javelin's nose rises or drops (pitch rate), in degrees per second. The simulator receives it as `omega_axial`, the rotation around the long axis (spin), in radians per second. Both the axis and the unit are wrong.
 
@@ -97,7 +101,7 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 
 ### 1.4 [V] `impact_attitude_deg` reports the wrong angle
 
-- [x] Fix `src/javelin/dynamics/flight.py:249-257`
+- [ ] Fix `src/javelin/dynamics/flight.py:249-257`
 
 **What happens.** The code calculates `arcsin(z_b · v_horizontal)`. The dot product of the javelin axis with the horizontal direction is the *cosine* of its angle to the horizontal, so `arcsin` returns 90° minus the angle. The sign is lost as well, so a nose-down javelin looks nose-up.
 
@@ -110,7 +114,7 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 
 ### 1.5 [V] `alpha_pitch_deg` has the wrong sign
 
-- [x] Fix `physics/javelin_class.py:413-430` and the copy in `scripts/_phase4_profile.py`
+- [ ] Fix `physics/javelin_class.py:413-430` and the copy in `scripts/_phase4_profile.py`
 
 **What happens.** By the project's convention, α is positive when the nose points above the direction of flight. `pitch_sideslip_decomposition` builds its reference axis as `z_b × up` instead of `up × z_b`, which points the other way and flips the sign.
 
@@ -122,7 +126,7 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 
 ### 1.6 [V] Tip distance is measured with the wrong javelin
 
-- [x] Fix `src/javelin/dynamics/flight.py:242-243`
+- [ ] Fix `src/javelin/dynamics/flight.py:242-243`
 
 **What happens.** `simulate_release` can simulate any javelin through `shell=`, and the flight itself uses that javelin. The position of the tip at landing is then calculated from `params.COM_FROM_TIP` and `params.LENGTH`, which always describe the standard men's javelin.
 
@@ -153,6 +157,8 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 
 ### 1.9 `range_6dof` from the data processor is wrong for several reasons
 
+*Dropped, see G5: the athlete study will be deleted.*
+
 - [ ] Fix `src/javelin/data/processor.py:271-308`
 
 1. **The release angle is counted twice (lines 282-285).** `attack_angle` is actually the javelin's angle above the horizontal, not its angle to the flight direction. The code adds it to θ. `AH_03` therefore starts pointing 71° upward (34° + 37°) instead of 37°.
@@ -169,11 +175,51 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 - [ ] **First pin numpy and scipy.** Some optimizer rows differ in the current `.venv` although `src/` has not changed since commit 6289498 (v0 = 27 m/s: 42.8° in the CSV, 45.0° recalculated). Likely cause, not confirmed: scipy 1.18.1 / numpy 2.5.5 are installed, 1.17.1 / 2.4.2 are pinned. Record the versions in the CSV headers.
 - [ ] **Then regenerate everything**: `results/*.csv`, tables, figures, manuscript, `tests/fixtures/reference_results.json`, and `Doc/athlete_results.csv` (outdated for all 28 files). There is no corrected `angular_velocity_study.csv` yet.
 
+### 1.11 The model pushes the nose down far too strongly (literature check)
+
+*Do this before 1.10: it changes every simulated result.*
+
+- [ ] Get Best, Bartlett & Sawyer (1995), "Optimal javelin release", J. Appl. Biomech. The C_D/C_L polynomials are attributed to it and it contains measured moments for the current men's javelin. It is not in `literatur/`.
+- [ ] Replace the fixed centre of pressure (`params.py`, `CP_OFFSET`; `equations_6dof.py:174`; `aerodynamics.py`) with a pitching-moment curve that depends on α (build it with the general interface in G2)
+- [ ] Correct the drag near α = 0° and the lift at small α (`params.py`)
+- [ ] Decide whether release speed should fall with release angle (see below)
+
+**What happens.** The air forces act at the javelin's geometric centre, a fixed 37 cm behind the COM. Published distances are 1–26 cm, and most papers say the CP moves with α. The nose therefore drops too early, and the javelin never reaches the large α that gives lift late in the flight.
+
+**Evidence.** Literature values were read by eye from figures, so they are approximate. Forces at 30.48 m/s:
+
+| | Model | Literature |
+|---|---|---|
+| Nose-down moment at α = 10° | 0.64 N·m | 0.06 N·m (Hubbard & Alaways 1987) |
+| Nose-down moment at α = 30° | 2.87 N·m | 0.90 N·m (same) |
+| Drag area at α = 0° | 3.6 cm² | about 9 cm² (Blocken 2024) |
+| Lift area at α = 5° | 14.9 cm² | 5–7 cm² (Hubbard 1987, Blocken 2024) |
+
+- Three throws published by Hubbard & Alaways (69.9, 67.7 and 103.9 m) come out at 61.4, 59.2 and 89.1 m with the model's coefficients. With their own curves the same test calculation gives 70.0, 67.7 and 104.5 m.
+- In the model's best throw at 30 m/s, α never exceeds 6°. Published simulations reach about 25–37°.
+
+**Effect on results.** Best release at 30 m/s, from the same test calculation:
+
+| Coefficients | Constant release speed | Speed falls 0.127 m/s per degree |
+|---|---|---|
+| Current model | 43°, 91 m | 36°, 88 m |
+| Hubbard & Alaways 1987 | 36°, 100 m | 30°, 102 m |
+
+The speed–angle relation was measured by Red & Zogaib (1977) and is used by Hubbard. The optimizer keeps the speed constant.
+
+**What is still uncertain.**
+
+- The sources disagree. Hubbard's moment curve is an estimate (±30%), not a measurement. Seo & Kobayashi (2020) simulate a best throw of only 92 m at 30 m/s.
+- Seo (2023) measured a slight nose-*up* moment below about 12°, but on a women's javelin. Combined with Blocken's forces, that moment makes 19 of the 28 recorded throws invalid in the test calculation. It should not be used unchanged for the men's javelin.
+- With Hubbard's curves all 28 recorded throws stay valid, and their mean range rises from 44.4 to 45.8 m.
+
+**Fix.** Add the moment curve as a selectable model first, compare it with the current one, and change the default only after checking Best et al. (1995). Afterwards, reproduce the three Hubbard throws as a regression test.
+
 ## Priority 2 — Manuscript v6
 
 - [ ] Rewrite the 45° optimum, the plateaus, the "three zones" and the wind-gain claims in the abstract, results and conclusions.
-- [ ] "28 athletes" appears to be 28 throws by 10 people (file prefixes). Correct the wording and the statistics (repeated throws are not independent); reconsider "elite" at about 19–23 m/s.
-- [ ] Compare COM range with COM range. The +0.6% figure mixes tip distance with COM distance. **[V]** Like for like, aerodynamics adds about +0.41 ± 0.46 m with the current release states.
+- [ ] *(dropped, see G5)* "28 athletes" appears to be 28 throws by 10 people (file prefixes). Correct the wording and the statistics (repeated throws are not independent); reconsider "elite" at about 19–23 m/s.
+- [ ] *(dropped, see G5)* Compare COM range with COM range. The +0.6% figure mixes tip distance with COM distance. **[V]** Like for like, aerodynamics adds about +0.41 ± 0.46 m with the current release states.
 - [ ] Line 448: says invalid flights are rejected during optimisation; `_compute_range_single` never checks validity. Fix the code or the text.
 - [ ] Lines 424, 482: the stated 2e-3 m time-step criterion is not tested and not met at dt = 0.02; the optimizer's dt is never stated.
 - [ ] Lines ~930-935: the length sweep also moves COM and I_perp, so d_CP is 0.386 m, not 0.414 m.
@@ -185,6 +231,10 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 - [ ] Use `\input{tables/...}` as v5 does; v6 hardcodes every table. Port v5's traceability map, and resolve the 6 TODO(confirm) items and the code/data availability placeholder.
 - [ ] Limitations: add the lift jump at α = 0, the ignored pitch rate and sideslip, the number of athletes, the size of the missing pitch damping (estimated 1–1.5 m of range), which also overstates the later α swings by about 2–3×, and the generous 0–90° validity range (C_L(90°) ≈ 0.5, where a slender body should be near 0).
 
+- [ ] The "literature release combination" of 36°/8° (line 552) cites Best et al. (1995). Maheras (2013) gives that paper's optima as 32°/−4.2° and 33°/−5.5°. Check the original and correct the text and the comparison built on it.
+- [ ] `SportMech.bib`, `hubbard1984javelin`: the second author is H. J. Rust, not L. W. Alaways, and the pages are 406–408, not 406–412.
+- [ ] Rewrite the optimum, wind and sensitivity results after 1.11.
+
 ## Priority 3 — Other code problems
 
 ### Simulation and optimizer
@@ -195,7 +245,7 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
   - *Effect:* the angular-velocity study (RQ4) is unreliable from about 30 rad/s, and the benefit of spin it shows is a numerical error. Check V5 ("spin coupling") passes because of this error: it sees -0.93 m, the real effect is +0.03 m. Published v6 results do not vary spin. Without spin the error was at most 15 mm in the cases tested.
   - *Fix:* choose dt so that spin × dt stays below about 0.25, or use the adaptive solver.
 
-- [x] **[V] Maximum angle of attack ignores the wind** — `flight.py:201-212, 263-277`
+- [ ] **[V] Maximum angle of attack ignores the wind** — `flight.py:201-212, 263-277`
   - *Problem:* the angle of attack is the angle between the javelin and the *air* flow. `alpha_max_deg` uses the speed over the ground instead. The forces themselves are calculated correctly.
   - *Evidence:* 5 m/s tailwind: 19.3° reported, 13.4° correct. 5 m/s crosswind (θ = 35°, α = 0°): 20.1° reported, 9.5° correct.
   - *Effect:* `validate_flight` compares the wrong angle with its 90° limit and can reject valid flights in strong wind.
@@ -212,20 +262,20 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 - [ ] **Errors are swallowed** — `range_optimizer.py:50`
   - `except Exception: return -1.0` makes a programming error look like a failed throw. It also hides overflows from the check in `wind_sweep.py:343-353`. Catch only expected numerical errors.
 
-- [x] **The adaptive solver reports a landing that never happened** — `integrator.py:268-295`
+- [ ] **The adaptive solver reports a landing that never happened** — `integrator.py:268-295`
   - If the time limit is reached in mid-air, the last position is returned as impact with `success=True`. With a 1 s limit it reports a range of 24.3 m; RK4 correctly reports failure. Only a test uses this path today.
   - Additional events passed by the caller are ignored by RK4 and reported as ground impact by the adaptive solver.
 
-- [x] **Misleading failure message** — `integrator.py:71-72, 222`
+- [ ] **Misleading failure message** — `integrator.py:71-72, 222`
   - When the calculation breaks down (NaN), the trajectory is cut off before the bad value, so the message reads "no ground impact detected" instead of "invalid state".
 
-- [x] **`ground_reference` is not checked** — `flight.py`
+- [ ] **`ground_reference` is not checked** — `flight.py`
   - A misspelled value silently behaves like `"com"`. `"none"` lets the javelin fall far below ground and still counts as valid. `"com"` reports a tip distance although the tip is already underground (88.61 m instead of 87.88 m). Raise an error for unknown values.
 
-- [x] **`validate_flight` does not do everything it documents** — `flight.py`
+- [ ] **`validate_flight` does not do everything it documents** — `flight.py`
   - Condition 4 (`alpha_max_deg` must be defined) is not enforced, and the "nose pointing upward" check only triggers when "tail-first" already has.
 
-- [x] **`compute_state_derivative` changes its input** — `equations_6dof.py`
+- [ ] **`compute_state_derivative` changes its input** — `equations_6dof.py`
   - It normalises the quaternion inside the caller's array, so calculating a derivative modifies the stored trajectory. It also does this *after* using the unnormalised quaternion for the force rotation. Normalise a copy first.
 
 - [ ] **Parameters that do nothing**
@@ -233,12 +283,12 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 
 ### Javelin class, aerodynamics, geometry
 
-- [x] **Old sideways-lift bug is still in the class** — `javelin_class.py:482-486`
+- [ ] **Old sideways-lift bug is still in the class** — `javelin_class.py:482-486`
   - *Problem:* `Javelin.aerodynamic_forces` calculates the lift direction as `v × z_b`, which is perpendicular to the flight plane. Lift pushes sideways instead of up. This is audit Finding A, fixed in `aerodynamics.py` but not here.
   - *Effect:* the simulator does not use this method, but anyone calling it gets wrong forces.
   - *Fix:* delete it or call `aerodynamics.py`.
 
-- [x] **[V] Pitch is reported as sideslip** — `javelin_class.py:315-364`
+- [ ] **[V] Pitch is reported as sideslip** — `javelin_class.py:315-364`
   - *Problem:* `angles_of_attack` treats Z as vertical, but Y is vertical in this project. Horizontal and vertical are swapped.
   - *Evidence:* a javelin pitched up by 5° with no sideways angle gives 5° of sideslip from `get_sideslip_angle`; it should be 0°. The total angle is correct.
   - *Effect:* not used by the simulator. A test hides the error (see Priority 4).
@@ -252,13 +302,13 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 - [ ] **[V] Mass and inertia are 0.5% too high** — `hollow_shell.py`
   - Each segment is cut into 200 slices, but the slice width is calculated for 199. One slice too many is added up (ratio 1.00503 for a plain tube). The correct mass of the modelled geometry is about 0.797 kg instead of 0.8006 kg. Use half weights for the first and last slice, or exact formulas.
 
-- [x] **Two quaternion orders in use** — `transforms.py`, `javelin_class.py:48, 184`
+- [ ] **Two quaternion orders in use** — `transforms.py`, `javelin_class.py:48, 184`
   - The project stores quaternions as `[x, y, z, w]`. The `transforms.py` helpers and two docstrings use `[w, x, y, z]`. Passing the documented "no rotation" value `[1,0,0,0]` turns the javelin by 180°. `rotation_matrix_to_quaternion` also divides by zero for 180° rotations.
 
-- [x] **`Javelin` overwrites the caller's data** — `javelin_class.py:77-78`
+- [ ] **`Javelin` overwrites the caller's data** — `javelin_class.py:77-78`
   - `np.asarray` does not copy arrays, so later updates of the javelin also change the caller's position and velocity arrays. Use `np.array(...)`.
 
-- [x] **`roll_angle` turns the wrong way** — `javelin_class.py:165`
+- [ ] **`roll_angle` turns the wrong way** — `javelin_class.py:165`
   - Positive values rotate against the right-hand rule. No effect on flight, because the javelin is round. Also: 3×3 orientations given as nested lists are rejected although the docstring allows them.
 
 - [ ] **Unfinished models return other data without saying so** — `aerodynamic_models.py`
@@ -276,9 +326,11 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 - [ ] **Drag becomes negative above about 121°** — `params.py`
   - Outside its valid range the formula would push the javelin forward. Such flights are flagged as invalid. Make sure none is used in a result.
 
-- [x] `_quat_to_body_z` in `equations_6dof.py` is unused.
+- [ ] `_quat_to_body_z` in `equations_6dof.py` is unused.
 
 ### Data processor
+
+*Dropped, see G5: the athlete study will be deleted.*
 
 - [ ] **Potential energy is about 3× too high** — `processor.py:200-203`
   - *Problem:* it uses the release height above the ground (about 2 m) instead of how far the javelin rose during the throw. The docstring of `compute_energy_transfer` asks for the rise.
@@ -296,10 +348,15 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 - [ ] **Gaps would create false speeds** — `processor.py:99-130`
   - Invalid rows are removed, but the speed calculation still assumes equal time steps. No current file has a gap inside the recording.
 
-- [ ] **Acceleration fit** — `acceleration.py:87`
+- [ ] *(dropped, see G5)* **Acceleration fit** — `acceleration.py:87`
   - The fit allows Ts later than Tp, which makes no sense physically and which the legacy code blocked. It does not happen in the current files. For `RK_03`, very different `a0`/`Ts` values fit equally well, so do not interpret them.
 
 - [ ] The `mass` docstring says "athlete + javelin"; it should be the javelin only.
+
+- [ ] **Pitch rate at release is probably distorted by javelin vibration** — `processor.py:147, 202-203`
+  - *Problem:* the pitch rate is the slope of the tip-to-COM angle at a single moment. A thrown javelin vibrates at about 24 Hz, and this shows up as pitch rate.
+  - *Evidence:* the 28 throws give −26 to +50°/s. Hubbard & Alaways (1989) report an error of about 6°/s even with a method that models the vibration.
+  - *Fix:* fit flight and vibration together over a stretch of data after release, as in that paper. Until then, report results with zero pitch rate as well.
 
 ### Wind sweep script
 
@@ -351,22 +408,22 @@ Four more were caught only by luck or by a single unrelated test: the gyroscopic
 
 ### Tests to repair
 
-- [ ] **`test_pipeline.py::test_process_single_file` fails.** Two causes: it uses whichever CSV the file system lists first (here `CM_02`) but compares it with `AH_03`; and the stored `range_6dof` is outdated (32.9 m, now 41.3 m). Name the file explicitly, and update the reference after the Priority 1 fixes. `test_statistics_match_reference` also depends on file order.
+- [ ] *(dropped, see G5)* **`test_pipeline.py::test_process_single_file` fails.** Two causes: it uses whichever CSV the file system lists first (here `CM_02`) but compares it with `AH_03`; and the stored `range_6dof` is outdated (32.9 m, now 41.3 m). Name the file explicitly, and update the reference after the Priority 1 fixes. `test_statistics_match_reference` also depends on file order.
 - [ ] **Failures are turned into "expected failures"** — `test_symmetry.py:307-316, 358-365`, `test_angle_identities.py:82-125`. They call `pytest.xfail()` when the check fails, so a new bug never turns the suite red. The one in `test_angle_identities.py` currently hides the pitch/sideslip error. Use normal assertions.
-- [ ] **`test_processor.py:54-108` tests nothing.** Its artificial data always raises an error, and the test ignores it. Use data with a known speed and angle, without `try/except`.
+- [ ] *(dropped, see G5)* **`test_processor.py:54-108` tests nothing.** Its artificial data always raises an error, and the test ignores it. Use data with a known speed and angle, without `try/except`.
 - [ ] **`test_k3` (`test_phase1_physics.py:165-196`)** should check gyroscopic motion but passes without the gyroscopic term. Compare with the exact torque-free solution.
 - [ ] **Checks that are never reached or missing:** `test_no_nan.py:193-218, 243-266` and `test_negative_alpha_positive_moment`.
 - [ ] **Checks that are too weak:**
-  - `test_acceleration.py:23-30`: "continuity" only compares array lengths
+  - *(dropped, see G5)* `test_acceleration.py:23-30`: "continuity" only compares array lengths
   - `test_pipeline.py:126-131`: skips files that fail
   - `test_angle_identities.py:127-158`: uses α = 0, so the swapped axes are not noticed
   - `test_phase1_physics.py:323-324`: compares constants with themselves
   - `test_range_smooth_variation`: allows jumps of 30 m
   - `test_range_vs_simple_projectile`: the description and the check disagree
-  - `test_athlete_validation.py`: compares two results based on the same biased release data
+  - *(dropped, see G5)* `test_athlete_validation.py`: compares two results based on the same biased release data
 - [ ] **Wrong starting value in `conftest.py`:** `sample_state` calls `[1,0,0,0]` the identity, but it is a 180° rotation. The identity is `[0,0,0,1]`. The tests using it pass only because of symmetry.
 - [ ] `test_p1`: the 1e-12 limit is below normal rounding error; use about 1e-9.
-- [ ] `test_athlete_validation.py:53` only works when started from the project folder.
+- [ ] *(dropped, see G5)* `test_athlete_validation.py:53` only works when started from the project folder.
 - [ ] `conftest.py` and `test_pipeline.py` put `src` first on `sys.path`, so the suite cannot test an installed package.
 - [ ] Remove duplicates: `test_no_nan.py:114`, and the `CP_OFFSET` checks in two files.
 
@@ -375,7 +432,7 @@ Four more were caught only by luck or by a single unrelated test: the gyroscopic
 - [ ] Add tests, in this order:
   1. `impact_attitude_deg` and `tip_distance` for both the men's and women's javelin.
   2. Wind direction, once the convention is decided.
-  3. Processor 6-DOF range, including that failures are reported.
+  3. *(dropped, see G5)* Processor 6-DOF range, including that failures are reported.
   4. `pitch_sideslip_decomposition` sign and identity.
   5. RK45 against RK4, and a no-impact case.
   6. Optimizer with wind, and refined ≥ grid.
@@ -399,6 +456,7 @@ Four more were caught only by luck or by a single unrelated test: the gyroscopic
   - Lines 249-253: "mean attack angle 36.8°" is the axis elevation, not an attack angle. Retract the finding.
   - Model Limitations 1 and 3 describe the old lift bug.
   - Correct "304 tests, all passing" and the claim that Finding D is fixed.
+  - Line 335: the third author of Best et al. (1995) is R. A. Sawyer, not A. C. Morrison.
   - Line 466 credits v6 with the traceability map that is in v5.
   - Remove the 50 "Checkpoint" sections and stop `wind_sweep.py:59, 105-116` from writing there.
 - [ ] The documented TXT → CSV → processor workflow does not work: `pyDsetToCSV.py` writes tab-separated files with other column names, and `chardet` is not installed.
@@ -415,13 +473,172 @@ Four more were caught only by luck or by a single unrelated test: the gyroscopic
 - [ ] Move superseded manuscripts (Article2-base, v3, v4, `oldversion/`) into `Doc/Paper1/archive/`.
 - [ ] Decide whether to track `.idea/`, `.mimocode/`, `opencode.json` and the 16 MB `Doc/Javelin_Dynamics_Suite.pptx`.
 - [ ] Replace or rename `requeriments.txt` (full Jupyter freeze).
+- [ ] `literatur/` holds 18 PDFs but 16 different papers: Hubbard & Alaways 1989 and Hubbard & Laporte 1997 are each there twice. Decide whether to track the folder (check copyright first).
 - [ ] Drop the `sys.path.insert` hacks once `pip install -e .` is the documented setup.
+
+## PyFly — general package for throwing implements
+
+**Goal.** Turn the javelin package into `PyFly`, a package that simulates different implements with one shared core. The discus is the first new one.
+
+**Already possible.** The rigid-body equations (`compute_state_derivative`) and the RK4 step work for any body with a symmetry axis. A test calculation with them, using discus forces read by eye from Hubbard & Cheng (2007), gives 68.1 m, 3.73 s and 6.6 m sideways drift. The paper gives 69.4 m, 3.77 s and 6.9 m. The javelin assumptions sit in the layers around these equations.
+
+**Order.** G1 → G5 → G2 → G3 → G4, then G6. Deleting the athlete study (G5) early leaves less code to generalise. Do G7 alongside each step. G2 and 1.11 need the same pitching-moment interface, so build it only once.
+
+### G1 Rename the package from `javelin` to PyFly
+
+- [x] **Names decided:** project name `PyFly`, import name `pyfly`.
+- [ ] Before publishing the package, check whether the name is free on PyPI.
+- [ ] Move `src/javelin/` to `src/pyfly/` with `git mv`, in a commit of its own without other changes.
+- [ ] Update about 190 import lines in `src/`, `scripts/` and `tests/`, plus the `:mod:`/`:func:` references in docstrings.
+- [ ] `pyproject.toml`: name and description. Then reinstall with `pip install -e ".[test]"` and delete the old `src/javelin.egg-info`.
+- [ ] `analysis/provenance.py`, `model_fingerprint`: the path `src/javelin` is hard-coded. With a missing folder it would hash nothing and return the same value for every version, without an error.
+- [ ] Living documents: README, AGENTS.md (layout, commands), `Doc/ResearchMemory.md`, both `ProjectDefinition_*.md`, and the title of this file. Leave manuscripts, `audit/`, `ToDo/`, old plans and changelog entries as they are, because they describe the past.
+- [ ] **Do not change `OldStructure/`.** `DataCSV/` is deleted in G5, not here.
+- [ ] Decide whether `import javelin` should keep working for a while with a warning. Only useful if someone else uses the package.
+- [ ] **Check:** all tests pass and the regenerated numbers in `results/` are identical. Only the CSV headers may differ: the import lines are part of the fingerprint, so it changes and unfinished sweeps cannot be resumed.
+
+### G2 Separate the general core from the javelin
+
+- [ ] **Define a common description of an implement.** The simulator should only need:
+  - mass, axial and transverse moment of inertia, reference area, reference length
+  - an aerodynamic model
+  - the points or rim that can touch the ground
+  - a rule for a valid landing, and how the distance is measured
+  - default release values and search limits
+- [ ] **Suggested layout:** `pyfly/core/` (equations, integrator, transforms, conventions, environment), `pyfly/implements/javelin/` and `pyfly/implements/discus/` (geometry, coefficients, release, rules), and shared `optimization/`, `analysis/`, `visualization/`, `data/`.
+- [ ] **Aerodynamic model** — `aerodynamics.py`, `equations_6dof.py` (`make_aero_forces_func`), `aerodynamic_models.py`
+  - Today the moment always comes from a fixed centre of pressure at half the javelin length. Allow a moment coefficient C_M(α) as an alternative; the discus needs it, and so does 1.11.
+  - Keep reference area, reference length and coefficients together in one object. Today `flight.py` always uses the men's javelin area.
+  - Use the registry in `aerodynamic_models.py` for this. The simulator does not use it yet.
+- [ ] **Angle of attack per implement.** For the javelin, α is the angle between the *symmetry axis* and the airflow. For the discus it is the angle between the *disc plane* and the airflow, so 90° minus the axis angle, with a sign. Affects `alpha_history_deg`, `aero_force_moment`, `compute_aero_force` and the validity limits.
+- [ ] **Release conditions** — `flight.py` (`_make_javelin`, `simulate_release`)
+  - Build the starting state from the implement. The discus needs a roll angle, and its axis points roughly up instead of along the throw.
+  - Keep `simulate_release` for the javelin as a thin layer, so the existing scripts keep working.
+- [ ] **Landing** — `integrator.py` (`tip_tail_ground_event`, `_ground_check_func`, `_tip_tail_y`), `flight.py`
+  - Replace tip and tail with a height function supplied by the implement: lower end for the javelin, lowest point of the rim for the discus, surface for a ball.
+  - "Tip first" is a javelin rule. Move it out of `validate_flight`.
+  - Replace the result `tip_distance` with a general `distance`; keep the old name for the javelin.
+- [ ] **Environment** — gravity, air density and wind in one object. `simulate_release` has no air density argument today; it always uses `params.RHO_AIR` (1.18). The discus papers use 1.23 and 1.29.
+- [ ] **Split `params.py`** into general constants and javelin values. Importing it currently builds a javelin.
+- [ ] **Split `javelin_class.py`** into a general rigid body (position, rotation, spin) and the javelin part.
+- [ ] **Check:** every javelin result stays the same to the last digit until 1.11 changes it on purpose.
+
+### G3 Add the discus
+
+- [ ] **Properties** (men / women, Hubbard & Cheng 2007):
+
+| | Men | Women |
+|---|---|---|
+| Mass [kg] | 2.0 | 1.0 |
+| Diameter [m] | 0.221 | 0.182 |
+| Axial moment of inertia [kg·m²] | 0.0149 | 0.00549 |
+| Transverse moment of inertia [kg·m²] | 0.0075 | 0.00275 |
+| Typical spin [rad/s] | 42 | 60 |
+
+  - Other sources differ, mostly for the women's discus: axial 0.0044 (Hildebrand et al.) and 0.0055–0.0060 (Seo et al.). Make the values adjustable.
+  - Hubbard assumes transverse = axial / 2; Seo fits transverse = 1.92 × axial − 0.00813 for the women's discus. A geometry model (rim, plates, core) could calculate both.
+- [ ] **Coefficients C_D, C_L, C_M(α)** as tables with interpolation; digitise the curves properly.
+  - Hubbard & Cheng, Fig. 2: averages from older wind tunnel tests, plus their own moment measurement (slope 0.41 per rad below 25°).
+  - Seo et al. (2015), Fig. 1: own measurement of a women's discus, 0–90°, 20 and 30 m/s.
+  - Reference area is the disc area πd²/4, reference length the diameter.
+- [ ] **Stall.** Lift drops suddenly at about 26° (Hubbard) or 28–32° (Seo); one source says 40°. Do not smooth this away. Seo also measured different values for rising and falling α, which can be left out at first.
+- [ ] **Which moment curve?** The sources disagree clearly, and the moment decides how the discus tilts in flight. Offer both sets and report the difference.
+- [ ] **Spin** (essential here, unlike for the javelin)
+  - It is seen as clockwise from above for a right-handed thrower. Add left-handed throws as the mirror image.
+  - Spin loss and the sideways moment from spin may be neglected; the papers support both.
+  - Choose the transverse rotation at release so that the discus does not wobble (Hubbard & Cheng, Appendix A).
+- [ ] **Release variables:** speed, flight angle, pitch, roll and spin, plus optionally the sideways direction. Define the angle order and signs in `conventions.py`. The papers use Z pointing down; here Y points up. Hildebrand's α is measured from the ground, not from the airflow.
+- [ ] **Rules:** landing inside the 34.92° sector, distance measured from the throwing circle instead of the release point. Check both, and the mass and size limits, against the World Athletics rulebook. The papers count the distance from the origin of their coordinates.
+
+**Comparison values for tests** (still air):
+
+| Source | Release | Result |
+|---|---|---|
+| Hubbard & Cheng, men | 25 m/s, spin 42 rad/s, height 1.8 m, flight angle 38.4°, pitch 30.7°, roll 54.4°, density 1.23 | 69.39 m, 3.77 s, 6.88 m to the right |
+| Hubbard & Cheng, women | 25 m/s, spin 60 rad/s, best release | 72.13 m |
+| Hubbard & Cheng, no air | 25 m/s | 65.49 m |
+| Seo et al. (2015), women | 26 m/s, best release | 76.6 m |
+| Seo et al. (2014), women, optimised shape | 26 m/s | 79 m |
+
+### G4 Optimizer and studies for several implements
+
+- [ ] **Free choice of variables** — `range_optimizer.py`
+  - `maximize_range` is fixed to θ and α on a full grid. The discus needs at least three variables (flight angle, pitch, roll), where a full grid becomes slow. Use several random starting points with Nelder-Mead (as Hubbard does) or `scipy.optimize.differential_evolution`.
+  - The search must allow several separate optima: Hubbard finds two equally good but very different throws in a 10.8 m/s tailwind.
+- [ ] **Time step.** The limit of 0.25 rad per step gives about 0.006 s at 42 rad/s. In the test calculation the discus range changed by less than 1 mm between 0.001 and 0.02 s, so check whether the limit can be relaxed for it.
+- [ ] **Wind study for the discus** — reuse `wind_study.py`
+  - Hildebrand et al. simulate 5 m/s from all directions: for the men's discus, headwind from the right is best and tailwind worst, about 10 m apart. For the women's, wind from the right is best and from the left worst.
+  - Their angle convention differs: φ(PyFly) = 180° − γ(Hildebrand).
+  - The left–right mirror check of the javelin does not hold for a spinning discus. It only holds if the spin is reversed as well.
+- [ ] **Open question to study: is more spin better?** Hubbard & Cheng find a best spin of 25 rad/s (men) and 46 rad/s (women), with little effect on range. Hildebrand et al. and Seo et al. (2014) find that more spin is always better. Probable reason: different moment curves and moments of inertia.
+- [ ] **Robustness** (also useful for the javelin): repeat a throw with small random errors in the release and report the spread. In Seo et al. (2015), giving up 0.2 m of distance reduces the spread from 1.7 m to 0.70 m.
+- [ ] Parameter comparison (`mens_womens.py`) and property sweeps (`property_sensitivity.py`) work only with javelin segments. Generalise them or move them to the javelin part.
+- [ ] Results and scripts: one folder per implement (`results/javelin/`, `results/discus/`), and an option such as `regenerate_all.py --implement discus`. Write the implement into the CSV header.
+- [ ] Plots: show the disc plane and the sideways drift; `trajectory_plots.py` draws javelins.
+
+### G5 Delete the athlete study
+
+**Decision.** The study of the 28 recorded throws is removed completely: code, tests, results and manuscript section. PyFly then works without any measured data. The simulator itself never needed the recordings.
+
+- [ ] **First add replacement tests with calculated flights.** According to Priority 4, only the athlete data caught errors in the gyroscopic term and the lift force. Without new tests these errors would go unnoticed.
+- [ ] **Delete the code**
+  - `src/javelin/data/` (`processor.py` and its exports)
+  - `src/javelin/analysis/athlete_validation.py`
+  - `scripts/_gen_athlete_validation.py` and its entry in `regenerate_all.py`
+  - `tab_athlete_validation` in `_gen_latex_tables.py` and `athlete_scatter` in `_gen_article_figures.py`
+- [ ] **Delete the results:** `results/athlete_validation.csv`, `Doc/athlete_results.csv`, `Doc/Paper1/tables/tab_athlete_validation.tex`, `Doc/Paper1/figures/athlete_scatter.png`. The older manuscripts v3–v5 also use the table or the figure and will no longer compile without them. Archive them as PDF first, or keep these two files.
+- [ ] **Delete or shorten the tests:** `test_athlete_validation.py`, `test_processor.py`, the parts of `test_pipeline.py`, `conftest.py` and `test_public_api.py` that use recordings, and `all_athletes` in `reference_results.json`.
+- [ ] **Clean up references**
+  - `analysis/provenance.py:26`: remove `DataCSV` from the change check
+  - `_phase4_profile.py`: the case "athlete" (36°/5°) is only a round example. Rename it to "typical", together with `results/phase4_profile_athlete.csv` and the tables and figures that read it
+  - README (validation claim, `process_csv` example, folder list), AGENTS.md (workflow, coordinate note, commands), `ProjectDefinition_*.md`
+  - `Doc/ResearchMemory.md`: record that and why the study was removed; keep the old entries
+- [ ] **Manuscript v6:** remove the sections "Data processing for athlete data" and "Consistency check with athlete data", the paragraph "Athlete data" in the discussion, and every mention in the abstract, introduction, limitations, future work and conclusions.
+- [ ] **Replace the validation:** check the model against published throws and wind tunnel data (1.11 for the javelin, G3 for the discus). This is the stronger check, because the recordings contain no measured distances.
+- [ ] **Delete the acceleration model** (decided)
+  - `dynamics/acceleration.py`, `tests/unit/test_acceleration.py`, its line in `test_public_api.py`, and the appendix "Three-Regime Acceleration Phase Model" with every reference to it in manuscript v6
+  - Remove the acceleration phase as a goal from `ProjectDefinition_en.md`, `ProjectDefinition_es.md` and the README
+- [ ] **Delete the folder `DataCSV/`** (decided)
+  - Do this last, after the code and tests no longer read it. Make sure a copy exists outside the project, because the recordings cannot be recreated.
+  - Remove the "never modify `DataCSV/`" rule and the folder from AGENTS.md and README. `OldStructure/` stays protected and unchanged; its scripts then have no input data.
+  - The files remain in the git history. If the repository is or becomes public, decide separately whether to remove them there too, because they hold movement data of real people. That rewrites the history and needs a force push.
+- [ ] **Check:** `grep -ri "athlete\|DataCSV"` finds nothing in `src/`, `scripts/` and `tests/`. All tests pass, and the remaining results are unchanged.
+
+**No longer needed.** The `NOFI`/`AWX` question, 1.2, 1.9, the processor part of 1.3, the "Data processor" items in Priority 3 and the related test and manuscript items. They are marked in the list with "dropped, see G5".
+
+### G6 Further implements
+
+- [ ] **Shot put:** the simplest next implement, a ball with drag and no lift. A good test that the core is really general.
+- [ ] **Hammer:** ball, wire and handle do not form one rigid body. Decide first whether a point mass with drag is enough. There is no literature on it in `literatur/`.
+
+### G7 Tests and documentation
+
+- [ ] Shared tests that run for every implement: no-air flight matches the parabola, energy is conserved without drag, spin axis stays fixed without a moment, results converge with a smaller time step.
+- [ ] Discus tests against the comparison values in G3, with a stated tolerance.
+- [ ] README: general description, one short example per implement, and how to add a new implement.
+- [ ] `Doc/ResearchMemory.md`: record the design decisions and the disagreements between the discus papers.
+
+**Sources in `literatur/discus/`**
+
+- Hubbard & Cheng (2007), J. Biomech. 40, 3650–3659: 3D model, coefficients, best release, wind and spin. Best starting point.
+- Seo et al. (2015, online 2014), Sports Eng. 18, 55–65: wind tunnel data, equations, distance against robustness.
+- Seo et al. (2014), Procedia Eng. 72, 756–761: shape and release optimised together, women's discus.
+- Hildebrand, Schüler & Waldmann (`sarahclarke,+3294…`): best release for all wind directions.
+- Hildebrand (2001), ISBS (`sarahclarke,+3932…`): earlier 3D model, wind increasing with height.
 
 ## Future work
 
-- [ ] Aerodynamic pitch damping
-- [ ] α-dependent centre of pressure (González-Martínez 2019 / Seo 2023)
+- [ ] **Aerodynamic pitch damping** (the air slows the javelin's nose-up/nose-down rotation)
+  - *Problem:* the pitching moment depends only on α, not on how fast the javelin is rotating. Nothing slows the pitching, so later α swings are about 2–3× too large. Estimated effect: 1–1.5 m of range.
+  - *Literature:* a text search of the javelin papers in `literatur/` found no pitch-damping coefficient, so it has to be estimated, for example from the local airflow along the shaft, or taken from another source.
+  - *Fix:* add a moment that opposes the pitch rate. Do this after 1.11 and estimate the size again, because the 1–1.5 m was found with the current, too strong nose-down moment.
+- [ ] α-dependent centre of pressure (González-Martínez 2019 / Seo 2023) — moved up, see 1.11
 - [ ] Separate pitch/sideslip coefficient sets
 - [ ] Women's javelin coefficients (Best & Bartlett 1987); `moment_coefficient_women` raises `NotImplementedError`
-- [ ] Flexibility model (`physics/flexibility.py` is a stub returning no correction)
+- [ ] **Flexibility model with vibration damping** (`physics/flexibility.py` is a stub returning no correction)
+  - *Source:* Hubbard & Laporte (1997), "Damping of javelin vibrations in flight". The javelin bends at release and vibrates at about 24 Hz; the vibration fades during the flight.
+  - *Two causes of damping:* the air and the material. At α = 0° both matter, the material slightly more. At α = 15.5° (30 m/s) more than 90% comes from the air.
+  - *Values for one javelin (Held Custom III):* material damping constant 2.0 N/m, damping ratio about 0.0007. Air damping alone halves a 3.5 cm vibration at the tail during the flight when the crosswise airflow is 4–8 m/s.
+  - *Effect on range:* small. Up-and-down vibration raises both lift and drag and adds about 1% at best; sideways vibration probably only costs distance. Lower priority than 1.11 and pitch damping.
+  - *Also useful for:* separating vibration from the measured pitch rate (see "Data processor" in Priority 3).
 - [ ] Migrate `OldStructure/Analitic1.ipynb` to `notebooks/`
