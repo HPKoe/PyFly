@@ -634,6 +634,117 @@ Four more were caught only by luck or by a single unrelated test: the gyroscopic
 - Hildebrand, Schüler & Waldmann (2009), ISBS: best release for all wind directions.
 - Hildebrand (2001), ISBS: earlier 3D model, wind increasing with height.
 
+## Literature added 2026-12-23
+
+New papers in `literatur/javelin/` (renamed to `Author_year_title`):
+
+- Bartlett (1987), "The aerodynamics of javelin flight: a re-evaluation", ISBS Athens, 71–87. `..._copy2.pdf` is the same scan, downloaded twice.
+- Bartlett & Best (1988), "The biomechanics of javelin throwing: a review", J. Sports Sci. 6, 1–38. Scan only, no text layer; it has to be read by OCR.
+- Bartlett, Müller, Lindinger, Brunner & Morriss (1996), "Three-dimensional evaluation of the kinematic release parameters for javelin throwers of different skill levels", J. Appl. Biomech. 12, 58–71.
+- Chowdhury, Alam, Muscara & Mustary (2013), "An experimental study of new rule javelins", Procedia Eng. 60, 485–490.
+
+Notation: Best & Bartlett give dimensional coefficients K = F/v² (N·s²/m²) and K_m = M/v² (N·m·s²/m²).
+
+### L1 The standard model's moment is not a wind-tunnel measurement
+- [ ] **Check `hubbard1987` against Best & Bartlett's wind-tunnel moment**
+  - *Problem:* Hubbard & Alaways (1987) took the new-rules moment from Terauds (1985). According to Bartlett & Best (1988, p. 6) and Bartlett (1987, p. 78), those values were not measured in a wind tunnel: they were derived from observations of throws with a throwing machine (Javagun). Best & Bartlett measured in a wind tunnel that the lift coefficient is about 30% lower than Terauds' value. They conclude that ranges simulated with Terauds' data are 10–15% too long.
+  - *Measured values (Apollo javelin, Best & Bartlett 1988a, Fig. 6 and Fig. 9 of the review):*
+    - At 30° angle of attack: K_L = 6.43·10⁻³, K_D = 3.55·10⁻³, K_m = 1.87·10⁻³. At 30.48 m/s this is L ≈ 6.0 N, D ≈ 3.3 N, M ≈ −1.74 N·m. `hubbard1987` has L 8.7 N, D 5.9 N, M −0.94 N·m.
+    - The centre of pressure lies a constant 25.5 cm behind the COM. Three javelins (Apollo, Sandvik Champion N, Held Mk IV) differ by at most 2 cm. In `hubbard1987` the distance M/N is only 1–9 cm.
+    - At 20° the measured nose-down moment is about 0.7 N·m; `hubbard1987` has 0.04 N·m.
+  - *Their optimum (Best & Bartlett 1987a, wind-tunnel data):* 90.85 m at 30.20 m/s, 36.5°, α −2.8°, pitch rate −8.3°/s, with speed falling with angle (Red & Zogaib). This is 2–3% *below* the range without air. `hubbard1987` gives 100.27 m at 30 m/s, about 7% above it.
+  - *Fix:*
+    - Digitise Fig. 6 (K_m against α, men and women, 5–30°), Fig. 8 (K_L, men) and the 30° point of Fig. 9 into `implements/javelin/data/`.
+    - Add a model `bestbartlett1988`. The data contain no drag curve over α, so the model needs one stated assumption, for example the Hubbard drag scaled to K_D at 30°. A simpler variant: the Hubbard forces with the centre of pressure 25.5 cm behind the COM.
+    - Run `model_comparison` and the wind study with it.
+    - Manuscript: put the "±30%" of Hubbard & Alaways in this context, and show the wind-tunnel moment in the comparison.
+  - *Decision for the owner:* whether `hubbard1987` stays the standard.
+
+### L2 Women's moment
+- [ ] **Women's moment from Best & Bartlett (1987b)**
+  - The review's Fig. 6 contains K_m(α) for the Apollo Aerodyne DR women's javelin, 5–30°. Its centre of pressure is always behind the COM but moves (Fig. 5).
+  - This covers part of the open item "Women's javelin coefficients" under Future work, for the moment only and only up to 30°.
+  - *Comparison values (Best & Bartlett 1987b):*
+    - Optimum 78.88 m at a nominal speed of 28.5 m/s, 36.5°, α 0.8°, pitch rate −20°/s.
+    - ±5° in θ or α costs less than 1.5 m.
+    - A 1 m/s tailwind adds 4 cm.
+    - Lift/drag is lower than for the men's javelin.
+
+### L3 Wind: the literature says the opposite of `hubbard1987`
+- [ ] **Explain the headwind/tailwind sign**
+  - Best & Bartlett (1987a, b) find a tailwind helps both the new-rules men's javelin and the women's javelin: a 7.5 m/s tailwind adds 0.67 m, and the optimum stays near 36.6°/−2.8°/−7.2°/s. Bartlett (1987) adds that throwers have preferred tailwinds since the 1986 rule change; with the old-rules javelin they preferred headwinds.
+  - `hubbard1987` at 5 m/s: headwind +5.21 m, tailwind −2.56 m. This is probably a consequence of the weak moment (L1).
+  - Repeat the wind study with the L1 model and discuss the difference in the manuscript.
+
+### L4 Wind that changes with height
+- [ ] **Wind profile**
+  - *Literature:* near the ground the wind falls to zero (surface boundary layer). Bartlett & Best (1988) note that every simulation assumes constant wind, and that an optimal wind speed means little unless the height where it was measured is given (the meteorological standard is 2 m). Hildebrand (2001, discus) also uses wind that increases with height.
+  - *Fix:* `Environment.wind` as a function of height: logarithmic or power law, with a reference height and roughness length. Default: constant, so that the results stay comparable. Gusts are optional.
+
+### L5 Yaw angle at release and Magnus force
+- [ ] **Yaw (sideslip) angle at release**
+  - *Literature (Bartlett et al. 1996):* 16 of 18 throwers release with a negative yaw angle; elite −3.3 ± 3.1°, novices −9.6°. With the axial spin, a negative yaw angle gives an upward Magnus force. No simulation has yet optimised the yaw angle.
+  - *Code:* `release_state` has no yaw angle, and the javelin model has no Magnus term.
+  - *Fix:*
+    - Add the yaw angle as a release parameter. This is simple, since the state is already 3D.
+    - Study range against yaw angle, which shows the drag cost.
+    - There is no measured Magnus coefficient for a javelin, so the Magnus force can only be a sensitivity study. Bartlett (1987) expects little effect, because the axial moment of inertia is less than 0.1% of the transverse one.
+  - Related: "Separate pitch/sideslip coefficient sets" under Future work.
+
+### L6 Realistic scatter for the robustness study
+- [ ] **Robustness study with measured scatter**
+  - *Elite throwers (Bartlett et al. 1996, n = 6):*
+    - v 27.0 ± 0.9 m/s
+    - θ 37.1 ± 2.6°
+    - α 0.3 ± 4.3°
+    - yaw −3.3 ± 3.1°
+    - incidence 4.7 ± 2.4°
+  - *Measurement errors:*
+    - Miller & Munro: v 4–7%, θ about 1°, α 2–3°.
+    - Hubbard & Alaways (1987b): θ ±0.97°, pitch rate ±6.3°/s.
+  - `studies/robustness.py` uses only 1°/2°. Add a case with these standard deviations, including a yaw error once L5 is done.
+  - Note for the manuscript: the measured mean θ of 37.1° is close to the optimum of 36.9°; the measured α (≈0°) is not close to −4.8°.
+
+### L7 Sensitivities to compare in the manuscript
+- [ ] **Sensitivity table against Best & Bartlett (1987a), new-rules men's javelin, wind-tunnel data**
+
+  | Quantity | Literature | PyFly `hubbard1987` |
+  |---|---|---|
+  | dR/dz₀ (range per metre of release height) | 1.17; women 1.20; old rules 1.5 (Hubbard 1984) | 1.12 (`height_sensitivity.csv`) |
+  | dR/dv₀ at 30 m/s | 5.64 s; women 5.34 s | 6.94 s (`optimal_vs_v0.csv`, 29–31 m/s) |
+  | +10 g mass | +1 cm | — |
+  | Centre of pressure 1 cm further forward | +10 cm | — |
+  | Moment of inertia of the Held Mk IV | −15 cm | — |
+
+  Hubbard & Alaways' fit R = 1.248 + 0.0397 v + 0.1088 v² gives 100.36 m at 30 m/s; PyFly gives 100.27 m (same data).
+
+### L8 Air density
+- [ ] **Air density study**
+  - Hubbard (1984): 20% lower density (Mexico City) costs 2% of range and raises the best angle by 3° (old rules). Humid air is lighter than dry air.
+  - `Environment` already takes the density, so only a short study and a script are needed.
+
+### L9 Real javelins (Chowdhury et al. 2013)
+- [ ] **Check the centre of mass of the reference javelin**
+  - Three commercial 800 g javelins (Hart, Nordic Master 60, Nordic Airglider) have their COM 1053–1060 mm from the tip. That is near the rear limit of 1.06 m. Their length is 2602–2607 mm, the head 265–324 mm and the grip 150–158 mm.
+  - The shell model has its COM at 0.9445 m, and `property_sensitivity` calls a COM at 1.06 m "invalid" (the javelin turns over). Real javelins with this COM fly normally.
+  - Possible causes: the reference javelin, or scaling `cp_offset` by the COM shift.
+- [ ] **Use the force data only as a cross-check**
+  - Drag, lift and moment are given at 0–35° but averaged over 25–33 m/s.
+  - The reference point of the moment is not stated, and its sign (nose up) contradicts all other sources.
+  - Above 30° the javelin vibrated and the data are unreliable.
+  - So the data are not usable as a model.
+
+### L10 Vibration (for the flexibility item under Future work)
+- First bending mode about 24 Hz, second about 59 Hz. The first-mode amplitude at release is about 10 cm (Hubbard & Alaways 1987b, cited in the review).
+- Vibration raises drag and lowers lift. Bartlett (1987) and the review think the effect is larger for new-rules javelins than for old-rules ones.
+
+### L11 Papers to get
+- [ ] Best & Bartlett (1988a), "Aerodynamic characteristics of new-rules javelins", Biomechanics in Sport, IMechE, 33–40. These are the measurements behind L1.
+- [ ] Best & Bartlett (1987a), "Computer flight simulation of the men's new-rules javelin", ISB Amsterdam.
+- [ ] Best & Bartlett (1987b), "Ladies' javelin: aerodynamics, flight simulation and biomechanical considerations", ISBS Athens.
+- [ ] Best, Bartlett & Morriss (1993a, b): 3D release parameters, and simulation within ±2.5 m of measured throws.
+- [ ] Hatton (2007), "Optimising the javelin throw in the presence of prevailing winds" (available online).
+
 ## Future work
 
 - [x] **Aerodynamic pitch damping** (the air slows the javelin's nose-up/nose-down rotation)
