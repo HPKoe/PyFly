@@ -75,17 +75,23 @@ def javelin(shell=None, model=None, drag_coeff_func=None,
 
 
 def release_state(v0, theta_deg, alpha_deg, release_height=params.RELEASE_HEIGHT,
-                  orientation=None, omega_axial=0.0, omega_pitch=0.0):
+                  orientation=None, omega_axial=0.0, omega_pitch=0.0,
+                  sideslip_deg=0.0):
     """State vector of a javelin at release.
 
     ``theta`` is the elevation of the velocity.  The javelin points
     ``theta + alpha`` upwards in the same vertical plane, unless
-    ``orientation`` gives its direction.  ``omega_pitch`` turns the nose up.
+    ``orientation`` gives its direction.  ``sideslip_deg`` then turns it about
+    the vertical, positive with the nose to the right (+Z) of the flight
+    direction.  ``omega_pitch`` turns the nose up.
     """
-    theta, attitude = np.radians([theta_deg, theta_deg + alpha_deg])
+    if orientation is not None and sideslip_deg:
+        raise ValueError("give either orientation or sideslip_deg")
+    theta, attitude, beta = np.radians([theta_deg, theta_deg + alpha_deg, sideslip_deg])
     velocity = [v0 * np.cos(theta), v0 * np.sin(theta), 0.0]
     if orientation is None:
-        axis = np.array([np.cos(attitude), np.sin(attitude), 0.0])
+        axis = np.array([np.cos(attitude) * np.cos(beta), np.sin(attitude),
+                         np.cos(attitude) * np.sin(beta)])
     else:
         axis = np.asarray(orientation, dtype=float).reshape(3)
         axis = axis / np.linalg.norm(axis)
@@ -109,7 +115,7 @@ def simulate_release(v0, theta_deg, alpha_deg, release_height=None,
                      dt=0.001, t_max=10.0,
                      ground_reference="tip", gravity=None,
                      shell=None, air_density=None, model=None,
-                     method="rk4", pitch_damping=False):
+                     method="rk4", pitch_damping=False, sideslip_deg=0.0):
     """
     Simulate one javelin throw from release to ground impact.
 
@@ -154,6 +160,10 @@ def simulate_release(v0, theta_deg, alpha_deg, release_height=None,
         Solver, see :func:`pyfly.core.flight.fly`.
     pitch_damping : bool
         Add the estimated moment that opposes pitching (off by default).
+    sideslip_deg : float
+        Yaw (sideslip) angle at release [degrees]: the javelin is turned about
+        the vertical, positive with the nose to the right (+Z) of the flight
+        direction.  Not together with ``orientation``.
 
     Returns
     -------
@@ -190,7 +200,8 @@ def simulate_release(v0, theta_deg, alpha_deg, release_height=None,
 
     flight = fly(thrown,
                  release_state(v0, theta_deg, alpha_deg, release_height,
-                               orientation, omega_axial, omega_pitch),
+                               orientation, omega_axial, omega_pitch,
+                               sideslip_deg),
                  env, dt=dt, t_max=t_max, method=method,
                  detect_landing=ground_reference != "none")
 

@@ -28,6 +28,7 @@ RESULT_STEPS = {"javelin": [
     ["_gen_property_sensitivity.py"],
     ["_gen_model_comparison.py"],
     ["_gen_javelin_robustness.py"],
+    ["_gen_sideslip.py"],
     ["wind_sweep.py", "--validate"],
     ["wind_sweep.py", "--sweep", "--restart", "--output-dir", "results/javelin"],
     ["wind_sweep.py", "--rq4", "--output-dir", "results/javelin"],

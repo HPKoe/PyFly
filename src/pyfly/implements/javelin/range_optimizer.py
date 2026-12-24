@@ -33,7 +33,8 @@ def _compute_range_single(v0, theta_deg, alpha_deg, omega_axial, omega_pitch,
                            shell, gravity, wind_velocity=None,
                            drag_coeff_func=None, lift_coeff_func=None,
                            release_height=RELEASE_HEIGHT, dt=_DT,
-                           model=None, speed_per_degree=0.0, env=None):
+                           model=None, speed_per_degree=0.0, env=None,
+                           sideslip_deg=0.0):
     """Run 6-DOF flight using simulate_release and return range [m]. Returns -1 for failed or invalid flights."""
     try:
         v0 = release_speed(v0, theta_deg, speed_per_degree)
@@ -48,6 +49,7 @@ def _compute_range_single(v0, theta_deg, alpha_deg, omega_axial, omega_pitch,
             dt=_time_step(omega_axial, dt), t_max=10.0, ground_reference="tip", gravity=gravity,
             shell=shell,
             drag_coeff_func=drag_coeff_func, lift_coeff_func=lift_coeff_func,
+            sideslip_deg=sideslip_deg,
         )
         if result["out_of_validity"]:
             return -1.0
@@ -107,7 +109,7 @@ def maximize_range(v0, shell=None, gravity=GRAVITY,
                    grid_theta_step=GRID_THETA_STEP, grid_alpha_step=GRID_ALPHA_STEP,
                    drag_coeff_func=None, lift_coeff_func=None,
                    release_height=RELEASE_HEIGHT, model=None,
-                   speed_per_degree=0.0):
+                   speed_per_degree=0.0, sideslip_deg=0.0):
     """
     Find optimal release parameters to maximize range.
 
@@ -135,6 +137,8 @@ def maximize_range(v0, shell=None, gravity=GRAVITY,
         :mod:`pyfly.implements.javelin.models`; default as in :func:`javelin`.
     speed_per_degree : float — release speed falls by this much per degree
         above 35° (rises below), see :func:`release_speed`; 0 keeps ``v0``.
+    sideslip_deg : float — fixed yaw angle at release [degrees], see
+        :func:`~pyfly.implements.javelin.flight.simulate_release`.
 
     Returns
     -------
@@ -157,7 +161,7 @@ def maximize_range(v0, shell=None, gravity=GRAVITY,
             shell, gravity, wind_velocity=wind_velocity,
             drag_coeff_func=drag_coeff_func, lift_coeff_func=lift_coeff_func,
             release_height=release_height, dt=dt, model=model,
-            speed_per_degree=speed_per_degree,
+            speed_per_degree=speed_per_degree, sideslip_deg=sideslip_deg,
         )
 
     points = [(flight_range(theta, alpha, _DT), float(theta), float(alpha))
