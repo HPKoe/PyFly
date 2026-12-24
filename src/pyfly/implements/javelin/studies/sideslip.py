@@ -73,3 +73,81 @@ def run(map=map, v0=30.0, models=MODELS, sideslips=SIDESLIP_DEG, spins=SPIN,
     df["loss_m"] = [straight.loc[k, "tip_distance_m"] - d
                     for k, d in zip(key, df["tip_distance_m"])]
     return df
+
+
+# ---------------------------------------------------------------------------
+# Best yaw angle for every wind direction
+# ---------------------------------------------------------------------------
+
+WIND_SPEED = 5.0                     # [m/s]
+SIDESLIP_BOUNDS = (-30.0, 30.0)      # [deg]
+
+
+def flow_sideslip_deg(v0, theta, wind):
+    """Direction of the javelin's velocity relative to the air at release,
+    seen from above [deg], positive towards +Z."""
+    t = np.radians(theta)
+    return float(np.degrees(np.arctan2(-wind[2], v0 * np.cos(t) - wind[0])))
+
+
+def wind_direction_optimum(phi, model, v_wind=WIND_SPEED, v0=30.0):
+    """Best release angle, angle of attack and yaw angle for one wind direction.
+
+    Release angle and angle of attack are searched first with the yaw angle
+    0 (as in the wind study); then all three are refined together.  The
+    second start for the yaw angle is the direction of the airflow, which a
+    crosswind turns sideways.
+
+    ``sideslip_deg`` is the yaw angle against the ground (the release
+    parameter); ``air_sideslip_deg`` is the angle against the airflow at
+    release (0 = javelin points along the relative airflow).
+    """
+    from scipy.optimize import minimize
+
+    from pyfly.analysis.wind_symmetry import wind_velocity_from_direction
+
+    wind = wind_velocity_from_direction(phi, v_wind)
+    plane = maximize_range(v0, model=model, wind_velocity=wind,
+                           grid_theta_step=GRID_STEP, grid_alpha_step=GRID_STEP)
+
+    def distance(x, dt=0.005):
+        res = simulate_release(v0, x[0], x[1], model=model, sideslip_deg=x[2],
+                               wind_velocity=wind, dt=dt)
+        return np.nan if res["out_of_validity"] else res["tip_distance"]
+
+    def objective(x):
+        d = distance(x)
+        return 1e9 if not np.isfinite(d) else -d
+
+    theta0, alpha0 = plane["theta_opt"], plane["alpha_opt"]
+    bounds = [(5.0, 85.0), (-30.0, 30.0), SIDESLIP_BOUNDS]
+    best = None
+    for beta0 in (0.0, flow_sideslip_deg(v0, theta0, wind)):
+        x0 = np.array([theta0, alpha0, beta0])
+        simplex = np.vstack([x0, x0 + [0.5, 0, 0], x0 + [0, 0.5, 0], x0 + [0, 0, 2.0]])
+        res = minimize(objective, x0, method="Nelder-Mead", bounds=bounds,
+                       options={"initial_simplex": simplex, "xatol": 0.01,
+                                "fatol": 1e-4, "maxiter": 400})
+        if best is None or res.fun < best.fun:
+            best = res
+    theta, alpha, beta = (float(v) for v in best.x)
+    res = simulate_release(v0, theta, alpha, model=model, sideslip_deg=beta,
+                           wind_velocity=wind, dt=DT)
+    straight = distance([theta0, alpha0, 0.0], dt=DT)
+    flow = flow_sideslip_deg(v0, theta, wind)
+    return {"model": model, "phi_deg": float(phi), "v_wind": v_wind,
+            "theta_opt": theta, "alpha_opt": alpha, "sideslip_opt_deg": beta,
+            "flow_sideslip_deg": flow, "air_sideslip_deg": beta - flow,
+            "tip_distance_m": res["tip_distance"],
+            "gain_vs_straight_m": res["tip_distance"] - straight,
+            "theta_straight": theta0, "alpha_straight": alpha0,
+            "lateral_m": float(res["impact_state"][2]),
+            "alpha_max_deg": res["alpha_max_deg"],
+            "valid": not res["out_of_validity"]}
+
+
+def run_wind_directions(map=map, models=MODELS, phi_step=5.0, v_wind=WIND_SPEED):
+    """One row per model and wind direction."""
+    cases = [(phi, m) for m in models for phi in np.arange(0.0, 360.0, phi_step)]
+    return pd.DataFrame(list(map(wind_direction_optimum, *zip(*cases),
+                                 [v_wind] * len(cases))))

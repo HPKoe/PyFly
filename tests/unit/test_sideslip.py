@@ -46,3 +46,18 @@ def test_loss_is_measured_against_a_straight_release():
                       modes=("fixed",))
     assert list(df["loss_m"].round(9)) == [0.0, pytest.approx(df["loss_m"].iloc[1])]
     assert df["loss_m"].iloc[1] > 0.0
+
+
+def test_flow_direction_of_a_crosswind():
+    from pyfly.analysis.wind_symmetry import wind_velocity_from_direction
+    assert sideslip.flow_sideslip_deg(30.0, 40.0, [0.0, 0.0, 0.0]) == 0.0
+    to_right = wind_velocity_from_direction(90.0, 5.0)        # blows towards +Z
+    flow = sideslip.flow_sideslip_deg(30.0, 40.0, to_right)
+    assert flow == pytest.approx(-np.degrees(np.arctan2(5.0, 30.0 * np.cos(np.radians(40.0)))))
+
+
+def test_in_a_crosswind_the_best_javelin_points_into_the_airflow():
+    row = sideslip.wind_direction_optimum(90.0, "bestbartlett1988")
+    assert row["valid"] and row["sideslip_opt_deg"] < -10.0
+    assert abs(row["air_sideslip_deg"]) < 0.5
+    assert row["gain_vs_straight_m"] > 0.3
