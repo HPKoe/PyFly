@@ -566,6 +566,8 @@ precession) replace the checks the athlete data used to provide.
 | Pitch damping (crossflow along the shaft) optional, off by default | No measured coefficient exists; at 30 m/s it lengthens the throw by 0.35 m (polynomials) and 3.4 m (hubbard1987) |
 | Release speed falling with angle optional (`speed_per_degree`, Red & Zogaib 0.127 m/s per degree) | Changes the optimum from 43° to 36°; off by default so that the published studies stay comparable |
 | Results per implement (`results/javelin/`, `results/discus/`) | |
+| Yaw angle at release `sideslip_deg`: rotation about the vertical, positive with the nose to the right (+Z) | Bartlett et al. (1996) define the sign by a figure; without a Magnus force only the size of the angle matters, apart from the spin coupling |
+| Best & Bartlett data points at 30.3–30.6° stored at 30.0° | They are the 30° measurements of Fig. 9 of the same paper; the scan's angle axis is off by up to 0.6° |
 | Standard javelin model `hubbard1987` (decided by the owner, December 2026) | The polynomials with a fixed centre of pressure push the nose down about ten times more strongly than the measured moment.  The measured data are carried to other javelins by planform area, length and centre-of-mass shift (assumption: geometric similarity with the reference javelin).  The polynomials stay available as `best1995`.  Consequences: throws below about 18 m/s land tail-first; a headwind lengthens the throw at a fixed release |
 
 ### Literature findings (javelin)
@@ -573,6 +575,11 @@ precession) replace the checks the athlete data used to provide.
 - With the fixed centre of pressure the default model pushes the nose down far more strongly than measured moments.  Hubbard & Alaways' "new rules" moment curve is itself an estimate (Terauds 1985, ±30 %, ends at 44.8°); their lift and drag are old-rules javelins (Terauds 1972).
 - `results/javelin/model_comparison.csv` (30 m/s): polynomials 91.26 m at 43.1°; with falling speed 87.87 m at 36.1°; hubbard1987 100.27 m at 36.9°/−4.8°; blocken2024 96.07 m.  Hubbard & Alaways' published throws are reproduced within 1 % by `hubbard1987`.
 - Bartlett & Best (1988) and Bartlett (1987) state that Terauds' (1985) new-rules data were not wind-tunnel measurements; they were derived from throwing-machine observations. Best & Bartlett's wind-tunnel moment (Apollo javelin) puts the centre of pressure a constant 25.5 cm behind the COM. At 30° its moment is about 1.9× the `hubbard1987` value, and at 20° far more. With those data the new-rules javelin flies 2–3% *below* its range without air, and a tailwind helps. Details and work items: TODO.md, "Literature added 2026-12-23".
+- Model `bestbartlett1988` (December 2026): Best & Bartlett's wind-tunnel lift and moment, digitised from Bartlett & Best (1988), Figs. 6 and 8. The drag is K_D at 30° (Fig. 9) with the shape of the Blocken et al. (2024) drag; this shape is an assumption, since no drag curve is printed. The coefficients are C = 2K/ρ with ρ = 1.2 assumed. Results at 30 m/s:
+  - Fixed speed: 91.23 m at 42.4°/−5.3°. With the speed falling with angle: 88.43 m at 35.8°/−6.9° (Best & Bartlett 1987a: 90.85 m at 36.5°/−2.8°).
+  - α_max 15.6°.
+  - 5 m/s wind: headwind −1.14 m, tailwind +0.66 m. This agrees in sign with the literature; `hubbard1987` has the opposite sign.
+- Yaw angle at release (`results/javelin/sideslip.csv`): the loss grows with the square of the angle. At 4°: 0.22 m (`hubbard1987`) and 0.11 m (`bestbartlett1988`); at 10°: 1.37 m and 0.53 m. Optimising θ and α again recovers almost nothing, and 50 rad/s of spin changes the distance by at most 0.01 m. No Magnus force is modelled.
 - Real 800 g javelins (Chowdhury et al. 2013) have their COM at 1.053–1.060 m from the tip, near the rear rule limit; the shell model has 0.9445 m.
 - Release scatter of elite throwers (Bartlett et al. 1996): θ 37.1 ± 2.6°, α 0.3 ± 4.3°, yaw −3.3 ± 3.1°, v 27.0 ± 0.9 m/s.
 - Rules: men ≥ 0.800 kg, COM 0.90–1.06 m; women ≥ 0.600 kg, COM 0.80–0.92 m (confirmed by World Athletics material; the 2025 rule change for the women's javelin is not yet checked).

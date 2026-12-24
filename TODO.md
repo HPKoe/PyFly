@@ -654,10 +654,11 @@ Notation: Best & Bartlett give dimensional coefficients K = F/v² (N·s²/m²) a
     - At 20° the measured nose-down moment is about 0.7 N·m; `hubbard1987` has 0.04 N·m.
   - *Their optimum (Best & Bartlett 1987a, wind-tunnel data):* 90.85 m at 30.20 m/s, 36.5°, α −2.8°, pitch rate −8.3°/s, with speed falling with angle (Red & Zogaib). This is 2–3% *below* the range without air. `hubbard1987` gives 100.27 m at 30 m/s, about 7% above it.
   - *Fix:*
-    - Digitise Fig. 6 (K_m against α, men and women, 5–30°), Fig. 8 (K_L, men) and the 30° point of Fig. 9 into `implements/javelin/data/`.
-    - Add a model `bestbartlett1988`. The data contain no drag curve over α, so the model needs one stated assumption, for example the Hubbard drag scaled to K_D at 30°. A simpler variant: the Hubbard forces with the centre of pressure 25.5 cm behind the COM.
-    - Run `model_comparison` and the wind study with it.
-    - Manuscript: put the "±30%" of Hubbard & Alaways in this context, and show the wind-tunnel moment in the comparison.
+    - [x] Digitise Fig. 6 (K_m against α, men and women, 5–30°), Fig. 8 (K_L, men and Terauds 1985) into `implements/javelin/data/bestbartlett1988_*.csv`. The last markers are the 30° values of Fig. 9 and agree with it within 1%.
+    - [x] Model `bestbartlett1988`: measured lift and moment. The drag is K_D at 30° with the shape of the Blocken et al. (2024) wind-tunnel drag (assumption: no drag curve is printed). Valid 0–30°. The centre of pressure comes out 25–33 cm behind the COM (paper: 25.5 cm).
+    - [x] `model_comparison` with it (`results/javelin/model_comparison.csv`): 91.23 m at 42.4°/−5.3° at a fixed speed; 88.43 m at 35.8°/−6.9° with the speed falling with angle. Best & Bartlett (1987a), with the pitch rate optimised as well: 90.85 m at 36.5°/−2.8°. α_max is only 15.6° (`hubbard1987`: 27°).
+    - [ ] Run the full wind study with it (see L3 for a first check).
+    - [ ] Manuscript: put the "±30%" of Hubbard & Alaways in this context, and show the wind-tunnel moment in the comparison.
   - *Decision for the owner:* whether `hubbard1987` stays the standard.
 
 ### L2 Women's moment
@@ -674,7 +675,8 @@ Notation: Best & Bartlett give dimensional coefficients K = F/v² (N·s²/m²) a
 - [ ] **Explain the headwind/tailwind sign**
   - Best & Bartlett (1987a, b) find a tailwind helps both the new-rules men's javelin and the women's javelin: a 7.5 m/s tailwind adds 0.67 m, and the optimum stays near 36.6°/−2.8°/−7.2°/s. Bartlett (1987) adds that throwers have preferred tailwinds since the 1986 rule change; with the old-rules javelin they preferred headwinds.
   - `hubbard1987` at 5 m/s: headwind +5.21 m, tailwind −2.56 m. This is probably a consequence of the weak moment (L1).
-  - Repeat the wind study with the L1 model and discuss the difference in the manuscript.
+  - First check with `bestbartlett1988` (5 m/s, optimum searched again): still air 91.23 m; headwind 90.09 m (−1.14 m); tailwind 91.89 m (+0.66 m); crosswind 90.52 m. The sign agrees with Best & Bartlett, so the difference comes from the moment.
+  - [ ] Repeat the full wind study with `bestbartlett1988` and discuss the difference in the manuscript.
 
 ### L4 Wind that changes with height
 - [ ] **Wind profile**
@@ -686,9 +688,13 @@ Notation: Best & Bartlett give dimensional coefficients K = F/v² (N·s²/m²) a
   - *Literature (Bartlett et al. 1996):* 16 of 18 throwers release with a negative yaw angle; elite −3.3 ± 3.1°, novices −9.6°. With the axial spin, a negative yaw angle gives an upward Magnus force. No simulation has yet optimised the yaw angle.
   - *Code:* `release_state` has no yaw angle, and the javelin model has no Magnus term.
   - *Fix:*
-    - Add the yaw angle as a release parameter. This is simple, since the state is already 3D.
-    - Study range against yaw angle, which shows the drag cost.
-    - There is no measured Magnus coefficient for a javelin, so the Magnus force can only be a sensitivity study. Bartlett (1987) expects little effect, because the axial moment of inertia is less than 0.1% of the transverse one.
+    - [x] Yaw angle as a release parameter: `sideslip_deg` in `release_state`, `simulate_release` and `maximize_range`, positive with the nose to the right (+Z) of the flight direction.
+    - [x] Study `studies/sideslip.py`, script `_gen_sideslip.py`, result `results/javelin/sideslip.csv`. It covers −10° to 10°, `hubbard1987` and `bestbartlett1988`, spin 0 and 50 rad/s, with the still-air optimum and with θ and α optimised again. Results at 30 m/s:
+      - Yaw angle 4°: `hubbard1987` loses 0.22 m, `bestbartlett1988` 0.11 m. At 10°: 1.37 m and 0.53 m.
+      - Optimising θ and α again recovers less than 0.03 m.
+      - Sideways landing point: 1.8 m at 10° with `hubbard1987`, below 0.1 m with `bestbartlett1988`. The strong nose-down moment turns the javelin into the airflow at once.
+      - A spin of 50 rad/s changes the distance by at most 0.01 m and shifts the landing point by about 0.03 m.
+    - [ ] Magnus force. There is no measured Magnus coefficient for a javelin, so the Magnus force can only be a sensitivity study. Bartlett (1987) expects little effect, because the axial moment of inertia is less than 0.1% of the transverse one.
   - Related: "Separate pitch/sideslip coefficient sets" under Future work.
 
 ### L6 Realistic scatter for the robustness study

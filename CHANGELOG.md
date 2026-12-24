@@ -1,5 +1,13 @@
 # Changelog
 
+## 24 December 2026 — Wind-tunnel javelin model and yaw angle at release
+
+### Added
+- Javelin model `bestbartlett1988`: wind-tunnel lift and moment of a new-rules men's javelin (Best & Bartlett 1988a, digitised from Bartlett & Best 1988). Drag is K_D at 30° with an assumed shape (Blocken et al. 2024). Valid 0–30°. New data files `bestbartlett1988_moment_Km.csv` (also the women's moment) and `bestbartlett1988_lift_KL.csv`.
+- Yaw (sideslip) angle at release: `sideslip_deg` in `release_state`, `simulate_release` and `maximize_range` (default 0, results unchanged).
+- Study `pyfly.implements.javelin.studies.sideslip`, script `scripts/_gen_sideslip.py`, result `results/javelin/sideslip.csv`; part of `regenerate_all.py`.
+- `model_comparison` includes `bestbartlett1988`.
+
 ## December 2026 — PyFly: a general package for throwing implements
 
 ### Changed results
