@@ -698,6 +698,10 @@ Notation: Best & Bartlett give dimensional coefficients K = F/v² (N·s²/m²) a
       - Optimising θ and α again recovers less than 0.03 m.
       - Sideways landing point: 1.8 m at 10° with `hubbard1987`, below 0.1 m with `bestbartlett1988`. The strong nose-down moment turns the javelin into the airflow at once.
       - A spin of 50 rad/s changes the distance by at most 0.01 m and shifts the landing point by about 0.03 m.
+    - [x] Best yaw angle for every wind direction (`results/javelin/wind_sideslip.csv`, `_gen_wind_sideslip.py`): θ, α and the yaw angle optimised together, 5 m/s, 72 directions, both models, all valid, mirror symmetric within 0.01°. Results:
+      - The best yaw angle points the javelin along the airflow at release. Against the air it stays within 0.1° for `bestbartlett1988` and within 3.2° for `hubbard1987`, whose tailwind optimum is flat.
+      - Against the ground this means up to ±13°: a crosswind towards +Z calls for the nose turned about 12–13° towards −Z, into the wind.
+      - The gain against a yaw angle of 0 is largest in a crosswind: 1.52 m (`hubbard1987`, at 70°/290°) and 0.70 m (`bestbartlett1988`). It is 0 in a pure head- or tailwind.
     - [ ] Magnus force. There is no measured Magnus coefficient for a javelin, so the Magnus force can only be a sensitivity study. Bartlett (1987) expects little effect, because the axial moment of inertia is less than 0.1% of the transverse one.
   - Related: "Separate pitch/sideslip coefficient sets" under Future work.
 
