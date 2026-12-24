@@ -657,7 +657,7 @@ Notation: Best & Bartlett give dimensional coefficients K = F/v² (N·s²/m²) a
     - [x] Digitise Fig. 6 (K_m against α, men and women, 5–30°), Fig. 8 (K_L, men and Terauds 1985) into `implements/javelin/data/bestbartlett1988_*.csv`. The last markers are the 30° values of Fig. 9 and agree with it within 1%.
     - [x] Model `bestbartlett1988`: measured lift and moment. The drag is K_D at 30° with the shape of the Blocken et al. (2024) wind-tunnel drag (assumption: no drag curve is printed). Valid 0–30°. The centre of pressure comes out 25–33 cm behind the COM (paper: 25.5 cm).
     - [x] `model_comparison` with it (`results/javelin/model_comparison.csv`): 91.23 m at 42.4°/−5.3° at a fixed speed; 88.43 m at 35.8°/−6.9° with the speed falling with angle. Best & Bartlett (1987a), with the pitch rate optimised as well: 90.85 m at 36.5°/−2.8°. α_max is only 15.6° (`hubbard1987`: 27°).
-    - [ ] Run the full wind study with it (see L3 for a first check).
+    - [x] Run the full wind study with it (see L3).
     - [ ] Manuscript: put the "±30%" of Hubbard & Alaways in this context, and show the wind-tunnel moment in the comparison.
   - *Decision for the owner:* whether `hubbard1987` stays the standard.
 
@@ -676,7 +676,11 @@ Notation: Best & Bartlett give dimensional coefficients K = F/v² (N·s²/m²) a
   - Best & Bartlett (1987a, b) find a tailwind helps both the new-rules men's javelin and the women's javelin: a 7.5 m/s tailwind adds 0.67 m, and the optimum stays near 36.6°/−2.8°/−7.2°/s. Bartlett (1987) adds that throwers have preferred tailwinds since the 1986 rule change; with the old-rules javelin they preferred headwinds.
   - `hubbard1987` at 5 m/s: headwind +5.21 m, tailwind −2.56 m. This is probably a consequence of the weak moment (L1).
   - First check with `bestbartlett1988` (5 m/s, optimum searched again): still air 91.23 m; headwind 90.09 m (−1.14 m); tailwind 91.89 m (+0.66 m); crosswind 90.52 m. The sign agrees with Best & Bartlett, so the difference comes from the moment.
-  - [ ] Repeat the full wind study with `bestbartlett1988` and discuss the difference in the manuscript.
+  - [x] Full wind study with `bestbartlett1988` (`results/javelin/wind_sweep_bestbartlett1988.csv`, `angular_velocity_study_bestbartlett1988.csv`; `scripts/wind_sweep.py --model`). 5 m/s, 72 directions, all valid, mirror symmetry OK:
+    - Headwind −1.14 m; tailwind +0.66 m; crosswind −0.71 m with 1.28 m drift (`hubbard1987`: 4.62 m). Worst −1.24 m at 35°/325°; mean −0.51 m (`hubbard1987`: +0.23 m).
+    - The best release angle hardly moves (42.2–42.7°, `hubbard1987`: 36.4–42.4°). The best angle of attack goes from −9.6° (headwind) to +3.7° (tailwind).
+    - Spin and pitch rate: 88 of 198 flights valid (`hubbard1987`: 132). All invalid flights land tip-first but exceed 30°, the end of the data. Pitch rates of ±0.5 rad/s cost 0.4–5.4 m (`hubbard1987`: 15.7–17.3 m).
+  - [ ] Discuss the difference in the manuscript.
 
 ### L4 Wind that changes with height
 - [ ] **Wind profile**

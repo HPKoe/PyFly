@@ -578,7 +578,8 @@ precession) replace the checks the athlete data used to provide.
 - Model `bestbartlett1988` (December 2026): Best & Bartlett's wind-tunnel lift and moment, digitised from Bartlett & Best (1988), Figs. 6 and 8. The drag is K_D at 30° (Fig. 9) with the shape of the Blocken et al. (2024) drag; this shape is an assumption, since no drag curve is printed. The coefficients are C = 2K/ρ with ρ = 1.2 assumed. Results at 30 m/s:
   - Fixed speed: 91.23 m at 42.4°/−5.3°. With the speed falling with angle: 88.43 m at 35.8°/−6.9° (Best & Bartlett 1987a: 90.85 m at 36.5°/−2.8°).
   - α_max 15.6°.
-  - 5 m/s wind: headwind −1.14 m, tailwind +0.66 m. This agrees in sign with the literature; `hubbard1987` has the opposite sign.
+  - 5 m/s wind (full sweep, `wind_sweep_bestbartlett1988.csv`): headwind −1.14 m, tailwind +0.66 m, crosswind −0.71 m with 1.28 m drift, mean −0.51 m. The best release angle stays at 42.2–42.7°, and only α* changes with the wind (−9.6° to +3.7°). The signs agree with the literature; `hubbard1987` has the opposite sign.
+  - Pitch rate: ±0.5 rad/s costs 0.4–5.4 m (`hubbard1987`: about 16 m). Larger pitch rates exceed 30°, the end of the data.
 - Yaw angle at release (`results/javelin/sideslip.csv`): the loss grows with the square of the angle. At 4°: 0.22 m (`hubbard1987`) and 0.11 m (`bestbartlett1988`); at 10°: 1.37 m and 0.53 m. Optimising θ and α again recovers almost nothing, and 50 rad/s of spin changes the distance by at most 0.01 m. No Magnus force is modelled.
 - Real 800 g javelins (Chowdhury et al. 2013) have their COM at 1.053–1.060 m from the tip, near the rear rule limit; the shell model has 0.9445 m.
 - Release scatter of elite throwers (Bartlett et al. 1996): θ 37.1 ± 2.6°, α 0.3 ± 4.3°, yaw −3.3 ± 3.1°, v 27.0 ± 0.9 m/s.

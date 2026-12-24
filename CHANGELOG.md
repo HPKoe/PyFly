@@ -7,6 +7,7 @@
 - Yaw (sideslip) angle at release: `sideslip_deg` in `release_state`, `simulate_release` and `maximize_range` (default 0, results unchanged).
 - Study `pyfly.implements.javelin.studies.sideslip`, script `scripts/_gen_sideslip.py`, result `results/javelin/sideslip.csv`; part of `regenerate_all.py`.
 - `model_comparison` includes `bestbartlett1988`.
+- `scripts/wind_sweep.py --model NAME`: wind study with another aerodynamic model. Its files get the model name (`wind_sweep_bestbartlett1988.csv`, `angular_velocity_study_bestbartlett1988.csv`, figures), and the header records `aero_model`. The wind study functions take `model`. `regenerate_all.py` also runs the wind study with `bestbartlett1988`.
 
 ## December 2026 — PyFly: a general package for throwing implements
 
