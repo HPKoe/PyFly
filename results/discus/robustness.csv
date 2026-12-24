@@ -1,4 +1,4 @@
-# provenance: commit=33c7a23-dirty numpy=2.5.5 scipy=1.18.1 implement=discus speed=25 starts=8 dt=0.01 model=a9462cfb90 script=_gen_discus.py
+# provenance: commit=3bbcf02 numpy=2.5.5 scipy=1.18.1 implement=discus speed=25 starts=8 dt=0.01 model=108f9c5541 script=_gen_discus.py
 sex,model,error_flight_deg,error_pitch_deg,error_roll_deg,nominal,mean,std,p05,invalid
 men,hubbard2007,1.0,1.0,2.0,69.34271844811033,69.2641176475898,0.07812476946271223,69.11685011967002,0.0
 women,hubbard2007,1.0,1.0,2.0,72.34381576587717,72.19150646088505,0.1693074404979137,71.8361843143103,0.0

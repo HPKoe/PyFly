@@ -1,4 +1,4 @@
-# provenance: commit=33c7a23-dirty numpy=2.5.5 scipy=1.18.1 implement=javelin v0=30.0 theta=36.867 alpha=-4.813 dt=0.002 model=a9462cfb90 base=men_competition
+# provenance: commit=3bbcf02 numpy=2.5.5 scipy=1.18.1 implement=javelin v0=30.0 theta=36.867 alpha=-4.813 dt=0.002 model=108f9c5541 base=men_competition
 parameter,value,tip_range_m,alpha_max_deg,valid,mass_kg,length_m,com_from_tip_m,I_perp_kg_m2
 mass_scale,1.0,100.26972876313869,26.978548470339298,True,0.7999717179087252,2.62,0.9445377012515975,0.4904860761328246
 mass_scale,1.0025,100.25018136210323,26.990614769403248,True,0.801971647203497,2.62,0.9445377012515974,0.49171229132315664

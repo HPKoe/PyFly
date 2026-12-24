@@ -1,4 +1,4 @@
-# provenance: commit=33c7a23-dirty numpy=2.5.5 scipy=1.18.1 implement=javelin grid=5 model=a9462cfb90 script=_gen_optimal_vs_v0.py
+# provenance: commit=3bbcf02 numpy=2.5.5 scipy=1.18.1 implement=javelin grid=5 model=108f9c5541 script=_gen_optimal_vs_v0.py
 v0,release_height,theta_opt,alpha_pitch_opt,tip_distance_m,com_range_x_m,lateral_drift_z_m,flight_time_s,alpha_max_deg,impact_attitude_deg,tip_first,valid,n_evaluations,optimiser_success
 30.0,1.8,36.95582467640634,-4.839446261175908,100.04564398524651,99.28245237714131,-6.328731025475966e-17,4.510494624424883,26.999615570731432,-36.098486493649595,True,True,205,True
 30.0,1.9,36.92546718675658,-4.811826712611946,100.15773075963531,99.39541313944184,-1.5037580924440557e-15,4.513996130283878,26.99081296364829,-36.188373656596156,True,True,198,True

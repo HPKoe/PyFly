@@ -1,4 +1,4 @@
-# provenance: commit=33c7a23-dirty numpy=2.5.5 scipy=1.18.1 implement=javelin n=200 dt=0.005 model=a9462cfb90 script=_gen_javelin_robustness.py
+# provenance: commit=3bbcf02 numpy=2.5.5 scipy=1.18.1 implement=javelin n=200 dt=0.005 model=108f9c5541 script=_gen_javelin_robustness.py
 model,v0,theta_opt,alpha_opt,error_theta_deg,error_alpha_deg,nominal,mean,std,p05,invalid
 hubbard1987,30.0,36.86714318036536,-4.812791536944587,1.0,1.0,100.26972951789453,100.18129460820727,0.10753905603254792,99.99076331940597,0.0
 hubbard1987,30.0,36.86714318036536,-4.812791536944587,2.0,2.0,100.26972951789453,99.9175681932379,0.4452095704217178,99.16114827423772,0.0
