@@ -1,0 +1,22 @@
+# Pitching moment coefficient K_m = |M| / v^2 [N m s^2 / m^2] x 1e-3 against the angle of attack, wind tunnel, non-spinning javelins
+# Source: Bartlett & Best (1988), J. Sports Sci. 6, Fig. 6 ("Pitching moment coefficient characteristics from wind tunnel tests"), the same curves as Bartlett (1987), Fig. 3
+# Km_men: Apollo Olympic new-rules men's javelin, Best & Bartlett (1988a); Km_women: Apollo Aerodyne DR women's javelin, Best & Bartlett (1987b)
+# The moment is nose-down for every positive angle (the centre of pressure lies behind the centre of mass); moment point: centre of mass
+# Read from the markers of a 4x scan with automatic blob detection; axes calibrated on their ticks (y piecewise linear, the scan is slightly distorted)
+# Read error: +-0.6 deg, +-0.02e-3 (markers are drawn at about 5, 10, ..., 30 deg; the 26.2 deg men's point is read as drawn)
+# The last men's marker is read at 30.6 deg; it is the 30 deg measurement of Fig. 9 and is stored at 30.0 deg
+# Check: Fig. 9 of the same paper gives K_m = 1.87e-3 at 30 deg for the men's javelin; read here 1.857e-3
+# Air density of the tests is not printed
+alpha_deg,Km_men_e3,Km_women_e3
+5.17,0.171,
+10.05,,0.184
+10.23,0.297,
+15.07,,0.271
+15.08,0.480,
+19.81,,0.402
+19.83,0.756,
+24.99,,0.568
+26.21,1.312,
+29.90,,0.838
+30.00,1.857,
+34.63,,1.203

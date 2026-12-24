@@ -58,3 +58,25 @@ def test_coefficient_functions_need_a_model_with_a_reference_area():
     assert javelin(drag_coeff_func=lambda a: 0.0).aero.name == "best1995"
     with pytest.raises(ValueError, match="own moment"):
         javelin(model="hubbard1987", drag_coeff_func=lambda a: 0.0)
+
+
+def test_best_bartlett_matches_the_printed_values_at_30_deg():
+    """Bartlett & Best (1988), Fig. 9: K_L 6.43e-3, K_D 3.55e-3, K_m 1.87e-3
+    [N s²/m², N m s²/m²] at 30 deg; C = 2 K / rho with rho = 1.2."""
+    aero = build_model("bestbartlett1988", params.DEFAULT_SHELL)
+    to_k = 1.2 / 2.0
+    assert aero.drag(30.0) * to_k == pytest.approx(3.55e-3, rel=1e-9)
+    assert aero.lift(30.0) * to_k == pytest.approx(6.43e-3, rel=0.03)
+    assert -aero.moment(30.0) * to_k == pytest.approx(1.87e-3, rel=0.03)
+    assert aero.lift(0.0) == 0.0 and aero.moment(0.0) == 0.0
+    assert aero.valid_deg == (0.0, 30.0)
+
+
+def test_best_bartlett_centre_of_pressure_lies_25_cm_behind():
+    """Best & Bartlett: a constant 25.5 cm behind the centre of mass."""
+    import math
+    aero = build_model("bestbartlett1988", params.DEFAULT_SHELL)
+    for alpha in (10.0, 15.0, 20.0, 25.0, 30.0):
+        a = math.radians(alpha)
+        normal = aero.lift(alpha) * math.cos(a) + aero.drag(alpha) * math.sin(a)
+        assert 0.22 < -aero.moment(alpha) / normal < 0.30

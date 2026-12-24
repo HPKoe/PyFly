@@ -123,6 +123,40 @@ def _blocken2024(shell):
                "moment from Hubbard & Alaways (1987)")
 
 
+#: Wind-tunnel data of Best & Bartlett as K = F / v² [N s²/m²]: with area and
+#: length 1 the coefficient is C = 2 K / rho.  Density assumed as for Hubbard.
+_BEST_BARTLETT_RHO = _HUBBARD_RHO
+#: Drag at 30 deg, Best & Bartlett (1988a), shown in Bartlett & Best (1988), Fig. 9.
+_BEST_BARTLETT_KD30 = 3.55e-3
+
+
+def _from_zero(table):
+    """The table with lift or moment 0 at 0 deg added (symmetric javelin)."""
+    return Table([0.0, *table.alpha], [0.0, *table.values])
+
+
+def _bestbartlett1988(shell):
+    to_coeff = 2.0e-3 / _BEST_BARTLETT_RHO          # K x 1e-3 -> C (area, length 1)
+    moment = load("javelin", "bestbartlett1988_moment_Km")
+    lift = load("javelin", "bestbartlett1988_lift_KL")
+    # Only K_D at 30 deg is printed.  Assumption: the drag has the shape of
+    # the wind-tunnel drag of Blocken et al. (2024, pointed nose), scaled to it.
+    areas = load("javelin", "blocken2024_CdA_ClA")
+    cda_30 = float(areas.loc[areas["alpha_deg"] == 30, "CdA_pointed_WT"].iloc[0])
+    drag_scale = 2.0 * _BEST_BARTLETT_KD30 / _BEST_BARTLETT_RHO / cda_30
+    area, length, shift = _scaled(shell)
+    return AeroModel(
+        name="bestbartlett1988", area=area, length=length, cp_offset=shift,
+        drag=column(areas, "CdA_pointed_WT", drag_scale),
+        lift=_from_zero(column(lift, "KL_men_e3", to_coeff)),
+        moment=_from_zero(column(moment, "Km_men_e3", -to_coeff)),
+        valid_deg=(0.0, 30.0),
+        source="Best & Bartlett (1988a) wind tunnel, Apollo new-rules men's "
+               "javelin, as shown in Bartlett & Best (1988), Figs. 6, 8, 9: "
+               "lift and moment measured; drag = K_D at 30 deg with the shape "
+               "of Blocken et al. (2024)")
+
+
 def _seo2023_women(shell):
     frame = load("javelin", "seo2023_javelin_msbs")
     return AeroModel(
@@ -139,6 +173,10 @@ register_model("hubbard1987", _hubbard1987,
 register_model("blocken2024", _blocken2024,
                "measured forces up to 30 deg (Blocken et al. 2024) with the "
                "moment of hubbard1987")
+register_model("bestbartlett1988", _bestbartlett1988,
+               "wind-tunnel lift and moment of a new-rules men's javelin up to "
+               "30 deg (Best & Bartlett 1988a); centre of pressure about 25 cm "
+               "behind the centre of mass; drag shape assumed")
 register_model("seo2023_women", _seo2023_women,
                "measured forces and moment of a women's javelin up to 18 deg; "
                "nose-up moment below about 12 deg")

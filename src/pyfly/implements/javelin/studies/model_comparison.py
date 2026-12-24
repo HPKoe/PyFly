@@ -12,7 +12,7 @@ from pyfly.implements.javelin.range_optimizer import (
     RED_ZOGAIB_SPEED_PER_DEGREE, maximize_range, release_speed,
 )
 
-MODELS = ("best1995", "hubbard1987", "blocken2024")
+MODELS = ("best1995", "hubbard1987", "blocken2024", "bestbartlett1988")
 GRID_STEP = 5.0
 
 
