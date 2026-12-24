@@ -1,6 +1,7 @@
 """Wind study: optimal release per wind direction, and effect of spin and pitch rate.
 
 Wind convention: :func:`pyfly.analysis.wind_symmetry.wind_velocity_from_direction`.
+Every function takes ``model`` (aerodynamic model name; ``None`` = standard).
 All flights go through :func:`pyfly.implements.javelin.flight.simulate_release`; ranges
 are tip distances.
 """
@@ -24,12 +25,13 @@ OMEGA_AXIAL = np.arange(-50.0, 51.0, 10.0)      # [rad/s]
 OMEGA_PITCH = np.arange(-2.0, 2.1, 0.5)         # [rad/s]
 
 
-def still_air_reference(v0=V0):
+def still_air_reference(v0=V0, model=None):
     """Still-air optimum that all wind results are compared with."""
-    return maximize_range(v0, grid_theta_step=GRID_STEP, grid_alpha_step=GRID_STEP)
+    return maximize_range(v0, grid_theta_step=GRID_STEP, grid_alpha_step=GRID_STEP,
+                          model=model)
 
 
-def wind_direction_row(phi, v_wind, ref, v0=V0):
+def wind_direction_row(phi, v_wind, ref, v0=V0, model=None):
     """Optimal release for one wind direction, relative to still air.
 
     Parameters
@@ -43,12 +45,12 @@ def wind_direction_row(phi, v_wind, ref, v0=V0):
     dict — one row of the wind sweep; ``valid`` is False without an optimum.
     """
     wind = wind_velocity_from_direction(phi, v_wind)
-    opt = maximize_range(v0, wind_velocity=wind,
+    opt = maximize_range(v0, wind_velocity=wind, model=model,
                          grid_theta_step=GRID_STEP, grid_alpha_step=GRID_STEP)
     drift, valid = np.nan, False
     if opt["success"]:
         res = simulate_release(v0, opt["theta_opt"], opt["alpha_opt"],
-                               wind_velocity=wind, dt=DT)
+                               wind_velocity=wind, dt=DT, model=model)
         drift, valid = res["impact_state"][2], not res["out_of_validity"]
     return {
         "phi_deg": float(phi),
@@ -72,7 +74,8 @@ def wind_direction_row(phi, v_wind, ref, v0=V0):
 
 
 def angular_velocity_study(ref, v_wind=WIND_SPEED, v0=V0,
-                           omega_axial=OMEGA_AXIAL, omega_pitch=OMEGA_PITCH):
+                           omega_axial=OMEGA_AXIAL, omega_pitch=OMEGA_PITCH,
+                           model=None):
     """Tip distance of the still-air optimum for each spin and pitch rate.
 
     Every combination is flown in still air and in a 90 deg crosswind.
@@ -83,7 +86,7 @@ def angular_velocity_study(ref, v_wind=WIND_SPEED, v0=V0,
     for case, wa, wp in itertools.product(winds, omega_axial, omega_pitch):
         res = simulate_release(v0, ref["theta_opt"], ref["alpha_opt"],
                                omega_axial=wa, omega_pitch=wp,
-                               wind_velocity=winds[case], dt=DT)
+                               wind_velocity=winds[case], dt=DT, model=model)
         rows.append({
             "wind_case": case,
             "omega_axial": wa,
@@ -97,7 +100,7 @@ def angular_velocity_study(ref, v_wind=WIND_SPEED, v0=V0,
     return pd.DataFrame(rows)
 
 
-def validation_checks(ref, v_wind=WIND_SPEED, v0=V0):
+def validation_checks(ref, v_wind=WIND_SPEED, v0=V0, model=None):
     """Physical and numerical checks of the study setup.
 
     Returns
@@ -107,7 +110,8 @@ def validation_checks(ref, v_wind=WIND_SPEED, v0=V0):
     def fly(phi=None, spin=0.0, dt=DT):
         wind = None if phi is None else wind_velocity_from_direction(phi, v_wind)
         return simulate_release(v0, ref["theta_opt"], ref["alpha_opt"],
-                                omega_axial=spin, wind_velocity=wind, dt=dt)
+                                omega_axial=spin, wind_velocity=wind, dt=dt,
+                                model=model)
 
     checks = []
 

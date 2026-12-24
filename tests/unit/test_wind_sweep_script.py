@@ -56,3 +56,21 @@ def test_unreadable_file_is_not_treated_as_empty(sweep, tmp_path):
     path.write_text(sweep.provenance_header(**settings) + "\n")
     with pytest.raises(SystemExit, match="cannot be read"):
         sweep.load_finished(path, settings)
+
+
+def test_another_aerodynamic_model_gets_its_own_files(sweep, tmp_path):
+    assert sweep.result_name("wind_sweep.csv") == "wind_sweep.csv"
+    assert sweep.result_name("wind_sweep.csv", sweep.DEFAULT_MODEL) == "wind_sweep.csv"
+    assert (sweep.result_name("wind_sweep.csv", "bestbartlett1988")
+            == "wind_sweep_bestbartlett1988.csv")
+    path = tmp_path / "s.csv"
+    sweep.save_rows(path, [_row(0.0)], sweep.sweep_settings(5.0))
+    with pytest.raises(SystemExit, match="aero_model"):
+        sweep.load_finished(path, sweep.sweep_settings(5.0, "bestbartlett1988"))
+
+
+def test_files_from_before_the_model_option_count_as_the_standard_model(sweep, tmp_path):
+    path, settings = tmp_path / "s.csv", sweep.sweep_settings(5.0)
+    old = {k: v for k, v in settings.items() if k != "aero_model"}
+    sweep.save_rows(path, [_row(0.0)], old)
+    assert sweep.load_finished(path, settings)["phi_deg"].tolist() == [0.0]

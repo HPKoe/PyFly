@@ -10,6 +10,9 @@ Usage:
     python scripts/wind_sweep.py --rq4        # spin and pitch rate study
     python scripts/wind_sweep.py --plot       # figures from existing results
     python scripts/wind_sweep.py --all        # everything
+    python scripts/wind_sweep.py --sweep --model bestbartlett1988
+        # another aerodynamic model: files get the model name, e.g.
+        # wind_sweep_bestbartlett1988.csv; the standard model keeps the plain names
 
 An interrupted sweep continues where it stopped.  Results made with other
 settings or another version of the model are never mixed in: the script stops
@@ -36,6 +39,7 @@ from pyfly.analysis.wind_symmetry import (
     check_mirror_symmetry, wind_velocity_from_direction,
 )
 from pyfly.implements.javelin.flight import simulate_release
+from pyfly.implements.javelin.models import DEFAULT_MODEL, list_models
 from pyfly.implements.javelin.params import V0
 
 SWEEP_CSV = "wind_sweep.csv"
@@ -47,10 +51,18 @@ DRIFT_TOL = 0.05        # [m] drift, follows small differences of the angles
 # ---------------------------------------------------------------------------
 # Sweep with resume
 # ---------------------------------------------------------------------------
-def sweep_settings(v_wind):
+def result_name(name, model=None):
+    """File name of a result: the plain name for the standard model."""
+    if model is None or model == DEFAULT_MODEL:
+        return name
+    stem, suffix = name.rsplit(".", 1)
+    return f"{stem}_{model}.{suffix}"
+
+
+def sweep_settings(v_wind, model=None):
     """Everything that must agree before old rows may be reused."""
     return {"v0": f"{V0:g}", "v_wind": f"{v_wind:g}", "grid": f"{GRID_STEP:g}",
-            "model": model_fingerprint()}
+            "model": model_fingerprint(), "aero_model": model or DEFAULT_MODEL}
 
 
 def load_finished(path, settings):
@@ -62,6 +74,8 @@ def load_finished(path, settings):
     if not path.exists():
         return pd.DataFrame()
     info = read_info(path)
+    # Files from before the model option have no aero_model: the standard model.
+    info.setdefault("aero_model", DEFAULT_MODEL)
     different = {k: (info.get(k), v) for k, v in settings.items() if info.get(k) != v}
     if different:
         changes = ", ".join(f"{k}: {old} -> {new}" for k, (old, new) in different.items())
@@ -86,16 +100,17 @@ def save_rows(path, rows, settings):
     return df
 
 
-def run_sweep(out_dir, v_wind=WIND_SPEED, phi_step=5.0, restart=False, jobs=None):
-    path = Path(out_dir) / SWEEP_CSV
-    settings = sweep_settings(v_wind)
+def run_sweep(out_dir, v_wind=WIND_SPEED, phi_step=5.0, restart=False, jobs=None,
+              model=None):
+    path = Path(out_dir) / result_name(SWEEP_CSV, model)
+    settings = sweep_settings(v_wind, model)
     finished = pd.DataFrame() if restart else load_finished(path, settings)
 
     phis = np.arange(0.0, 360.0, phi_step)
     rows = finished.to_dict("records")
     done = {row["phi_deg"] for row in rows}
     todo = [phi for phi in phis if phi not in done]
-    print(f"Wind sweep: {v_wind:g} m/s, {len(phis)} directions, "
+    print(f"Wind sweep ({model or DEFAULT_MODEL}): {v_wind:g} m/s, {len(phis)} directions, "
           f"{len(phis) - len(todo)} already finished")
     if not todo:
         return finished
@@ -104,12 +119,13 @@ def run_sweep(out_dir, v_wind=WIND_SPEED, phi_step=5.0, restart=False, jobs=None
         ref = {"theta_opt": rows[0]["ref_theta"], "alpha_opt": rows[0]["ref_alpha"],
                "range_opt": rows[0]["ref_range"]}
     else:
-        ref = still_air_reference()
+        ref = still_air_reference(model=model)
     print(f"  still air: theta*={ref['theta_opt']:.2f} deg, "
           f"alpha*={ref['alpha_opt']:.2f} deg, R*={ref['range_opt']:.3f} m")
 
     with ProcessPoolExecutor(max_workers=jobs) as pool:
-        futures = [pool.submit(wind_direction_row, phi, v_wind, ref) for phi in todo]
+        futures = [pool.submit(wind_direction_row, phi, v_wind, ref, model=model)
+                   for phi in todo]
         for n, future in enumerate(as_completed(futures), start=1):
             row = future.result()
             rows.append(row)
@@ -127,9 +143,9 @@ def run_sweep(out_dir, v_wind=WIND_SPEED, phi_step=5.0, restart=False, jobs=None
     return df
 
 
-def run_validation():
-    ref = still_air_reference()
-    results = validation_checks(ref)
+def run_validation(model=None):
+    ref = still_air_reference(model=model)
+    results = validation_checks(ref, model=model)
     for name, passed, detail in results:
         print(f"{'PASS' if passed else 'FAIL'}  {name}: {detail}")
     return all(passed for _, passed, _ in results)
@@ -158,7 +174,7 @@ def _label_compass(ax):
     ], fontsize=9)
 
 
-def plot_results(df_opt, df_rq4, output_dir):
+def plot_results(df_opt, df_rq4, output_dir, model=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -174,7 +190,7 @@ def plot_results(df_opt, df_rq4, output_dir):
     _label_compass(ax)
     ax.legend(loc="upper right", bbox_to_anchor=(1.25, 1.1), fontsize=9)
     fig.tight_layout()
-    fig.savefig(os.path.join(output_dir, "polar_theta_alpha.pdf"), dpi=150)
+    fig.savefig(os.path.join(output_dir, result_name("polar_theta_alpha.pdf", model)), dpi=150)
     plt.close(fig)
     print("  ✓ polar_theta_alpha.pdf")
 
@@ -186,7 +202,7 @@ def plot_results(df_opt, df_rq4, output_dir):
     cbar = fig.colorbar(scatter, ax=ax, pad=0.1)
     cbar.set_label(r"$\Delta\mathcal{R}$ [m]")
     fig.tight_layout()
-    fig.savefig(os.path.join(output_dir, "polar_delta_R.pdf"), dpi=150)
+    fig.savefig(os.path.join(output_dir, result_name("polar_delta_R.pdf", model)), dpi=150)
     plt.close(fig)
     print("  ✓ polar_delta_R.pdf")
 
@@ -196,7 +212,7 @@ def plot_results(df_opt, df_rq4, output_dir):
     _label_compass(ax)
     ax.legend(loc="upper right", bbox_to_anchor=(1.25, 1.1), fontsize=9)
     fig.tight_layout()
-    fig.savefig(os.path.join(output_dir, "polar_gamma.pdf"), dpi=150)
+    fig.savefig(os.path.join(output_dir, result_name("polar_gamma.pdf", model)), dpi=150)
     plt.close(fig)
     print("  ✓ polar_gamma.pdf")
 
@@ -208,7 +224,7 @@ def plot_results(df_opt, df_rq4, output_dir):
     ref = df_opt.iloc[0]
     for phi, label in cardinal.items():
         res = simulate_release(
-            V0, ref["ref_theta"], ref["ref_alpha"], dt=0.01,
+            V0, ref["ref_theta"], ref["ref_alpha"], dt=0.01, model=model,
             wind_velocity=wind_velocity_from_direction(phi, ref["v_wind"]))
         traj = res["y"]
         ax.plot(traj[:, 0], traj[:, 2], traj[:, 1],
@@ -219,7 +235,7 @@ def plot_results(df_opt, df_rq4, output_dir):
     ax.set_title("3D trajectories at the still-air optimum release")
     ax.legend()
     fig.tight_layout()
-    fig.savefig(os.path.join(output_dir, "trajectory_3d_overlay.pdf"), dpi=150)
+    fig.savefig(os.path.join(output_dir, result_name("trajectory_3d_overlay.pdf", model)), dpi=150)
     plt.close(fig)
     print("  ✓ trajectory_3d_overlay.pdf")
 
@@ -241,7 +257,7 @@ def plot_results(df_opt, df_rq4, output_dir):
             axes[idx].set_title(f"Tip distance [m] — {wind_label}")
             fig.colorbar(cf, ax=axes[idx])
         fig.tight_layout()
-        fig.savefig(os.path.join(output_dir, "rq4_contour.pdf"), dpi=150)
+        fig.savefig(os.path.join(output_dir, result_name("rq4_contour.pdf", model)), dpi=150)
         plt.close(fig)
         print("  ✓ rq4_contour.pdf")
 
@@ -263,6 +279,8 @@ def main():
                         help="discard an existing sweep instead of continuing it")
     parser.add_argument("--jobs", type=int, default=None, help="parallel processes")
     parser.add_argument("--output-dir", default="results/javelin")
+    parser.add_argument("--model", default=None, choices=list_models(),
+                        help=f"aerodynamic model (default {DEFAULT_MODEL})")
     args = parser.parse_args()
     if not any([args.validate, args.sweep, args.rq4, args.plot, args.all]):
         parser.print_help()
@@ -271,18 +289,22 @@ def main():
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    if (args.validate or args.all) and not run_validation():
+    model = args.model
+    if (args.validate or args.all) and not run_validation(model):
         sys.exit(1)
     if args.sweep or args.all:
-        run_sweep(out_dir, args.v_wind, restart=args.restart, jobs=args.jobs)
+        run_sweep(out_dir, args.v_wind, restart=args.restart, jobs=args.jobs,
+                  model=model)
     if args.rq4 or args.all:
-        df = angular_velocity_study(still_air_reference(), v_wind=args.v_wind)
-        write_csv(out_dir / RQ4_CSV, df, v0=f"{V0:g}", v_wind=f"{args.v_wind:g}",
-                  model=model_fingerprint())
+        df = angular_velocity_study(still_air_reference(model=model),
+                                    v_wind=args.v_wind, model=model)
+        write_csv(out_dir / result_name(RQ4_CSV, model), df, v0=f"{V0:g}",
+                  v_wind=f"{args.v_wind:g}", model=model_fingerprint(),
+                  aero_model=model or DEFAULT_MODEL)
     if args.plot or args.all:
-        rq4 = out_dir / RQ4_CSV
-        plot_results(read_csv(out_dir / SWEEP_CSV),
-                     read_csv(rq4) if rq4.exists() else None, out_dir)
+        rq4 = out_dir / result_name(RQ4_CSV, model)
+        plot_results(read_csv(out_dir / result_name(SWEEP_CSV, model)),
+                     read_csv(rq4) if rq4.exists() else None, out_dir, model)
 
 
 if __name__ == "__main__":
