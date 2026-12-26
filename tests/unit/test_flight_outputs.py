@@ -38,7 +38,7 @@ def test_tip_distance_uses_the_simulated_javelin(segments):
     assert res["tip_distance"] == pytest.approx(np.hypot(tip[0], tip[2]), abs=1e-9)
 
 
-@pytest.mark.parametrize("wind", [(-5.0, 0.0, 0.0), (0.0, 0.0, 5.0)])
+@pytest.mark.parametrize("wind", [(-10.0, 0.0, 0.0), (0.0, 0.0, 5.0)])
 def test_alpha_max_is_measured_against_the_air(wind):
     res = simulate_release(30.0, 35.0, 0.0, wind_velocity=wind, dt=0.002)
     alphas = []

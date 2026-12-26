@@ -33,7 +33,7 @@ def test_length_variant_hits_wa_limits_and_holds_mass():
 
 def test_com_shift_reaches_wa_targets_with_mass_held():
     base = _nominal()
-    for target in (0.90, 0.9445, 1.06):
+    for target in (0.90, 0.9134, 1.06):
         s = build_variant_shell("com_shift", target)
         assert abs(s.com_from_tip - target) < 1e-4
         assert abs(s.mass - base.mass) < 1e-6

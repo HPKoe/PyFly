@@ -98,7 +98,7 @@ def test_chowdhury_models_reproduce_the_printed_values(javelin):
     assert aero.lift(0.0) == 0.0 and aero.moment(0.0) == 0.0
     assert abs(aero.cp_offset) < 0.01 and aero.valid_deg == (0.0, 30.0)
     assert 1.05 < shell.com_from_tip < 1.061
-    # On the standard shell (COM 0.9445 m) the force acts about 11 cm behind it.
+    # On the standard shell (COM 0.913 m) the force acts about 15 cm behind it.
     assert build_model(f"chowdhury2013_{javelin}", params.DEFAULT_SHELL).cp_offset < -0.1
 
 

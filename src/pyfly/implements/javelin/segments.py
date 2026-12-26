@@ -21,13 +21,14 @@ _mens_geometry = [
     # Steel tip — conical, thick-walled
     (0.280, 0.002, 0.0125, 0.0042, 7850.0, 0.000),
     # Front body — carbon fibre tube
-    (1.000, 0.0125, 0.0125, 0.00193, 1550.0, 0.280),
+    (1.000, 0.0125, 0.0125, 0.0017172, 1550.0, 0.280),
     # Rear body — carbon fibre tube
-    (1.120, 0.0125, 0.0125, 0.00193, 1550.0, 1.280),
+    (1.120, 0.0125, 0.0125, 0.0017172, 1550.0, 1.280),
     # Tail — tapered carbon fibre
-    (0.220, 0.0125, 0.004, 0.00193, 1550.0, 2.400),
-    # Grip — 1 mm cord layer around the shaft
-    (0.160, 0.0135, 0.0135, 0.0010, 700.0, 0.865),
+    (0.220, 0.0125, 0.004, 0.0017172, 1550.0, 2.400),
+    # Grip — cord layer around the shaft, 36 mm outside diameter as on the
+    # three javelins of Chowdhury et al. (2013), Table 1
+    (0.160, 0.0180, 0.0180, 0.0055, 700.0, 0.8334),
 ]
 
 _womens_geometry = [
