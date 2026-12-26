@@ -80,3 +80,24 @@ def test_best_bartlett_centre_of_pressure_lies_25_cm_behind():
         a = math.radians(alpha)
         normal = aero.lift(alpha) * math.cos(a) + aero.drag(alpha) * math.sin(a)
         assert 0.22 < -aero.moment(alpha) / normal < 0.30
+
+
+@pytest.mark.parametrize("javelin", ["hart", "master", "airglider"])
+def test_chowdhury_models_reproduce_the_printed_values(javelin):
+    """Forces at 29 m/s (middle of 25-33 m/s), rho 1.2; the moment is nose-down;
+    lift and moment vanish at 0 deg; the javelin's own COM gives no shift."""
+    from pyfly.implements.javelin.models import chowdhury_shell
+    from pyfly.implements.tables import load
+    printed = load("javelin", "chowdhury2013_forces_moment").set_index("alpha_deg")
+    shell = chowdhury_shell(javelin)
+    aero = build_model(f"chowdhury2013_{javelin}", shell)
+    q = 0.5 * 1.2 * 29.0**2
+    assert aero.drag(20.0) * q == pytest.approx(printed.loc[20, f"D_{javelin}_N"])
+    assert aero.lift(25.0) * q == pytest.approx(printed.loc[25, f"L_{javelin}_N"])
+    assert -aero.moment(25.0) * q == pytest.approx(printed.loc[25, f"PM_{javelin}_Nm"])
+    assert aero.lift(0.0) == 0.0 and aero.moment(0.0) == 0.0
+    assert abs(aero.cp_offset) < 0.01 and aero.valid_deg == (0.0, 30.0)
+    assert 1.05 < shell.com_from_tip < 1.061
+    # On the standard shell (COM 0.9445 m) the force acts about 11 cm behind it.
+    assert build_model(f"chowdhury2013_{javelin}", params.DEFAULT_SHELL).cp_offset < -0.1
+

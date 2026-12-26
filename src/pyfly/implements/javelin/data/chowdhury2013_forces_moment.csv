@@ -1,0 +1,17 @@
+# Drag D [N], lift L [N] and pitching moment PM [N m] against the angle of attack, wind tunnel (RMIT), three commercial 800 g new-rules javelins
+# Source: Chowdhury, Alam, Muscara & Mustary (2013), Procedia Eng. 60, 485-490: Fig. 5a (drag), Fig. 5b (lift), Fig. 7 (moment); markers at 0, 5, ..., 35 deg
+# airglider = Nordic Airglider, master = Nordic Master 60, hart = Hart Sports; geometry in Table 1 of the paper (COM 1060, 1053, 1053 mm from the tip; length 2607, 2602, 2606 mm)
+# The forces are "average" values over wind speeds of 25-33 m/s (speeds and density not printed). Above 30 deg the javelins vibrated; the paper calls those data less reliable (about 20% scatter at 35 deg)
+# The moment reference point is not stated. The paper plots the moment positive and calls it nose-up; it is not zero at 0 deg. Stored as printed (magnitude); the model sets lift and moment at 0 deg to 0
+# In the figures the 25 and 30 deg values of drag and lift are identical for every javelin (and the moment of hart and airglider nearly so): read as printed
+# Read from the markers of a 6x render of the vector figure (colour segmentation, axis ticks); read error +-0.02 N (drag), +-0.03 N (lift), +-0.02 N m (moment)
+# Empty: marker hidden under another marker of the same angle (drag airglider 10 deg; moment airglider 0 and 15 deg)
+alpha_deg,D_airglider_N,D_master_N,D_hart_N,L_airglider_N,L_master_N,L_hart_N,PM_airglider_Nm,PM_master_Nm,PM_hart_Nm
+0,0.177,0.318,0.458,0.749,0.527,0.306,,0.736,1.207
+5,1.144,0.185,0.205,0.555,0.163,0.849,1.047,0.881,0.721
+10,,0.339,0.173,0.630,0.846,1.088,0.978,1.226,0.371
+15,0.794,0.615,0.195,1.476,1.045,1.691,,1.972,1.274
+20,1.785,1.156,1.682,3.181,2.944,2.790,2.485,3.014,2.314
+25,0.948,1.379,1.629,6.057,6.761,6.920,4.056,5.006,6.380
+30,0.948,1.379,1.629,6.055,6.761,6.920,4.025,5.681,6.379
+35,6.113,5.900,5.801,9.714,7.774,8.834,6.746,5.717,5.676

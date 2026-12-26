@@ -157,6 +157,59 @@ def _bestbartlett1988(shell):
                "of Blocken et al. (2024)")
 
 
+#: The three javelins of Chowdhury et al. (2013), Table 1: length and
+#: centre of mass from the tip [m].
+CHOWDHURY_JAVELINS = {"hart": (2.606, 1.053), "master": (2.602, 1.053),
+                      "airglider": (2.607, 1.060)}
+#: The forces are averages over 25-33 m/s; taken at the middle speed.
+_CHOWDHURY_SPEED = 29.0
+_Q_CHOWDHURY = 0.5 * _HUBBARD_RHO * _CHOWDHURY_SPEED**2
+
+
+def _scaled_from(shell, ref_length, ref_com):
+    """As :func:`_scaled`, for data measured on a javelin of known length and
+    centre of mass (planform area assumed equal to the reference javelin)."""
+    area = shell.planform_area / params.DEFAULT_SHELL.planform_area
+    length = shell.length / ref_length
+    return area, length, shell.com_from_tip - length * ref_com
+
+
+def _zero_at_zero(table):
+    """A symmetric javelin has no lift and no moment at 0 deg; the measured
+    offset is dropped (with it the moment would change sign abruptly when
+    the angle passes 0 and hold the javelin there).  A missing 0 deg point
+    is added."""
+    if table.alpha[0] > 0.0:
+        return _from_zero(table)
+    return Table(table.alpha, [0.0 if a == 0.0 else v
+                               for a, v in zip(table.alpha, table.values)])
+
+
+def _chowdhury2013(javelin):
+    def build(shell):
+        frame = load("javelin", "chowdhury2013_forces_moment")
+        area, length, shift = _scaled_from(shell, *CHOWDHURY_JAVELINS[javelin])
+        return AeroModel(
+            name=f"chowdhury2013_{javelin}", area=area, length=length, cp_offset=shift,
+            drag=column(frame, f"D_{javelin}_N", 1.0 / _Q_CHOWDHURY),
+            lift=_zero_at_zero(column(frame, f"L_{javelin}_N", 1.0 / _Q_CHOWDHURY)),
+            # Printed as a positive magnitude; taken as nose-down about the
+            # centre of mass, as in every other source (reference point not stated).
+            moment=_zero_at_zero(column(frame, f"PM_{javelin}_Nm", -1.0 / _Q_CHOWDHURY)),
+            valid_deg=(0.0, 30.0),
+            source=f"Chowdhury et al. (2013), Figs. 5 and 7, {javelin} javelin: "
+                   "wind tunnel, forces averaged over 25-33 m/s (taken at 29 m/s), "
+                   "moment taken as nose-down about the centre of mass")
+    return build
+
+
+def chowdhury_shell(javelin):
+    """The men's shell with the centre of mass of a Chowdhury et al. (2013)
+    javelin (length differences of at most 7 mm are ignored)."""
+    from pyfly.implements.javelin.studies.property_sensitivity import build_variant_shell
+    return build_variant_shell("com_shift", CHOWDHURY_JAVELINS[javelin][1])
+
+
 def _seo2023_women(shell):
     frame = load("javelin", "seo2023_javelin_msbs")
     return AeroModel(
@@ -177,6 +230,12 @@ register_model("bestbartlett1988", _bestbartlett1988,
                "wind-tunnel lift and moment of a new-rules men's javelin up to "
                "30 deg (Best & Bartlett 1988a); centre of pressure about 25 cm "
                "behind the centre of mass; drag shape assumed")
+for _name, _label in (("hart", "Hart Sports"), ("master", "Nordic Master 60"),
+                     ("airglider", "Nordic Airglider")):
+    register_model(f"chowdhury2013_{_name}", _chowdhury2013(_name),
+                   f"wind-tunnel forces and moment of the {_label} javelin up to "
+                   f"30 deg (Chowdhury et al. 2013); scattered data, moment "
+                   f"reference point not stated")
 register_model("seo2023_women", _seo2023_women,
                "measured forces and moment of a women's javelin up to 18 deg; "
                "nose-up moment below about 12 deg")
