@@ -28,5 +28,5 @@ def test_runner_lists_every_result_script():
     listed = {step[0] for steps in runner.RESULT_STEPS.values() for step in steps}
     assert all((SCRIPTS / name).exists() for name in listed)
     generators = {p.name for p in SCRIPTS.glob("_gen_*.py")}
-    paper = {"_gen_latex_tables.py", "_gen_article_figures.py"}
+    paper = {"_gen_latex_tables.py", "_gen_article_figures.py", "_gen_javelin_comparison.py"}
     assert generators - paper <= listed

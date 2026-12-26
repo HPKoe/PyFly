@@ -73,6 +73,7 @@ def main():
         out = args.paper_dir.resolve()
         run(["_gen_latex_tables.py", "--output-dir", str(out / "tables")])
         run(["_gen_article_figures.py", "--output-dir", str(out / "figures")])
+        run(["_gen_javelin_comparison.py", "--output-dir", str(out / "figures")])
 
 
 if __name__ == "__main__":
