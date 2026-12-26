@@ -33,7 +33,7 @@ All design decisions, legacy findings, and detailed analysis are recorded in **`
 - **Wind direction φ**: 0° = headwind, 90° = blowing towards +Z (from the left), 180° = tailwind. Always use `pyfly.core.wind_velocity_from_direction`. Hildebrand et al. count from the tailwind: φ = 180° − γ (`core.wind.wind_from_hildebrand`).
 - **Discus mirror symmetry** needs the other hand: a mirrored wind gives the mirrored flight only with the spin reversed.
 - **Javelin model**: the standard is `bestbartlett1988` (wind-tunnel lift and moment of Best & Bartlett 1988a; drag = K_D at 30° with an assumed shape; valid 0–30°; area = length = 1; other javelins scaled by planform area, length and COM shift). Also available: `hubbard1987`, `blocken2024`, `chowdhury2013_hart`/`_master`/`_airglider` (with `models.chowdhury_shell`), `best1995`. Wind-study files of another model carry its name (`wind_sweep_hubbard1987.csv`). Custom `drag_coeff_func`/`lift_coeff_func` refer to `best1995` (reference area 0.04725 m²).
-- **Javelin constants**: g = 9.81267 m/s², rho = 1.18 kg/m³. Shell model: 0.800 kg, COM 0.9445 m from the tip, I_perp 0.4905 kg·m². The legacy values (0.814 kg, I_perp 0.428) are not used.
+- **Javelin constants**: g = 9.81267 m/s², rho = 1.18 kg/m³. Shell model: 0.800 kg, COM 0.9134 m from the tip, I_perp 0.4580 kg·m², 36 mm grip (before 2026-12-26: COM 0.9445 m, I_perp 0.4905, 27 mm grip). The legacy values (0.814 kg, I_perp 0.428) are not used.
 - **Discus studies** use rho = 1.23 and g = 9.81 (Hubbard & Cheng).
 - **`src/` is not on PYTHONPATH by default.** Use `pip install -e .` or run scripts with `PYTHONPATH=src`.
 

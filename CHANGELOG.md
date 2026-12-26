@@ -2,6 +2,10 @@
 
 ## 26 December 2026 — New standard model; Chowdhury javelins
 
+### Changed results (36 mm grip)
+- The men's shell has a 36 mm grip (Chowdhury et al. 2013, Table 1) instead of 27 mm. To keep 800 g the shaft wall is thinner. COM 0.9134 m (was 0.9445 m), I_perp 0.4580 kg·m² (was 0.4905). All javelin results are regenerated; at 30 m/s the optimum is now 91.05 m at 42.5°/−5.8° (was 91.23 m at 42.4°/−5.3°).
+- New figures `Doc/figures/javelin_aero_comparison.png` and `javelin_geometry_comparison.png` (script `_gen_javelin_comparison.py`).
+
 ### Changed results
 - **The standard javelin model is now `bestbartlett1988`** (owner's decision); `hubbard1987` stays available. All javelin results change. At 30 m/s the optimum is now 91.23 m at 42.4°/−5.3° (before: 100.27 m at 36.9°/−4.8°). A headwind now shortens the throw and a tailwind lengthens it.
 - Wind study: `wind_sweep.csv` and `angular_velocity_study.csv` are now the standard model; the `hubbard1987` versions carry its name. The files `*_bestbartlett1988.csv` are removed.

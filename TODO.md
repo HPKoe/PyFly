@@ -757,10 +757,17 @@ Notation: Best & Bartlett give dimensional coefficients K = F/v² (N·s²/m²) a
   - *Effect:* the models `chowdhury2013_*` take the moment as acting about the COM, so they push the nose down too strongly (3–4× Best & Bartlett at 30°).
   - *Fix:* ask the authors (RMIT) for the mount position, or carry the moment to the COM: M_COM = M_mount − N·(x_mount − x_COM). Until then, use the models only as a rough comparison.
   - Figure: `Doc/figures/javelin_aero_comparison.png` (script `scripts/_gen_javelin_comparison.py`).
-- [ ] **The PyFly grip and shaft are thinner than on real javelins**
-  - *Problem:* Chowdhury Table 1 gives a grip diameter of 36 mm and a shaft of 28.5–30 mm at the grip. The PyFly men's shell (`segments.py`) has a 25 mm shaft and a 1 mm cord layer, so its grip is 27 mm.
-  - *Effect:* no effect on the aerodynamics (the models do not use the diameter), but it changes the mass distribution and the planform area (`planform_area`, which scales the models to other javelins). Real javelins also have their COM at 1053–1060 mm, against 945 mm in PyFly.
-  - *Fix:* take shaft and grip diameters from Table 1. Keep the mass at 800 g through the wall thickness. Check the shift in I_perp and in the planform area, and decide whether the reference javelin of the scaling (`params.DEFAULT_SHELL`) changes with them.
+- [x] **The PyFly grip is thinner than on real javelins** — done 2026-12-26
+  - *Problem:* Chowdhury Table 1 gives a grip diameter of 36 mm; the PyFly men's shell (`segments.py`) had a 1 mm cord layer on the 25 mm shaft, so its grip was 27 mm.
+  - *Done:* the grip is 36 mm (5.5 mm cord layer, 59 g instead of 9 g). The shaft wall is 1.717 mm instead of 1.93 mm to keep 800 g. The grip stays centred on the COM.
+  - *Result:* COM 0.9445 → 0.9134 m, I_perp 0.4905 → 0.4580 kg·m². The planform area does not change (the grip is not counted). At 30 m/s the optimum falls from 91.23 m to 91.05 m. All results are regenerated.
+  - Real javelins have their COM at 1053–1060 mm, so PyFly's COM is now further from them.
+- [ ] **The PyFly shaft is thinner than on real javelins**
+  - *Problem:* Chowdhury Table 1 gives a shaft of 28.5–30 mm at the grip; PyFly has 25 mm everywhere. With the thicker shaft the cord layer would only be about 3 mm thick and lighter than the 59 g now.
+  - *Rule check:* as far as I remember, the World Athletics rules allow the grip to exceed the shaft by at most 8 mm. With a 25 mm shaft the 36 mm grip would break that rule; with 28.5–30 mm it would be legal. Check against the rulebook (see the open questions).
+  - *Effect:* the shaft diameter changes the planform area, which scales the models to other javelins, and the mass distribution.
+  - *Fix:* take the shaft diameter from Table 1 (a thicker middle part), keep 800 g, and decide whether `params.DEFAULT_SHELL` stays the scaling reference.
+  - Women's javelin: no measured grip; unchanged (24 mm).
   - Figure: `Doc/figures/javelin_geometry_comparison.png`.
 
 ### L10 Vibration (for the flexibility item under Future work)
