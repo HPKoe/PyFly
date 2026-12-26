@@ -85,7 +85,7 @@ class TestMaximizeRange:
         """6-DOF range stays near the projectile range at 20 m/s.
 
         Drag shortens the flight, lift extends it; with the standard model
-        the javelin flies about 10 % further than in a vacuum.
+        the javelin flies about 3 % further than in a vacuum.
         """
         v0 = 20.0
         result = result_20
@@ -99,7 +99,7 @@ class TestMaximizeRange:
 
 
 # Small box around the still-air optimum, to keep the tests fast.
-_BOX = {"theta_bounds": (33, 41), "alpha_bounds": (-7, -3),
+_BOX = {"theta_bounds": (38, 46), "alpha_bounds": (-8, -2),
         "grid_theta_step": 4.0, "grid_alpha_step": 2.0}
 
 
@@ -116,7 +116,7 @@ def test_each_release_height_is_optimised():
 
 def test_pitch_rate_reaches_the_simulation():
     still = maximize_range(30.0, **_BOX)
-    rising = maximize_range(30.0, omega_pitch=1.0, **_BOX)
+    rising = maximize_range(30.0, omega_pitch=0.5, **_BOX)
     assert abs(rising["range_opt"] - still["range_opt"]) > 0.05
 
 
@@ -170,7 +170,7 @@ def test_refinement_never_loses_to_the_grid(result_20):
 
 def test_optimum_does_not_depend_on_the_starting_grid():
     a = maximize_range(30.0, **_BOX)
-    b = maximize_range(30.0, **{**_BOX, "theta_bounds": (34, 43),
+    b = maximize_range(30.0, **{**_BOX, "theta_bounds": (39, 47),
                                 "grid_theta_step": 3.0, "grid_alpha_step": 1.0})
     assert a["theta_opt"] == pytest.approx(b["theta_opt"], abs=0.1)
     assert a["alpha_opt"] == pytest.approx(b["alpha_opt"], abs=0.2)

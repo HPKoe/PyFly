@@ -249,7 +249,8 @@ def validate_flight(result):
     A flight is **valid** when all of these hold::
 
         1. Total angle of attack never exceeds the end of the aerodynamic
-           data (``alpha_limit_deg`` in the result: 44.8° for hubbard1987),
+           data (``alpha_limit_deg`` in the result: 30° for bestbartlett1988,
+           44.8° for hubbard1987),
            at most ``_MAX_ALPHA`` (90°).
         2. The javelin lands tip-first.
         3. No NaN or inf in the trajectory.

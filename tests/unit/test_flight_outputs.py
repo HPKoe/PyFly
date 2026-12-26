@@ -130,8 +130,12 @@ def test_spin_changes_the_crosswind_drift():
 
 
 def test_flight_beyond_the_end_of_the_data_is_invalid():
-    """hubbard1987 ends at 44.8 deg; a fast pitch-up passes it."""
-    res = simulate_release(30.0, 36.9, -4.8, omega_pitch=1.5, dt=0.002)
+    """The data end at 30 deg (standard model) or 44.8 deg (hubbard1987);
+    a fast pitch-up passes them."""
+    std = simulate_release(30.0, 42.4, -5.3, omega_pitch=1.0, dt=0.002)
+    assert std["alpha_limit_deg"] == 30.0
+    assert 30.0 < std["alpha_max_deg"] < 90.0 and std["out_of_validity"]
+    res = simulate_release(30.0, 36.9, -4.8, omega_pitch=1.5, dt=0.002, model="hubbard1987")
     assert res["alpha_limit_deg"] == 44.8
     assert 44.8 < res["alpha_max_deg"] < 90.0 and res["out_of_validity"]
     poly = simulate_release(30.0, 36.9, -4.8, omega_pitch=1.5, dt=0.002, model="best1995")

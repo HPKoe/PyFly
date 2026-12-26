@@ -23,6 +23,7 @@ from pathlib import Path
 import pandas as pd
 
 from pyfly.analysis.provenance import git_commit, read_info
+from pyfly.implements.javelin.models import DEFAULT_MODEL
 
 RESULTS = Path("results/javelin")
 DEFAULT_OUT = Path("Doc/Paper1/tables")
@@ -131,7 +132,7 @@ def tab_mens_womens(out_dir):
     _write_table(
         out_dir, "tab_mens_womens.tex", "tab:mens_womens",
         r"Optimal and reference flights of the men's and women's "
-        r"javelins at $v_0 = 30$ m/s (model hubbard1987, scaled to each javelin, "
+        r"javelins at $v_0 = 30$ m/s (model " + DEFAULT_MODEL + r", scaled to each javelin, "
         r"$5^\circ$ grid).",
         "l l c c c c c", rows,
         source="results/javelin/mens_womens_flights.csv",

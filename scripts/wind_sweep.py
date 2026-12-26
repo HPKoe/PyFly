@@ -10,9 +10,9 @@ Usage:
     python scripts/wind_sweep.py --rq4        # spin and pitch rate study
     python scripts/wind_sweep.py --plot       # figures from existing results
     python scripts/wind_sweep.py --all        # everything
-    python scripts/wind_sweep.py --sweep --model bestbartlett1988
+    python scripts/wind_sweep.py --sweep --model hubbard1987
         # another aerodynamic model: files get the model name, e.g.
-        # wind_sweep_bestbartlett1988.csv; the standard model keeps the plain names
+        # wind_sweep_hubbard1987.csv; the standard model keeps the plain names
 
 An interrupted sweep continues where it stopped.  Results made with other
 settings or another version of the model are never mixed in: the script stops

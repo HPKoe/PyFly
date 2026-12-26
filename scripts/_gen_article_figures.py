@@ -4,7 +4,7 @@ Usage:
     PYTHONPATH=src python scripts/_gen_article_figures.py [--output-dir DIR]
 
 Outputs (default Doc/Paper1/figures/, design decision 7):
-    aero_coefficients.png   forces and moment of hubbard1987 and best1995
+    aero_coefficients.png   forces and moment of the standard model and best1995
     profiles_30ms.png       x-y trajectories of the three phase-4 cases + alpha(t) inset
     optimal_vs_v0.png       theta* and R* vs release speed (twin axes)
     wind_polar.png          range, theta*, alpha*, drift against wind direction (polar)
@@ -46,11 +46,12 @@ def _save(fig, out_dir, name):
 # 1. Aerodynamic coefficients
 # ---------------------------------------------------------------------------
 def aero_coefficients(out_dir):
-    """Standard model hubbard1987 (forces and moment of the reference
-    javelin at 30 m/s) and the comparison polynomials best1995."""
-    from pyfly.implements.javelin.models import build_model
-    hub = build_model("hubbard1987", params.DEFAULT_SHELL)
-    a = np.linspace(0.0, 44.8, 300)
+    """Standard model (forces and moment of the reference javelin at
+    30 m/s, over its range of data) and the comparison polynomials best1995."""
+    from pyfly.implements.javelin.models import DEFAULT_MODEL, build_model
+    hub = build_model(DEFAULT_MODEL, params.DEFAULT_SHELL)
+    end = hub.valid_deg[1]
+    a = np.linspace(0.0, end, 300)
     q = 0.5 * params.RHO_AIR * 30.0**2
 
     fig, (left, right) = plt.subplots(1, 2, figsize=(10.0, 4.2))
@@ -58,8 +59,8 @@ def aero_coefficients(out_dir):
     left.plot(a, [hub.drag(x) * q for x in a], "C1", lw=1.8, label="drag [N]")
     left.plot(a, [hub.moment(x) * q for x in a], "C2", lw=1.8,
               label="moment [N m], + nose up")
-    left.set_title("standard model hubbard1987 at 30 m/s", fontsize=10)
-    left.set_xlim(0, 45)
+    left.set_title(f"standard model {DEFAULT_MODEL} at 30 m/s", fontsize=10)
+    left.set_xlim(0, end)
 
     b = np.linspace(0.0, 90.0, 400)
     area = params.REFERENCE_AREA

@@ -12,7 +12,7 @@ from pyfly.core.implement import AeroModel, Table
 from pyfly.implements.javelin import params
 from pyfly.implements.tables import column, load
 
-DEFAULT_MODEL = "hubbard1987"
+DEFAULT_MODEL = "bestbartlett1988"
 _MODELS = {}
 
 

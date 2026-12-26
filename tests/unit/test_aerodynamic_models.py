@@ -101,3 +101,9 @@ def test_chowdhury_models_reproduce_the_printed_values(javelin):
     # On the standard shell (COM 0.9445 m) the force acts about 11 cm behind it.
     assert build_model(f"chowdhury2013_{javelin}", params.DEFAULT_SHELL).cp_offset < -0.1
 
+
+def test_standard_model_is_the_wind_tunnel_model():
+    from pyfly.implements.javelin import javelin
+    from pyfly.implements.javelin.models import DEFAULT_MODEL
+    assert DEFAULT_MODEL == "bestbartlett1988"
+    assert javelin().aero.name == "bestbartlett1988"

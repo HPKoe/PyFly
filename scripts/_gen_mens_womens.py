@@ -10,6 +10,7 @@ schemas, so each gets its own CSV):
 """
 
 from pyfly.implements.javelin.studies.mens_womens import compare_parameters, compare_flights
+from pyfly.implements.javelin.models import DEFAULT_MODEL
 from pyfly.analysis.provenance import model_fingerprint, write_csv
 
 
@@ -21,7 +22,7 @@ def main():
     write_csv("results/javelin/mens_womens.csv", params_df,
               d_CP="length/2-com_from_tip", **info)
     write_csv("results/javelin/mens_womens_flights.csv", flights_df,
-              v0="30.0", models="hubbard1987(scaled)", **info)
+              v0="30.0", models=f"{DEFAULT_MODEL}(scaled)", **info)
 
     print("\nparameters:")
     print(params_df.to_string(index=False))

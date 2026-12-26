@@ -19,7 +19,7 @@ import pandas as pd
 from pyfly.implements.javelin.flight import simulate_release
 from pyfly.implements.javelin.range_optimizer import maximize_range
 
-MODELS = ("hubbard1987", "bestbartlett1988")
+MODELS = ("bestbartlett1988", "hubbard1987")
 SIDESLIP_DEG = (-10.0, -8.0, -6.0, -4.0, -2.0, 0.0, 2.0, 4.0, 6.0, 8.0, 10.0)
 SPIN = (0.0, 50.0)                   # [rad/s] axial spin
 MODES = ("fixed", "reoptimised")
