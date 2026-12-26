@@ -13,7 +13,7 @@ the World Athletics rulebook (rule windows, shaft taper, discus sector and circl
 the origin of `REFERENCE_AREA = 0.04725`; whether release speed should fall with angle by default;
 a new package name (`pyfly` is taken on PyPI); an `import javelin` compatibility layer;
 tracking `.idea/`, `.mimocode/`, `opencode.json`, the pptx and the orphaned figures; rewriting the git history to drop `DataCSV/`.
-Standard javelin model since 2026-12-21: `hubbard1987` (owner's decision); manuscript v6 rewritten for it.
+Standard javelin model since 2026-12-26: `bestbartlett1988` (owner's decision; before: `hubbard1987` from 2026-12-21). All results regenerated. Manuscript v6 is still written for `hubbard1987` and has not been regenerated.
 
 **Terms**
 
@@ -659,7 +659,7 @@ Notation: Best & Bartlett give dimensional coefficients K = F/v² (N·s²/m²) a
     - [x] `model_comparison` with it (`results/javelin/model_comparison.csv`): 91.23 m at 42.4°/−5.3° at a fixed speed; 88.43 m at 35.8°/−6.9° with the speed falling with angle. Best & Bartlett (1987a), with the pitch rate optimised as well: 90.85 m at 36.5°/−2.8°. α_max is only 15.6° (`hubbard1987`: 27°).
     - [x] Run the full wind study with it (see L3).
     - [ ] Manuscript: put the "±30%" of Hubbard & Alaways in this context, and show the wind-tunnel moment in the comparison.
-  - *Decision for the owner:* whether `hubbard1987` stays the standard.
+  - [x] *Decision for the owner:* `bestbartlett1988` is the standard since 2026-12-26.
 
 ### L2 Women's moment
 - [ ] **Women's moment from Best & Bartlett (1987b)**
@@ -742,11 +742,15 @@ Notation: Best & Bartlett give dimensional coefficients K = F/v² (N·s²/m²) a
   - Three commercial 800 g javelins (Hart, Nordic Master 60, Nordic Airglider) have their COM 1053–1060 mm from the tip. That is near the rear limit of 1.06 m. Their length is 2602–2607 mm, the head 265–324 mm and the grip 150–158 mm.
   - The shell model has its COM at 0.9445 m, and `property_sensitivity` calls a COM at 1.06 m "invalid" (the javelin turns over). Real javelins with this COM fly normally.
   - Possible causes: the reference javelin, or scaling `cp_offset` by the COM shift.
-- [ ] **Use the force data only as a cross-check**
+- [x] With the standard model `bestbartlett1988`, a COM at 1.06 m is valid and flies 2.2 m further (`property_sensitivity.csv`). The conflict came from the weak moment of `hubbard1987`.
+- [x] **Models of the three javelins**, implemented on the owner's request despite the data problems below: `chowdhury2013_hart`, `_master` and `_airglider`, with `models.chowdhury_shell(name)` for each javelin's COM. Study `chowdhury_javelins.csv` at 30 m/s: Hart 92.19 m, Master 91.58 m, Airglider 88.85 m; the standard model on the same javelins gives 93.4–93.7 m.
+- [x] **Data problems**
   - Drag, lift and moment are given at 0–35° but averaged over 25–33 m/s.
   - The reference point of the moment is not stated, and its sign (nose up) contradicts all other sources.
   - Above 30° the javelin vibrated and the data are unreliable.
-  - So the data are not usable as a model.
+  - The 25° and 30° values of drag and lift are identical in the figures.
+  - The moment is not zero at 0°.
+  - How the model handles them is recorded in `Doc/ResearchMemory.md`; treat the results as a rough comparison only.
 
 ### L10 Vibration (for the flexibility item under Future work)
 - First bending mode about 24 Hz, second about 59 Hz. The first-mode amplitude at release is about 10 cm (Hubbard & Alaways 1987b, cited in the review).

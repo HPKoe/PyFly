@@ -568,7 +568,8 @@ precession) replace the checks the athlete data used to provide.
 | Results per implement (`results/javelin/`, `results/discus/`) | |
 | Yaw angle at release `sideslip_deg`: rotation about the vertical, positive with the nose to the right (+Z) | Bartlett et al. (1996) define the sign by a figure; without a Magnus force only the size of the angle matters, apart from the spin coupling |
 | Best & Bartlett data points at 30.3–30.6° stored at 30.0° | They are the 30° measurements of Fig. 9 of the same paper; the scan's angle axis is off by up to 0.6° |
-| Standard javelin model `hubbard1987` (decided by the owner, December 2026) | The polynomials with a fixed centre of pressure push the nose down about ten times more strongly than the measured moment.  The measured data are carried to other javelins by planform area, length and centre-of-mass shift (assumption: geometric similarity with the reference javelin).  The polynomials stay available as `best1995`.  Consequences: throws below about 18 m/s land tail-first; a headwind lengthens the throw at a fixed release |
+| Standard javelin model `bestbartlett1988` (decided by the owner, 26 December 2026; replaces `hubbard1987`) | Measured wind-tunnel moment (centre of pressure about 25 cm behind the COM). Optimum, wind effects and sign of the headwind agree with Best & Bartlett (1987a); the drag shape is an assumption. Consequences: data end at 30°, so strong pitch rates make flights invalid; a COM at the rear rule limit (1.06 m) flies normally (+2.2 m) |
+| Previous standard javelin model `hubbard1987` (December 2026) | The polynomials with a fixed centre of pressure push the nose down about ten times more strongly than the measured moment.  The measured data are carried to other javelins by planform area, length and centre-of-mass shift (assumption: geometric similarity with the reference javelin).  The polynomials stay available as `best1995`.  Consequences: throws below about 18 m/s land tail-first; a headwind lengthens the throw at a fixed release |
 
 ### Literature findings (javelin)
 - The default C_D/C_L polynomials ("Best et al. 1995") are the cubic fits printed by González-Martínez et al. (2019).  The paper's drag constant is **0.077**; the code has **0.0077**.  The paper defines its coefficients with the planform area Ss (not printed; about 0.062 m² men, 0.052 m² women inferred).  Not changed until the original Best, Bartlett & Sawyer (1995) paper has been checked.
@@ -582,6 +583,13 @@ precession) replace the checks the athlete data used to provide.
   - Pitch rate: ±0.5 rad/s costs 0.4–5.4 m (`hubbard1987`: about 16 m). Larger pitch rates exceed 30°, the end of the data.
 - Best yaw angle per wind direction (`results/javelin/wind_sideslip.csv`, 5 m/s): the javelin should point along the airflow at release, not along its flight path. In a crosswind that is ±12–13° against the ground, and it adds up to 1.5 m (`hubbard1987`) or 0.7 m (`bestbartlett1988`). Without a Magnus force this is a pure drag effect.
 - Yaw angle at release (`results/javelin/sideslip.csv`): the loss grows with the square of the angle. At 4°: 0.22 m (`hubbard1987`) and 0.11 m (`bestbartlett1988`); at 10°: 1.37 m and 0.53 m. Optimising θ and α again recovers almost nothing, and 50 rad/s of spin changes the distance by at most 0.01 m. No Magnus force is modelled.
+- Models `chowdhury2013_hart`, `_master`, `_airglider` (Chowdhury et al. 2013, Figs. 5 and 7, read from the vector figures). Assumptions:
+  - The forces are averages over 25–33 m/s and are taken at 29 m/s, with ρ = 1.2.
+  - The moment (printed positive, reference point not stated, not zero at 0°) is taken as nose-down about the COM, as in every other source.
+  - Lift and moment at 0° are set to 0. With the measured offset the moment changes sign abruptly at 0° and holds the javelin there.
+  - Valid 0–30°.
+  - In the figures the 25° and 30° values of drag and lift are identical.
+  - The drag is very low (L/D 4–6 at 25–30°; Best & Bartlett 1.8).
 - Real 800 g javelins (Chowdhury et al. 2013) have their COM at 1.053–1.060 m from the tip, near the rear rule limit; the shell model has 0.9445 m.
 - Release scatter of elite throwers (Bartlett et al. 1996): θ 37.1 ± 2.6°, α 0.3 ± 4.3°, yaw −3.3 ± 3.1°, v 27.0 ± 0.9 m/s.
 - Rules: men ≥ 0.800 kg, COM 0.90–1.06 m; women ≥ 0.600 kg, COM 0.80–0.92 m (confirmed by World Athletics material; the 2025 rule change for the women's javelin is not yet checked).
@@ -595,5 +603,12 @@ precession) replace the checks the athlete data used to provide.
 - More spin is not always better: the best distance at 25 m/s is greatest at 25 rad/s (men, Seo women) or 42 rad/s (women, Hubbard & Cheng) and falls slowly above; Hubbard & Cheng report 25 and 46 rad/s (`results/discus/spin.csv`).
 - Robustness: errors of 1°/1°/2° in flight angle, pitch and roll cost on average 0.05–0.15 m (`results/discus/robustness.csv`).
 
-### Current key numbers (javelin, 30 m/s, still air)
-Optimum θ* = 43.12°, α* = 0.48°, 91.26 m; from 41.8° at 24 m/s to 43.4° at 34 m/s.  Release height: 9.4 cm of range per 10 cm.  5 m/s wind: headwind +0.05 m (α* −5.9°), tailwind −0.25 m (α* +7.6°), crosswind −1.84 m with 1.59 m drift.
+### Current key numbers (javelin, standard model `bestbartlett1988`, 30 m/s, still air)
+- Optimum θ* = 42.39°, α* = −5.29°, 91.23 m, α_max 15.6°. With the speed falling with angle: 88.43 m at 35.8°.
+- The optimum angle runs from 42.0° at 24 m/s to 43.0° at 34 m/s.
+- Release height: 9.0 cm of range per 10 cm.
+- 5 m/s wind: headwind −1.14 m, tailwind +0.66 m, crosswind −0.71 m with 1.28 m drift.
+- Women's javelin (scaled): 91.21 m.
+- COM at 1.06 m: 93.47 m (valid); at 0.90 m: 90.69 m.
+- Release errors of 1°/2° cost 0.08/0.28 m on average.
+- Chowdhury javelins with their own data and COM: Hart 92.19 m, Master 91.58 m, Airglider 88.85 m (`chowdhury_javelins.csv`).

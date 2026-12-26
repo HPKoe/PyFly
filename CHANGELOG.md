@@ -1,5 +1,16 @@
 # Changelog
 
+## 26 December 2026 — New standard model; Chowdhury javelins
+
+### Changed results
+- **The standard javelin model is now `bestbartlett1988`** (owner's decision); `hubbard1987` stays available. All javelin results change. At 30 m/s the optimum is now 91.23 m at 42.4°/−5.3° (before: 100.27 m at 36.9°/−4.8°). A headwind now shortens the throw and a tailwind lengthens it.
+- Wind study: `wind_sweep.csv` and `angular_velocity_study.csv` are now the standard model; the `hubbard1987` versions carry its name. The files `*_bestbartlett1988.csv` are removed.
+- The manuscript (Doc/Paper1) is not regenerated and still describes `hubbard1987`.
+
+### Added
+- Javelin models `chowdhury2013_hart`, `chowdhury2013_master`, `chowdhury2013_airglider` (Chowdhury et al. 2013) and `models.chowdhury_shell`.
+- Study `studies/chowdhury_javelins.py`, script `_gen_chowdhury_javelins.py`, result `results/javelin/chowdhury_javelins.csv`.
+
 ## 24 December 2026 — Wind-tunnel javelin model and yaw angle at release
 
 ### Added
