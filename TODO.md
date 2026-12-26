@@ -751,6 +751,17 @@ Notation: Best & Bartlett give dimensional coefficients K = F/v² (N·s²/m²) a
   - The 25° and 30° values of drag and lift are identical in the figures.
   - The moment is not zero at 0°.
   - How the model handles them is recorded in `Doc/ResearchMemory.md`; treat the results as a rough comparison only.
+- [ ] **Find the reference point of the Chowdhury moment**
+  - *Problem:* Divided by the normal force (L cos α + D sin α), the moment puts the centre of pressure 70–95 cm behind the COM at 20–30°, 1.3–1.6 m at 5–10° (Airglider) and 4.9 m at 5° (Master). The tail is only about 1.55 m behind the COM, so the larger values are physically impossible. Best & Bartlett give a constant 25.5 cm, and the digitised `bestbartlett1988` data reproduce it.
+  - *Likely cause:* the moment is taken about the mount of the load cell (JR3), not about the COM. The paper does not say where the mount sits. Together with the 0.7–1.2 N·m offset at 0°, this is a strong hint.
+  - *Effect:* the models `chowdhury2013_*` take the moment as acting about the COM, so they push the nose down too strongly (3–4× Best & Bartlett at 30°).
+  - *Fix:* ask the authors (RMIT) for the mount position, or carry the moment to the COM: M_COM = M_mount − N·(x_mount − x_COM). Until then, use the models only as a rough comparison.
+  - Figure: `Doc/figures/javelin_aero_comparison.png` (script `scripts/_gen_javelin_comparison.py`).
+- [ ] **The PyFly grip and shaft are thinner than on real javelins**
+  - *Problem:* Chowdhury Table 1 gives a grip diameter of 36 mm and a shaft of 28.5–30 mm at the grip. The PyFly men's shell (`segments.py`) has a 25 mm shaft and a 1 mm cord layer, so its grip is 27 mm.
+  - *Effect:* no effect on the aerodynamics (the models do not use the diameter), but it changes the mass distribution and the planform area (`planform_area`, which scales the models to other javelins). Real javelins also have their COM at 1053–1060 mm, against 945 mm in PyFly.
+  - *Fix:* take shaft and grip diameters from Table 1. Keep the mass at 800 g through the wall thickness. Check the shift in I_perp and in the planform area, and decide whether the reference javelin of the scaling (`params.DEFAULT_SHELL`) changes with them.
+  - Figure: `Doc/figures/javelin_geometry_comparison.png`.
 
 ### L10 Vibration (for the flexibility item under Future work)
 - First bending mode about 24 Hz, second about 59 Hz. The first-mode amplitude at release is about 10 cm (Hubbard & Alaways 1987b, cited in the review).
