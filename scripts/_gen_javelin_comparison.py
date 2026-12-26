@@ -173,11 +173,14 @@ def geometry_comparison(out_dir):
     men = JavelinHollowShell(mens_competition_javelin())
     women = JavelinHollowShell(womens_competition_javelin())
     rows = [(label, *CHOWDHURY_GEOMETRY[j], COLOURS[j]) for j, label, _ in CHOWDHURY]
-    # PyFly shells (segments.py): head = steel tip, grip = cord layer
-    rows += [("PyFly-Männerspeer (für Best & Bartlett,\nBest 1995; Apollo-Maße nicht publiziert)",
-              men.length, men.com_from_tip, 0.280, 25.0, 0.865, 0.160, 27.0, COLOURS["bb_men"]),
-             ("PyFly-Frauenspeer (für Aerodyne DR)", women.length, women.com_from_tip,
-              0.220, 22.0, 0.763, 0.140, 24.0, COLOURS["bb_women"])]
+    # PyFly shells (segments.py): head = steel tip (first segment), grip = cord layer (last)
+    def shell_row(name, shell, colour):
+        tip, grip = shell.segments[0], shell.segments[-1]
+        return (name, shell.length, shell.com_from_tip, tip.length, 2000 * tip.r_end,
+                grip.position, grip.length, 2000 * grip.r_start, colour)
+    rows += [shell_row("PyFly-Männerspeer (für Best & Bartlett,\nBest 1995; Apollo-Maße nicht publiziert)",
+                       men, COLOURS["bb_men"]),
+             shell_row("PyFly-Frauenspeer (für Aerodyne DR)", women, COLOURS["bb_women"])]
 
     fig, ax = plt.subplots(figsize=(11, 4.4))
     for y, (name, length, com, head, _hd, grip0, grip, _gd, col) in enumerate(rows[::-1]):
