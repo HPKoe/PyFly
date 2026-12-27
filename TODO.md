@@ -9,7 +9,7 @@ Findings from the code review of 2026-12-21 (branch `generalization`), updated w
 
 **Status 2026-12-21 (end of the generalization work):** every box was checked against the code; ticked boxes are done or obsolete.  Still open and needing the owner:
 the original Best, Bartlett & Sawyer (1995) paper (polynomials, drag constant 0.077 in González-Martínez 2019 against 0.0077 here);
-the World Athletics rulebook (rule windows, shaft taper, discus sector and circle, 2025 women's javelin change);
+the World Athletics rulebook (javelin rules TR38 now in `literatur/` and used for the men's shell; still open: discus sector and circle, 2025 women's javelin change);
 the origin of `REFERENCE_AREA = 0.04725`; whether release speed should fall with angle by default;
 a new package name (`pyfly` is taken on PyPI); an `import javelin` compatibility layer;
 tracking `.idea/`, `.mimocode/`, `opencode.json`, the pptx and the orphaned figures; rewriting the git history to drop `DataCSV/`.
@@ -762,13 +762,16 @@ Notation: Best & Bartlett give dimensional coefficients K = F/v² (N·s²/m²) a
   - *Done:* the grip is 36 mm (5.5 mm cord layer, 59 g instead of 9 g). The shaft wall is 1.717 mm instead of 1.93 mm to keep 800 g. The grip stays centred on the COM.
   - *Result:* COM 0.9445 → 0.9134 m, I_perp 0.4905 → 0.4580 kg·m². The planform area does not change (the grip is not counted). At 30 m/s the optimum falls from 91.23 m to 91.05 m. All results are regenerated.
   - Real javelins have their COM at 1053–1060 mm, so PyFly's COM is now further from them.
-- [ ] **The PyFly shaft is thinner than on real javelins**
-  - *Problem:* Chowdhury Table 1 gives a shaft of 28.5–30 mm at the grip; PyFly has 25 mm everywhere. With the thicker shaft the cord layer would only be about 3 mm thick and lighter than the 59 g now.
-  - *Rule check:* as far as I remember, the World Athletics rules allow the grip to exceed the shaft by at most 8 mm. With a 25 mm shaft the 36 mm grip would break that rule; with 28.5–30 mm it would be legal. Check against the rulebook (see the open questions).
-  - *Effect:* the shaft diameter changes the planform area, which scales the models to other javelins, and the mass distribution.
-  - *Fix:* take the shaft diameter from Table 1 (a thicker middle part), keep 800 g, and decide whether `params.DEFAULT_SHELL` stays the scaling reference.
-  - Women's javelin: no measured grip; unchanged (24 mm).
-  - Figure: `Doc/figures/javelin_geometry_comparison.png`.
+- [x] **The PyFly shaft is thinner than on real javelins** — done 2026-12-27 with the TR38 shell
+  - The men's shell follows World Athletics TR38 (2026) at the limits: COM 1060 mm, D0 = 30 mm in front of the grip, grip 36 mm (the rule allows D0 + 8 mm). `segments.tr38_violations()` checks every rule, and `tests/unit/test_tr38_rules.py` checks the shell and nine deliberate breaches.
+  - The shell stays the reference javelin of the aerodynamic data (`params.DEFAULT_SHELL`), so the data are now taken about a COM at 1.06 m, like the Chowdhury javelins. Best & Bartlett do not give the COM of the Apollo javelin.
+  - Results at 30 m/s: 90.71 m at 42.8°/−2.8° (36 mm grip shell: 91.05 m; original shell: 91.23 m).
+- [ ] **Women's shell breaks two TR38 rules**
+  - *Problem:* `tr38_violations` finds a metal head of 220 mm (rule 250–330 mm) and 22 mm at half way from the tip to the COM (rule ≤ 0.9 D0 = 19.8 mm, because the shaft is cylindrical).
+  - *Fix:* build it like the men's shell (600 g class, D0 20–25 mm, tapered profile). No measured grip diameter exists for women's javelins.
+- [ ] **Split of the mass between head and shaft**
+  - *Problem:* with one shaft wall, the steel head wall (1.569 mm, 171 g) follows from 800 g and the COM. Real heads are often solid or of other metals; the split sets I_perp (0.387 kg·m²).
+  - *Fix:* find a measured head mass or I_perp of a modern 800 g javelin.
 
 ### L10 Vibration (for the flexibility item under Future work)
 - First bending mode about 24 Hz, second about 59 Hz. The first-mode amplitude at release is about 10 cm (Hubbard & Alaways 1987b, cited in the review).

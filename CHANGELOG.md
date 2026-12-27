@@ -1,5 +1,17 @@
 # Changelog
 
+## 27 December 2026 — Men's javelin built to the World Athletics rules
+
+### Changed results
+- The men's shell follows World Athletics TR38 (2026) at the limits: COM 1060 mm from the tip (rear limit), shaft 30 mm in front of the grip (maximum), tapered profile, 36 mm grip, 800 g. I_perp 0.3866 kg·m² (was 0.4580), planform area 0.0626 m² (was 0.0607). All results are regenerated; at 30 m/s the optimum is now 90.71 m at 42.8°/−2.8° (was 91.05 m).
+
+### Added
+- `segments.tr38_violations(shell)` and `segments.shaft_diameter(shell, x)`; `JavelinHollowShell.layers` and `shaft_segments`.
+
+### Fixed
+- A shaft segment exactly under the grip was taken for the grip and dropped from the planform area.
+- The property study grouped segments by a fixed 5-segment index order; it now groups them by position.
+
 ## 26 December 2026 — New standard model; Chowdhury javelins
 
 ### Changed results (36 mm grip)

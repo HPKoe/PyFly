@@ -562,6 +562,7 @@ precession) replace the checks the athlete data used to provide.
 | General optimizer: Sobol starts + Nelder-Mead, all distinct optima kept | The discus has several optima at low spin; the javelin grid search remains for the published studies |
 | Time step limited to 0.25 rad of spin per step | Needed for the discus (42–60 rad/s) |
 | Javelin shell integrated exactly (Gauss-Legendre); grip as a cord layer around the COM; wall thickness tuned to the rule minimum mass | The slice sum was 0.5 % heavy and the grip sat near the tail |
+| Men's shell built to World Athletics TR38 (2026) at the limits (owner's request, 27 December 2026; replaces the 36 mm grip shell below) | Rules from `literatur/Competition and Technical Rules – 2026 Edition.pdf`, TR38. COM at the rear limit 1060 mm, D0 = 30 mm (maximum) in front of the grip, 280 mm steel head, 160 mm grip of 36 mm (≤ D0 + 8 mm), length 2620 mm, slightly convex piecewise-linear profile with the D2/D5/D7/D8/D9 limits at the knots. Steel head wall 1.569 mm and one shaft wall 2.333 mm give 800 g and the COM; that split is an assumption (head 171 g). I_perp 0.3866 kg·m², planform area 0.0626 m². `segments.tr38_violations` checks every rule; the women's shell breaks two (head 220 mm < 250 mm, D5 22 mm > 19.8 mm). The shell stays the reference javelin of the aerodynamic data, so the measured moments are taken about a COM at 1.06 m |
 | Men's grip 36 mm outside diameter (owner's request, 26 December 2026) | Chowdhury et al. (2013), Table 1: all three javelins have a 36 mm grip. Modelled as a 5.5 mm cord layer (700 kg/m³, 59 g) on the unchanged 25 mm shaft; shaft wall 1.717 mm to keep 800 g; grip centred on the COM (0.833–0.993 m). COM 0.9445 → 0.9134 m, I_perp 0.4905 → 0.4580 kg·m²; planform area unchanged (the grip is not counted). The real shaft is 28.5–30 mm at the grip, so the cord layer and its mass are probably too large |
 | Reference area of other javelins scaled by planform area | The women's javelin had the men's area |
 | Pitch damping (crossflow along the shaft) optional, off by default | No measured coefficient exists; at 30 m/s it lengthens the throw by 0.35 m (polynomials) and 3.4 m (hubbard1987) |
@@ -591,7 +592,7 @@ precession) replace the checks the athlete data used to provide.
   - Valid 0–30°.
   - In the figures the 25° and 30° values of drag and lift are identical.
   - The drag is very low (L/D 4–6 at 25–30°; Best & Bartlett 1.8).
-- Real 800 g javelins (Chowdhury et al. 2013) have their COM at 1.053–1.060 m from the tip, near the rear rule limit; the shell model has 0.9134 m (0.9445 m before the 36 mm grip).
+- Real 800 g javelins (Chowdhury et al. 2013) have their COM at 1.053–1.060 m from the tip, near the rear rule limit; the shell model has 1.060 m since 27 December 2026 (TR38 shell; before 0.9445 m, then 0.9134 m with the 36 mm grip).
 - Release scatter of elite throwers (Bartlett et al. 1996): θ 37.1 ± 2.6°, α 0.3 ± 4.3°, yaw −3.3 ± 3.1°, v 27.0 ± 0.9 m/s.
 - Rules: men ≥ 0.800 kg, COM 0.90–1.06 m; women ≥ 0.600 kg, COM 0.80–0.92 m (confirmed by World Athletics material; the 2025 rule change for the women's javelin is not yet checked).
 
@@ -604,12 +605,13 @@ precession) replace the checks the athlete data used to provide.
 - More spin is not always better: the best distance at 25 m/s is greatest at 25 rad/s (men, Seo women) or 42 rad/s (women, Hubbard & Cheng) and falls slowly above; Hubbard & Cheng report 25 and 46 rad/s (`results/discus/spin.csv`).
 - Robustness: errors of 1°/1°/2° in flight angle, pitch and roll cost on average 0.05–0.15 m (`results/discus/robustness.csv`).
 
-### Current key numbers (javelin, standard model `bestbartlett1988`, 30 m/s, still air, 36 mm grip)
-- Optimum θ* = 42.46°, α* = −5.83°, 91.05 m, α_max 15.3°. With the speed falling with angle: 88.22 m at 35.9°.
-- The optimum angle runs from 42.1° at 24 m/s to 43.1° at 34 m/s.
-- Release height: 9.0 cm of range per 10 cm.
-- 5 m/s wind: headwind −1.07 m, tailwind +0.74 m, crosswind −0.68 m with 1.26 m drift; mean −0.45 m, worst −1.16 m at 40°.
-- Women's javelin (scaled, grip unchanged): 91.63 m.
-- COM at 1.06 m: 94.47 m (valid); at 0.90 m: 90.86 m.
-- Release errors of 1°/2° cost 0.07/0.27 m on average.
-- Chowdhury javelins with their own data and COM: Hart 92.19 m, Master 91.58 m, Airglider 88.85 m; the standard model on the same javelins gives 94.6–95.0 m (`chowdhury_javelins.csv`).
+### Current key numbers (javelin, standard model `bestbartlett1988`, 30 m/s, still air, TR38 shell)
+- Optimum θ* = 42.85°, α* = −2.80°, 90.71 m, α_max 12.0°. With the speed falling with angle: 87.65 m at 36.1°.
+- The optimum angle runs from 41.9° at 24 m/s to 43.4° at 34 m/s.
+- Release height: 9.2 cm of range per 10 cm.
+- 5 m/s wind: headwind −0.78 m, tailwind +0.74 m, crosswind −0.62 m with 1.27 m drift; mean −0.35 m, worst −0.93 m at 35°.
+- Women's javelin (scaled): 90.72 m.
+- COM variants: 0.90 m 90.63 m, 0.98 m 90.55 m, 1.06 m 90.71 m (all valid). The aerodynamic data move with the reference javelin, so the differences are small.
+- Release errors of 1°/2° cost 0.06/0.25 m on average. Yaw angle 4°/10°: 0.11/0.47 m.
+- Spin and pitch study: 121 of 198 flights valid.
+- Chowdhury javelins with their own data and COM: Hart 91.89 m, Master 91.57 m, Airglider 89.41 m; the standard model on the same javelins gives 90.7 m.
