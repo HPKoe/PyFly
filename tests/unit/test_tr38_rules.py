@@ -19,7 +19,8 @@ def _men(changes=None):
 def test_mens_shell_meets_every_rule_at_the_limits():
     shell = JavelinHollowShell(mens_competition_javelin())
     assert tr38_violations(shell) == []
-    assert shell.mass == pytest.approx(0.800, abs=1e-5)
+    assert shell.mass == pytest.approx(0.810, abs=1e-5)
+    assert shell.I_perp == pytest.approx(0.460, abs=1e-5)
     assert shell.com_from_tip == pytest.approx(1.060, abs=1e-5)       # rear limit
     assert shaft_diameter(shell, 0.98) == pytest.approx(0.030)        # D0 maximum
 

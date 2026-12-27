@@ -40,7 +40,7 @@ class TestJavelinHollowShell:
         """Men's javelin mass should be within WA specifications."""
         shell = JavelinHollowShell(mens_competition_javelin())
         # WA specification: 800g ± 5g
-        assert 0.7995 <= shell.mass <= 0.8005      # rule minimum 0.800 kg
+        assert 0.8095 <= shell.mass <= 0.8105      # 0.810 kg (rule minimum 0.800 kg)
     
     def test_mens_javelin_length(self):
         """Men's javelin length should be within WA specifications."""
@@ -57,9 +57,8 @@ class TestJavelinHollowShell:
     def test_mens_javelin_inertia(self):
         """Men's javelin I_perp should be in physically expected range."""
         shell = JavelinHollowShell(mens_competition_javelin())
-        # A uniform rod about its middle: 0.458 kg·m².  The TR38 shell is
-        # thickest at the grip and tapers to both ends, so less: about 0.387.
-        assert 0.35 <= shell.I_perp <= 0.5
+        # Set to 0.460 kg·m² by the walls of head, middle and tail.
+        assert shell.I_perp == pytest.approx(0.460, abs=1e-5)
     
     def test_womens_javelin_mass(self):
         """Women's javelin mass should be within WA specifications."""

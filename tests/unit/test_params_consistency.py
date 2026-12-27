@@ -171,7 +171,7 @@ class TestParamsCrossChecks:
         assert 0.75 < MASS < 0.85, f"MASS = {MASS} outside expected range"
 
     def test_inertia_reasonable(self):
-        """I_perp must be about 0.39 kg·m² (TR38 shell), I_parallel must be small."""
+        """I_perp must be about 0.46 kg·m² (TR38 shell), I_parallel must be small."""
         from pyfly.implements.javelin.params import I_PERP, I_PARALLEL
         assert 0.35 < I_PERP < 0.6, f"I_perp = {I_PERP} outside expected range"
         assert I_PARALLEL < 1e-3, (

@@ -17,8 +17,8 @@ from pyfly.analysis.provenance import model_fingerprint, read_csv, write_csv
 
 _NOMINAL = params.DEFAULT_SHELL
 PARAM_SWEEPS = [
-    # Rules: at least 0.800 kg; the nominal javelin has exactly that mass.
-    ("mass_scale", [1.0, 1.0025, 1.00625]),
+    # Rules: at least 0.800 kg; the nominal javelin has 0.810 kg.
+    ("mass_scale", [0.800 / _NOMINAL.mass, 1.0, 0.815 / _NOMINAL.mass]),
     # Rules: L = 2.60-2.70 m (factors on the nominal length)
     ("length_scale", [2.60 / _NOMINAL.length, 1.0, 2.70 / _NOMINAL.length]),
     # Rules: x_com = 0.90-1.06 m from the tip (targets); the nominal javelin

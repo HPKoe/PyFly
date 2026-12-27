@@ -17,7 +17,8 @@ from pyfly.implements.javelin.hollow_shell import HollowShellSegment
 
 # The shaft is continuous from the tip to the tail.  The grip is a cord layer
 # on top of it, centred on the centre of mass, as the rules require.  The wall
-# thickness of the shaft gives the minimum mass of the rules (0.800 / 0.600 kg).
+# thickness of the shaft gives the mass: 0.810 kg for men (rule minimum
+# 0.800 kg), 0.600 kg for women (rule minimum).
 #
 # Men's javelin: World Athletics Technical Rules 2026, TR38 (800 g), with the
 # centre of mass at the rear limit L1 = 1060 mm and the shaft at its maximum
@@ -34,24 +35,27 @@ from pyfly.implements.javelin.hollow_shell import HollowShellSegment
 # behind the head; grip 160 mm wide (150-160 mm), 36 mm diameter as on the
 # javelins of Chowdhury et al. (2013), Table 1 (<= D0 + 8 mm = 38 mm).
 # Overall length 2620 mm (2600-2700 mm), tail to COM 1560 mm (1540-1800 mm).
-# Two unknowns, two conditions: the wall of the steel head and one wall
-# thickness of the whole shaft give 800 g and the COM at 1060 mm.
-_MENS_HEAD_WALL = 0.00156858
-_MENS_SHAFT_WALL = 0.00233275
+# Three unknowns, three conditions (owner's targets): the walls of the steel
+# head, of the middle shaft (0.28-1.84 m) and of the tail (1.84-2.62 m) give
+# 810 g, the COM at 1060 mm and I_perp = 0.460 kg m^2.  Head 222 g, middle
+# 375 g, tail 178 g, grip 35 g.
+_MENS_HEAD_WALL = 0.00210671
+_MENS_MIDDLE_WALL = 0.00186955
+_MENS_TAIL_WALL = 0.00328612
 _mens_geometry = [
     # (length, r_start, r_end, thickness, density, position)
     # Steel head: point, then a slight taper to the rear of the head
     (0.150, 0.0000, 0.0115, _MENS_HEAD_WALL, 7850.0, 0.000),
     (0.130, 0.0115, 0.0125, _MENS_HEAD_WALL, 7850.0, 0.150),
     # Front shaft, carbon fibre, widening to D0 in front of the grip
-    (0.250, 0.0125, 0.0134, _MENS_SHAFT_WALL, 1550.0, 0.280),
-    (0.450, 0.0134, 0.0150, _MENS_SHAFT_WALL, 1550.0, 0.530),
+    (0.250, 0.0125, 0.0134, _MENS_MIDDLE_WALL, 1550.0, 0.280),
+    (0.450, 0.0134, 0.0150, _MENS_MIDDLE_WALL, 1550.0, 0.530),
     # Shaft under the grip, cylindrical
-    (0.160, 0.0150, 0.0150, _MENS_SHAFT_WALL, 1550.0, 0.980),
+    (0.160, 0.0150, 0.0150, _MENS_MIDDLE_WALL, 1550.0, 0.980),
     # Rear shaft and tail
-    (0.700, 0.0150, 0.0136, _MENS_SHAFT_WALL, 1550.0, 1.140),
-    (0.630, 0.0136, 0.0062, _MENS_SHAFT_WALL, 1550.0, 1.840),
-    (0.150, 0.0062, 0.0020, _MENS_SHAFT_WALL, 1550.0, 2.470),
+    (0.700, 0.0150, 0.0136, _MENS_MIDDLE_WALL, 1550.0, 1.140),
+    (0.630, 0.0136, 0.0062, _MENS_TAIL_WALL, 1550.0, 1.840),
+    (0.150, 0.0062, 0.0020, _MENS_TAIL_WALL, 1550.0, 2.470),
     # Grip: 3 mm cord layer, 36 mm outside, centred on the COM (0.98-1.14 m)
     (0.160, 0.0180, 0.0180, 0.0030, 700.0, 0.980),
 ]
@@ -75,9 +79,9 @@ def mens_competition_javelin():
     Create a men's competition javelin with typical geometry.
 
     Every rule of World Athletics TR38 (2026) for the 800 g javelin is met
-    (see the comment at ``_mens_geometry``): 800 g, length 2.62 m, COM
+    (see the comment at ``_mens_geometry``): 810 g, length 2.62 m, COM
     1.06 m from the tip (rear limit), shaft diameter 30 mm in front of the
-    grip (maximum), grip 36 mm.
+    grip (maximum), grip 36 mm, I_perp 0.460 kg m^2.
 
     Returns
     -------

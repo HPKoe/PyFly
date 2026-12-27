@@ -286,9 +286,13 @@ class TestHeadwindTailwind:
 
         Convención del proyecto: a φ = 180° el aire se mueve en +X,
         reduciendo la velocidad relativa y, por tanto, el arrastre.
+
+        A 30°: en un lanzamiento plano (20°) la jabalina vive de la
+        sustentación, y el viento de cola la reduce (−0.13 m con el
+        cuerpo TR38 de 810 g); desde 25° gana la menor resistencia.
         """
         shell = default_shell
-        jav = _planar_javelin(shell, speed=28.0, theta_deg=20.0)
+        jav = _planar_javelin(shell, speed=28.0, theta_deg=30.0)
 
         wind_calm = np.zeros(3)
         wind_tail = wind_velocity_from_direction(180.0, 10.0)  # → [+10, 0, 0]

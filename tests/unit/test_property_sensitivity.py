@@ -14,10 +14,10 @@ def _nominal():
 
 
 def test_mass_variant_hits_wa_limits():
-    lo = build_variant_shell("mass_scale", 1.0)
-    hi = build_variant_shell("mass_scale", 1.00625)
-    assert abs(lo.mass - 0.800) < 0.0005
-    assert abs(hi.mass - 0.805) < 0.0005
+    nominal = build_variant_shell("mass_scale", 1.0)
+    lo = build_variant_shell("mass_scale", 0.800 / nominal.mass)
+    assert abs(nominal.mass - 0.810) < 0.0005
+    assert abs(lo.mass - 0.800) < 1e-9                 # rule minimum
 
 
 def test_length_variant_hits_wa_limits_and_holds_mass():
