@@ -3,6 +3,7 @@
 ## 27 December 2026 — Men's javelin built to the World Athletics rules
 
 ### Changed results
+- **810 g and I_perp 0.460 kg·m²** (owner's targets): separate walls for the steel head, the middle and the tail; COM and every TR38 rule unchanged. All results regenerated; at 30 m/s the optimum is now 91.04 m at 42.5°/−5.8° (800 g TR38 shell: 90.71 m at 42.8°/−2.8°). The mass sweep of the property study is 800/810/815 g.
 - The men's shell follows World Athletics TR38 (2026) at the limits: COM 1060 mm from the tip (rear limit), shaft 30 mm in front of the grip (maximum), tapered profile, 36 mm grip, 800 g. I_perp 0.3866 kg·m² (was 0.4580), planform area 0.0626 m² (was 0.0607). All results are regenerated; at 30 m/s the optimum is now 90.71 m at 42.8°/−2.8° (was 91.05 m).
 
 ### Added

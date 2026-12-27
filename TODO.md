@@ -765,13 +765,12 @@ Notation: Best & Bartlett give dimensional coefficients K = F/v² (N·s²/m²) a
 - [x] **The PyFly shaft is thinner than on real javelins** — done 2026-12-27 with the TR38 shell
   - The men's shell follows World Athletics TR38 (2026) at the limits: COM 1060 mm, D0 = 30 mm in front of the grip, grip 36 mm (the rule allows D0 + 8 mm). `segments.tr38_violations()` checks every rule, and `tests/unit/test_tr38_rules.py` checks the shell and nine deliberate breaches.
   - The shell stays the reference javelin of the aerodynamic data (`params.DEFAULT_SHELL`), so the data are now taken about a COM at 1.06 m, like the Chowdhury javelins. Best & Bartlett do not give the COM of the Apollo javelin.
-  - Results at 30 m/s: 90.71 m at 42.8°/−2.8° (36 mm grip shell: 91.05 m; original shell: 91.23 m).
+  - Results at 30 m/s: 90.71 m at 42.8°/−2.8° with 800 g and I_perp 0.387; 91.04 m at 42.5°/−5.8° with 810 g and I_perp 0.460 (36 mm grip shell: 91.05 m; original shell: 91.23 m).
 - [ ] **Women's shell breaks two TR38 rules**
   - *Problem:* `tr38_violations` finds a metal head of 220 mm (rule 250–330 mm) and 22 mm at half way from the tip to the COM (rule ≤ 0.9 D0 = 19.8 mm, because the shaft is cylindrical).
   - *Fix:* build it like the men's shell (600 g class, D0 20–25 mm, tapered profile). No measured grip diameter exists for women's javelins.
-- [ ] **Split of the mass between head and shaft**
-  - *Problem:* with one shaft wall, the steel head wall (1.569 mm, 171 g) follows from 800 g and the COM. Real heads are often solid or of other metals; the split sets I_perp (0.387 kg·m²).
-  - *Fix:* find a measured head mass or I_perp of a modern 800 g javelin.
+- [x] **Split of the mass between head and shaft** — set by the owner on 2026-12-27: 810 g and I_perp 0.460 kg·m², reached with separate walls for head, middle and tail (head 222 g, tail 178 g).
+  - Still open: a measured head mass or I_perp of a modern javelin to check the targets.
 
 ### L10 Vibration (for the flexibility item under Future work)
 - First bending mode about 24 Hz, second about 59 Hz. The first-mode amplitude at release is about 10 cm (Hubbard & Alaways 1987b, cited in the review).
