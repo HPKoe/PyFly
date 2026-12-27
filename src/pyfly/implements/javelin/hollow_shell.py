@@ -129,14 +129,28 @@ class JavelinHollowShell:
         self.I_perp = float(I_perp)
 
     @property
+    def layers(self):
+        """Segments lying on top of others (the cord grip): their span
+        overlaps another segment, and they are wider than it."""
+        def on_top(s, o):
+            overlap = (min(s.position + s.length, o.position + o.length)
+                       - max(s.position, o.position))
+            return (o is not s and overlap > 1e-9
+                    and min(s.r_start, s.r_end) > max(o.r_start, o.r_end))
+        return [s for s in self.segments if any(on_top(s, o) for o in self.segments)]
+
+    @property
+    def shaft_segments(self):
+        """Head, shaft and tail, from the tip to the tail (layers excluded)."""
+        layers = self.layers
+        return sorted((s for s in self.segments if all(s is not g for g in layers)),
+                      key=lambda s: s.position)
+
+    @property
     def planform_area(self):
         """Area of the side view of the shaft, tip and tail [m²]; the grip
-        layer (last segment, lying on the shaft) is not counted twice."""
-        shaft = [s for s in self.segments
-                 if not any(o is not s and o.position <= s.position
-                            and s.position + s.length <= o.position + o.length
-                            for o in self.segments)]
-        return float(sum(s.length * (s.r_start + s.r_end) for s in shaft))
+        layer (lying on the shaft) is not counted twice."""
+        return float(sum(s.length * (s.r_start + s.r_end) for s in self.shaft_segments))
 
     def summary(self):
         """Return a dict of key physical properties."""

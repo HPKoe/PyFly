@@ -41,8 +41,10 @@ from pyfly.implements.javelin.hollow_shell import HollowShellSegment, JavelinHol
 from pyfly.implements.javelin import params
 from pyfly.implements.javelin.flight import simulate_release, validate_flight
 
-# Segment order in the geometry tuples: [tip, front body, rear body, tail, grip]
-_TIP, _FRONT, _REAR, _TAIL, _GRIP = range(5)
+# Axial groups of the segments, by where they lie (not by their index): the
+# metal head, the middle (shaft and grip around the COM) and the tail (shaft
+# segments that start in the rear half of the COM-to-tail distance).
+_TIP, _MIDDLE, _TAIL = range(3)
 
 DEFAULT_V0 = 30.0          # [m/s] article reference speed
 DEFAULT_THETA = 43.2       # [deg] about the still-air optimum; the script
@@ -57,6 +59,30 @@ def _to_tuples(shell):
         (s.length, s.r_start, s.r_end, s.thickness, s.density, s.position)
         for s in shell.segments
     ]
+
+
+def _groups(shell):
+    """Group (_TIP, _MIDDLE or _TAIL) of each segment of ``shell``."""
+    tail_start = shell.com_from_tip + (shell.length - shell.com_from_tip) / 2.0
+    layers = shell.layers
+    head_end = 0.0
+    for s in shell.shaft_segments:
+        if s.density < 5000.0:
+            break
+        head_end = s.position + s.length
+    groups = []
+    for s in shell.segments:
+        if any(s is g for g in layers):
+            groups.append(_MIDDLE)
+        elif s.position + s.length <= head_end + 1e-9:
+            groups.append(_TIP)
+        elif s.position >= tail_start - 1e-3:
+            groups.append(_TAIL)
+        else:
+            groups.append(_MIDDLE)
+    if _TAIL not in groups:
+        groups[max(range(len(groups)), key=lambda i: shell.segments[i].position)] = _TAIL
+    return groups
 
 
 def _build(tuples):
@@ -77,10 +103,10 @@ def _scale_densities(tuples, factors):
 def _com_shift_shell(base, target):
     """Tail-density bisection for the target COM, then mass restoration."""
     tuples = _to_tuples(base)
-    tail = _TAIL
+    groups = _groups(base)
 
     def shell_with_tail_factor(ft):
-        factors = [ft if i == tail else 1.0 for i in range(len(tuples))]
+        factors = [ft if g == _TAIL else 1.0 for g in groups]
         return _build(_scale_densities(tuples, factors))
 
     def residual(ft):
@@ -94,7 +120,7 @@ def _com_shift_shell(base, target):
         )
     ft = brentq(residual, lo, hi, xtol=1e-12, rtol=1e-12)
 
-    factors = [ft if i == tail else 1.0 for i in range(len(tuples))]
+    factors = [ft if g == _TAIL else 1.0 for g in groups]
     scaled = _scale_densities(tuples, factors)
     # Global density scale restores the mass; it leaves the COM unchanged.
     k = base.mass / _build(scaled).mass
@@ -110,13 +136,10 @@ def _inertia_shell(base, multiplier):
     until I_perp equals ``multiplier * I_perp_base``.
     """
     tuples = _to_tuples(base)
+    groups = _groups(base)
 
     def group(i):
-        if i == _TIP:
-            return 0
-        if i == _TAIL:
-            return 2
-        return 1                  # shaft and the grip around the COM
+        return groups[i]
 
     # Group masses and first moments (mass * distance from tip)
     m = [0.0, 0.0, 0.0]
@@ -148,10 +171,14 @@ def _inertia_shell(base, multiplier):
     def residual(c):
         return shell_at(c).I_perp - target
 
-    # I_perp rises monotonically with the tail factor: about -11 % at 0.05
-    # and +80 % at 8 for the nominal geometry.  -10 % needs a tail at about
-    # a tenth of its density, an extreme javelin.
-    c = brentq(residual, 0.05, 8.0, xtol=1e-12, rtol=1e-12)
+    # I_perp rises monotonically with the tail factor c.  The bracket ends
+    # where a head or middle factor would reach zero (c is linear in both).
+    def factors_at(c):
+        return np.linalg.solve(np.array([[m[0], m[1]], [s[0], s[1]]]),
+                               np.array([m_base - c * m[2], s_base - c * s[2]]))
+    a0, a1 = factors_at(0.0), factors_at(1.0) - factors_at(0.0)
+    c_max = min([-a0[k] / a1[k] for k in (0, 1) if a1[k] < 0] + [8.0])
+    c = brentq(residual, 1e-3, 0.999 * c_max, xtol=1e-12, rtol=1e-12)
     return shell_at(c)
 
 
