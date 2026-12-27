@@ -57,9 +57,9 @@ class TestJavelinHollowShell:
     def test_mens_javelin_inertia(self):
         """Men's javelin I_perp should be in physically expected range."""
         shell = JavelinHollowShell(mens_competition_javelin())
-        # Based on ResearchMemory: 0.483 kg·m², uniform rod ~0.458
-        # Physical range: 0.4-0.5 kg·m²
-        assert 0.4 <= shell.I_perp <= 0.5
+        # A uniform rod about its middle: 0.458 kg·m².  The TR38 shell is
+        # thickest at the grip and tapers to both ends, so less: about 0.387.
+        assert 0.35 <= shell.I_perp <= 0.5
     
     def test_womens_javelin_mass(self):
         """Women's javelin mass should be within WA specifications."""

@@ -38,7 +38,7 @@ def test_sideslip_without_spin_is_mirror_symmetric_and_costs_range(model):
 
 def test_nose_to_the_right_drifts_to_the_right_with_hubbard():
     res = simulate_release(30.0, 37.0, -5.0, sideslip_deg=6.0, model="hubbard1987", dt=0.002)
-    assert res["impact_state"][2] > 0.3
+    assert res["impact_state"][2] > 0.1        # 0.15 m with the TR38 shell
 
 
 def test_loss_is_measured_against_a_straight_release():

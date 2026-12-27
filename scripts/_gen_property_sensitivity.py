@@ -21,8 +21,9 @@ PARAM_SWEEPS = [
     ("mass_scale", [1.0, 1.0025, 1.00625]),
     # Rules: L = 2.60-2.70 m (factors on the nominal length)
     ("length_scale", [2.60 / _NOMINAL.length, 1.0, 2.70 / _NOMINAL.length]),
-    # Rules: x_com = 0.90-1.06 m from the tip (targets)
-    ("com_shift", [0.90, round(_NOMINAL.com_from_tip, 4), 1.06]),
+    # Rules: x_com = 0.90-1.06 m from the tip (targets); the nominal javelin
+    # sits at the rear limit, so the middle value is the middle of the range
+    ("com_shift", [0.90, 0.98, round(_NOMINAL.com_from_tip, 4)]),
     # No WA range for I_perp: +/-10 % engineering range (design decision 4)
     ("inertia_scale", [0.9, 1.0, 1.1]),
 ]

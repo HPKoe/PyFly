@@ -37,15 +37,16 @@ class TestCPOffsetConsistency:
         )
 
     def test_cp_offset_sign_and_magnitude(self):
-        """CP_OFFSET must be negative and between 0.3 and 0.5 m in magnitude."""
+        """CP_OFFSET (L/2 behind the COM) must be negative, 0.2-0.5 m in
+        magnitude; 0.25 m with the COM at the rear limit."""
         assert CP_OFFSET < 0, f"CP_OFFSET = {CP_OFFSET} should be < 0"
-        assert 0.3 < abs(CP_OFFSET) < 0.5, (
-            f"|CP_OFFSET| = {abs(CP_OFFSET)} outside expected range (0.3, 0.5)"
+        assert 0.2 < abs(CP_OFFSET) < 0.5, (
+            f"|CP_OFFSET| = {abs(CP_OFFSET)} outside expected range (0.2, 0.5)"
         )
 
     def test_com_from_tip_reasonable(self):
         """COM_FROM_TIP must be between 0.9 and 1.06 m for men's javelin."""
-        assert 0.9 < COM_FROM_TIP < 1.06, (
+        assert 0.9 <= COM_FROM_TIP <= 1.06, (
             f"COM_FROM_TIP = {COM_FROM_TIP} outside WA expected range"
         )
 
@@ -170,9 +171,9 @@ class TestParamsCrossChecks:
         assert 0.75 < MASS < 0.85, f"MASS = {MASS} outside expected range"
 
     def test_inertia_reasonable(self):
-        """I_perp must be ~0.48 kg·m², I_parallel must be small."""
+        """I_perp must be about 0.39 kg·m² (TR38 shell), I_parallel must be small."""
         from pyfly.implements.javelin.params import I_PERP, I_PARALLEL
-        assert 0.4 < I_PERP < 0.6, f"I_perp = {I_PERP} outside expected range"
+        assert 0.35 < I_PERP < 0.6, f"I_perp = {I_PERP} outside expected range"
         assert I_PARALLEL < 1e-3, (
             f"I_parallel = {I_PARALLEL} should be < 1e-3 (longitudinal axis)"
         )
