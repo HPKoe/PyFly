@@ -8,7 +8,7 @@ Findings from the code review of 2026-12-21 (branch `generalization`), updated w
 - **Hold manuscript v6** until Priority 1 is done and the results are regenerated.
 
 **Status 2026-12-21 (end of the generalization work):** every box was checked against the code; ticked boxes are done or obsolete.  Still open and needing the owner:
-the original Best, Bartlett & Sawyer (1995) paper (polynomials, drag constant 0.077 in González-Martínez 2019 against 0.0077 here);
+the original Best, Bartlett & Sawyer (1995) paper is now in `literatur/` (2026-12-28): the polynomials are not from it, see L12–L14 (drag constant 0.077 in González-Martínez 2019 against 0.0077 here still open);
 the World Athletics rulebook (javelin rules TR38 now in `literatur/` and used for the men's shell; still open: discus sector and circle, 2025 women's javelin change);
 the origin of `REFERENCE_AREA = 0.04725`; whether release speed should fall with angle by default;
 a new package name (`pyfly` is taken on PyPI); an `import javelin` compatibility layer;
@@ -33,7 +33,7 @@ Standard javelin model since 2026-12-26: `bestbartlett1988` (owner's decision; b
 - [x] **What do the `NOFI` and `AWX` columns in `DataCSV/` mean?** Assumed: `NOFI` = not filtered, `AWX` = release time ("Abwurf"). The data fits both, but nothing in the repo documents them. Ask the data supplier before regenerating athlete results. *Dropped, see G5: the athlete study will be deleted.* — *obsolete: the code was deleted with the athlete study (G5)*
 - [x] **Which side does a 90° crosswind come from?** `params.py:14` says from the right; `wind_symmetry.py:27` blows toward +Z (the thrower's right), so from the left. Tests exist for both conventions, and `test_no_nan.py:72` even treats 0° as a tailwind.
 - [ ] **Where does `REFERENCE_AREA = 0.04725` come from?** The comment (`params.py:36-49`) quotes 25 mm × 2.7/2, which is 0.03375 m²; 0.04725 needs 35 mm. The planform area of the modelled javelins is 0.0610 m² (men) and 0.0459 m² (women). *Literature check:* with this area the forces have the right order of magnitude, so it belongs with the current polynomials. Using the frontal area (about 0.00049 m²) would make them roughly 100 times too small. The origin is still unknown.
-- [ ] **Not checked against the primary sources:** the C_D/C_L polynomials against the original Best et al. (1995) paper, and the World Athletics shaft-taper limits.
+- [ ] **Not checked against the primary sources:** the C_D/C_L polynomials against the original Best et al. (1995) paper, and the World Athletics shaft-taper limits. *Checked 2026-12-28: the polynomials are González-Martínez (2019), not Best et al. (1995), see L12; the TR38 taper limits are in `segments.tr38_violations`.*
 
 ---
 
@@ -187,7 +187,7 @@ A plain scan at 30 m/s and α = 0 shows the same without any optimizer: 91.37 m 
 
 *Do this before 1.10: it changes every simulated result.*
 
-- [ ] Get Best, Bartlett & Sawyer (1995), "Optimal javelin release", J. Appl. Biomech. The C_D/C_L polynomials are attributed to it and it contains measured moments for the current men's javelin. It is not in `literatur/`.
+- [x] Get Best, Bartlett & Sawyer (1995), "Optimal javelin release", J. Appl. Biomech. The C_D/C_L polynomials are attributed to it and it contains measured moments for the current men's javelin. — *in `literatur/` since 2026-12-28; follow-up in L12–L14*
 - [x] Replace the fixed centre of pressure (`params.py`, `CP_OFFSET`; `equations_6dof.py:174`; `aerodynamics.py`) with a pitching-moment curve that depends on α (build it with the general interface in G2)
 - [x] Correct the drag near α = 0° and the lift at small α (`params.py`) — *done by making the measured `hubbard1987` the standard (owner's decision); the polynomials remain as `best1995`*
 - [ ] Decide whether release speed should fall with release angle (see below)
@@ -782,6 +782,80 @@ Notation: Best & Bartlett give dimensional coefficients K = F/v² (N·s²/m²) a
 - [ ] Best & Bartlett (1987b), "Ladies' javelin: aerodynamics, flight simulation and biomechanical considerations", ISBS Athens.
 - [ ] Best, Bartlett & Morriss (1993a, b): 3D release parameters, and simulation within ±2.5 m of measured throws.
 - [ ] Hatton (2007), "Optimising the javelin throw in the presence of prevailing winds" (available online).
+
+## Literature added 2026-12-28
+
+New in `literatur/` (renamed to `Author_year_title`; nothing deleted):
+
+- Best, Bartlett & Sawyer (1995), "Optimal javelin release", J. Appl. Biomech. 11, 371–394 → `javelin/Best-et-al_1995_Optimal_javelin_release.pdf`. **The primary source that was missing (1.11, header).**
+- González-Martínez, Martínez-Rodríguez & Laffita-Leyva (2019), "Determinación de propiedades aerodinámicas de la jabalina mediante dinámica de fluidos computacional", RICYDE 15(56), 137–153 → `javelin/Gonzalez-Martinez-et-al_2019_...pdf`.
+- Maryniak, Ładyżyńska-Kozdraś & Golińska (2009), "Mathematical modeling and numerical simulations of javelin throw", Human Movement 10(1), 16–20 → `javelin/Maryniak-et-al_2009_...pdf`.
+- World Athletics (2026), Competition and Technical Rules → `WorldAthletics_2026_Competition_and_Technical_Rules.pdf` (path updated in `Doc/ResearchMemory.md`).
+- Duplicates (same text as files already there): `Seo-Kobayashi_2020_..._copy2.pdf`, `Hubbard-Rust_1984_Simulation_..._copy2.pdf`, `Hubbard-Laporte_1997_..._scan_copy2.pdf` (scan without text layer).
+- These four were tracked in `Doc/NewReferences/` and are deleted there in the working tree; the deletion is not committed yet (owner to confirm).
+
+### L12 The `best1995` polynomials are not from Best et al. (1995)
+- [ ] **Rename the model `best1995` to `gonzalez2019`**
+  - *Finding:* Best et al. (1995, Table 2) give quadratic fits of the dimensional coefficients K = F/V² (N·s²/m²) and K_M = M/V² (N·m·s²/m²), with α in degrees, for five javelins. The cubic C_D/C_L polynomials in `params.py` (drag constant 0.0077, lift with α + 5°) appear nowhere in it. They are the CFD fits of González-Martínez et al. (2019, eqs. 6–9, "Ca" and "Cs"), whose own drag constant is 0.077.
+  - *Fix:* rename the model and the source strings in `models.py`, `params.py` and the tests; correct "attributed to Best et al. (1995)" in AGENTS.md, ResearchMemory and the manuscript (also the open TODO(confirm) "Best 1995" in Priority 2). Decide whether 0.0077 or the paper's 0.077 is right: read the area González uses from its Fig. 11 and eqs. 6–9 before changing it.
+  - Closes the open question "Not checked against the primary sources" (polynomials part) and the first box of 1.11.
+
+### L13 Best et al. (1995) wind-tunnel data: five javelins with lift, drag and moment
+- [ ] **Add models `best1995_n86`, `best1995_a86`, `best1995_a85` (men) and `best1995_a91`, `best1995_a90` (women)**
+  - *Data (Table 2):*
+
+    | | N86 Nemeth (illegal since 1991) | A86 Apollo Gold new rules | A85 Apollo Gold old rules | A91 Apollo Gold women new | A90 Apollo Laser women old |
+    |---|---|---|---|---|---|
+    | K_L a₃·10⁻⁷ / a₂·10⁻⁶ / a₁·10⁻⁶ | 0 / 7.848 / 67.53 | 0 / 8.001 / 79.38 | 0 / 7.063 / 80.49 | −1.512 / 11.46 / 19.44 | −1.715 / 12.90 / −4.233 |
+    | K_D a₂·10⁻⁶ / a₁·10⁻⁵ / a₀·10⁻⁴ | 7.636 / −6.379 / 8.346 | 8.148 / −6.910 / 8.878 | 7.701 / −7.099 / 8.086 | 5.688 / −4.590 / 5.687 | 5.221 / −2.931 / 5.781 |
+    | K_M a₂·10⁻⁷ / a₁·10⁻⁶ | 13.98 / −14.74 | 21.45 / −12.63 | 10.72 / −21.21 | 4.847 / −3.604 | 5.747 / −2.984 |
+    | Mass [kg] / I_y [kg·m²] (Table 1) | 0.8140 / 0.428 | 0.8096 / 0.415 | 0.8054 / 0.427 | 0.6070 / 0.227 | 0.6180 / 0.223 |
+
+  - Valid 0–33° (men) and 0–43° (women), 5–30 m/s, no Reynolds effect, Re < 80 000. Data reduced to standard temperature and pressure (density not printed; ρ = 1.225 assumed in the check below).
+  - *Sign:* K_M > 0 is nose-down (restoring). Checked: H = −K_M/K_N reproduces Fig. 7 (A86 −0.136 m at 30°, N86 −0.076 m, A85 −0.032 m). Below the zero crossing (A86 5.9°, N86 10.5°, A85 19.8°, A91 7.4°, A90 5.2°) the moment is nose-*up*, for the men's javelins the CP lies up to 16–26 cm *in front of* the COM. This agrees in kind with Seo et al. (2023) and contradicts the constant 25.5 cm behind the COM of `bestbartlett1988`.
+  - *Comparison with the standard model at 30°:* A86 K_L 9.58·10⁻³ (`bestbartlett1988` 6.45·10⁻³, +49%), K_D 6.15·10⁻³ (3.55·10⁻³, +73%), K_M 1.55·10⁻³ (1.86·10⁻³).
+  - *Quality statement of the authors:* the earlier data of Best & Bartlett (1988a, 1989) — the basis of `bestbartlett1988` — differ mainly because of single-sample readings and no correction for balance interaction. The 1995 data use random sampling, the central hexadecile and a 3×3 calibration matrix.
+  - *Test calculation (scratch, standard 810 g shell as reference javelin, 2.0 m release height, θ and α optimised, pitch rate 0), 30 m/s:*
+
+    | Javelin | Fixed speed | Speed −0.127 m/s per degree | Best et al. (1995), Figs. 11–12, 1.8 m, pitch rate optimised |
+    |---|---|---|---|
+    | A86 | 91.13 m, 40.2°/−8.6°, α_max 19.7° | 89.79 m, 33.6°/−5.2° | about 89 m, about 32° |
+    | N86 | 94.41 m, 40.2°/−10.3° | 93.40 m, 32.5°/−4.8° | about 92.5 m (3.5 m more than A86), about 33° |
+    | A85 | 100.03 m, 39.7°/−10.5° | 100.28 m, 29.6°/−4.7° | about 100 m (11 m more than A86), about 31° |
+
+    With the speed–angle relation PyFly reproduces the paper's ranges and differences within about 1 m. All flights stay inside 0–33°.
+  - *Fix:* data file `data/best1995_K_polynomials.csv` (coefficients as printed), builders like `_bestbartlett1988` with ρ stated, tests for the H(α) check above, `model_comparison`/`chowdhury_javelins`-style study, figure in `_gen_javelin_comparison.py`.
+- [ ] **Decision for the owner: standard model `best1995_a86` instead of `bestbartlett1988`?** A86 is the only legal javelin with a complete measured set (lift, drag *and* moment); `bestbartlett1988` has an assumed drag shape and data its own authors later called less reliable. A switch changes every result (regenerate as on 2026-12-26).
+- [ ] **Legacy constants identified:** mass 0.814 kg and I_perp 0.428 kg·m² (ResearchMemory, "Best et al. 1995") are the **Nemeth N86**, a javelin with surface roughness that is banned. Record this in ResearchMemory. Measured I_y of the men's javelins: 0.415–0.428 (mean 0.423 ± 0.007); the shell target 0.460 lies 9% above the highest measured value.
+- [ ] **Women's javelins:** A91/A90 give the missing women's moment (L2, Future work "Women's javelin coefficients", `moment_coefficient_women`) up to 43°. Note that A91 is an old design (1991); check against Seo et al. (2023, women's javelin).
+
+### L14 Validation and comparison values from Best et al. (1995)
+- [ ] **Regression test with three measured throws** (Table 3, thrower M1, World Student Games 1991; javelin type known to the authors but not printed):
+
+  | Throw | Distance | v [m/s] | θ | α | yaw β | Simulated by Best | d(0) |
+  |---|---|---|---|---|---|---|---|
+  | M1,1 | 87.42 m | 30.3 | 33.6° | −2.7° | −8.5° | 89.44 m | 2.33 m |
+  | M1,2 | 83.22 m | 29.2 | 32.2° | −7.9° | −5.5° | 82.70 m | 1.95 m |
+  | M1,3 | 81.62 m | 29.2 | 32.0° | −5.4° | −6.0° | 85.28 m | 2.33 m |
+
+  The paper's simulation agrees within ±2.5 m. Simulate them with `best1995_a86` and `bestbartlett1988` (with and without the yaw angle, L5) and keep the result as a test.
+- [ ] **Speed–angle relation:** the paper uses V(0) = V_N − 0.13 (θ − 35°), PyFly 0.127 (Red & Zogaib). It says optimal angles near 40° (Soong, Qian) come from ignoring it. PyFly's headline optimum (42.5°) is at a fixed speed: decide whether the manuscript's main result should use the relation (open question in the header, 1.11).
+- [ ] **Comparison values for the manuscript** (L7):
+  - dR_max/dV_N ≈ 5.5 m per m/s at 30 m/s; R_max(V_N) quadratic; 28 → 30 m/s gives about 11 m.
+  - Near the optimum ∂R/∂α ≈ 0.25 m/° and ∂R/∂θ ≈ 0; away from it about 1 m/° and 0.5 m/° (N86, θ 40°).
+  - Double peaks of R(θ, α) and jumps of the optimal α and pitch rate with V_N for all men's javelins (also Hubbard & Alaways 1987). Check whether `maximize_range` (Sobol + Nelder-Mead) finds the global peak there (1.1).
+  - Optimal pitch rate falls with V_N, roughly +10 to −10 °/s at 30 m/s: a reason to optimise the pitch rate as a third parameter.
+  - Release yaw at Sheffield negative in 8 of 9 throws; the authors expect Magnus effects and recommend a 3D model (L5).
+  - A more positive H(α) means a longer throw and a flatter landing (N86 +3.5 m, A85 +11 m against A86).
+- [ ] **Numerics remark:** Best et al. used RK4 with 0.05 s and 0.0005 s for the landing; nothing to change, but cite it next to PyFly's integrator check.
+
+### L15 González-Martínez et al. (2019), CFD
+- [ ] **CFD moment as a further comparison** (Fig. 13): |M| ≤ 0.1 N·m at 8° and ≤ 0.2 N·m up to 45° (25–30 m/s), nose-down above 15 m/s; CP close to the COM at 16° and 45° (Fig. 12). Lift equals drag at 45°. Digitise Figs. 12–13 only if a CFD comparison is wanted; the javelin geometry and the moment reference are only roughly described.
+- [ ] Cited sources to get (L11): Chiu (2009), optimisation with wind, 4.2–6.8% error against Best et al. (1995) and Mero et al. (1994); Jiang & Zhou (2014), wind tunnel with moment, optimum 40°/11° at 25–30 m/s.
+
+### L16 Maryniak et al. (2009)
+- Low value as a source: a women's javelin (2.2 m, 0.6 kg) with J = 0.42 kg·m², a men's value; constant normal and axial coefficients (C_n = 1.15, C_t = 0.035); the ranges in the text and the conclusions disagree (139.88 against 141.88 m at 40 m/s).
+- [ ] Use only as a qualitative statement: the first bending mode "does not visibly affect the trajectory" (supports the low priority of the flexibility model, L10), and a headwind calls for a lower release angle (already cited in ResearchMemory).
 
 ## Future work
 
