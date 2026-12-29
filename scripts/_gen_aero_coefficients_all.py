@@ -41,7 +41,6 @@ from pyfly.implements.javelin.segments import womens_competition_javelin
 DEFAULT_OUT = Path("Doc/figures")
 DPI = 200
 ALPHA_MAX = 45.0
-BEST_RHO = 1.225
 INK, MUTED, GRID = "#1f2328", "#59636e", "#d8dee4"
 # Categorical slots in fixed order (reference palette, light mode); the colour
 # follows the data family, the line style the javelin within it.
@@ -49,14 +48,6 @@ FAMILY = {"bestbartlett1988": "#257de0", "chowdhury2013": "#f47230", "best1995":
           "hubbard1987": "#f2a600", "blocken2024": "#ee7fac", "gonzalez2019": "#008a17",
           "chiu2009": "#6a4ce2", "seo2023": "#ec4647"}
 
-# Best, Bartlett & Sawyer (1995), Table 2: K_L (a3, a2, a1), K_D (a2, a1, a0), K_M (a2, a1).
-BEST1995 = {
-    "N86": ((0.0, 7.848e-6, 67.53e-6), (7.636e-6, -6.379e-5, 8.346e-4), (13.98e-7, -14.74e-6), 33.0),
-    "A86": ((0.0, 8.001e-6, 79.38e-6), (8.148e-6, -6.910e-5, 8.878e-4), (21.45e-7, -12.63e-6), 33.0),
-    "A85": ((0.0, 7.063e-6, 80.49e-6), (7.701e-6, -7.099e-5, 8.086e-4), (10.72e-7, -21.21e-6), 33.0),
-    "A91": ((-1.512e-7, 11.46e-6, 19.44e-6), (5.688e-6, -4.590e-5, 5.687e-4), (4.847e-7, -3.604e-6), 43.0),
-    "A90": ((-1.715e-7, 12.90e-6, -4.233e-6), (5.221e-6, -2.931e-5, 5.781e-4), (5.747e-7, -2.984e-6), 43.0),
-}
 # Chiu (2009): surface S_f and lateral area S_p [m^2] (after Soong 1982).
 CHIU = {"men": (0.16016, 0.04738), "women": (0.14391, 0.04581)}
 CHIU_CDF, CHIU_CDP = 0.003, 1.2
@@ -83,17 +74,6 @@ def _from_model(name, shell):
     return a, drag / ref, lift / ref, moment / (ref * length)
 
 
-def _from_best1995(javelin, shell):
-    (l3, l2, l1), (d2, d1, d0), (m2, m1), hi = BEST1995[javelin]
-    a = np.linspace(0.0, min(hi, ALPHA_MAX), 301)
-    ref, length = shell.planform_area, shell.length
-    k = 2.0 / (BEST_RHO * ref)
-    lift = (l3 * a**3 + l2 * a**2 + l1 * a) * k
-    drag = (d2 * a**2 + d1 * a + d0) * k
-    moment = -(m2 * a**2 + m1 * a) * k / length      # K_M > 0 is nose-down
-    return a, drag, lift, moment
-
-
 def _from_chiu(sex, shell):
     s_f, s_p = CHIU[sex]
     a = np.linspace(0.0, ALPHA_MAX, 301)
@@ -109,9 +89,8 @@ def data_sets(men, women):
     sets = [
         (0, "bestbartlett1988", "bestbartlett1988 (Standard; Best & Bartlett 1988a)", "-",
          _from_model("bestbartlett1988", men)),
-        (0, "best1995", "Best et al. 1995: A86 Apollo Gold", "-", _from_best1995("A86", men)),
-        (0, "best1995", "Best et al. 1995: N86 Nemeth (verboten)", "--", _from_best1995("N86", men)),
-        (0, "best1995", "Best et al. 1995: A85 alte Regeln", ":", _from_best1995("A85", men)),
+        (0, "best1995", "best1995_a86 (Apollo Gold)", "-", _from_model("best1995_a86", men)),
+        (0, "best1995", "best1995_n86 (Nemeth, verboten)", "--", _from_model("best1995_n86", men)),
         (0, "chowdhury2013", "chowdhury2013_hart", "-", _from_model("chowdhury2013_hart", men)),
         (0, "chowdhury2013", "chowdhury2013_master", "--", _from_model("chowdhury2013_master", men)),
         (0, "chowdhury2013", "chowdhury2013_airglider", ":", _from_model("chowdhury2013_airglider", men)),
@@ -121,8 +100,8 @@ def data_sets(men, women):
         (0, "gonzalez2019", "gonzalez2019 (CFD, Druckpunkt bei L/2)", "-", _from_model("gonzalez2019", men)),
         (0, "chiu2009", "Chiu 2009 / Soong 1982 (Querstrommodell, kein Moment)", "-",
          _from_chiu("men", men)),
-        (1, "best1995", "Best et al. 1995: A91 Apollo Gold", "-", _from_best1995("A91", women)),
-        (1, "best1995", "Best et al. 1995: A90 Apollo Laser", "--", _from_best1995("A90", women)),
+        (1, "best1995", "best1995_a91 (Apollo Gold)", "-", _from_model("best1995_a91", women)),
+        (1, "best1995", "best1995_a90 (Apollo Laser, vor 1991)", "--", _from_model("best1995_a90", women)),
         (1, "seo2023", "seo2023_women (Magnetaufhängung)", "-", _from_model("seo2023_women", women)),
         (1, "gonzalez2019", "gonzalez2019_women (CFD, Druckpunkt bei L/2)", "-",
          _from_model("gonzalez2019_women", women)),
@@ -167,7 +146,7 @@ def figure(out_dir):
     fig.text(0.01, 0.005,
              "Kurven nur im Gültigkeitsbereich der Daten (bestbartlett1988 und chowdhury2013 bis 30°, "
              "Best 1995 Männer bis 33°, seo2023 bis 18°; gonzalez2019 und Chiu reichen bis 90°). "
-             "Best 1995: ρ = 1,225 angenommen, Moment um den Schwerpunkt des jeweiligen Speers. "
+             "Best 1995: ρ = 1,225 angenommen. "
              "Chiu 2009: Querstrommodell, kein Messwert.",
              fontsize=7.5, color=MUTED, wrap=True)
     fig.tight_layout(rect=(0, 0.025, 1, 0.97))

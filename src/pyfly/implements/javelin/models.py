@@ -159,6 +159,63 @@ def _bestbartlett1988(shell):
                "of Blocken et al. (2024)")
 
 
+#: Best et al. (1995) reduced their data to standard conditions without printing
+#: the density; assumed: standard sea-level air.
+_BEST1995_RHO = 1.225
+#: Angle step of the tables sampled from the polynomials [deg].
+_BEST1995_STEP = 0.5
+
+
+def _womens_reference_shell():
+    from pyfly.implements.javelin.hollow_shell import JavelinHollowShell
+    from pyfly.implements.javelin.segments import womens_competition_javelin
+    return JavelinHollowShell(womens_competition_javelin())
+
+
+def _scaled_to(shell, ref):
+    """As :func:`_scaled`, with the reference javelin ``ref``."""
+    area = shell.planform_area / ref.planform_area
+    length = shell.length / ref.length
+    return area, length, shell.com_from_tip - length * ref.com_from_tip
+
+
+def _best1995(javelin):
+    """Wind-tunnel model of one javelin of Best, Bartlett & Sawyer (1995).
+
+    The quadratic and cubic fits of Table 2 give K = F/V^2 and K_M = M/V^2;
+    with area and length 1 the coefficients are C = 2 K / rho.  K_M > 0 turns
+    the nose down.  The javelin's centre of mass is not printed: as for the
+    other dimensional data, the measured javelin is taken to be the PyFly
+    shell of its sex (men ``params.DEFAULT_SHELL``, women the women's shell).
+    """
+    def build(shell):
+        frame = load("javelin", "best1995_K_polynomials").set_index("javelin")
+        row = frame.loc[javelin]
+        ref = params.DEFAULT_SHELL if row["sex"] == "men" else _womens_reference_shell()
+        hi = float(row["alpha_max_deg"])
+        a = [i * _BEST1995_STEP for i in range(int(round(hi / _BEST1995_STEP)) + 1)]
+        k = 2.0 / _BEST1995_RHO
+        lift = [k * (row["l3"] * x**3 + row["l2"] * x**2 + row["l1"] * x) for x in a]
+        drag = [k * (row["d2"] * x**2 + row["d1"] * x + row["d0"]) for x in a]
+        moment = [-k * (row["m2"] * x**2 + row["m1"] * x) for x in a]
+        area, length, shift = _scaled_to(shell, ref)
+        return AeroModel(
+            name=f"best1995_{javelin.lower()}", area=area, length=length, cp_offset=shift,
+            drag=Table(a, drag), lift=Table(a, lift), moment=Table(a, moment),
+            valid_deg=(0.0, hi),
+            source=f"Best, Bartlett & Sawyer (1995), Table 2, {javelin}: wind tunnel, "
+                   "quadratic fits of lift, drag and moment about the centre of "
+                   "mass; rho = 1.225 assumed")
+    return build
+
+
+#: Javelins of Best et al. (1995) available as models (A85, old rules, left out).
+BEST1995_JAVELINS = {"a86": "Apollo Gold new-rules men's javelin",
+                     "n86": "Nemeth new-rules men's javelin with surface roughness (illegal since 1991)",
+                     "a91": "Apollo Gold new-rules women's javelin",
+                     "a90": "Apollo Laser pre-1991 women's javelin"}
+
+
 #: The three javelins of Chowdhury et al. (2013), Table 1: length and
 #: centre of mass from the tip [m].
 CHOWDHURY_JAVELINS = {"hart": (2.606, 1.053), "master": (2.602, 1.053),
@@ -238,6 +295,10 @@ for _name, _label in (("hart", "Hart Sports"), ("master", "Nordic Master 60"),
                    f"wind-tunnel forces and moment of the {_label} javelin up to "
                    f"30 deg (Chowdhury et al. 2013); scattered data, moment "
                    f"reference point not stated")
+for _name, _label in BEST1995_JAVELINS.items():
+    register_model(f"best1995_{_name}", _best1995(_name.upper()),
+                   f"wind-tunnel lift, drag and moment of the {_label} "
+                   f"(Best et al. 1995, Table 2)")
 register_model("seo2023_women", _seo2023_women,
                "measured forces and moment of a women's javelin up to 18 deg; "
                "nose-up moment below about 12 deg")
