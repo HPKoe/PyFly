@@ -1,5 +1,10 @@
 # Changelog
 
+## 29 December 2026 — Polynomial model renamed
+
+### Changed
+- **`best1995` is now `gonzalez2019`, `best1995_women` is now `gonzalez2019_women`.** The cubic C_D/C_L polynomials are the CFD fits of González-Martínez et al. (2019, eqs. 6–9); Best, Bartlett & Sawyer (1995) give other, quadratic fits per javelin (Table 2). Code that passes `model="best1995"` must use the new name. Results are unchanged apart from the model name in `model_comparison.csv` and `robustness.csv`.
+
 ## 27 December 2026 — Men's javelin built to the World Athletics rules
 
 ### Changed results

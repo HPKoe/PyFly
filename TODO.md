@@ -795,7 +795,7 @@ New in `literatur/` (renamed to `Author_year_title`; nothing deleted):
 - These four were tracked in `Doc/NewReferences/` and are deleted there in the working tree; the deletion is not committed yet (owner to confirm).
 
 ### L12 The `best1995` polynomials are not from Best et al. (1995)
-- [ ] **Rename the model `best1995` to `gonzalez2019`**
+- [x] **Rename the model `best1995` to `gonzalez2019`** — *done 2026-12-29 (also `gonzalez2019_women`); still open: the drag constant and the manuscript text (v6 lines 409–447, 570, 1127)*
   - *Finding:* Best et al. (1995, Table 2) give quadratic fits of the dimensional coefficients K = F/V² (N·s²/m²) and K_M = M/V² (N·m·s²/m²), with α in degrees, for five javelins. The cubic C_D/C_L polynomials in `params.py` (drag constant 0.0077, lift with α + 5°) appear nowhere in it. They are the CFD fits of González-Martínez et al. (2019, eqs. 6–9, "Ca" and "Cs"), whose own drag constant is 0.077.
   - *Fix:* rename the model and the source strings in `models.py`, `params.py` and the tests; correct "attributed to Best et al. (1995)" in AGENTS.md, ResearchMemory and the manuscript (also the open TODO(confirm) "Best 1995" in Priority 2). Decide whether 0.0077 or the paper's 0.077 is right: read the area González uses from its Fig. 11 and eqs. 6–9 before changing it.
   - Closes the open question "Not checked against the primary sources" (polynomials part) and the first box of 1.11.
