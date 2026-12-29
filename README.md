@@ -19,7 +19,7 @@ Implements included:
 
 | Implement | Module | Aerodynamics |
 |-----------|--------|--------------|
-| Javelin (men, women) | `pyfly.implements.javelin` | Measured forces and moment of Hubbard & Alaways 1987 (standard); alternatives: Blocken et al. 2024, Seo et al. 2023 (women), cubic C_D/C_L CFD polynomials of González-Martínez et al. 2019 with a fixed centre of pressure (`gonzalez2019`) |
+| Javelin (men, women) | `pyfly.implements.javelin` | Measured forces and moment of Hubbard & Alaways 1987 (standard); alternatives: Best et al. 1995 wind tunnel (`best1995_a86`, `_n86`, women `_a91`, `_a90`), Blocken et al. 2024, Seo et al. 2023 (women), cubic C_D/C_L CFD polynomials of González-Martínez et al. 2019 with a fixed centre of pressure (`gonzalez2019`) |
 | Discus (men, women) | `pyfly.implements.discus` | Hubbard & Cheng 2007 (default), Seo et al. 2015 |
 | Shot put, hammer | `pyfly.implements.ball` | Constant drag (point mass) |
 

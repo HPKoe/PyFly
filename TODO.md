@@ -801,7 +801,7 @@ New in `literatur/` (renamed to `Author_year_title`; nothing deleted):
   - Closes the open question "Not checked against the primary sources" (polynomials part) and the first box of 1.11.
 
 ### L13 Best et al. (1995) wind-tunnel data: five javelins with lift, drag and moment
-- [ ] **Add models `best1995_n86`, `best1995_a86`, `best1995_a85` (men) and `best1995_a91`, `best1995_a90` (women)**
+- [x] **Add models `best1995_n86`, `best1995_a86`, `best1995_a85` (men) and `best1995_a91`, `best1995_a90` (women)** — *done 2026-12-29 without A85 (owner's decision): data file `best1995_K_polynomials.csv`, `tests/unit/test_best1995_models.py`, A86/N86 in `model_comparison.csv`, all in `Doc/figures/javelin_aero_coefficients_all.png`*
   - *Data (Table 2):*
 
     | | N86 Nemeth (illegal since 1991) | A86 Apollo Gold new rules | A85 Apollo Gold old rules | A91 Apollo Gold women new | A90 Apollo Laser women old |

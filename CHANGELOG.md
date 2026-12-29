@@ -1,8 +1,9 @@
 # Changelog
 
-## 29 December 2026 — Polynomial model renamed; coefficient comparison
+## 29 December 2026 — Polynomial model renamed; coefficient comparison; Best et al. (1995) models
 
 ### Added
+- Models `best1995_a86`, `best1995_n86` (men) and `best1995_a91`, `best1995_a90` (women): lift, drag and moment about the COM from the wind-tunnel fits of Best, Bartlett & Sawyer (1995, Table 2), data file `best1995_K_polynomials.csv`, ρ = 1.225 assumed, valid 0–33° (men) and 0–43° (women). The old-rules men's javelin A85 is left out (owner's decision). `model_comparison.csv` has the two men's models: at 30 m/s A86 91.14 m at 40.2°/−8.6° (fixed speed), 89.80 m at 33.6°/−5.2° (speed falling with angle); N86 94.41 m and 93.41 m.
 - `Doc/figures/javelin_aero_coefficients_all.png` (`scripts/_gen_aero_coefficients_all.py`): C_D, C_L and C_M about the COM of every javelin data set against α, men and women, on the planform area and length of the PyFly shells. Includes the Best et al. (1995) fits (Table 2, not yet models) and the crossflow model of Chiu (2009)/Soong (1982), drag and lift only.
 
 ### Changed
