@@ -318,7 +318,7 @@ class TestHeightLandingConvergence:
 
     def test_r1_parameters_are_used_by_the_default_model(self):
         from pyfly.implements.javelin.models import build_model
-        model = build_model("best1995", params.DEFAULT_SHELL)
+        model = build_model("gonzalez2019", params.DEFAULT_SHELL)
         assert model.area == params.REFERENCE_AREA
         assert model.drag(7.0) == params.drag_coefficient_men(7.0)
         assert params.THETA_BOUNDS[0] < params.THETA_BOUNDS[1]

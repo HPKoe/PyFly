@@ -21,7 +21,7 @@ _GROUND_REFERENCES = ("tip", "com", "none")
 
 #: Model whose coefficients custom coefficient functions replace (reference area
 #: ``params.REFERENCE_AREA``): used when coefficient functions are given.
-COEFFICIENT_MODEL = "best1995"
+COEFFICIENT_MODEL = "gonzalez2019"
 
 
 def javelin(shell=None, model=None, drag_coeff_func=None,
@@ -33,7 +33,7 @@ def javelin(shell=None, model=None, drag_coeff_func=None,
     shell : JavelinHollowShell, optional — default: men's competition javelin.
     model : str, optional — aerodynamic model, see
         :mod:`pyfly.implements.javelin.models`; default ``DEFAULT_MODEL``, or
-        ``"best1995"`` when coefficient functions are given.
+        ``"gonzalez2019"`` when coefficient functions are given.
     drag_coeff_func, lift_coeff_func : callable, optional — replace the
         dimensionless coefficients of a model with a reference area (not of
         the dimensional models such as ``hubbard1987``).

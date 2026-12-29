@@ -4,7 +4,7 @@ Usage:
     PYTHONPATH=src python scripts/_gen_article_figures.py [--output-dir DIR]
 
 Outputs (default Doc/Paper1/figures/, design decision 7):
-    aero_coefficients.png   forces and moment of the standard model and best1995
+    aero_coefficients.png   forces and moment of the standard model and gonzalez2019
     profiles_30ms.png       x-y trajectories of the three phase-4 cases + alpha(t) inset
     optimal_vs_v0.png       theta* and R* vs release speed (twin axes)
     wind_polar.png          range, theta*, alpha*, drift against wind direction (polar)
@@ -47,7 +47,7 @@ def _save(fig, out_dir, name):
 # ---------------------------------------------------------------------------
 def aero_coefficients(out_dir):
     """Standard model (forces and moment of the reference javelin at
-    30 m/s, over its range of data) and the comparison polynomials best1995."""
+    30 m/s, over its range of data) and the comparison polynomials gonzalez2019."""
     from pyfly.implements.javelin.models import DEFAULT_MODEL, build_model
     hub = build_model(DEFAULT_MODEL, params.DEFAULT_SHELL)
     end = hub.valid_deg[1]
@@ -72,7 +72,7 @@ def aero_coefficients(out_dir):
     right.plot(b, [cp * q * area * (params.lift_coefficient_men(x) * np.cos(np.radians(x))
                                     + params.drag_coefficient_men(x) * np.sin(np.radians(x)))
                    for x in b], "C2", lw=1.8, label="moment [N m], + nose up")
-    right.set_title("comparison model best1995 (fixed centre of pressure)", fontsize=10)
+    right.set_title("comparison model gonzalez2019 (fixed centre of pressure)", fontsize=10)
     right.set_xlim(0, 90)
     for ax in (left, right):
         ax.axhline(0.0, color="0.4", lw=0.6)

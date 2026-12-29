@@ -10,8 +10,8 @@ Coordinate convention (see :mod:`pyfly.core.conventions`):
 The force and moment geometry is in :mod:`pyfly.core.aerodynamics`.
 
 Data sources for coefficient functions:
-    Best et al. (1995) — "Optimal Javelin Release" — base coefficient shapes.
-    Polynomial fits to wind tunnel data for men's and women's javelins.
+    González-Martínez et al. (2019) — cubic fits to CFD coefficients for
+    men's and women's javelins (model ``gonzalez2019``).
     The functions drag_coefficient_men/lift_coefficient_men (and the women
     variants) are empirical polynomials in attack angle α [degrees].
 """

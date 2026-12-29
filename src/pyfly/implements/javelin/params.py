@@ -23,7 +23,9 @@ Conventions
 References
 ----------
 - World Athletics (2024) Competition Rules, C3.1–C3.4.
-- Best et al. (1995) "Optimal Javelin Release", J. Applied Biomechanics.
+- González-Martínez, Martínez-Rodríguez & Laffita-Leyva (2019), RICYDE 15(56),
+  137-153: CFD coefficients, cubic fits eqs. 6-9 (the legacy code attributed
+  them to Best et al. 1995, which gives other fits).
 """
 
 import numpy as np
@@ -48,7 +50,7 @@ REFERENCE_AREA = 0.04725   # Reference cross-sectional area [m²]
 # 4.91×10⁻⁴ m² (the value declared in manuscripts v3/v4 Table 2).
 # The factor of ~96 between the two is consistent with the ratio between
 # planform and frontal area for a slender body of this aspect ratio.
-# The polynomial coefficients from Best et al. (1995) are empirical fits
+# The polynomial coefficients of González-Martínez et al. (2019) are fits
 # that already absorb this choice; therefore both the coefficients and
 # REFERENCE_AREA must be kept as a self-consistent pair.  Changing to
 # πR² would require rescaling the coefficients, which is not justified
@@ -112,7 +114,7 @@ T_MAX_SAFE = 15.0            # Absolute maximum; simulations exceeding this are 
 # ---------------------------------------------------------------------------
 # Aerodynamic coefficient functions
 # ---------------------------------------------------------------------------
-# Polynomial fits from Best et al. (1995), supported for α ∈ [0°, 90°].
+# Polynomial fits of González-Martínez et al. (2019, CFD), supported for α ∈ [0°, 90°].
 # The polynomials are NOT clipped here; only the lift near alpha = 0 is blended
 # to zero (see LIFT_BLEND_DEG).
 # Callers must record when α leaves the supported domain (see flight.py).

@@ -36,7 +36,7 @@ def test_damping_lengthens_the_standard_throw_by_a_few_metres():
 
 
 def test_damping_changes_the_polynomial_throw_by_less_than_a_metre():
-    base = simulate_release(30.0, 43.1, 0.5, dt=0.002, model="best1995")
-    damped = simulate_release(30.0, 43.1, 0.5, dt=0.002, model="best1995",
+    base = simulate_release(30.0, 43.1, 0.5, dt=0.002, model="gonzalez2019")
+    damped = simulate_release(30.0, 43.1, 0.5, dt=0.002, model="gonzalez2019",
                               pitch_damping=True)
     assert 0.0 < abs(damped["tip_distance"] - base["tip_distance"]) < 1.0

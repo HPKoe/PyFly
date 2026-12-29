@@ -11,7 +11,7 @@ from pyfly.analysis.robustness import release_spread
 from pyfly.implements.javelin.flight import simulate_release
 from pyfly.implements.javelin.range_optimizer import maximize_range
 
-MODELS = ("bestbartlett1988", "hubbard1987", "best1995")
+MODELS = ("bestbartlett1988", "hubbard1987", "gonzalez2019")
 ERRORS_DEG = ((1.0, 1.0), (2.0, 2.0))
 N = 200
 DT = 0.005

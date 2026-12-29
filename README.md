@@ -19,7 +19,7 @@ Implements included:
 
 | Implement | Module | Aerodynamics |
 |-----------|--------|--------------|
-| Javelin (men, women) | `pyfly.implements.javelin` | Measured forces and moment of Hubbard & Alaways 1987 (standard); alternatives: Blocken et al. 2024, Seo et al. 2023 (women), cubic C_D/C_L polynomials with a fixed centre of pressure (`best1995`) |
+| Javelin (men, women) | `pyfly.implements.javelin` | Measured forces and moment of Hubbard & Alaways 1987 (standard); alternatives: Blocken et al. 2024, Seo et al. 2023 (women), cubic C_D/C_L CFD polynomials of González-Martínez et al. 2019 with a fixed centre of pressure (`gonzalez2019`) |
 | Discus (men, women) | `pyfly.implements.discus` | Hubbard & Cheng 2007 (default), Seo et al. 2015 |
 | Shot put, hammer | `pyfly.implements.ball` | Constant drag (point mass) |
 
@@ -60,7 +60,7 @@ flight = simulate_release(30.0, 36.0, 5.0,
                           wind_velocity=wind_velocity_from_direction(0.0, 5.0))
 
 # Another aerodynamic model, and the optional pitch damping
-flight = simulate_release(30.0, 43.0, 0.5, model="best1995")
+flight = simulate_release(30.0, 43.0, 0.5, model="gonzalez2019")
 flight = simulate_release(30.0, 36.9, -4.8, pitch_damping=True)
 
 # Best release angles at 30 m/s (a few seconds)

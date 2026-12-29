@@ -1,5 +1,5 @@
-"""Compare the javelins of Chowdhury et al. (2013), Best & Bartlett and Best et al.
-(1995): geometry, and drag, lift, pitching moment and centre of pressure against
+"""Compare the javelins of Chowdhury et al. (2013), Best & Bartlett and the CFD
+polynomials of González-Martínez et al. (2019): geometry, and drag, lift, pitching moment and centre of pressure against
 the angle of attack.  Reads only the stored data (no simulation).
 
 Usage:
@@ -13,7 +13,7 @@ All forces are shown at 30 m/s and rho = 1.2 kg/m^3:
 - Best & Bartlett: F = K v^2 (K as printed).  Only K_D at 30 deg is measured;
   the drag curve of the model ``bestbartlett1988`` has an assumed shape.
 - Chowdhury: averaged over 25-33 m/s; taken at 29 m/s and scaled with v^2.
-- Best et al. (1995): polynomials with the reference area 0.04725 m^2; the moment
+- González-Martínez et al. (2019): CFD polynomials with the reference area 0.04725 m^2; the moment
   uses the centre of pressure at L/2 of the PyFly men's javelin (PyFly assumption).
 The centre of pressure is the moment divided by the normal force L cos a + D sin a.
 """
@@ -102,7 +102,7 @@ def aero_comparison(out_dir):
               label="Best & Bartlett 1988: Apollo Olympic (Widerstandsform angenommen)")
     _marker(ax_d, [30.0], [3.55e-3 * V**2], COLOURS["bb_men"], "o", ms=8,
             label="Best & Bartlett 1988: Messpunkte")
-    ax_d.plot(b, best_d, color=COLOURS["best"], lw=2, label="Best et al. 1995: Polynom")
+    ax_d.plot(b, best_d, color=COLOURS["best"], lw=2, label="González-Martínez 2019: CFD-Polynom")
     chowdhury(ax_d, "D")
     ax_d.text(35, 0.15, "über 30°:\nSpeer vibriert\n(Chowdhury)", ha="center", va="bottom",
               fontsize=7.5, color=MUTED)
@@ -164,7 +164,7 @@ def aero_comparison(out_dir):
     fig.text(0.06, 0.925,
              "Chowdhury 2013: über 25–33 m/s gemittelt, auf 30 m/s umgerechnet (mit v² ab 29 m/s), "
              "Bezugspunkt des Moments nicht angegeben.\n"
-             "Best 1995: Polynome, Druckpunkt in PyFly bei L/2 angenommen.", fontsize=8, color=MUTED)
+             "González-Martínez 2019: Polynome, Druckpunkt in PyFly bei L/2 angenommen.", fontsize=8, color=MUTED)
     fig.tight_layout(rect=(0, 0.075, 1, 0.91))
     _save(fig, out_dir, "javelin_aero_comparison.png")
 
@@ -178,7 +178,7 @@ def geometry_comparison(out_dir):
         tip, grip = shell.segments[0], shell.segments[-1]
         return (name, shell.length, shell.com_from_tip, tip.length, 2000 * tip.r_end,
                 grip.position, grip.length, 2000 * grip.r_start, colour)
-    rows += [shell_row("PyFly-Männerspeer (für Best & Bartlett,\nBest 1995; Apollo-Maße nicht publiziert)",
+    rows += [shell_row("PyFly-Männerspeer (für Best & Bartlett,\nGonzález-Martínez 2019; Apollo-Maße nicht publiziert)",
                        men, COLOURS["bb_men"]),
              shell_row("PyFly-Frauenspeer (für Aerodyne DR)", women, COLOURS["bb_women"])]
 

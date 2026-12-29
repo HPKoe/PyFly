@@ -39,7 +39,7 @@ def test_hubbard_throws(v, theta, alpha, rate, distance):
 def test_default_model_falls_short_of_the_published_throws():
     """Documents the problem of 1.11: about 12 % shorter."""
     v, theta, alpha, rate, distance = THROWS[0]
-    res = fly(_hubbard_javelin("best1995"),
+    res = fly(_hubbard_javelin("gonzalez2019"),
               release_state(v, theta, alpha, 2.0, omega_pitch=np.radians(rate)),
               Environment(air_density=1.2, gravity=9.81), dt=0.002)
     assert res["distance"] < 0.9 * distance

@@ -46,23 +46,25 @@ def _polynomial(name, drag, lift):
             drag=drag, lift=lift,
             cp_offset=shell.com_from_tip - shell.length / 2.0,
             valid_deg=(params.ALPHA_VALIDITY_MIN, params.ALPHA_VALIDITY_MAX),
-            source="cubic fits printed by Gonzalez-Martinez et al. (2019), "
-                   "attributed to Best et al. (1995); see the note below")
+            source="cubic fits of the CFD coefficients of Gonzalez-Martinez "
+                   "et al. (2019, eqs. 6-9); see the note below")
     return build
 
 
 register_model(
-    "best1995",
-    _polynomial("best1995", params.drag_coefficient_men, params.lift_coefficient_men),
-    "polynomials for the men's javelin attributed to Best et al. (1995), "
+    "gonzalez2019",
+    _polynomial("gonzalez2019", params.drag_coefficient_men, params.lift_coefficient_men),
+    "CFD polynomials for the men's javelin (Gonzalez-Martinez et al. 2019), "
     "fixed centre of pressure at half the length")
 
-# Note on the polynomials.  They are the cubic fits printed by
-# Gonzalez-Martinez et al. (2019, eqs. for Ca and Cs), with one difference:
-# the paper's drag constant is 0.077, here it is 0.0077.  The paper divides
-# the forces by Ss cos(alpha) or Ss sin(alpha), with the planform area Ss,
-# which it does not state.  Best et al. (1995) is not available to check the
-# attribution.  The pair with REFERENCE_AREA is kept unchanged until then.
+# Note on the polynomials.  They are the cubic fits of Gonzalez-Martinez et
+# al. (2019, eqs. 6-9, "Ca" and "Cs", fitted to their own CFD results of
+# Fig. 11, 0-75 deg), with one difference: the paper's drag constant is 0.077,
+# here it is 0.0077.  The paper divides the forces by Ss cos(alpha) or
+# Ss sin(alpha), with the planform area Ss, which it does not state.  The
+# legacy code attributed them to Best et al. (1995); that paper gives other
+# fits (quadratic K = F/V^2 per javelin, Table 2).  The pair with
+# REFERENCE_AREA is kept unchanged until the drag constant is resolved.
 
 # Dimensional data: forces [N] and moments [N m] measured at one speed are
 # turned into coefficients with area 1 m² and length 1 m, so that
@@ -240,8 +242,8 @@ register_model("seo2023_women", _seo2023_women,
                "measured forces and moment of a women's javelin up to 18 deg; "
                "nose-up moment below about 12 deg")
 register_model(
-    "best1995_women",
-    _polynomial("best1995_women", params.drag_coefficient_women,
+    "gonzalez2019_women",
+    _polynomial("gonzalez2019_women", params.drag_coefficient_women,
                 params.lift_coefficient_women),
-    "polynomials for the women's javelin, fixed centre of pressure at half "
-    "the length")
+    "CFD polynomials for the women's javelin (Gonzalez-Martinez et al. 2019), "
+    "fixed centre of pressure at half the length")

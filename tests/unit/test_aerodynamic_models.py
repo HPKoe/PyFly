@@ -8,7 +8,7 @@ from pyfly.implements.javelin.models import build_model, list_models
 
 
 def test_polynomial_model_uses_the_documented_values():
-    aero = build_model("best1995", params.DEFAULT_SHELL)
+    aero = build_model("gonzalez2019", params.DEFAULT_SHELL)
     for alpha in (0.0, 1.0, 10.0, 95.0):        # no clamp beyond 90 deg
         assert aero.drag(alpha) == params.drag_coefficient_men(alpha)
         assert aero.lift(alpha) == params.lift_coefficient_men(alpha)
@@ -17,7 +17,7 @@ def test_polynomial_model_uses_the_documented_values():
 
 def test_centre_of_pressure_belongs_to_the_given_javelin():
     shell = JavelinHollowShell(womens_competition_javelin())
-    aero = build_model("best1995_women", shell)
+    aero = build_model("gonzalez2019_women", shell)
     assert aero.cp_offset == shell.com_from_tip - shell.length / 2
 
 
@@ -34,10 +34,10 @@ def test_unknown_model():
 
 def test_reference_area_scales_with_the_planform():
     women = JavelinHollowShell(womens_competition_javelin())
-    men = build_model("best1995", params.DEFAULT_SHELL)
+    men = build_model("gonzalez2019", params.DEFAULT_SHELL)
     assert men.area == pytest.approx(params.REFERENCE_AREA, rel=1e-12)
     ratio = women.planform_area / params.DEFAULT_SHELL.planform_area
-    assert build_model("best1995_women", women).area == pytest.approx(
+    assert build_model("gonzalez2019_women", women).area == pytest.approx(
         params.REFERENCE_AREA * ratio, rel=1e-12)
     assert 0.7 < ratio < 0.8
 
@@ -55,7 +55,7 @@ def test_measured_models_follow_the_javelin():
 
 def test_coefficient_functions_need_a_model_with_a_reference_area():
     from pyfly.implements.javelin import javelin
-    assert javelin(drag_coeff_func=lambda a: 0.0).aero.name == "best1995"
+    assert javelin(drag_coeff_func=lambda a: 0.0).aero.name == "gonzalez2019"
     with pytest.raises(ValueError, match="own moment"):
         javelin(model="hubbard1987", drag_coeff_func=lambda a: 0.0)
 
