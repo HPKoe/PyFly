@@ -32,7 +32,7 @@ Standard javelin model since 2026-12-26: `bestbartlett1988` (owner's decision; b
 
 - [x] **What do the `NOFI` and `AWX` columns in `DataCSV/` mean?** Assumed: `NOFI` = not filtered, `AWX` = release time ("Abwurf"). The data fits both, but nothing in the repo documents them. Ask the data supplier before regenerating athlete results. *Dropped, see G5: the athlete study will be deleted.* — *obsolete: the code was deleted with the athlete study (G5)*
 - [x] **Which side does a 90° crosswind come from?** `params.py:14` says from the right; `wind_symmetry.py:27` blows toward +Z (the thrower's right), so from the left. Tests exist for both conventions, and `test_no_nan.py:72` even treats 0° as a tailwind.
-- [ ] **Where does `REFERENCE_AREA = 0.04725` come from?** The comment (`params.py:36-49`) quotes 25 mm × 2.7/2, which is 0.03375 m²; 0.04725 needs 35 mm. The planform area of the modelled javelins is 0.0610 m² (men) and 0.0459 m² (women). *Literature check:* with this area the forces have the right order of magnitude, so it belongs with the current polynomials. Using the frontal area (about 0.00049 m²) would make them roughly 100 times too small. The origin is still unknown.
+- [ ] **Where does `REFERENCE_AREA = 0.04725` come from?** *Lead (2026-12-29, L17): Chiu (2009) quotes a lateral drag area S_p = 0.04738 m² of the men's javelin from Soong (1982), 0.3% from 0.04725; get Soong (1982) to confirm.* The comment (`params.py:36-49`) quotes 25 mm × 2.7/2, which is 0.03375 m²; 0.04725 needs 35 mm. The planform area of the modelled javelins is 0.0610 m² (men) and 0.0459 m² (women). *Literature check:* with this area the forces have the right order of magnitude, so it belongs with the current polynomials. Using the frontal area (about 0.00049 m²) would make them roughly 100 times too small. The origin is still unknown.
 - [ ] **Not checked against the primary sources:** the C_D/C_L polynomials against the original Best et al. (1995) paper, and the World Athletics shaft-taper limits. *Checked 2026-12-28: the polynomials are González-Martínez (2019), not Best et al. (1995), see L12; the TR38 taper limits are in `segments.tr38_violations`.*
 
 ---
@@ -851,11 +851,46 @@ New in `literatur/` (renamed to `Author_year_title`; nothing deleted):
 
 ### L15 González-Martínez et al. (2019), CFD
 - [ ] **CFD moment as a further comparison** (Fig. 13): |M| ≤ 0.1 N·m at 8° and ≤ 0.2 N·m up to 45° (25–30 m/s), nose-down above 15 m/s; CP close to the COM at 16° and 45° (Fig. 12). Lift equals drag at 45°. Digitise Figs. 12–13 only if a CFD comparison is wanted; the javelin geometry and the moment reference are only roughly described.
-- [ ] Cited sources to get (L11): Chiu (2009), optimisation with wind, 4.2–6.8% error against Best et al. (1995) and Mero et al. (1994); Jiang & Zhou (2014), wind tunnel with moment, optimum 40°/11° at 25–30 m/s.
+- [ ] Cited sources to get (L11): ~~Chiu (2009)~~ (in `literatur/` since 2026-12-29, see L17), optimisation with wind, 4.2–6.8% error against Best et al. (1995) and Mero et al. (1994); Jiang & Zhou (2014), wind tunnel with moment, optimum 40°/11° at 25–30 m/s.
 
 ### L16 Maryniak et al. (2009)
 - Low value as a source: a women's javelin (2.2 m, 0.6 kg) with J = 0.42 kg·m², a men's value; constant normal and axial coefficients (C_n = 1.15, C_t = 0.035); the ranges in the text and the conclusions disagree (139.88 against 141.88 m at 40 m/s).
 - [ ] Use only as a qualitative statement: the first bending mode "does not visibly affect the trajectory" (supports the low priority of the flexibility model, L10), and a headwind calls for a lower release angle (already cited in ResearchMemory).
+
+### L17 Chiu (2009), optimal release for the world-record holders
+`javelin/Chiu_2009_Discovering_optimal_release_conditions_for_the_javelin_world_record_holders_by_using_computer_simulation.pdf` — Int. J. Sport Exerc. Sci. 1(2), 41–50.
+
+- *Model:* 2D, explicit constant-acceleration steps with Δt = 0.01 s (after Soong 1982); forces from a crossflow model (skin friction C_df = 0.003 on the surface S_f = 0.16016 m², pressure drag C_dp = 1.2 on the lateral area S_p = 0.04738 m², ρ = 1.23, g = 9.81); moment = normal force × CP distance d(α) from Terauds (1985), spline through points read from the review of Bartlett & Best (1988). Javelins: Apollo Olympic New Rules (AONR), Held New Rules (HNR), Apollo Ladies (AL). Men: m 0.805 kg, I 0.423 kg·m², COM 1.039 m from the tip; women 0.618 kg, 0.223 kg·m², 0.933 m (taken from Best et al. 1995 Table 1, not "IAAF rules" as the paper says).
+- *Weak points:* Terauds (1985) new-rules data are estimates, not measurements (Best et al. 1995; L1). The abstract gives the men's record as 94.48 m, Table 5 and the speeds give 98.48 m. Crude integrator. Treat the results as a comparison, not as reference data.
+- [ ] **Origin of `REFERENCE_AREA`:** S_p = 0.04738 m² (Soong 1982) is 0.3% from 0.04725 m². Likely the same source; get Soong (1982), "Biomechanical analyses and applications of shot put and discus and javelin throws", in Ghista (ed.), Human Body Dynamics, Clarendon, 462–497 (add to L11), then close the open question in the header and correct the comment in `params.py`.
+- [ ] **Comparison values at fixed release speed, still air, pitch rate 0** (PyFly's headline case; Tables 2–4):
+
+  | v₀ [m/s] | AONR R / θ / α | HNR R / θ / α | AL (women) R / θ / α |
+  |---|---|---|---|
+  | 24 | — | — | 59.41 m / 42.0° / −10.0° |
+  | 26 | — | — | 68.89 m / 42.6° / −8.2° |
+  | 28 | — | — | 79.23 m / 43.0° / −7.0° |
+  | 29 | 85.85 m / 41.9° / −9.8° | 92.26 m / 38.3° / −7.8° | — |
+  | 30 | 91.43 m / 42.2° / −8.6° | 98.75 m / 37.2° / −5.5° | — |
+  | 31 | 97.23 m / 42.5° / −7.2° | 105.80 m / 37.0° / −4.0° | — |
+  | 33 | 109.37 m / 43.0° / −6.2° | 120.49 m / 37.3° / −3.3° | — |
+
+  Release height 1.88 m (men), 1.66 m (women). PyFly `bestbartlett1988` at 30 m/s, 2.0 m: 91.04 m at 42.5°/−5.8°, close to AONR. The optimum near 42–43° at a fixed speed agrees with Soong (1982, 43°) and PyFly; the measured mean of 36° (Whiting et al. 1991, n = 85) is closer to HNR. Add the AONR and AL rows to the manuscript comparison (L7) with these caveats.
+- [ ] **More measured throws for the regression test (L14):** Table 1 lists the release values of Best et al. (1993) for M1–M3 (slightly different from Best et al. 1995 Table 3: M1 30.4 m/s, 1.86 m, 33.5°, −2.5°) and for four women's throws, and Mero et al. (1994) for three men's throws:
+
+  | Throw | v [m/s] | z₀ [m] | θ | α | Measured |
+  |---|---|---|---|---|---|
+  | K1 | 29.2 | 1.83 | 30° | −3° | 88.18 m |
+  | K2 | 28.9 | 1.81 | 31° | −7° | 86.60 m |
+  | K3 | 29.5 | 1.88 | 33° | +10° | 83.38 m |
+  | F1 | 24.2 | 1.66 | 34.5° | 1.5° | 57.22 m |
+  | F2 | 24.6 | 1.68 | 39.0° | 1.0° | 59.34 m |
+  | F3 | 24.6 | 1.62 | 38.0° | 6.5° | 62.32 m |
+  | F4 | 24.2 | 1.72 | 33.5° | 13.5° | 58.28 m |
+
+  Chiu's errors: AONR 4.2%, HNR 6.8%, AL 2.5%. The javelin types of the throws are not known; use them as a spread check (both men's models, women's model once L2 is done), not as an exact test. Note K3 and F4 have large positive α (outside the valid range of `bestbartlett1988` only if α later exceeds 30°).
+- [ ] **Wind (manuscript, L3):** wind along the throw, −6 to +6 m/s, fixed release (Table 5 values): AONR best with 3 m/s tailwind (+0.13 m), AL with 2 m/s tailwind (+0.06 m), HNR with 4 m/s headwind (+3.16 m). The sign depends on the CP distance d: a long d (strong restoring moment, like `bestbartlett1988`) favours tailwind, a short d (like `hubbard1987`) headwind. This supports the explanation of L3 and can be cited there.
+- [ ] *Optional:* crossflow force model after Soong/Chiu (C_df, C_dp, S_f, S_p) as a further model `soong1982_crossflow` with d(α) from Terauds (1985). Low priority: the inputs are not measured.
 
 ## Future work
 
