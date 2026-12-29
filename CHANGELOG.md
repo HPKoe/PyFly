@@ -1,6 +1,9 @@
 # Changelog
 
-## 29 December 2026 — Polynomial model renamed
+## 29 December 2026 — Polynomial model renamed; coefficient comparison
+
+### Added
+- `Doc/figures/javelin_aero_coefficients_all.png` (`scripts/_gen_aero_coefficients_all.py`): C_D, C_L and C_M about the COM of every javelin data set against α, men and women, on the planform area and length of the PyFly shells. Includes the Best et al. (1995) fits (Table 2, not yet models) and the crossflow model of Chiu (2009)/Soong (1982), drag and lift only.
 
 ### Changed
 - **`best1995` is now `gonzalez2019`, `best1995_women` is now `gonzalez2019_women`.** The cubic C_D/C_L polynomials are the CFD fits of González-Martínez et al. (2019, eqs. 6–9); Best, Bartlett & Sawyer (1995) give other, quadratic fits per javelin (Table 2). Code that passes `model="best1995"` must use the new name. Results are unchanged apart from the model name in `model_comparison.csv` and `robustness.csv`.
