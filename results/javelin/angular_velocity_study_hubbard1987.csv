@@ -1,4 +1,4 @@
-# provenance: commit=7aafbfe numpy=2.5.5 scipy=1.18.1 implement=javelin v0=30 v_wind=5 model=fc118e550d aero_model=hubbard1987
+# provenance: commit=8cf3333 numpy=2.5.5 scipy=1.18.1 implement=javelin v0=30 v_wind=5 model=e9ea2444a8 aero_model=hubbard1987
 wind_case,omega_axial,omega_pitch,tip_distance_m,com_range_x_m,lateral_drift_z_m,tip_first,valid
 still,-50.0,-2.0,41.80486355873848,41.17887327238168,0.0782461707843194,True,False
 still,-50.0,-1.5,51.271904311394344,50.55112934292511,0.09420590384186707,True,True

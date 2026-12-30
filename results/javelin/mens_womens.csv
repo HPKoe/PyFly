@@ -1,4 +1,4 @@
-# provenance: commit=7aafbfe numpy=2.5.5 scipy=1.18.1 implement=javelin d_CP=length/2-com_from_tip model=fc118e550d
+# provenance: commit=8cf3333 numpy=2.5.5 scipy=1.18.1 implement=javelin d_CP=length/2-com_from_tip model=e9ea2444a8
 parameter,mens,womens,unit
 mass,0.8100000857024503,0.6000296654039506,kg
 length,2.62,2.23,m
