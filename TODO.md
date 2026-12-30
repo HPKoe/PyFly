@@ -13,7 +13,7 @@ the World Athletics rulebook (javelin rules TR38 now in `literatur/` and used fo
 the origin of `REFERENCE_AREA = 0.04725`; whether release speed should fall with angle by default;
 a new package name (`pyfly` is taken on PyPI); an `import javelin` compatibility layer;
 tracking `.idea/`, `.mimocode/`, `opencode.json`, the pptx and the orphaned figures; rewriting the git history to drop `DataCSV/`.
-Standard javelin model since 2026-12-26: `bestbartlett1988` (owner's decision; before: `hubbard1987` from 2026-12-21). All results regenerated. Manuscript v6 is still written for `hubbard1987` and has not been regenerated.
+Standard javelin model since 2026-12-30: `best1995_a86`, women `best1995_a91` (owner's decision; before: `bestbartlett1988` from 2026-12-26, `hubbard1987` from 2026-12-21). All results regenerated. Manuscript v6 is still written for `hubbard1987` and has not been regenerated.
 
 **Terms**
 
@@ -825,7 +825,7 @@ New in `literatur/` (renamed to `Author_year_title`; nothing deleted):
 
     With the speed–angle relation PyFly reproduces the paper's ranges and differences within about 1 m. All flights stay inside 0–33°.
   - *Fix:* data file `data/best1995_K_polynomials.csv` (coefficients as printed), builders like `_bestbartlett1988` with ρ stated, tests for the H(α) check above, `model_comparison`/`chowdhury_javelins`-style study, figure in `_gen_javelin_comparison.py`.
-- [ ] **Decision for the owner: standard model `best1995_a86` instead of `bestbartlett1988`?** A86 is the only legal javelin with a complete measured set (lift, drag *and* moment); `bestbartlett1988` has an assumed drag shape and data its own authors later called less reliable. A switch changes every result (regenerate as on 2026-12-26).
+- [x] **Decision for the owner: standard model `best1995_a86` instead of `bestbartlett1988`?** — *yes, standard since 2026-12-30 (women `best1995_a91`); all javelin results regenerated.* A86 is the only legal javelin with a complete measured set (lift, drag *and* moment); `bestbartlett1988` has an assumed drag shape and data its own authors later called less reliable. A switch changes every result (regenerate as on 2026-12-26).
 - [ ] **Legacy constants identified:** mass 0.814 kg and I_perp 0.428 kg·m² (ResearchMemory, "Best et al. 1995") are the **Nemeth N86**, a javelin with surface roughness that is banned. Record this in ResearchMemory. Measured I_y of the men's javelins: 0.415–0.428 (mean 0.423 ± 0.007); the shell target 0.460 lies 9% above the highest measured value.
 - [ ] **Women's javelins:** A91/A90 give the missing women's moment (L2, Future work "Women's javelin coefficients", `moment_coefficient_women`) up to 43°. Note that A91 is an old design (1991); check against Seo et al. (2023, women's javelin).
 
@@ -891,6 +891,12 @@ New in `literatur/` (renamed to `Author_year_title`; nothing deleted):
   Chiu's errors: AONR 4.2%, HNR 6.8%, AL 2.5%. The javelin types of the throws are not known; use them as a spread check (both men's models, women's model once L2 is done), not as an exact test. Note K3 and F4 have large positive α (outside the valid range of `bestbartlett1988` only if α later exceeds 30°).
 - [ ] **Wind (manuscript, L3):** wind along the throw, −6 to +6 m/s, fixed release (Table 5 values): AONR best with 3 m/s tailwind (+0.13 m), AL with 2 m/s tailwind (+0.06 m), HNR with 4 m/s headwind (+3.16 m). The sign depends on the CP distance d: a long d (strong restoring moment, like `bestbartlett1988`) favours tailwind, a short d (like `hubbard1987`) headwind. This supports the explanation of L3 and can be cited there.
 - [ ] *Optional:* crossflow force model after Soong/Chiu (C_df, C_dp, S_f, S_p) as a further model `soong1982_crossflow` with d(α) from Terauds (1985). Low priority: the inputs are not measured.
+
+### L18 Meta-model (2026-12-30)
+- [x] Meta-model `meta` with 95 % confidence intervals and polar plots of the optima (`Doc/figures/meta_model_polar.png`).
+- [ ] **Step at 20°:** the mean jumps where the Chowdhury forces drop out (drag 0.059 → 0.073, lift 0.104 → 0.115 as C on the shell). Options: taper the Chowdhury weight from 15° to 20°, or leave Chowdhury out completely.
+- [ ] **Moment from only three sources:** the interval of α* (still air −20° to +4°) and of the range (±7 m) is dominated by the moment and the drag. More moment data (Seo 2023 men's javelin, Chowdhury with the correct reference point, L9) would narrow it most.
+- [ ] At 165–195° one variant (`meta_moment_hi`) reaches the end of the data (30°); the intervals there are less reliable.
 
 ## Future work
 

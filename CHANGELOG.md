@@ -1,5 +1,13 @@
 # Changelog
 
+## 30 December 2026 — Standard model `best1995_a86`; meta-model
+
+### Changed results
+- **Standard javelin model `best1995_a86`** (owner's decision), women `best1995_a91` (`models.DEFAULT_MODEL_WOMEN`, measured, not scaled). All javelin results regenerated. At 30 m/s: 91.14 m at 40.2°/−8.6° (fixed speed; `bestbartlett1988` 91.04 m at 42.5°/−5.8°), 89.80 m at 33.6°/−5.2° with the speed falling with angle. Wind 5 m/s: headwind −0.91 m, tailwind +0.84 m, crosswind −0.34 m with 5.1 m drift; mean −0.10 m. `bestbartlett1988` keeps its own wind files (`wind_sweep_bestbartlett1988.csv`) and stays in the sideslip, wind-sideslip and robustness studies.
+
+### Added
+- **Meta-model `meta`**: mean of the plausible measured data sets per coefficient (`models.META_SOURCES`; Chowdhury forces only up to 20°), 95 % Student-t confidence interval of the mean per angle, 0–30°. Variants `meta_<drag|lift|moment>_<hi|lo>` (±1 standard error). Study `studies/meta_model.py`, script `_gen_meta_model.py` (results `meta_model_*.csv`), figures `_gen_meta_model_figures.py` (`Doc/figures/meta_model_coefficients.png`, `meta_model_polar.png`). Still air at 30 m/s: 91.45 m [84.4; 98.5], θ* 40.9° [38.6; 43.1], α* −7.9° [−20.2; 4.4]; the moment and the drag dominate the uncertainty.
+
 ## 29 December 2026 — Polynomial model renamed; coefficient comparison; Best et al. (1995) models
 
 ### Added
