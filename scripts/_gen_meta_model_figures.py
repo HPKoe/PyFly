@@ -7,6 +7,8 @@ Outputs (default Doc/figures/):
     meta_model_coefficients.png   C_D, C_L, C_M of the sources, their mean and the 95 % CI
     meta_model_polar.png          best range, release angle, angle of attack, attitude and
                                   yaw angle against the wind direction, mean and 95 % CI
+    standard_model_polar.png      the same for the standard model (best1995_a86, from
+                                  wind_sideslip.csv), with the meta-model and its CI behind
 """
 
 import argparse
@@ -148,6 +150,85 @@ def polar(out_dir):
     _save(fig, out_dir, "meta_model_polar.png")
 
 
+STANDARD = "best1995_a86"
+STANDARD_COLOUR = FAMILY["best1995"]
+
+
+def polar_standard(out_dir):
+    """Best release of the standard model per wind direction (72 directions,
+    computed, not mirrored), with the meta-model mean and its 95 % CI behind."""
+    ws = _read("wind_sideslip.csv")
+    std = ws[ws["model"] == STANDARD].sort_values("phi_deg").copy()
+    std["attitude_deg"] = std["theta_opt"] + std["alpha_opt"]
+    comp = _read("model_comparison.csv")
+    still = comp[(comp["model"] == STANDARD) & (comp["speed_per_degree"] == 0.0)].iloc[0]
+    still_att = still["theta_opt"] + still["alpha_opt"]
+    meta = _read("meta_model_wind_polar.csv").sort_values("phi_deg")
+    ring = np.linspace(0.0, 2.0 * np.pi, 361)
+
+    def closed(df, col):
+        return (np.radians(np.append(df["phi_deg"].to_numpy(), 360.0)),
+                np.append(df[col].to_numpy(), df[col].iloc[0]))
+
+    panels = [
+        ("tip_distance_m", "Weite [m]", still["tip_distance_m"]),
+        ("theta_opt", r"Abwurfwinkel $\theta^*$ [°]", still["theta_opt"]),
+        ("alpha_opt", r"Anstellwinkel $\alpha^*$ [°]", still["alpha_opt"]),
+        ("attitude_deg", r"Lagewinkel $\theta^* + \alpha^*$ [°]", still_att),
+        ("sideslip_opt_deg", r"Gierwinkel $\beta^*$ [°] (+ Spitze nach +Z)", 0.0),
+    ]
+    labels = ["0°\nGegenwind", "45°", "90°\nvon links", "135°", "180°\nRückenwind",
+              "225°", "270°\nvon rechts", "315°"]
+    fig = plt.figure(figsize=(14, 9.6))
+    for i, (col, title, ref) in enumerate(panels):
+        ax = fig.add_subplot(2, 3, i + 1, projection="polar")
+        phi_s, v_s = closed(std, col)
+        phi_m, lo = closed(meta, f"{col}_ci_lo")
+        _, hi = closed(meta, f"{col}_ci_hi")
+        _, mid = closed(meta, col)
+        span = np.concatenate([v_s, lo, hi, [ref]])
+        ax.set_theta_zero_location("N")
+        ax.set_theta_direction(1)
+        ax.set_rlim(np.floor(np.nanmin(span) - 1.0), np.ceil(np.nanmax(span) + 1.0))
+        ax.fill_between(phi_m, lo, hi, color=BAND, alpha=0.13, lw=0,
+                        label="Meta-Modell, 95-%-KI")
+        ax.plot(phi_m, mid, color=MEAN, lw=1.2, alpha=0.8, label="Meta-Modell, Mittelwert")
+        ax.plot(ring, np.full_like(ring, ref), color=MUTED, lw=1.0, ls="--",
+                label=f"{STANDARD}, Windstille")
+        ax.plot(phi_s, v_s, color=STANDARD_COLOUR, lw=2.2, label=f"{STANDARD} (Standard)")
+        ax.set_xticks(np.radians(np.arange(0, 360, 45)))
+        ax.set_xticklabels(labels, fontsize=7.5)
+        ax.tick_params(axis="x", pad=6)
+        ax.tick_params(axis="y", labelsize=7)
+        ax.set_rlabel_position(247.5)
+        ax.grid(color=GRID, lw=0.6)
+        ax.set_title(title, pad=22, fontsize=10)
+        if i == 0:
+            handles, names = ax.get_legend_handles_labels()
+    ax = fig.add_subplot(2, 3, 6)
+    ax.axis("off")
+    ax.legend(handles[::-1], names[::-1], loc="upper left", frameon=False, fontsize=8.5)
+
+    def at(phi):
+        return std[np.isclose(std["phi_deg"], phi)].iloc[0]
+    head, side, tail = at(0.0), at(90.0), at(180.0)
+    text = (f"{STANDARD}, v₀ = 30 m/s, Wind {std['v_wind'].iloc[0]:g} m/s:\n"
+            f"  Windstille  {still['tip_distance_m']:.2f} m, θ* {still['theta_opt']:.1f}°, α* {still['alpha_opt']:.1f}°\n"
+            f"  Gegenwind   {head['tip_distance_m']:.2f} m, θ* {head['theta_opt']:.1f}°, α* {head['alpha_opt']:.1f}°\n"
+            f"  Seitenwind  {side['tip_distance_m']:.2f} m, θ* {side['theta_opt']:.1f}°, α* {side['alpha_opt']:.1f}°, "
+            f"β* {side['sideslip_opt_deg']:.1f}°\n"
+            f"  Rückenwind  {tail['tip_distance_m']:.2f} m, θ* {tail['theta_opt']:.1f}°, α* {tail['alpha_opt']:.1f}°\n\n"
+            "Ein einziger Datensatz: kein Konfidenzintervall.\n"
+            "θ, α und β zusammen optimiert, Nickrate 0, 72 Richtungen.\n"
+            "Bei Gegen- und Rückenwind ist die Weite in β fast flach\n"
+            "(±2° ändern sie um < 0,04 m); β* streut dort um 0.")
+    ax.text(0.0, 0.62, text, va="top", fontsize=8.5, color=INK)
+    fig.suptitle(f"Optimaler Abwurf mit dem Standardmodell {STANDARD} über der Windrichtung",
+                 fontsize=12, x=0.01, y=0.985, ha="left")
+    fig.subplots_adjust(top=0.86, bottom=0.04, left=0.04, right=0.97, hspace=0.45, wspace=0.35)
+    _save(fig, out_dir, "standard_model_polar.png")
+
+
 def _save(fig, out_dir, name):
     out_dir.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_dir / name, dpi=DPI)
@@ -161,6 +242,7 @@ def main():
     out = parser.parse_args().output_dir
     coefficients(out)
     polar(out)
+    polar_standard(out)
 
 
 if __name__ == "__main__":
