@@ -233,7 +233,7 @@ The converter does NOT apply the Y↔Z swap — it preserves the original IMU ax
   - Compiled to 13-page PDF with 0 errors, 0 undefined references
 
 ### Work Stream 3 — Bibliographic Integration from Research2.md (2026-07-08)
-- **Source:** `Doc/Research2.md` — systematic bibliographic search (20 articles, 2021–2026).
+- **Source:** `Doc/archive/Research2.md` — systematic bibliographic search (20 articles, 2021–2026).
 - **Improvements applied to `Javelin_FlightModel_v3.tex`:**
   1. **Introduction (Seo et al. 2023):** Added key finding that the pitching moment coefficient changes sign (becomes positive/nose-up) at α < 12°, contrary to pre-1986 assumptions. Explicitly noted the implication: positive pitching moment at low α aligns the javelin with the relative wind, reducing drag in the final flight phase.
   2. **Aerodynamic coefficients section (Seo et al. 2023):** Added quantitative validation — MSBS-measured drag and lift coefficients lie within 5% of the polynomial model at equivalent Re for α < 30°.
@@ -472,7 +472,7 @@ An independent collaborator audit (Findings A–K) identified fundamental numeri
 
 **Phase 7 — Tests:** `tests/unit/test_phase1_physics.py` (27 annex tests A1–A4, K1–K3, V1–V2, P1×5, S1×5, S2×2, H1, L1–L2, C1, R1–R2); existing tests updated for scalar-last quaternions and new APIs; 304 tests pass.
 
-**Phase 8 — Documentation and reporting:** `audit/Fix_7.11.2026_report.md` (complete correction report, finding table A–K, evidence log, retracted claims); `Doc/Response_to_Collaborator.md` (point-by-point response); `ToDo/Fix_7.11.2026.md` (working rules); `ToDo/Fix_4.11.2026.md`, `ToDo/Comunicado.md`; `CHANGELOG.md` updated; `Doc/ResearchMemory.md` updated (this section).
+**Phase 8 — Documentation and reporting:** `Doc/archive/audit/Fix_7.11.2026_report.md` (complete correction report, finding table A–K, evidence log, retracted claims); `Doc/Response_to_Collaborator.md` (point-by-point response); `ToDo/Fix_7.11.2026.md` (working rules); `ToDo/Fix_4.11.2026.md`, `ToDo/Comunicado.md`; `CHANGELOG.md` updated; `Doc/ResearchMemory.md` updated (this section).
 
 ### Key numerical results (corrected model, v₀ = 30 m/s)
 | Case | θ | α | Tip dist. (m) | α_max (°) | Valid |

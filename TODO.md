@@ -479,7 +479,7 @@ Four more were caught only by luck or by a single unrelated test: the gyroscopic
 - [x] Stop tracking LaTeX build files (`*.aux`, `*.bbl`, `*.blg`, `*.brf`, `*.out`, `*.synctex.gz`).
 - [x] Project notes are spread over `Doc/`, `docs/`, `ToDo/` and `audit/`. Merge `docs/` into `Doc/`.
 - [x] Move superseded manuscripts (Article2-base, v3, v4, `oldversion/`) into `Doc/Paper1/archive/`.
-- [ ] Decide whether to track `.idea/`, `.mimocode/`, `opencode.json` and the 16 MB `Doc/Javelin_Dynamics_Suite.pptx`.
+- [ ] Decide whether to track `.idea/` and the 16 MB `Doc/archive/Javelin_Dynamics_Suite.pptx`. (`.mimocode/` and `opencode.json` moved to `Doc/archive/` on 2026-12-30.)
 - [x] Replace or rename `requeriments.txt` (full Jupyter freeze).
 - [x] `literatur/` holds 19 PDFs but 17 different papers: Hubbard & Alaways 1989 and Hubbard & Laporte 1997 are each there twice. Decide whether to track the folder (check copyright first).
 - [x] Drop the `sys.path.insert` hacks once `pip install -e .` is the documented setup.
