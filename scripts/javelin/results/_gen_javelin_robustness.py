@@ -2,7 +2,7 @@
 optimum for random release errors.
 
 Usage:
-    PYTHONPATH=src python scripts/_gen_javelin_robustness.py
+    PYTHONPATH=src python scripts/javelin/results/_gen_javelin_robustness.py
 """
 
 from concurrent.futures import ProcessPoolExecutor

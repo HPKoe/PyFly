@@ -3,7 +3,7 @@ the angle of attack, men and women side by side.  Reads only the stored data
 and the model definitions (no simulation).
 
 Usage:
-    PYTHONPATH=src python scripts/_gen_aero_coefficients_all.py [--output-dir DIR]
+    PYTHONPATH=src python scripts/javelin/figures/_gen_aero_coefficients_all.py [--output-dir DIR]
 
 Output (default Doc/figures/):
     javelin_aero_coefficients_all.png

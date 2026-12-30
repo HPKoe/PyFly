@@ -1,7 +1,7 @@
 """Generate the optimal release angles versus release speed and height.
 
 Usage:
-    PYTHONPATH=src python scripts/_gen_optimal_vs_v0.py
+    PYTHONPATH=src python scripts/javelin/results/_gen_optimal_vs_v0.py
 
 Outputs:
     results/javelin/optimal_vs_v0.csv        optimum for 24-34 m/s

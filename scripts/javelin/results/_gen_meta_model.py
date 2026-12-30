@@ -1,7 +1,7 @@
 """Generate the meta-model results of the javelin.
 
 Usage:
-    PYTHONPATH=src python scripts/_gen_meta_model.py
+    PYTHONPATH=src python scripts/javelin/results/_gen_meta_model.py
 
 Outputs (results/javelin/):
     meta_model_coefficients.csv     mean, 95 % CI and sources of C_D, C_L, C_M against alpha

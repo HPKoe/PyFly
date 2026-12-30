@@ -1,4 +1,4 @@
-"""Tests for the resume logic of scripts/wind_sweep.py (without optimisations)."""
+"""Tests for the resume logic of scripts/javelin/results/wind_sweep.py (without optimisations)."""
 
 import importlib.util
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "wind_sweep.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "javelin" / "results" / "wind_sweep.py"
 
 
 @pytest.fixture

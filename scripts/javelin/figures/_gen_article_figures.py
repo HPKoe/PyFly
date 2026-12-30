@@ -1,7 +1,7 @@
 """Generate the article figures from result CSVs (no re-simulation).
 
 Usage:
-    PYTHONPATH=src python scripts/_gen_article_figures.py [--output-dir DIR]
+    PYTHONPATH=src python scripts/javelin/figures/_gen_article_figures.py [--output-dir DIR]
 
 Outputs (default Doc/Paper1/figures/, design decision 7):
     aero_coefficients.png   forces and moment of the standard model and gonzalez2019

@@ -1,7 +1,7 @@
 """Figures of the javelin meta-model.  Reads only results/javelin/meta_model_*.csv.
 
 Usage:
-    PYTHONPATH=src python scripts/_gen_meta_model_figures.py [--output-dir DIR]
+    PYTHONPATH=src python scripts/javelin/figures/_gen_meta_model_figures.py [--output-dir DIR]
 
 Outputs (default Doc/figures/):
     meta_model_coefficients.png   C_D, C_L, C_M of the sources, their mean and the 95 % CI

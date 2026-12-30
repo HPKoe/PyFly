@@ -2,7 +2,7 @@
 release for every wind direction, with release angle and angle of attack.
 
 Usage:
-    PYTHONPATH=src python scripts/_gen_wind_sideslip.py
+    PYTHONPATH=src python scripts/javelin/results/_gen_wind_sideslip.py
 """
 
 from concurrent.futures import ProcessPoolExecutor

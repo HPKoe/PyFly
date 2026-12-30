@@ -20,7 +20,7 @@ All design decisions, legacy findings, and detailed analysis are recorded in **`
   - `optimization/search.py` — general search (Sobol starts + Nelder-Mead)
   - `analysis/` — `provenance.py` (CSV headers), `robustness.py`, `wind_symmetry.py`
   - `visualization/` — `trajectory_plots.py`, `range_maps.py`
-- `scripts/` — one script per result file; `regenerate_all.py` runs them all in order
+- `scripts/` — `regenerate_all.py` runs everything in order; `scripts/<implement>/results/` holds one script per result file, `scripts/<implement>/figures/` the figure and LaTeX-table scripts (they read only the CSV files)
 - `results/javelin/`, `results/discus/` — generated CSV files, never edited by hand
 - `tests/` — pytest suite
 - `OldStructure/` — all original legacy code (DO NOT MODIFY)

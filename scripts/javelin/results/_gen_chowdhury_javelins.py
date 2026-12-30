@@ -2,7 +2,7 @@
 javelins of Chowdhury et al. (2013) with their own data and centre of mass.
 
 Usage:
-    PYTHONPATH=src python scripts/_gen_chowdhury_javelins.py
+    PYTHONPATH=src python scripts/javelin/results/_gen_chowdhury_javelins.py
 """
 
 from concurrent.futures import ProcessPoolExecutor

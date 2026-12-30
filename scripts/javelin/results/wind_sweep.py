@@ -5,12 +5,12 @@ The calculations are in ``pyfly.implements.javelin.studies.wind_study``; this sc
 stores the results and draws the figures.
 
 Usage:
-    python scripts/wind_sweep.py --validate   # physical and numerical checks
-    python scripts/wind_sweep.py --sweep      # optimum for 72 wind directions
-    python scripts/wind_sweep.py --rq4        # spin and pitch rate study
-    python scripts/wind_sweep.py --plot       # figures from existing results
-    python scripts/wind_sweep.py --all        # everything
-    python scripts/wind_sweep.py --sweep --model hubbard1987
+    python scripts/javelin/results/wind_sweep.py --validate   # physical and numerical checks
+    python scripts/javelin/results/wind_sweep.py --sweep      # optimum for 72 wind directions
+    python scripts/javelin/results/wind_sweep.py --rq4        # spin and pitch rate study
+    python scripts/javelin/results/wind_sweep.py --plot       # figures from existing results
+    python scripts/javelin/results/wind_sweep.py --all        # everything
+    python scripts/javelin/results/wind_sweep.py --sweep --model hubbard1987
         # another aerodynamic model: files get the model name, e.g.
         # wind_sweep_hubbard1987.csv; the standard model keeps the plain names
 

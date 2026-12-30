@@ -1,7 +1,7 @@
 """Generate results/javelin/model_comparison.csv: best release per aerodynamic model.
 
 Usage:
-    PYTHONPATH=src python scripts/_gen_model_comparison.py
+    PYTHONPATH=src python scripts/javelin/results/_gen_model_comparison.py
 """
 
 from concurrent.futures import ProcessPoolExecutor

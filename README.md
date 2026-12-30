@@ -136,7 +136,11 @@ src/pyfly/
 ├── optimization/    general search (Sobol starts + Nelder-Mead)
 ├── analysis/        CSV provenance, wind symmetry, robustness
 └── visualization/   trajectory and range-map plots
-scripts/             one script per result file; regenerate_all.py runs them all
+scripts/
+├── regenerate_all.py   runs every script in order
+├── javelin/results/    one script per result file in results/javelin/
+├── javelin/figures/    figures and LaTeX tables, read only results/javelin/
+└── discus/results/     results/discus/
 results/<implement>/ generated CSV files (never edited by hand)
 tests/               pytest suite
 Doc/                 research memory, manuscript, archive
@@ -194,7 +198,7 @@ valid 0–30°.  In still air: 91.45 m [84.4; 98.5], θ* 40.9° [38.6; 43.1],
 attack hardly; the interval comes mostly from the moment (three data sets)
 and the drag.
 
-Figures in `Doc/figures/` (`python scripts/_gen_meta_model_figures.py`):
+Figures in `Doc/figures/` (`python scripts/javelin/figures/_gen_meta_model_figures.py`):
 
 - `meta_model_coefficients.png`: C_D, C_L, C_M of the sources, mean and 95 % CI
 - `meta_model_polar.png`: best release against the wind direction, mean and 95 % CI

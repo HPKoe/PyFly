@@ -1,7 +1,7 @@
 """Generate results/javelin/property_sensitivity.csv (4 parameters x 3 values).
 
 Usage:
-    PYTHONPATH=src python scripts/_gen_property_sensitivity.py
+    PYTHONPATH=src python scripts/javelin/results/_gen_property_sensitivity.py
 
 Sweeps run at the still-air optimum of the nominal javelin (v0 = 30 m/s, see
 the defaults in pyfly.implements.javelin.studies.property_sensitivity).

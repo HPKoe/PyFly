@@ -3,7 +3,7 @@ polynomials of González-Martínez et al. (2019): geometry, and drag, lift, pitc
 the angle of attack.  Reads only the stored data (no simulation).
 
 Usage:
-    PYTHONPATH=src python scripts/_gen_javelin_comparison.py [--output-dir DIR]
+    PYTHONPATH=src python scripts/javelin/figures/_gen_javelin_comparison.py [--output-dir DIR]
 
 Outputs (default Doc/figures/):
     javelin_aero_comparison.png      forces, moment and centre of pressure at 30 m/s

@@ -1,6 +1,6 @@
 """Wind-direction analysis helpers.
 
-Canonical wind azimuth convention (matching ``scripts/wind_sweep.py`` and
+Canonical wind azimuth convention (matching ``scripts/javelin/results/wind_sweep.py`` and
 ``tests/unit/test_symmetry.py``):
 
     phi = 0 deg   -> headwind    [-speed, 0, 0]

@@ -1,7 +1,7 @@
 """Generate results/javelin/sideslip.csv: throws with a yaw (sideslip) angle at release.
 
 Usage:
-    PYTHONPATH=src python scripts/_gen_sideslip.py
+    PYTHONPATH=src python scripts/javelin/results/_gen_sideslip.py
 """
 
 from concurrent.futures import ProcessPoolExecutor

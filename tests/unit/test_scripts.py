@@ -15,9 +15,9 @@ def _load(path):
     return module
 
 
-@pytest.mark.parametrize("path", sorted(p for p in SCRIPTS.glob("*.py")
+@pytest.mark.parametrize("path", sorted(p for p in SCRIPTS.rglob("*.py")
                                          if p.name != "_phase4_profile.py"),
-                         ids=lambda p: p.name)
+                         ids=lambda p: str(p.relative_to(SCRIPTS)))
 def test_script_imports_without_running(path):
     module = _load(path)
     assert callable(getattr(module, "main", None))
@@ -27,8 +27,20 @@ def test_runner_lists_every_result_script():
     runner = _load(SCRIPTS / "regenerate_all.py")
     listed = {step[0] for steps in runner.RESULT_STEPS.values() for step in steps}
     assert all((SCRIPTS / name).exists() for name in listed)
-    generators = {p.name for p in SCRIPTS.glob("_gen_*.py")}
-    paper = {"_gen_latex_tables.py", "_gen_article_figures.py", "_gen_javelin_comparison.py",
-             "_gen_aero_coefficients_all.py",
-             "_gen_meta_model_figures.py"}
-    assert generators - paper <= listed
+    results = {str(p.relative_to(SCRIPTS)) for p in SCRIPTS.glob("*/results/*.py")}
+    assert results == listed
+
+
+def test_figure_scripts_run_in_the_paper_step():
+    source = (SCRIPTS / "regenerate_all.py").read_text()
+    for path in SCRIPTS.glob("*/figures/*.py"):
+        assert f'"{path.relative_to(SCRIPTS)}"' in source, path.name
+
+
+def test_scripts_are_sorted_by_implement_and_output():
+    loose = [p.name for p in SCRIPTS.glob("*.py") if p.name != "regenerate_all.py"]
+    assert not loose
+    for path in SCRIPTS.rglob("*.py"):
+        parts = path.relative_to(SCRIPTS).parts
+        if len(parts) > 1:
+            assert len(parts) == 3 and parts[1] in ("results", "figures"), path

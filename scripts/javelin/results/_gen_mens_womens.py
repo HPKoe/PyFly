@@ -1,7 +1,7 @@
 """Generate the men's vs women's comparison CSVs.
 
 Usage:
-    PYTHONPATH=src python scripts/_gen_mens_womens.py
+    PYTHONPATH=src python scripts/javelin/results/_gen_mens_womens.py
 
 Outputs (the brief named a single file; the two tables have different
 schemas, so each gets its own CSV):

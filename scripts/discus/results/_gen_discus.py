@@ -1,7 +1,7 @@
 """Generate the discus results in results/discus/.
 
 Usage:
-    PYTHONPATH=src python scripts/_gen_discus.py
+    PYTHONPATH=src python scripts/discus/results/_gen_discus.py
 
 Outputs: optimum.csv, wind_directions.csv (5 m/s, every 30 deg), spin.csv
 and robustness.csv.

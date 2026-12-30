@@ -1,5 +1,9 @@
 """Regenerate all results in the right order, optionally with tables and figures.
 
+Scripts are sorted by implement and by what they write:
+    scripts/<implement>/results/   write results/<implement>/*.csv
+    scripts/<implement>/figures/   read those CSV files and write figures and tables
+
 Usage:
     PYTHONPATH=src python scripts/regenerate_all.py
     PYTHONPATH=src python scripts/regenerate_all.py --paper-dir build/paper
@@ -22,31 +26,31 @@ REPO = Path(__file__).resolve().parents[1]
 # Order matters: the phase 4 profiles and the property sweeps read
 # optimal_vs_v0.csv.
 RESULT_STEPS = {"javelin": [
-    ["_gen_optimal_vs_v0.py"],
-    ["_phase4_profile.py"],
-    ["_gen_mens_womens.py"],
-    ["_gen_property_sensitivity.py"],
-    ["_gen_model_comparison.py"],
-    ["_gen_chowdhury_javelins.py"],
-    ["_gen_javelin_robustness.py"],
-    ["_gen_sideslip.py"],
-    ["_gen_wind_sideslip.py"],
-    ["_gen_meta_model.py"],
-    ["wind_sweep.py", "--validate"],
-    ["wind_sweep.py", "--sweep", "--restart", "--output-dir", "results/javelin"],
-    ["wind_sweep.py", "--rq4", "--output-dir", "results/javelin"],
-    ["wind_sweep.py", "--validate", "--model", "bestbartlett1988"],
-    ["wind_sweep.py", "--sweep", "--restart", "--model", "bestbartlett1988",
+    ["javelin/results/_gen_optimal_vs_v0.py"],
+    ["javelin/results/_phase4_profile.py"],
+    ["javelin/results/_gen_mens_womens.py"],
+    ["javelin/results/_gen_property_sensitivity.py"],
+    ["javelin/results/_gen_model_comparison.py"],
+    ["javelin/results/_gen_chowdhury_javelins.py"],
+    ["javelin/results/_gen_javelin_robustness.py"],
+    ["javelin/results/_gen_sideslip.py"],
+    ["javelin/results/_gen_wind_sideslip.py"],
+    ["javelin/results/_gen_meta_model.py"],
+    ["javelin/results/wind_sweep.py", "--validate"],
+    ["javelin/results/wind_sweep.py", "--sweep", "--restart", "--output-dir", "results/javelin"],
+    ["javelin/results/wind_sweep.py", "--rq4", "--output-dir", "results/javelin"],
+    ["javelin/results/wind_sweep.py", "--validate", "--model", "bestbartlett1988"],
+    ["javelin/results/wind_sweep.py", "--sweep", "--restart", "--model", "bestbartlett1988",
      "--output-dir", "results/javelin"],
-    ["wind_sweep.py", "--rq4", "--model", "bestbartlett1988",
+    ["javelin/results/wind_sweep.py", "--rq4", "--model", "bestbartlett1988",
      "--output-dir", "results/javelin"],
-    ["wind_sweep.py", "--validate", "--model", "hubbard1987"],
-    ["wind_sweep.py", "--sweep", "--restart", "--model", "hubbard1987",
+    ["javelin/results/wind_sweep.py", "--validate", "--model", "hubbard1987"],
+    ["javelin/results/wind_sweep.py", "--sweep", "--restart", "--model", "hubbard1987",
      "--output-dir", "results/javelin"],
-    ["wind_sweep.py", "--rq4", "--model", "hubbard1987",
+    ["javelin/results/wind_sweep.py", "--rq4", "--model", "hubbard1987",
      "--output-dir", "results/javelin"],
 ], "discus": [
-    ["_gen_discus.py"],
+    ["discus/results/_gen_discus.py"],
 ]}
 
 
@@ -77,11 +81,11 @@ def main():
                 run(step)
     if args.paper_dir is not None:
         out = args.paper_dir.resolve()
-        run(["_gen_latex_tables.py", "--output-dir", str(out / "tables")])
-        run(["_gen_article_figures.py", "--output-dir", str(out / "figures")])
-        run(["_gen_javelin_comparison.py", "--output-dir", str(out / "figures")])
-        run(["_gen_aero_coefficients_all.py", "--output-dir", str(out / "figures")])
-        run(["_gen_meta_model_figures.py", "--output-dir", str(out / "figures")])
+        run(["javelin/figures/_gen_latex_tables.py", "--output-dir", str(out / "tables")])
+        run(["javelin/figures/_gen_article_figures.py", "--output-dir", str(out / "figures")])
+        run(["javelin/figures/_gen_javelin_comparison.py", "--output-dir", str(out / "figures")])
+        run(["javelin/figures/_gen_aero_coefficients_all.py", "--output-dir", str(out / "figures")])
+        run(["javelin/figures/_gen_meta_model_figures.py", "--output-dir", str(out / "figures")])
 
 
 if __name__ == "__main__":
