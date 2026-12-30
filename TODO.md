@@ -501,7 +501,7 @@ Four more were caught only by luck or by a single unrelated test: the gyroscopic
 - [x] `pyproject.toml`: name and description. Then reinstall with `pip install -e ".[test]"` and delete the old `src/javelin.egg-info`.
 - [x] `analysis/provenance.py`, `model_fingerprint`: the path `src/javelin` is hard-coded. With a missing folder it would hash nothing and return the same value for every version, without an error.
 - [x] Living documents: README, AGENTS.md (layout, commands), `Doc/ResearchMemory.md`, both `ProjectDefinition_*.md`, and the title of this file. Leave manuscripts, `audit/`, `ToDo/`, old plans and changelog entries as they are, because they describe the past.
-- [x] **Do not change `OldStructure/`.** `DataCSV/` is deleted in G5, not here.
+- [x] **Do not change `Doc/archive/OldStructure/`.** `DataCSV/` is deleted in G5, not here.
 - [ ] Decide whether `import javelin` should keep working for a while with a warning. Only useful if someone else uses the package.
 - [x] **Check:** all tests pass and the regenerated numbers in `results/` are identical. Only the CSV headers may differ: the import lines are part of the fingerprint, so it changes and unfinished sweeps cannot be resumed.
 
@@ -608,7 +608,7 @@ Four more were caught only by luck or by a single unrelated test: the gyroscopic
   - Remove the acceleration phase as a goal from `ProjectDefinition_en.md`, `ProjectDefinition_es.md` and the README
 - [x] **Delete the folder `DataCSV/`** (decided) — *the files remain in the git history; rewriting it is the owner's decision*
   - Do this last, after the code and tests no longer read it. Make sure a copy exists outside the project, because the recordings cannot be recreated.
-  - Remove the "never modify `DataCSV/`" rule and the folder from AGENTS.md and README. `OldStructure/` stays protected and unchanged; its scripts then have no input data.
+  - Remove the "never modify `DataCSV/`" rule and the folder from AGENTS.md and README. `Doc/archive/OldStructure/` stays protected and unchanged; its scripts then have no input data.
   - The files remain in the git history. If the repository is or becomes public, decide separately whether to remove them there too, because they hold movement data of real people. That rewrites the history and needs a force push.
 - [x] **Check:** `grep -ri "athlete\|DataCSV"` finds nothing in `src/`, `scripts/` and `tests/`. All tests pass, and the remaining results are unchanged.
 
@@ -913,4 +913,4 @@ New in `literatur/` (renamed to `Author_year_title`; nothing deleted):
   - *Values for one javelin (Held Custom III):* material damping constant 2.0 N/m, damping ratio about 0.0007. Air damping alone halves a 3.5 cm vibration at the tail during the flight when the crosswise airflow is 4–8 m/s.
   - *Effect on range:* small. Up-and-down vibration raises both lift and drag and adds about 1% at best; sideways vibration probably only costs distance. Lower priority than 1.11 and pitch damping.
   - *Also useful for:* separating vibration from the measured pitch rate (see "Data processor" in Priority 3).
-- [ ] Migrate `OldStructure/Analitic1.ipynb` to `notebooks/`
+- [ ] Migrate `Doc/archive/OldStructure/Analitic1.ipynb` to `notebooks/`

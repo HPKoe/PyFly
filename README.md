@@ -143,8 +143,8 @@ scripts/
 └── discus/results/     results/discus/
 results/<implement>/ generated CSV files (never edited by hand)
 tests/               pytest suite
-Doc/                 research memory, manuscript, archive
-OldStructure/        original legacy code (reference only, do not modify)
+Doc/                 research memory, manuscript, figures; archive/ (old files and the
+                     original legacy code OldStructure/, reference only, do not modify)
 ```
 
 ---

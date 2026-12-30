@@ -1,7 +1,7 @@
 """
 Coordinate transforms for the javelin simulation.
 
-Extracted from OldStructure/FlyModels/javelineRigid.py.
+Extracted from Doc/archive/OldStructure/FlyModels/javelineRigid.py.
 Provides body-to-world rotation matrix construction and related utilities.
 """
 

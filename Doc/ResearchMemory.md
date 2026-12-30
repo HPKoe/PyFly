@@ -14,10 +14,10 @@ This document is the living memory of the project. It records design decisions, 
 
 ---
 
-## Legacy Code Findings (OldStructure/)
+## Legacy Code Findings (Doc/archive/OldStructure/)
 
 ### 1. Transverse Moment of Inertia (I_perp)
-- **File:** `OldStructure/ProcessCSV/processCVSJ.py`
+- **File:** `Doc/archive/OldStructure/ProcessCSV/processCVSJ.py`
 - **Current value:** `Ik = 0.428 kg·m²` (line 249). Comment cites Best et al. (1995).
 - **Finding:** This value is **physically reasonable** for a regulation javelin. For a uniform slender rod of 0.8 kg × 2.6 m, I_perp ≈ m·L²/12 ≈ 0.45 kg·m². The hollow shell model computes I_perp = 0.483 kg·m² for the default men's configuration. The legacy value (0.428) is ~88.5% of the computed value, well within the expected range.
 - **Correction:** The `ResearchMemory.md` initial version incorrectly claimed 0.428 was "physically inconsistent" with an expected range of 0.06–0.08. This has been corrected. The hollow shell model (`src/pyfly/geometry/hollow_shell.py`) replaces the hardcoded value with a first-principles computation validated against World Athletics standards.
@@ -25,7 +25,7 @@ This document is the living memory of the project. It records design decisions, 
 - **Updated 2026-09-27:** The hollow-shell value (0.483 kg·m²) is now the default in the Wind-Javeline simulation study. The 11 % difference is a documented geometric-model uncertainty, NOT a physical inconsistency. Earlier language calling it "erroneous" is superseded.
 
 ### 2. Y↔Z Coordinate Swap
-- **File:** `OldStructure/ProcessCSV/processCVSJ.py` (lines 232–234, 238–239)
+- **File:** `Doc/archive/OldStructure/ProcessCSV/processCVSJ.py` (lines 232–234, 238–239)
 - **Evidence:**
   ```python
   xlabel = "CG_JAVX"
@@ -41,7 +41,7 @@ This document is the living memory of the project. It records design decisions, 
 - **Planned solution:** In the new architecture (`src/pyfly/physics/javelin_class.py`), explicitly define the canonical coordinate system (X=throw, Y=vertical up, Z=lateral right, right-hand rule). The migrated data processor (`src/pyfly/data/processor.py`) will apply the swap transparently. `DataCSV/` files will remain untouched for historical compatibility, with clear documentation that they contain the swapped convention.
 
 ### 3. Non-Modularized Code
-- **Files:** `OldStructure/FlyModels/javelineRigid.py`, `OldStructure/ProcessCSV/processCVSJ.py`
+- **Files:** `Doc/archive/OldStructure/FlyModels/javelineRigid.py`, `Doc/archive/OldStructure/ProcessCSV/processCVSJ.py`
 - **Issue:** Classes and functions exist as flat scripts with `if __name__ == "__main__"` entry points, not as importable Python packages. There is no clear separation between model, view, and control logic.
 - **Impact:** Impossible to import from `src/` without refactoring. Code duplication is likely (e.g., the RK4 integrator is implemented inline in `processCVSJ.py` but should be shared).
 - **Planned solution:** Migrate functionality to the package structure in `src/pyfly/` according to the mapping defined below.
@@ -50,7 +50,7 @@ This document is the living memory of the project. It records design decisions, 
 
 ## Detailed File Analysis
 
-### OldStructure/FlyModels/javelineRigid.py
+### Doc/archive/OldStructure/FlyModels/javelineRigid.py
 
 **Purpose:** Defines the `Javelin` class for rigid-body javelin flight simulation.
 
@@ -90,7 +90,7 @@ This document is the living memory of the project. It records design decisions, 
 - The `_orthonormal_basis_from_z` function is a useful utility → extract to `src/pyfly/physics/transforms.py`.
 - No external dependencies beyond `numpy`.
 
-### OldStructure/ProcessCSV/processCVSJ.py
+### Doc/archive/OldStructure/ProcessCSV/processCVSJ.py
 
 **Purpose:** Processes CSV sensor data (from IMU markers) into launch parameters: acceleration model fit, energy, power, and range.
 
@@ -134,7 +134,7 @@ Compute 3D acceleration (COM) + angular acceleration from aerodynamics. Decompos
 - `scipy` — `CubicSpline` (interpolation), `curve_fit` (optimization)
 - `pingouin`, `statsmodels`, `sklearn` — listed in `requeriments.txt` but **not imported** in this file. Likely used in the Jupyter notebook `Analitic1.ipynb` for statistical analysis.
 
-### OldStructure/DsetToCSV/pyDsetToCSV.py
+### Doc/archive/OldStructure/DsetToCSV/pyDsetToCSV.py
 
 **Purpose:** Converts raw IMU `.txt` files to tab-separated `.csv` files.
 
@@ -254,7 +254,7 @@ The converter does NOT apply the Y↔Z swap — it preserves the original IMU ax
 - Results saved to `Doc/athlete_results.csv`.
 
 ### Phase 1.3 — Migrate Javelin Class (2026-07-08)
-- Ported `Javelin` class from `OldStructure/FlyModels/javelineRigid.py` to `src/pyfly/physics/javelin_class.py`.
+- Ported `Javelin` class from `Doc/archive/OldStructure/FlyModels/javelineRigid.py` to `src/pyfly/physics/javelin_class.py`.
 - Uses `scipy.spatial.transform.Rotation` for orientation internally (matrix, quaternion, or Euler input).
 - Added `from_hollow_shell()` constructor (takes `JavelinHollowShell` for mass, COM, inertia).
 - Added `from_legacy_defaults()` constructor for backward compatibility testing.
@@ -290,7 +290,7 @@ The converter does NOT apply the Y↔Z swap — it preserves the original IMU ax
 |------|----------|-----------|
 | 2026-07-08 | Coordinate system: X=throw direction, Y=vertical up, Z=lateral right (right-hand rule) | Consistent with flight dynamics literature and avoids ambiguities from legacy code |
 | 2026-07-08 | Hollow shell model as first module to implement | Corrects the I_perp error and establishes a solid physical foundation for the entire model |
-| 2026-07-08 | Preserve `DataCSV/` and `OldStructure/` unmodified | Historical reference; new architecture handles the Y↔Z swap transparently |
+| 2026-07-08 | Preserve `DataCSV/` and `Doc/archive/OldStructure/` unmodified | Historical reference; new architecture handles the Y↔Z swap transparently |
 | 2026-07-08 | Keep `pyDsetToCSV.py` conversion as-is | The swap is a downstream concern; all raw data preserves original IMU axes |
 | 2026-07-08 | Legacy I_perp = 0.428 is physically reasonable | Uniform rod approximation gives ~0.45; hollow shell model validates this range |
 | 2026-07-08 | Hollow shell model: 5-segment javelin (steel tip, CF body×2, rubber grip, CF tail) | Simple geometry that meets all WA specs (mass, length, COM) for both men and women |
@@ -377,24 +377,24 @@ The converter does NOT apply the Y↔Z swap — it preserves the original IMU ax
 
 | Legacy Component | Current Location | New Location | Status |
 |---|---|---|---|
-| `Javelin` class (rigid shell, aerodynamics) | `OldStructure/FlyModels/javelineRigid.py` | `src/pyfly/physics/javelin_class.py` | Done |
-| `_orthonormal_basis_from_z` utility | `OldStructure/FlyModels/javelineRigid.py` | `src/pyfly/physics/transforms.py` | Done |
-| Hardcoded inertial properties (I_perp) | `OldStructure/ProcessCSV/processCVSJ.py` (line 249) | `src/pyfly/geometry/hollow_shell.py` | Done |
-| Body↔world transformations | `OldStructure/FlyModels/javelineRigid.py` | `src/pyfly/physics/javelin_class.py` | Done |
-| Aerodynamic force/moment calculations | `OldStructure/FlyModels/javelineRigid.py` | `src/pyfly/physics/aerodynamics.py` | Done |
-| Coefficient functions (dragCm, sustCm, etc.) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/pyfly/physics/aerodynamics.py` | Done |
-| CSV processing to launch parameters | `OldStructure/ProcessCSV/processCVSJ.py` | `src/pyfly/data/processor.py` | Done |
-| TXT → CSV conversion | `OldStructure/DsetToCSV/pyDsetToCSV.py` | — | Open: not migrated, the legacy output does not match the processor |
-| Acceleration model (3-regime) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/pyfly/dynamics/acceleration.py` | Done |
-| RK4 integrator | `OldStructure/ProcessCSV/processCVSJ.py` | `src/pyfly/dynamics/integrator.py` | Done |
-| `Model` class (flight integrator) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/pyfly/dynamics/equations_6dof.py` | Done |
-| `calcular_alcance_maximo` (simple range) | `OldStructure/ProcessCSV/processCVSJ.py` | `src/pyfly/optimization/range_optimizer.py` | Done |
+| `Javelin` class (rigid shell, aerodynamics) | `Doc/archive/OldStructure/FlyModels/javelineRigid.py` | `src/pyfly/physics/javelin_class.py` | Done |
+| `_orthonormal_basis_from_z` utility | `Doc/archive/OldStructure/FlyModels/javelineRigid.py` | `src/pyfly/physics/transforms.py` | Done |
+| Hardcoded inertial properties (I_perp) | `Doc/archive/OldStructure/ProcessCSV/processCVSJ.py` (line 249) | `src/pyfly/geometry/hollow_shell.py` | Done |
+| Body↔world transformations | `Doc/archive/OldStructure/FlyModels/javelineRigid.py` | `src/pyfly/physics/javelin_class.py` | Done |
+| Aerodynamic force/moment calculations | `Doc/archive/OldStructure/FlyModels/javelineRigid.py` | `src/pyfly/physics/aerodynamics.py` | Done |
+| Coefficient functions (dragCm, sustCm, etc.) | `Doc/archive/OldStructure/ProcessCSV/processCVSJ.py` | `src/pyfly/physics/aerodynamics.py` | Done |
+| CSV processing to launch parameters | `Doc/archive/OldStructure/ProcessCSV/processCVSJ.py` | `src/pyfly/data/processor.py` | Done |
+| TXT → CSV conversion | `Doc/archive/OldStructure/DsetToCSV/pyDsetToCSV.py` | — | Open: not migrated, the legacy output does not match the processor |
+| Acceleration model (3-regime) | `Doc/archive/OldStructure/ProcessCSV/processCVSJ.py` | `src/pyfly/dynamics/acceleration.py` | Done |
+| RK4 integrator | `Doc/archive/OldStructure/ProcessCSV/processCVSJ.py` | `src/pyfly/dynamics/integrator.py` | Done |
+| `Model` class (flight integrator) | `Doc/archive/OldStructure/ProcessCSV/processCVSJ.py` | `src/pyfly/dynamics/equations_6dof.py` | Done |
+| `calcular_alcance_maximo` (simple range) | `Doc/archive/OldStructure/ProcessCSV/processCVSJ.py` | `src/pyfly/optimization/range_optimizer.py` | Done |
 | 6-DOF equations of motion | Not yet implemented | `src/pyfly/dynamics/equations_6dof.py` | Done |
 | ODE integrator (generalized) | Not yet implemented | `src/pyfly/dynamics/integrator.py` | Done |
 | Range optimization | Not yet implemented | `src/pyfly/optimization/range_optimizer.py` | Done |
 | Flexibility corrections | Not yet implemented | `src/pyfly/physics/flexibility.py` | Stub, returns no correction |
 | Visualization | Not yet implemented | `src/pyfly/visualization/` | Done |
-| Analysis notebook | `OldStructure/Analitic1.ipynb` | — | Open |
+| Analysis notebook | `Doc/archive/OldStructure/Analitic1.ipynb` | — | Open |
 
 ---
 

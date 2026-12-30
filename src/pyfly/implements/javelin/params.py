@@ -39,7 +39,7 @@ from pyfly.implements.javelin.hollow_shell import JavelinHollowShell
 # ---------------------------------------------------------------------------
 REFERENCE_AREA = 0.04725   # Reference cross-sectional area [m²]
 # NOTE: This value (0.04725 m²) comes from the legacy code
-# (OldStructure/ProcessCSV/processCVSJ.py line 251):
+# (Doc/archive/OldStructure/ProcessCSV/processCVSJ.py line 251):
 #     Sk = 0.04725  # stimate 25 mm max diameter * 2.7 /2
 # The arithmetic in that comment does not give the value: 0.025 m × 2.7 m / 2
 # = 0.03375 m²; 0.04725 m² = 1.4 × that, or 0.035 m × 2.7 m / 2.  The origin

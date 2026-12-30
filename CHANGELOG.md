@@ -6,7 +6,7 @@
 - **Standard javelin model `best1995_a86`** (owner's decision), women `best1995_a91` (`models.DEFAULT_MODEL_WOMEN`, measured, not scaled). All javelin results regenerated. At 30 m/s: 91.14 m at 40.2°/−8.6° (fixed speed; `bestbartlett1988` 91.04 m at 42.5°/−5.8°), 89.80 m at 33.6°/−5.2° with the speed falling with angle. Wind 5 m/s: headwind −0.91 m, tailwind +0.84 m, crosswind −0.34 m with 5.1 m drift; mean −0.10 m. `bestbartlett1988` keeps its own wind files (`wind_sweep_bestbartlett1988.csv`) and stays in the sideslip, wind-sideslip and robustness studies.
 
 ### Changed
-- Moved to `Doc/archive/`: the old task lists `ToDo/`, the November 2026 audit `audit/`, from `Doc/` the old reports and notes (`Fix_4.11.2026_report.md`, `Research2.md`, `Response_to_Collaborator.md`, `next_paper_notes.md`), the presentation `Javelin_Dynamics_Suite.pdf`/`.pptx`, `Manuscript-1.pdf` and `superpowers/`, and the tool configurations `opencode.json` and `.mimocode/`. The empty `docs/` folder removed.
+- Moved to `Doc/archive/`: the old task lists `ToDo/`, the November 2026 audit `audit/`, from `Doc/` the old reports and notes (`Fix_4.11.2026_report.md`, `Research2.md`, `Response_to_Collaborator.md`, `next_paper_notes.md`), the presentation `Javelin_Dynamics_Suite.pdf`/`.pptx`, `Manuscript-1.pdf` and `superpowers/`, the tool configurations `opencode.json` and `.mimocode/`, and the legacy code `OldStructure/` (still not to be modified). The empty `docs/` folder removed.
 - `scripts/` sorted by implement and output: `scripts/<implement>/results/` writes `results/<implement>/`, `scripts/<implement>/figures/` writes figures and LaTeX tables from those files; `regenerate_all.py` stays at the top.
 
 ### Added

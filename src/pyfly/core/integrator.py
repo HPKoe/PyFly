@@ -4,7 +4,7 @@ Numerical integrators for ordinary differential equations.
 Provides fixed-step (RK4, Euler) and adaptive-step (via scipy.integrate.solve_ivp)
 solvers. Includes event detection for ground impact.
 
-Extracted and generalized from OldStructure/ProcessCSV/processCVSJ.py.
+Extracted and generalized from Doc/archive/OldStructure/ProcessCSV/processCVSJ.py.
 """
 
 import numpy as np
