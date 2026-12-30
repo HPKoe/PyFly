@@ -24,7 +24,7 @@ All design decisions, legacy findings, and detailed analysis are recorded in **`
 - `results/javelin/`, `results/discus/` — generated CSV files, never edited by hand
 - `tests/` — pytest suite
 - `OldStructure/` — all original legacy code (DO NOT MODIFY)
-- `Doc/` — `ResearchMemory.md` (living memory), `Paper1/` (LaTeX manuscript; old versions in `Paper1/archive/`), `archive/` (outputs from before the physics correction)
+- `Doc/` — `ResearchMemory.md` (living memory), `Paper1/` (LaTeX manuscript; old versions in `Paper1/archive/`), `archive/` (no longer used: outputs from before the physics correction, the old task lists `ToDo/` and the November 2026 audit `audit/`)
 - `ProjectDefinition_en.md` / `ProjectDefinition_es.md` — project specs (EN/ES)
 - `literatur/` — papers, kept locally and not tracked (copyright)
 
