@@ -304,6 +304,109 @@ for _name, _label in BEST1995_JAVELINS.items():
     register_model(f"best1995_{_name}", _best1995(_name.upper()),
                    f"wind-tunnel lift, drag and moment of the {_label} "
                    f"(Best et al. 1995, Table 2)")
+# --- Meta-model: mean of the plausible measured data sets -------------------
+#: Data sets of the men's new-rules javelin that enter the meta-model, per
+#: coefficient (owner's request, 30 December 2026).  Left out: hubbard1987
+#: forces (old-rules javelins, Terauds 1972) and moment (estimate, Terauds
+#: 1985); blocken2024 moment (= hubbard1987); bestbartlett1988 drag (assumed
+#: shape, one measured value); chowdhury2013 moments (reference point not the
+#: centre of mass, CP up to 4.9 m behind it); gonzalez2019 (CFD, drag constant
+#: unresolved, moment from an assumed CP); Chiu 2009 (model, not data).
+META_SOURCES = {
+    "drag": ("best1995_a86", "best1995_n86", "blocken2024", "chowdhury2013_hart",
+             "chowdhury2013_master", "chowdhury2013_airglider"),
+    "lift": ("best1995_a86", "best1995_n86", "bestbartlett1988", "blocken2024",
+             "chowdhury2013_hart", "chowdhury2013_master", "chowdhury2013_airglider"),
+    "moment": ("best1995_a86", "best1995_n86", "bestbartlett1988"),
+}
+#: Sources used only up to an angle [deg]: Chowdhury et al. print the same
+#: lift and drag at 25 and 30 deg, and their drag stops rising above 20 deg
+#: while the lift keeps rising (not plausible for a slender body).
+META_ALPHA_LIMITS = {"chowdhury2013_hart": 20.0, "chowdhury2013_master": 20.0,
+                     "chowdhury2013_airglider": 20.0}
+#: Common range of all sources [deg] and the step of the tables.
+META_ALPHA_MAX = 30.0
+META_STEP = 0.5
+#: Two-sided confidence level of the band.
+META_CONFIDENCE = 0.95
+
+
+def meta_statistics():
+    """Per coefficient: angles, values of every source (NaN beyond its limit
+    in ``META_ALPHA_LIMITS``), number of sources n, mean, standard error and
+    the half-width of the confidence interval of the mean (Student t, n - 1
+    degrees of freedom, per angle).  All sources are evaluated on the reference
+    javelin ``params.DEFAULT_SHELL`` as coefficients with area and length 1;
+    the moment is taken about its centre of mass, positive nose-up."""
+    import numpy as np
+    from scipy.stats import t as student_t
+
+    alpha = np.arange(0.0, META_ALPHA_MAX + 1e-9, META_STEP)
+    shell = params.DEFAULT_SHELL
+    out = {}
+    for quantity, sources in META_SOURCES.items():
+        rows = []
+        for name in sources:
+            m = build_model(name, shell)
+            d = np.array([m.drag(a) for a in alpha]) * m.area
+            lift = np.array([m.lift(a) for a in alpha]) * m.area
+            if quantity == "drag":
+                rows.append(d)
+            elif quantity == "lift":
+                rows.append(lift)
+            else:
+                r = np.radians(alpha)
+                mom = np.zeros_like(alpha)
+                if m.moment is not None:
+                    mom += np.array([m.moment(a) for a in alpha]) * m.area * m.length
+                if m.cp_offset is not None:
+                    mom += m.cp_offset * (lift * np.cos(r) + d * np.sin(r))
+                rows.append(mom)
+        values = np.vstack(rows)
+        for i, name in enumerate(sources):
+            values[i, alpha > META_ALPHA_LIMITS.get(name, META_ALPHA_MAX) + 1e-9] = np.nan
+        n = np.sum(np.isfinite(values), axis=0)
+        se = np.nanstd(values, axis=0, ddof=1) / np.sqrt(n)
+        half = student_t.ppf(0.5 + META_CONFIDENCE / 2.0, n - 1) * se
+        out[quantity] = {"alpha": alpha, "sources": sources, "values": values, "n": n,
+                         "mean": np.nanmean(values, axis=0), "se": se, "half_width": half}
+    return out
+
+
+_META_CACHE = {}
+
+
+def _meta(shift=None):
+    """Meta-model; ``shift = (quantity, sign)`` moves one coefficient by one
+    standard error of the mean (for the linearised propagation of the
+    uncertainty to the optimum, ``studies.meta_model``).  A shift by the full
+    half-width of the 95 % interval would make the moment nose-up at small
+    angles (only three sources) and the flight leave the data."""
+    def build(shell):
+        if "stats" not in _META_CACHE:
+            _META_CACHE["stats"] = meta_statistics()
+        stats = _META_CACHE["stats"]
+        tables = {}
+        for quantity, st in stats.items():
+            values = st["mean"]
+            if shift is not None and shift[0] == quantity:
+                values = values + shift[1] * st["se"]
+            if quantity in ("lift", "moment"):
+                values = values.copy()
+                values[0] = 0.0                  # symmetric javelin
+            tables[quantity] = Table(st["alpha"], values)
+        area, length, offset = _scaled(shell)
+        label = "" if shift is None else f", {shift[0]} {'+' if shift[1] > 0 else '-'}1 SE"
+        return AeroModel(
+            name="meta" if shift is None else f"meta_{shift[0]}_{'hi' if shift[1] > 0 else 'lo'}",
+            area=area, length=length, cp_offset=offset,
+            drag=tables["drag"], lift=tables["lift"], moment=tables["moment"],
+            valid_deg=(0.0, META_ALPHA_MAX),
+            source="mean of the plausible wind-tunnel data sets (META_SOURCES), "
+                   f"{META_CONFIDENCE:.0%} confidence interval of the mean{label}")
+    return build
+
+
 register_model("seo2023_women", _seo2023_women,
                "measured forces and moment of a women's javelin up to 18 deg; "
                "nose-up moment below about 12 deg")
@@ -313,3 +416,11 @@ register_model(
                 params.lift_coefficient_women),
     "CFD polynomials for the women's javelin (Gonzalez-Martinez et al. 2019), "
     "fixed centre of pressure at half the length")
+register_model("meta", _meta(),
+               "meta-model: mean of the plausible measured data sets of the men's "
+               "new-rules javelin (models.META_SOURCES), 0-30 deg")
+for _q in META_SOURCES:
+    for _sign, _tag in ((1, "hi"), (-1, "lo")):
+        register_model(f"meta_{_q}_{_tag}", _meta((_q, _sign)),
+                       f"meta-model with the {_q} one standard error "
+                       f"{'above' if _sign > 0 else 'below'} the mean")

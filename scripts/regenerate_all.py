@@ -31,6 +31,7 @@ RESULT_STEPS = {"javelin": [
     ["_gen_javelin_robustness.py"],
     ["_gen_sideslip.py"],
     ["_gen_wind_sideslip.py"],
+    ["_gen_meta_model.py"],
     ["wind_sweep.py", "--validate"],
     ["wind_sweep.py", "--sweep", "--restart", "--output-dir", "results/javelin"],
     ["wind_sweep.py", "--rq4", "--output-dir", "results/javelin"],
@@ -80,6 +81,7 @@ def main():
         run(["_gen_article_figures.py", "--output-dir", str(out / "figures")])
         run(["_gen_javelin_comparison.py", "--output-dir", str(out / "figures")])
         run(["_gen_aero_coefficients_all.py", "--output-dir", str(out / "figures")])
+        run(["_gen_meta_model_figures.py", "--output-dir", str(out / "figures")])
 
 
 if __name__ == "__main__":
