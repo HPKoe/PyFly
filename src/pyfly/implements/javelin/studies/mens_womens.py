@@ -1,10 +1,8 @@
 """Men's vs women's javelin comparison: geometry parameters and flights.
 
-Both javelins use the standard model ``bestbartlett1988``; the women's javelin
-gets it scaled by planform area and length, with the moment carried to its
-centre of mass (see ``models._scaled``).  Best & Bartlett measured only the
-moment of a women's javelin (stored in ``bestbartlett1988_moment_Km.csv``), not
-its lift and drag.
+The men's javelin uses the standard model ``best1995_a86``, the women's
+javelin ``best1995_a91``: lift, drag and moment measured on a new-rules women's
+javelin by Best et al. (1995), taken about the COM of the PyFly women's shell.
 
 ``d_CP`` follows the sign convention of ``params.py``:
 ``d_CP = x_CP - x_COM`` with x measured from the tip toward the tail
@@ -21,7 +19,7 @@ from pyfly.implements.javelin.segments import (
     womens_competition_javelin,
 )
 from pyfly.implements.javelin.flight import simulate_release, validate_flight
-from pyfly.implements.javelin.models import DEFAULT_MODEL
+from pyfly.implements.javelin.models import DEFAULT_MODEL, DEFAULT_MODEL_WOMEN
 from pyfly.implements.javelin.range_optimizer import maximize_range
 
 _DEFAULT_V0 = 30.0         # [m/s] article reference speed
@@ -34,7 +32,7 @@ _SHELLS = {
     "men": mens_competition_javelin,
     "women": womens_competition_javelin,
 }
-_MODELS = {"men": DEFAULT_MODEL, "women": DEFAULT_MODEL}
+_MODELS = {"men": DEFAULT_MODEL, "women": DEFAULT_MODEL_WOMEN}
 
 
 def _shell(sex):

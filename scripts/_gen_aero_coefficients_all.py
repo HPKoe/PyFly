@@ -87,9 +87,9 @@ def _from_chiu(sex, shell):
 def data_sets(men, women):
     """(column, family, label, line style, curves)."""
     sets = [
-        (0, "bestbartlett1988", "bestbartlett1988 (Standard; Best & Bartlett 1988a)", "-",
+        (0, "bestbartlett1988", "bestbartlett1988 (Best & Bartlett 1988a)", "-",
          _from_model("bestbartlett1988", men)),
-        (0, "best1995", "best1995_a86 (Apollo Gold)", "-", _from_model("best1995_a86", men)),
+        (0, "best1995", "best1995_a86 (Standard; Apollo Gold)", "-", _from_model("best1995_a86", men)),
         (0, "best1995", "best1995_n86 (Nemeth, verboten)", "--", _from_model("best1995_n86", men)),
         (0, "chowdhury2013", "chowdhury2013_hart", "-", _from_model("chowdhury2013_hart", men)),
         (0, "chowdhury2013", "chowdhury2013_master", "--", _from_model("chowdhury2013_master", men)),
@@ -100,7 +100,7 @@ def data_sets(men, women):
         (0, "gonzalez2019", "gonzalez2019 (CFD, Druckpunkt bei L/2)", "-", _from_model("gonzalez2019", men)),
         (0, "chiu2009", "Chiu 2009 / Soong 1982 (Querstrommodell, kein Moment)", "-",
          _from_chiu("men", men)),
-        (1, "best1995", "best1995_a91 (Apollo Gold)", "-", _from_model("best1995_a91", women)),
+        (1, "best1995", "best1995_a91 (Standard Frauen; Apollo Gold)", "-", _from_model("best1995_a91", women)),
         (1, "best1995", "best1995_a90 (Apollo Laser, vor 1991)", "--", _from_model("best1995_a90", women)),
         (1, "seo2023", "seo2023_women (Magnetaufhängung)", "-", _from_model("seo2023_women", women)),
         (1, "gonzalez2019", "gonzalez2019_women (CFD, Druckpunkt bei L/2)", "-",

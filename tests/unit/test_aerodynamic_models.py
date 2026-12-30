@@ -105,5 +105,5 @@ def test_chowdhury_models_reproduce_the_printed_values(javelin):
 def test_standard_model_is_the_wind_tunnel_model():
     from pyfly.implements.javelin import javelin
     from pyfly.implements.javelin.models import DEFAULT_MODEL
-    assert DEFAULT_MODEL == "bestbartlett1988"
-    assert javelin().aero.name == "bestbartlett1988"
+    assert DEFAULT_MODEL == "best1995_a86"
+    assert javelin().aero.name == "best1995_a86"

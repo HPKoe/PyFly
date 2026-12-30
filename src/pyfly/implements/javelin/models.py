@@ -12,7 +12,12 @@ from pyfly.core.implement import AeroModel, Table
 from pyfly.implements.javelin import params
 from pyfly.implements.tables import column, load
 
-DEFAULT_MODEL = "bestbartlett1988"
+#: Standard model (owner's decision, 30 December 2026): wind-tunnel lift, drag
+#: and moment of the Apollo Gold new-rules men's javelin, Best et al. (1995).
+DEFAULT_MODEL = "best1995_a86"
+#: Standard model of the women's javelin: the Apollo Gold new-rules women's
+#: javelin of the same paper (measured on a women's javelin, not scaled).
+DEFAULT_MODEL_WOMEN = "best1995_a91"
 _MODELS = {}
 
 

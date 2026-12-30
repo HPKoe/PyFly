@@ -99,7 +99,7 @@ class TestMaximizeRange:
 
 
 # Small box around the still-air optimum, to keep the tests fast.
-_BOX = {"theta_bounds": (38, 46), "alpha_bounds": (-8, -2),
+_BOX = {"theta_bounds": (36, 44), "alpha_bounds": (-12, -5),
         "grid_theta_step": 4.0, "grid_alpha_step": 2.0}
 
 
@@ -170,7 +170,7 @@ def test_refinement_never_loses_to_the_grid(result_20):
 
 def test_optimum_does_not_depend_on_the_starting_grid():
     a = maximize_range(30.0, **_BOX)
-    b = maximize_range(30.0, **{**_BOX, "theta_bounds": (39, 47),
+    b = maximize_range(30.0, **{**_BOX, "theta_bounds": (37, 45),
                                 "grid_theta_step": 3.0, "grid_alpha_step": 1.0})
     assert a["theta_opt"] == pytest.approx(b["theta_opt"], abs=0.1)
     assert a["alpha_opt"] == pytest.approx(b["alpha_opt"], abs=0.2)
