@@ -19,7 +19,7 @@ Implements included:
 
 | Implement | Module | Aerodynamics |
 |-----------|--------|--------------|
-| Javelin (men, women) | `pyfly.implements.javelin` | Measured forces and moment of Hubbard & Alaways 1987 (standard); alternatives: Best et al. 1995 wind tunnel (`best1995_a86`, `_n86`, women `_a91`, `_a90`), Blocken et al. 2024, Seo et al. 2023 (women), cubic C_D/C_L CFD polynomials of González-Martínez et al. 2019 with a fixed centre of pressure (`gonzalez2019`) |
+| Javelin (men, women) | `pyfly.implements.javelin` | Standard: wind-tunnel lift, drag and moment of the Apollo Gold javelin, Best et al. 1995 (`best1995_a86`, men, 0–33°; women `best1995_a91`, 0–43°). Alternatives: `best1995_n86`, `best1995_a90`, Best & Bartlett 1988 (`bestbartlett1988`), Hubbard & Alaways 1987 (`hubbard1987`, old-rules javelins), Blocken et al. 2024, Chowdhury et al. 2013 (three javelins), Seo et al. 2023 (women), CFD polynomials of González-Martínez et al. 2019 (`gonzalez2019`), and the meta-model `meta` (mean of the measured data with 95 % confidence interval) |
 | Discus (men, women) | `pyfly.implements.discus` | Hubbard & Cheng 2007 (default), Seo et al. 2015 |
 | Shot put, hammer | `pyfly.implements.ball` | Constant drag (point mass) |
 
@@ -51,24 +51,27 @@ pip install -e ".[test]"
 from pyfly.implements.javelin import simulate_release, maximize_range
 from pyfly.core import wind_velocity_from_direction
 
-# 30 m/s, release angle 36 deg, angle of attack 5 deg, standard model
-flight = simulate_release(30.0, 36.0, 5.0)
+# 30 m/s, release angle 40 deg, angle of attack -8 deg, standard model
+flight = simulate_release(30.0, 40.0, -8.0)
 print(f"{flight['tip_distance']:.2f} m, tip first: {flight['tip_first']}")
 
 # The same throw in a 5 m/s headwind (0 deg = headwind, 180 deg = tailwind)
-flight = simulate_release(30.0, 36.0, 5.0,
+flight = simulate_release(30.0, 40.0, -8.0,
                           wind_velocity=wind_velocity_from_direction(0.0, 5.0))
 
 # Another aerodynamic model, and the optional pitch damping
-flight = simulate_release(30.0, 43.0, 0.5, model="gonzalez2019")
-flight = simulate_release(30.0, 36.9, -4.8, pitch_damping=True)
+flight = simulate_release(30.0, 42.5, -5.8, model="bestbartlett1988")
+flight = simulate_release(30.0, 40.0, -8.0, model="meta")
+flight = simulate_release(30.0, 40.0, -8.0, pitch_damping=True)
 
 # Best release angles at 30 m/s (a few seconds)
 best = maximize_range(30.0, grid_theta_step=5.0, grid_alpha_step=5.0)
 print(best["theta_opt"], best["alpha_opt"], best["range_opt"])
 ```
 
-`pyfly.implements.javelin.list_models()` lists the aerodynamic models.
+`pyfly.implements.javelin.list_models()` lists the aerodynamic models.  Other
+javelins than the reference shell (0.810 kg, centre of mass 1.06 m from the
+tip) are scaled by planform area, length and the shift of the centre of mass.
 
 ### Discus
 
@@ -166,6 +169,38 @@ python scripts/regenerate_all.py --paper-dir Doc/Paper1  # plus tables and figur
 Each CSV starts with a comment line naming the commit and a fingerprint of the
 model code it was made with.
 
+### Javelin, standard model `best1995_a86`
+
+Men's javelin, release speed 30 m/s, release height 2 m, wind 5 m/s; release
+angle θ, angle of attack α and yaw angle β optimised together
+(`results/javelin/wind_sideslip.csv`, `model_comparison.csv`).
+
+| Wind | Range | θ* | α* | β* |
+|------|-------|----|----|----|
+| still air | 91.14 m | 40.2° | −8.6° | 0° |
+| headwind | 90.26 m | 39.7° | −12.0° | ≈ 0° |
+| crosswind (90°) | 91.59 m | 40.2° | −8.3° | −7.5° |
+| tailwind | 91.98 m | 40.7° | −3.6° | ≈ 0° |
+
+With the speed falling by 0.127 m/s per degree of release angle the optimum is
+89.80 m at 33.6° / −5.2°.
+
+### Meta-model
+
+`meta` is the mean of the plausible measured data sets per coefficient
+(`models.META_SOURCES`), with a Student-t 95 % confidence interval of the mean;
+valid 0–30°.  In still air: 91.45 m [84.4; 98.5], θ* 40.9° [38.6; 43.1],
+α* −7.9° [−20.2; 4.4].  The release angle is well determined, the angle of
+attack hardly; the interval comes mostly from the moment (three data sets)
+and the drag.
+
+Figures in `Doc/figures/` (`python scripts/_gen_meta_model_figures.py`):
+
+- `meta_model_coefficients.png`: C_D, C_L, C_M of the sources, mean and 95 % CI
+- `meta_model_polar.png`: best release against the wind direction, mean and 95 % CI
+- `standard_model_polar.png`: the same for `best1995_a86`, with the meta-model behind
+- `javelin_aero_coefficients_all.png`: coefficients of all javelin models
+
 ---
 
 ## Tests
@@ -174,7 +209,7 @@ model code it was made with.
 python -m pytest tests/
 ```
 
-The suite takes about 10 s.  It checks known motions (vacuum parabola, lift
+The suite takes about half a minute.  It checks known motions (vacuum parabola, lift
 circle, gyroscopic precession), the agreement of the fast and the vector
 form of the equations, mirror symmetry in wind, every implement against
 published throws, and the studies.
