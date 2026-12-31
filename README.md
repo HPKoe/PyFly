@@ -203,7 +203,7 @@ Figures in `Doc/figures/` (`python scripts/javelin/figures/_gen_meta_model_figur
 - `meta_model_coefficients.png`: C_D, C_L, C_M of the sources, mean and 95 % CI
 - `meta_model_polar.png`: best release against the wind direction, mean and 95 % CI
 - `standard_model_polar.png`: the same for `best1995_a86`, with the meta-model behind
-- `wind_models_polar.png`: the same for every men's model, one line each
+- `wind_models_polar.png`: the same for the men's models, one line each (without the Chowdhury models)
 - `javelin_aero_coefficients_all.png`: coefficients of all javelin models
 
 ---

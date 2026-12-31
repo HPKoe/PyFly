@@ -9,8 +9,8 @@ Outputs (default Doc/figures/):
                                   yaw angle against the wind direction, mean and 95 % CI
     standard_model_polar.png      the same for the standard model (best1995_a86, from
                                   wind_sideslip.csv), with the meta-model and its CI behind
-    wind_models_polar.png         the same for every men's model, one line each
-                                  (wind_models_polar.csv)
+    wind_models_polar.png         the same for the men's models, one line each, without
+                                  the Chowdhury models (wind_models_polar.csv)
 """
 
 import argparse
@@ -246,7 +246,10 @@ def polar_models(out_dir):
     """Best release per wind direction for every men's model, one line each."""
     df = _read("wind_models_polar.csv")
     still = _read("wind_models_still_air.csv").set_index("model")
-    models = [m for m in MODEL_STYLE if m in set(df["model"])]
+    # Chowdhury et al. are left out (owner's decision): scattered data, moment
+    # reference point unknown; their rows stay in wind_models_polar.csv.
+    models = [m for m in MODEL_STYLE if m in set(df["model"]) and not m.startswith("chowdhury")]
+    df = df[df["model"].isin(models)]
     panels = [("tip_distance_m", "Weite [m]"), ("theta_opt", r"Abwurfwinkel $\theta^*$ [°]"),
               ("alpha_opt", r"Anstellwinkel $\alpha^*$ [°]"),
               ("attitude_deg", r"Lagewinkel $\theta^* + \alpha^*$ [°]"),
@@ -283,18 +286,21 @@ def polar_models(out_dir):
               fontsize=8, labelspacing=0.35)
     lines = [f"  {m:<24} {still.loc[m, 'tip_distance_m']:6.2f} m  {still.loc[m, 'theta_opt']:5.1f}°  "
              f"{still.loc[m, 'alpha_opt']:6.1f}°" for m in models]
-    bad = sorted({f"{r.model} {r.phi_deg:g}°" for r in df[~df["valid"].astype(bool)].itertuples()})
+    invalid = df[~df["valid"].astype(bool)]
+    bad = [f"{m} " + ", ".join(f"{p:g}°" for p in sorted(g["phi_deg"]))
+           for m, g in invalid.groupby("model")]
     text = "Windstille:  Weite, θ*, α*\n" + "\n".join(lines)
     ax.text(-0.05, 0.36, text, va="top", fontsize=7.2, color=INK, family="DejaVu Sans Mono")
     note = (f"v₀ = {V0_FIG:g} m/s, Wind {df['v_wind'].iloc[0]:g} m/s, Abwurfhöhe {params.RELEASE_HEIGHT:g} m; "
-            "θ, α und β zusammen optimiert, Nickrate 0; alle Modelle auf dem PyFly-Männerspeer "
-            "(auch die Chowdhury-Daten);\n0–180° gerechnet, 180–360° gespiegelt.")
+            "θ, α und β zusammen optimiert, Nickrate 0; alle Modelle auf dem PyFly-Männerspeer;\n"
+            "ohne die Chowdhury-Modelle (verstreute Daten, Bezugspunkt des Moments unbekannt); "
+            "0–180° gerechnet, 180–360° gespiegelt.")
     if bad:
-        note += "  Flug erreicht das Datenende: " + ", ".join(bad) + "."
+        note += "\nFlug erreicht das Datenende: " + "; ".join(bad) + "."
     fig.text(0.01, 0.008, note, fontsize=7.5, color=MUTED)
-    fig.suptitle("Optimaler Abwurf über der Windrichtung für alle Männerspeer-Modelle",
+    fig.suptitle("Optimaler Abwurf über der Windrichtung für die Männerspeer-Modelle (ohne Chowdhury)",
                  fontsize=12, x=0.01, y=0.985, ha="left")
-    fig.subplots_adjust(top=0.86, bottom=0.09, left=0.04, right=0.97, hspace=0.45, wspace=0.35)
+    fig.subplots_adjust(top=0.86, bottom=0.10, left=0.04, right=0.97, hspace=0.45, wspace=0.35)
     _save(fig, out_dir, "wind_models_polar.png")
 
 
