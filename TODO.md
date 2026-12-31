@@ -850,7 +850,7 @@ New in `literatur/` (renamed to `Author_year_title`; nothing deleted):
 - [ ] **Numerics remark:** Best et al. used RK4 with 0.05 s and 0.0005 s for the landing; nothing to change, but cite it next to PyFly's integrator check.
 
 ### L15 González-Martínez et al. (2019), CFD
-- [ ] **CFD moment as a further comparison** (Fig. 13): |M| ≤ 0.1 N·m at 8° and ≤ 0.2 N·m up to 45° (25–30 m/s), nose-down above 15 m/s; CP close to the COM at 16° and 45° (Fig. 12). Lift equals drag at 45°. Digitise Figs. 12–13 only if a CFD comparison is wanted; the javelin geometry and the moment reference are only roughly described.
+- [x] **CFD moment as a further comparison** — done 2026-12-31: model `gonzalez2019_cfd` (`data/gonzalez2019_cfd_moment_Nm.csv`). Only three angles; at 16° the moment is ≈ 0 up to 25 m/s and −0.06 N·m at 30 m/s, so it does not grow with V² (CFD scatter); fitted K_M = −1.13e-4 (8°), −4.3e-5 (16°), −2.34e-4 (45°) N·m·s²/m². About a tenth of the wind-tunnel moment at 25–30°; 6–8 m too long against the measured M1 throws. Not for the meta-model. Original note (Fig. 13): |M| ≤ 0.1 N·m at 8° and ≤ 0.2 N·m up to 45° (25–30 m/s), nose-down above 15 m/s; CP close to the COM at 16° and 45° (Fig. 12). Lift equals drag at 45°. Digitise Figs. 12–13 only if a CFD comparison is wanted; the javelin geometry and the moment reference are only roughly described.
 - [ ] Cited sources to get (L11): ~~Chiu (2009)~~ (in `literatur/` since 2026-12-29, see L17), optimisation with wind, 4.2–6.8% error against Best et al. (1995) and Mero et al. (1994); Jiang & Zhou (2014), wind tunnel with moment, optimum 40°/11° at 25–30 m/s.
 
 ### L16 Maryniak et al. (2009)
