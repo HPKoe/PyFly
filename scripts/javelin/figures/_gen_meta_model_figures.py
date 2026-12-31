@@ -9,6 +9,8 @@ Outputs (default Doc/figures/):
                                   yaw angle against the wind direction, mean and 95 % CI
     standard_model_polar.png      the same for the standard model (best1995_a86, from
                                   wind_sideslip.csv), with the meta-model and its CI behind
+    wind_models_polar.png         the same for every men's model, one line each
+                                  (wind_models_polar.csv)
 """
 
 import argparse
@@ -229,6 +231,76 @@ def polar_standard(out_dir):
     _save(fig, out_dir, "standard_model_polar.png")
 
 
+MODEL_STYLE = {  # family colour as in javelin_aero_coefficients_all.png, line style within a family
+    "best1995_a86": (FAMILY["best1995"], "-", 2.4), "best1995_n86": (FAMILY["best1995"], "--", 1.4),
+    "bestbartlett1988": (FAMILY["bestbartlett1988"], "-", 1.4),
+    "chowdhury2013_hart": (FAMILY["chowdhury2013"], "-", 1.4),
+    "chowdhury2013_master": (FAMILY["chowdhury2013"], "--", 1.4),
+    "chowdhury2013_airglider": (FAMILY["chowdhury2013"], ":", 1.6),
+    "hubbard1987": ("#f2a600", "-", 1.4), "blocken2024": (FAMILY["blocken2024"], "-", 1.4),
+    "gonzalez2019": ("#008a17", "-", 1.4), "meta": (INK, "-", 2.4),
+}
+
+
+def polar_models(out_dir):
+    """Best release per wind direction for every men's model, one line each."""
+    df = _read("wind_models_polar.csv")
+    still = _read("wind_models_still_air.csv").set_index("model")
+    models = [m for m in MODEL_STYLE if m in set(df["model"])]
+    panels = [("tip_distance_m", "Weite [m]"), ("theta_opt", r"Abwurfwinkel $\theta^*$ [°]"),
+              ("alpha_opt", r"Anstellwinkel $\alpha^*$ [°]"),
+              ("attitude_deg", r"Lagewinkel $\theta^* + \alpha^*$ [°]"),
+              ("sideslip_opt_deg", r"Gierwinkel $\beta^*$ [°] (+ Spitze nach +Z)")]
+    labels = ["0°\nGegenwind", "45°", "90°\nvon links", "135°", "180°\nRückenwind",
+              "225°", "270°\nvon rechts", "315°"]
+    fig = plt.figure(figsize=(14, 10.2))
+    for i, (col, title) in enumerate(panels):
+        ax = fig.add_subplot(2, 3, i + 1, projection="polar")
+        values = df[col].to_numpy()
+        ax.set_theta_zero_location("N")
+        ax.set_theta_direction(1)
+        ax.set_rlim(np.floor(np.nanmin(values) - 1.0), np.ceil(np.nanmax(values) + 1.0))
+        for m in models:
+            g = df[df["model"] == m].sort_values("phi_deg")
+            phi = np.radians(np.append(g["phi_deg"].to_numpy(), 360.0))
+            v = np.append(g[col].to_numpy(), g[col].iloc[0])
+            colour, ls, lw = MODEL_STYLE[m]
+            label = m + (" (Standard)" if m == STANDARD else " (Meta-Modell)" if m == "meta" else "")
+            ax.plot(phi, v, color=colour, ls=ls, lw=lw, label=label,
+                    zorder=3 if m in (STANDARD, "meta") else 2)
+        ax.set_xticks(np.radians(np.arange(0, 360, 45)))
+        ax.set_xticklabels(labels, fontsize=7.5)
+        ax.tick_params(axis="x", pad=6)
+        ax.tick_params(axis="y", labelsize=7)
+        ax.set_rlabel_position(247.5)
+        ax.grid(color=GRID, lw=0.6)
+        ax.set_title(title, pad=22, fontsize=10)
+        if i == 0:
+            handles, names = ax.get_legend_handles_labels()
+    ax = fig.add_subplot(2, 3, 6)
+    ax.axis("off")
+    ax.legend(handles, names, loc="upper left", bbox_to_anchor=(-0.05, 1.12), frameon=False,
+              fontsize=8, labelspacing=0.35)
+    lines = [f"  {m:<24} {still.loc[m, 'tip_distance_m']:6.2f} m  {still.loc[m, 'theta_opt']:5.1f}°  "
+             f"{still.loc[m, 'alpha_opt']:6.1f}°" for m in models]
+    bad = sorted({f"{r.model} {r.phi_deg:g}°" for r in df[~df["valid"].astype(bool)].itertuples()})
+    text = "Windstille:  Weite, θ*, α*\n" + "\n".join(lines)
+    ax.text(-0.05, 0.36, text, va="top", fontsize=7.2, color=INK, family="DejaVu Sans Mono")
+    note = (f"v₀ = {V0_FIG:g} m/s, Wind {df['v_wind'].iloc[0]:g} m/s, Abwurfhöhe {params.RELEASE_HEIGHT:g} m; "
+            "θ, α und β zusammen optimiert, Nickrate 0; alle Modelle auf dem PyFly-Männerspeer "
+            "(auch die Chowdhury-Daten);\n0–180° gerechnet, 180–360° gespiegelt.")
+    if bad:
+        note += "  Flug erreicht das Datenende: " + ", ".join(bad) + "."
+    fig.text(0.01, 0.008, note, fontsize=7.5, color=MUTED)
+    fig.suptitle("Optimaler Abwurf über der Windrichtung für alle Männerspeer-Modelle",
+                 fontsize=12, x=0.01, y=0.985, ha="left")
+    fig.subplots_adjust(top=0.86, bottom=0.09, left=0.04, right=0.97, hspace=0.45, wspace=0.35)
+    _save(fig, out_dir, "wind_models_polar.png")
+
+
+V0_FIG = 30.0
+
+
 def _save(fig, out_dir, name):
     out_dir.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_dir / name, dpi=DPI)
@@ -243,6 +315,7 @@ def main():
     coefficients(out)
     polar(out)
     polar_standard(out)
+    polar_models(out)
 
 
 if __name__ == "__main__":

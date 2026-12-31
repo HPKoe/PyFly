@@ -37,6 +37,7 @@ RESULT_STEPS = {"javelin": [
     ["javelin/results/_gen_wind_sideslip.py"],
     ["javelin/results/_gen_meta_model.py"],
     ["javelin/results/_gen_measured_throws.py"],
+    ["javelin/results/_gen_wind_models.py"],
     ["javelin/results/wind_sweep.py", "--validate"],
     ["javelin/results/wind_sweep.py", "--sweep", "--restart", "--output-dir", "results/javelin"],
     ["javelin/results/wind_sweep.py", "--rq4", "--output-dir", "results/javelin"],
