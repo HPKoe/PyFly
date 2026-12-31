@@ -1,0 +1,20 @@
+# Measured javelin throws with their release values, for the regression test (studies/measured_throws.py)
+# Columns: distance_m = official distance from the foul line; v [m/s], theta [deg] (velocity angle), alpha [deg] (angle of attack),
+#   yaw [deg] (angle of yaw at release, sign as printed; in still air its sign does not change the range), height [m] (grip height at release),
+#   d0 [m] = horizontal distance of the javelin behind the foul line at release (only Best et al. 1995), sim_source_m = range simulated by the source
+# M1-1 to M1-3 (M1,1-M1,3 in the paper): Best, Bartlett & Sawyer (1995), J. Appl. Biomech. 11, Table 3 (thrower M1, World Student Games Sheffield 1991; javelin type known to
+#   the authors but not printed; their simulation agrees within +-2.5 m); heights from Chiu (2009) Table 1, quoting Best, Bartlett & Morriss (1993)
+# K1-K3: Mero et al. (1994), quoted in Chiu (2009) Table 1; F1-F4: Best et al. (1993), women, quoted in Chiu (2009) Table 1
+#   (javelin types not known, no yaw angle and no d0 given; sim_source_m = Chiu's AONR (men) or AL (women) simulation)
+# The pitch rate at release is not printed for any throw: 0 is assumed (as by Chiu)
+throw,sex,source,distance_m,v,theta,alpha,yaw,height,d0,sim_source_m
+M1-1,men,best1995,87.42,30.3,33.6,-2.7,-8.5,1.86,2.33,89.44
+M1-2,men,best1995,83.22,29.2,32.2,-7.9,-5.5,1.88,1.95,82.70
+M1-3,men,best1995,81.62,29.2,32.0,-5.4,-6.0,1.86,2.33,85.28
+K1,men,mero1994,88.18,29.2,30.0,-3.0,,1.83,,78.88
+K2,men,mero1994,86.60,28.9,31.0,-7.0,,1.81,,78.70
+K3,men,mero1994,83.38,29.5,33.0,10.0,,1.88,,82.66
+F1,women,best1993,57.22,24.2,34.5,1.5,,1.66,,57.68
+F2,women,best1993,59.34,24.6,39.0,1.0,,1.68,,61.33
+F3,women,best1993,62.32,24.6,38.0,6.5,,1.62,,60.70
+F4,women,best1993,58.28,24.2,33.5,13.5,,1.72,,56.24
