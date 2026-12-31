@@ -5,6 +5,9 @@
 ### Changed results
 - **Standard javelin model `best1995_a86`** (owner's decision), women `best1995_a91` (`models.DEFAULT_MODEL_WOMEN`, measured, not scaled). All javelin results regenerated. At 30 m/s: 91.14 m at 40.2°/−8.6° (fixed speed; `bestbartlett1988` 91.04 m at 42.5°/−5.8°), 89.80 m at 33.6°/−5.2° with the speed falling with angle. Wind 5 m/s: headwind −0.91 m, tailwind +0.84 m, crosswind −0.34 m with 5.1 m drift; mean −0.10 m. `bestbartlett1988` keeps its own wind files (`wind_sweep_bestbartlett1988.csv`) and stays in the sideslip, wind-sideslip and robustness studies.
 
+### Added (31 December 2026)
+- **Regression test with measured throws**: `studies/measured_throws.py`, data `data/measured_throws.csv` (Best et al. 1995 Table 3, thrower M1, with yaw angle and d(0); Mero et al. 1994 K1–K3 and Best et al. 1993 women F1–F4, quoted by Chiu 2009), script `scripts/javelin/results/_gen_measured_throws.py`, results `measured_throws.csv`, `measured_throws_summary.csv`, tests `test_measured_throws.py`. `best1995_a86` meets the ±2.5 m of Best et al. for all three M1 throws (mean −0.88 m, largest 2.02 m); `hubbard1987` is 6.8–10.4 m too long.
+
 ### Changed
 - Moved to `Doc/archive/`: the old task lists `ToDo/`, the November 2026 audit `audit/`, from `Doc/` the old reports and notes (`Fix_4.11.2026_report.md`, `Research2.md`, `Response_to_Collaborator.md`, `next_paper_notes.md`), the presentation `Javelin_Dynamics_Suite.pdf`/`.pptx`, `Manuscript-1.pdf` and `superpowers/`, the tool configurations `opencode.json` and `.mimocode/`, and the legacy code `OldStructure/` (still not to be modified). The empty `docs/` folder removed.
 - `scripts/` sorted by implement and output: `scripts/<implement>/results/` writes `results/<implement>/`, `scripts/<implement>/figures/` writes figures and LaTeX tables from those files; `regenerate_all.py` stays at the top.

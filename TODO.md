@@ -830,7 +830,7 @@ New in `literatur/` (renamed to `Author_year_title`; nothing deleted):
 - [ ] **Women's javelins:** A91/A90 give the missing women's moment (L2, Future work "Women's javelin coefficients", `moment_coefficient_women`) up to 43°. Note that A91 is an old design (1991); check against Seo et al. (2023, women's javelin).
 
 ### L14 Validation and comparison values from Best et al. (1995)
-- [ ] **Regression test with three measured throws** (Table 3, thrower M1, World Student Games 1991; javelin type known to the authors but not printed):
+- [x] **Regression test with three measured throws** — done 2026-12-31: `studies/measured_throws.py`, `data/measured_throws.csv`, `tests/unit/test_measured_throws.py`, results `results/javelin/measured_throws*.csv`. `best1995_a86` with yaw: +0.18 / −2.02 / −0.80 m (within ±2.5 m), `meta` within ±2.5 m, `bestbartlett1988` −2.0 to −4.0 m, `hubbard1987` +6.8 to +10.4 m. The yaw angle changes the range by < 0.7 m. (Table 3, thrower M1, World Student Games 1991; javelin type known to the authors but not printed):
 
   | Throw | Distance | v [m/s] | θ | α | yaw β | Simulated by Best | d(0) |
   |---|---|---|---|---|---|---|---|
@@ -876,7 +876,7 @@ New in `literatur/` (renamed to `Author_year_title`; nothing deleted):
   | 33 | 109.37 m / 43.0° / −6.2° | 120.49 m / 37.3° / −3.3° | — |
 
   Release height 1.88 m (men), 1.66 m (women). PyFly `bestbartlett1988` at 30 m/s, 2.0 m: 91.04 m at 42.5°/−5.8°, close to AONR. The optimum near 42–43° at a fixed speed agrees with Soong (1982, 43°) and PyFly; the measured mean of 36° (Whiting et al. 1991, n = 85) is closer to HNR. Add the AONR and AL rows to the manuscript comparison (L7) with these caveats.
-- [ ] **More measured throws for the regression test (L14):** Table 1 lists the release values of Best et al. (1993) for M1–M3 (slightly different from Best et al. 1995 Table 3: M1 30.4 m/s, 1.86 m, 33.5°, −2.5°) and for four women's throws, and Mero et al. (1994) for three men's throws:
+- [x] **More measured throws for the regression test (L14):** done 2026-12-31 (spread check). Men K1–K3 (Mero 1994) with `best1995_a86`: −8.9 / −8.2 / −1.6 m (d(0) assumed 2.2 m); `best1995_n86` −5.4 / −5.0 / +0.7 m, so Mero's throwers probably used a rougher, Nemeth-like javelin. Women F1–F4 with `best1995_a91`: +4.2 / +4.2 / 0.0 / +0.5 m, `best1995_a90` +2.8 / +3.0 / −1.2 / −0.8 m. Open: release pitch rate is not printed (0 assumed). Table 1 lists the release values of Best et al. (1993) for M1–M3 (slightly different from Best et al. 1995 Table 3: M1 30.4 m/s, 1.86 m, 33.5°, −2.5°) and for four women's throws, and Mero et al. (1994) for three men's throws:
 
   | Throw | v [m/s] | z₀ [m] | θ | α | Measured |
   |---|---|---|---|---|---|
