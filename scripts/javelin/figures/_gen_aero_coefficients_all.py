@@ -98,6 +98,7 @@ def data_sets(men, women):
          _from_model("hubbard1987", men)),
         (0, "blocken2024", "blocken2024 (Moment = hubbard1987)", "-", _from_model("blocken2024", men)),
         (0, "gonzalez2019", "gonzalez2019 (CFD, Druckpunkt bei L/2)", "-", _from_model("gonzalez2019", men)),
+        (0, "gonzalez2019", "gonzalez2019_cfd (CFD-Moment, Abb. 13)", ":", _from_model("gonzalez2019_cfd", men)),
         (0, "chiu2009", "Chiu 2009 / Soong 1982 (Querstrommodell, kein Moment)", "-",
          _from_chiu("men", men)),
         (1, "best1995", "best1995_a91 (Standard Frauen; Apollo Gold)", "-", _from_model("best1995_a91", women)),

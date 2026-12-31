@@ -41,18 +41,51 @@ def build_model(name, shell):
     return build(shell)
 
 
-def _polynomial(name, drag, lift):
+_GONZALEZ_RHO = 1.225       # [kg/m³] assumed; the paper does not print the CFD density
+
+
+def gonzalez2019_moment_K():
+    """K_M = M / V^2 [N m s^2/m^2] of the CFD moment per angle of attack
+    (Gonzalez-Martinez et al. 2019, Fig. 13): least-squares fit of M = K_M V^2
+    through all speeds, so the fast runs with the large moments count most.
+    Returns (alpha_deg, K_M) with 0 at 0 deg; K_M < 0 is nose-down."""
+    pts = load("javelin", "gonzalez2019_cfd_moment_Nm")
+    alpha, k = [0.0], [0.0]
+    for a, g in pts.groupby("alpha_deg"):
+        v2 = g["v_mps"].to_numpy() ** 2
+        alpha.append(float(a))
+        k.append(float((g["M_Nm"].to_numpy() * v2).sum() / (v2**2).sum()))
+    return alpha, k
+
+
+def _polynomial(name, drag, lift, cfd_moment=False):
     def build(shell):
         # The reference area belongs to the men's javelin; another javelin
         # gets it in proportion to its planform area.
         area = params.REFERENCE_AREA * shell.planform_area / params.DEFAULT_SHELL.planform_area
+        if not cfd_moment:
+            return AeroModel(
+                name=name, area=area, length=shell.length,
+                drag=drag, lift=lift,
+                cp_offset=shell.com_from_tip - shell.length / 2.0,
+                valid_deg=(params.ALPHA_VALIDITY_MIN, params.ALPHA_VALIDITY_MAX),
+                source="cubic fits of the CFD coefficients of Gonzalez-Martinez "
+                       "et al. (2019, eqs. 6-9); see the note below")
+        # CFD moment about the centre of gravity of the reference javelin
+        # (Fig. 13), carried to ``shell`` like the measured data (_scaled):
+        # M = K_M V^2 = 0.5 rho V^2 * A * L * C_M on the reference javelin.
+        ref = params.DEFAULT_SHELL
+        _, length_ratio, shift = _scaled(shell)
+        alpha, k = gonzalez2019_moment_K()
+        ref_area = params.REFERENCE_AREA
+        c_m = [2.0 * km / (_GONZALEZ_RHO * ref_area * ref.length) for km in k]
         return AeroModel(
             name=name, area=area, length=shell.length,
-            drag=drag, lift=lift,
-            cp_offset=shell.com_from_tip - shell.length / 2.0,
+            drag=drag, lift=lift, moment=Table(alpha, c_m), cp_offset=shift,
             valid_deg=(params.ALPHA_VALIDITY_MIN, params.ALPHA_VALIDITY_MAX),
-            source="cubic fits of the CFD coefficients of Gonzalez-Martinez "
-                   "et al. (2019, eqs. 6-9); see the note below")
+            source="cubic fits of the CFD coefficients of Gonzalez-Martinez et al. "
+                   "(2019, eqs. 6-9) and their CFD moment (Fig. 13, 8, 16 and 45 deg, "
+                   "rho = 1.225 assumed); see the note below")
     return build
 
 
@@ -61,6 +94,17 @@ register_model(
     _polynomial("gonzalez2019", params.drag_coefficient_men, params.lift_coefficient_men),
     "CFD polynomials for the men's javelin (Gonzalez-Martinez et al. 2019), "
     "fixed centre of pressure at half the length")
+
+# The same forces with the CFD moment of Fig. 13 instead of the assumed centre
+# of pressure (owner's request, 31 December 2026).  gonzalez2019 stays the
+# model for custom coefficient functions, which need a centre of pressure.
+# The CFD moment is weak: at 25-30 deg about a tenth of best1995_a86.
+register_model(
+    "gonzalez2019_cfd",
+    _polynomial("gonzalez2019_cfd", params.drag_coefficient_men, params.lift_coefficient_men,
+                cfd_moment=True),
+    "CFD polynomials and CFD moment (Fig. 13: 8, 16, 45 deg) for the men's javelin "
+    "(Gonzalez-Martinez et al. 2019)")
 
 # Note on the polynomials.  They are the cubic fits of Gonzalez-Martinez et
 # al. (2019, eqs. 6-9, "Ca" and "Cs", fitted to their own CFD results of

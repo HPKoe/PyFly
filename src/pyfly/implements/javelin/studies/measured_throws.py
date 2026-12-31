@@ -24,7 +24,8 @@ from pyfly.implements.tables import load
 
 DT = 0.002
 TOLERANCE_BEST = 2.5          # [m], Best et al. (1995)
-MODELS = {"men": ("best1995_a86", "best1995_n86", "bestbartlett1988", "meta", "hubbard1987"),
+MODELS = {"men": ("best1995_a86", "best1995_n86", "bestbartlett1988", "meta", "hubbard1987",
+                   "gonzalez2019", "gonzalez2019_cfd"),
           "women": ("best1995_a91", "best1995_a90")}
 
 

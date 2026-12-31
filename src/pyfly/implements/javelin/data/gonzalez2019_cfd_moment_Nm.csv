@@ -1,0 +1,20 @@
+# CFD pitching moment Tz [N m] about the centre of gravity of the men's javelin against the relative air speed, three angles of attack
+# Source: Gonzalez-Martinez et al. (2019), Fig. 13 (markers); Tz > 0 nose-up, < 0 nose-down ("hacer descender la punta"), the PyFly sign
+# Read from a 2400 px render of page 20 (marker centroids by colour segmentation, axes from the grid lines); speeds are the nominal 5, 10, ... 30 m/s;
+#   read error about +-0.002 N m at 8 and 16 deg, +-0.004 N m at 45 deg. Missing markers are missing in the figure (8 deg: 15 and 20 m/s; 16 deg: 20 m/s; 45 deg: 10 m/s)
+# The air density of the CFD runs and the position of the centre of gravity are not printed
+alpha_deg,v_mps,M_Nm
+8,5,0.0000
+8,10,-0.0088
+8,25,-0.0952
+8,30,-0.0851
+16,5,0.0011
+16,10,0.0049
+16,15,0.0019
+16,25,0.0000
+16,30,-0.0607
+45,5,0.0461
+45,15,-0.0828
+45,20,-0.0807
+45,25,-0.1443
+45,30,-0.2112
