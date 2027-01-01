@@ -5,13 +5,22 @@ release speed, release angle, angle of attack, release height and (where
 printed) angle of yaw; the pitch rate is 0, the air still.  The simulated
 range is measured from the release point, the official distance from the
 foul line, so the javelin's distance behind the foul line at release, d(0),
-is subtracted:  predicted = range - d(0).  Best et al. (1995) print d(0) for
-their three throws; for the others the mean of those three is used and
-marked (``d0_assumed``).
+is subtracted:  predicted = range - d(0).  Where d(0) or the release height
+is not printed, the mean of the printed values of the same sex is used and
+marked (``d0_assumed``, ``height_assumed``): d(0) 2.20 m for men (Best et al.
+1995), 2.60 m for women (Lehmann 2010); height 1.92 m for men (all printed
+men's heights) and 1.67 m for women (Best et al.
+1993).
 
 Best et al. (1995) accept their simulation because it agrees with the three
 throws of thrower M1 within +-2.5 m (``TOLERANCE_BEST``).  For the other
 throws the javelin type is unknown, so they only test the spread.
+
+The World Championship throws (1995, 1999, 2007, 2009; sources ``morriss1997``,
+``campos2004``, ``tauchi2007``, ``lehmann2010``) are the best throws of elite
+finalists with modern javelins of unknown make, measured at 50-100 Hz; wind,
+pitch rate and (mostly) d(0) are unknown.  They test the models against
+competition throws, not against a known javelin.
 """
 
 import numpy as np
@@ -32,8 +41,9 @@ MODELS = {"men": ("best1995_a86", "best1995_n86", "bestbartlett1988", "meta", "h
 def throws():
     """The measured throws, with d(0) filled in where it is not printed."""
     df = load("javelin", "measured_throws")
-    df["d0_assumed"] = df["d0"].isna()
-    df["d0"] = df["d0"].fillna(df["d0"].mean())
+    for col in ("d0", "height"):
+        df[f"{col}_assumed"] = df[col].isna()
+        df[col] = df[col].fillna(df.groupby("sex")[col].transform("mean"))
     return df
 
 
@@ -49,9 +59,10 @@ def simulate(throw, model, with_yaw=True):
                          shell=_shell(throw["sex"]), sideslip_deg=yaw)
     predicted = r["tip_distance"] - throw["d0"]
     return {"throw": throw["throw"], "sex": throw["sex"], "source": throw["source"],
-            "model": model, "yaw_deg": yaw, "distance_m": throw["distance_m"],
+            "model": model, "with_yaw": bool(with_yaw), "yaw_deg": yaw, "distance_m": throw["distance_m"],
             "range_m": r["tip_distance"], "d0_m": throw["d0"],
-            "d0_assumed": bool(throw["d0_assumed"]), "predicted_m": predicted,
+            "d0_assumed": bool(throw["d0_assumed"]),
+            "height_assumed": bool(throw["height_assumed"]), "predicted_m": predicted,
             "error_m": predicted - throw["distance_m"],
             "error_pct": 100.0 * (predicted - throw["distance_m"]) / throw["distance_m"],
             "sim_source_m": throw["sim_source_m"], "alpha_max_deg": r["alpha_max_deg"],
@@ -78,11 +89,12 @@ def run(map=map):
 def summary(results):
     """Mean error, mean absolute error and largest absolute error per model
     and group of throws (with the yaw angle where it is printed)."""
-    df = results[(results["yaw_deg"] != 0.0) | ~results["throw"].str.startswith("M1")]
+    df = results[results["with_yaw"]]
     rows = []
     for (source, model), g in df.groupby(["source", "model"], sort=False):
         rows.append({"source": source, "model": model, "n": len(g),
                      "mean_error_m": g["error_m"].mean(),
+                     "sd_error_m": g["error_m"].std(),
                      "mean_abs_error_m": g["error_m"].abs().mean(),
                      "max_abs_error_m": g["error_m"].abs().max(),
                      "mean_abs_error_pct": g["error_pct"].abs().mean(),

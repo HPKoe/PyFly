@@ -16,10 +16,20 @@ def _error(name, model, with_yaw=True):
     return row["error_m"]
 
 
+WORLD_CHAMPIONSHIPS = ["morriss1997", "campos2004", "tauchi2007", "lehmann2010"]
+STANDARD = {"men": "best1995_a86", "women": "best1995_a91"}
+
+
 def test_data_file():
-    assert len(THROWS) == 10
+    assert len(THROWS) == 60
     assert not THROWS.loc[BEST, "d0_assumed"].any()
+    # A missing d(0) or height is the mean of the printed values of the same sex.
     assert THROWS.loc["K1", "d0"] == pytest.approx(THROWS.loc[BEST, "d0"].mean())
+    printed = THROWS[~THROWS["d0_assumed"] & (THROWS["sex"] == "women")]["d0"]
+    assert THROWS.loc["F1", "d0"] == pytest.approx(printed.mean())
+    assert THROWS.loc["WC09-Thorkildsen", "height_assumed"]
+    counts = THROWS["source"].value_counts()
+    assert [counts[s] for s in WORLD_CHAMPIONSHIPS] == [12, 7, 12, 19]
 
 
 @pytest.mark.parametrize("name", BEST)
@@ -53,3 +63,22 @@ def test_summary_marks_the_tolerance():
     table = mt.summary(pd.DataFrame(rows)).set_index("model")
     assert table.loc["best1995_a86", "within_best_tolerance"]
     assert not table.loc["hubbard1987", "within_best_tolerance"]
+
+
+def _world_championship_errors():
+    rows = [mt.simulate(t, STANDARD[t["sex"]]) for _, t in THROWS.iterrows()
+            if t["source"] in WORLD_CHAMPIONSHIPS]
+    return pd.DataFrame(rows)
+
+
+def test_world_championship_throws_stay_in_a_spread():
+    # Elite finals 1995-2009, javelins of unknown make, wind and pitch rate unknown.
+    df = _world_championship_errors()
+    assert df["valid"].all()
+    limit = df["sex"].map({"men": 12.0, "women": 8.0})
+    assert (df["error_pct"].abs() <= limit).all()
+    men = df[df["sex"] == "men"]
+    # The standard model is short on average (about -3 m), closest for 1995.
+    assert -5.0 < men["error_m"].mean() < 0.0
+    assert abs(men[men["source"] == "morriss1997"]["error_m"].mean()) < 2.0
+    assert abs(df[df["sex"] == "women"]["error_m"].mean()) < 2.0
