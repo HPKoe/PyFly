@@ -11,7 +11,7 @@ Usage:
 
 The first form only writes to ``results/javelin/``.  Tables and figures are written to
 ``<paper-dir>/tables`` and ``<paper-dir>/figures``.  They are not written by
-default, because the manuscript in ``Doc/Paper1`` has to be updated together
+default, because the manuscript in ``Doc/Papers`` has to be updated together
 with its text.
 """
 
@@ -37,6 +37,7 @@ RESULT_STEPS = {"javelin": [
     ["javelin/results/_gen_wind_sideslip.py"],
     ["javelin/results/_gen_meta_model.py"],
     ["javelin/results/_gen_measured_throws.py"],
+    ["javelin/results/_gen_best1995_reproduction.py"],
     ["javelin/results/_gen_wind_models.py"],
     ["javelin/results/wind_sweep.py", "--validate"],
     ["javelin/results/wind_sweep.py", "--sweep", "--restart", "--output-dir", "results/javelin"],
@@ -88,6 +89,7 @@ def main():
         run(["javelin/figures/_gen_javelin_comparison.py", "--output-dir", str(out / "figures")])
         run(["javelin/figures/_gen_aero_coefficients_all.py", "--output-dir", str(out / "figures")])
         run(["javelin/figures/_gen_meta_model_figures.py", "--output-dir", str(out / "figures")])
+        run(["javelin/figures/_gen_best1995_figure.py", "--output-dir", str(out / "figures")])
 
 
 if __name__ == "__main__":
