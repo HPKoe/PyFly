@@ -8,7 +8,7 @@ they are kept so that references in other files stay understandable.
   `best1995_a91`, since 30 December 2026 (before: `bestbartlett1988` from 26 December, `hubbard1987` from
   21 December 2026). Meta-model `meta` with 95 % confidence intervals for comparison.
 - **State 1 January 2027:** 573 tests pass in about 80 s (`.venv`, Python 3.14). All javelin results are
-  regenerated; the manuscript is being brought to v7 (`Doc/Paper1`, v6 still describes `hubbard1987`).
+  regenerated; manuscript v7 (`Doc/Paper1`) is written for `best1995_a86`.
 - **Needs the owner:** speed–angle relation as the default (Release conditions), pitch damping on or off
   (Suggestions), Chowdhury e-mail (Aerodynamic data), package name and `import javelin` layer, tracking `.idea/`
   and the pptx, rewriting the git history to drop `DataCSV/` (Repository).
@@ -146,19 +146,17 @@ they are kept so that references in other files stay understandable.
 
 ## Manuscript v7
 
-`Doc/Paper1` is being updated to v7 by another agent; tick these there.
+`Doc/Paper1/Javelin_FlightModel_v7.tex` (1 January 2027) is written for `best1995_a86`; still open:
 
-- [ ] Standard model `best1995_a86` throughout; v6 still describes `hubbard1987` and calls the polynomials
-  `best1995` (L12: v6 lines 409–447, 570, 1127 → `gonzalez2019`). Resolve the TODO(confirm) items A_ref,
-  Best 1995 and rulebook.
-- [ ] Line 207: mass and COM limits from the World Athletics rulebook (men ≥ 0.800 kg, COM 0.90–1.06 m; women
-  ≥ 0.600 kg, COM 0.80–0.92 m; the code already uses them).
-- [ ] L1: put the "±30 %" of Hubbard & Alaways in context (Terauds 1985 values are throwing-machine estimates, not
-  wind-tunnel data; Best & Bartlett: ranges 10–15 % too long) and show the wind-tunnel moment in the comparison.
-- [ ] L3: discuss the headwind/tailwind sign. Best & Bartlett (1987a, b): a 7.5 m/s tailwind adds 0.67 m;
-  `hubbard1987` at 5 m/s: headwind +5.21 m, tailwind −2.56 m; `best1995_a86`: headwind −0.91 m, tailwind
-  +0.84 m. Chiu (2009, Table 5, L17): AONR best with a 3 m/s tailwind (+0.13 m), AL 2 m/s tailwind (+0.06 m), HNR
-  4 m/s headwind (+3.16 m): a long CP distance favours tailwind, a short one headwind.
+- [ ] The `TODO(confirm)` comments at the end of v7: air density of the Best et al. (1995) reduction (1.225
+  assumed) and the COM of their javelins (1.060 m assumed); the 1986 rule change against a primary source
+  (cited via Hubbard & Alaways 1987); origin of A_ref = 0.04725 m² and the drag constant (0.0077 vs 0.077) of
+  the `gonzalez2019` polynomials; the `\todo` for the repository URL, release tag and DOI.
+- [ ] Bibliography: check the authors and pages of Bartlett et al. (1996) (the PDF in `literatur/` is a scan
+  without readable text) and the title of Best et al. (1993) against the original (now as cited by Chiu 2009).
+- [ ] L3 remainder: compare the wind effect with Chiu (2009, Table 5, L17): AONR best with a 3 m/s tailwind
+  (+0.13 m), AL 2 m/s tailwind (+0.06 m), HNR 4 m/s headwind (+3.16 m): a long CP distance favours tailwind, a
+  short one headwind. (Best & Bartlett and `hubbard1987` are already compared in v7.)
 - [ ] L6: the measured mean θ of 37.1° (Bartlett et al. 1996) against the optimum; measured α ≈ 0°.
 - [ ] L7/L14: sensitivity table against the literature (PyFly column to be redone for `best1995_a86`):
 
@@ -175,9 +173,6 @@ they are kept so that references in other files stay understandable.
   Hubbard & Alaways' fit R = 1.248 + 0.0397 v + 0.1088 v² gives 100.36 m at 30 m/s (`hubbard1987`: 100.27 m).
 - [ ] L14: numerics remark: Best et al. used RK4 with 0.05 s and 0.0005 s for the landing; cite next to PyFly's
   integrator check.
-- [ ] L16: Maryniak et al. (2009) only qualitatively (first mode does not visibly affect the trajectory; headwind
-  calls for a lower release angle). Low value as a source: women's javelin with a men's J = 0.42 kg·m², constant
-  coefficients, inconsistent ranges (139.88 against 141.88 m at 40 m/s).
 - [ ] L17: comparison at fixed speed, still air, pitch rate 0 (Chiu 2009, Tables 2–4; release height 1.88 m men,
   1.66 m women; treat as comparison, not reference data):
 
@@ -193,7 +188,10 @@ they are kept so that references in other files stay understandable.
 
   The optimum near 42–43° at fixed speed agrees with Soong (1982, 43°); the measured mean of 36° (Whiting et al.
   1991, n = 85) is closer to HNR.
-- [ ] Remove orphaned figures from `Doc/Paper1/figures/` after checking v3/v4 no longer need them.
+- [ ] Orphaned files in `Doc/Paper1/figures/`, used by no manuscript (v7 or archive): `includeF1.lyx`,
+  `includeF1.tex`, `trajectory_3d_overlay.png`, `standard_model_polar.png`, `javelin_aero_coefficients_all.png`,
+  `javelin_aero_comparison.png`, `javelin_geometry_comparison.png` (the last four are written by the paper
+  step); `range_map_data.npz` is the data of `range_map.png`. Decide whether to delete them or stop writing them.
 
 ## Documentation
 
