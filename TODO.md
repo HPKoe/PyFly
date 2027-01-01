@@ -45,7 +45,7 @@ they are kept so that references in other files stay understandable.
   (4) modern javelins (Nemeth, Nordic, OTE) may fly like the rougher N86 rather than the Apollo Gold — consider a
   model with a rougher surface or a fit of the drag factor to these throws (with care: this would tune the model
   to data it is tested on); (5) the 2008 world record of Spotakova (72.28 m, angles only) and Thorkildsen's
-  77.80 m throw have no speed and are left out; (6) add the comparison to manuscript v7.
+  77.80 m throw have no speed and are left out.
 - [ ] **Study: reproduce the optimisation of Best et al. (1995)** (first run 1 January 2027, scratch script, not
   in the project). Conditions of Best et al.: release height 1.8 m, still air, V = V_N − 0.13·(θ − 35°) (their
   Eq. 2, after Red & Zogaib 1977 and Viitasalo & Korjus 1988), θ, α and pitch rate q optimised (q by a grid of
