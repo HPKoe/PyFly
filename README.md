@@ -226,7 +226,7 @@ published throws, and the studies.
 - [`Doc/ResearchMemory.md`](Doc/ResearchMemory.md): design decisions and findings.
 - [`TODO.md`](TODO.md): open work.
 - [`CHANGELOG.md`](CHANGELOG.md): what changed.
-- [`Doc/Paper1/`](Doc/Paper1/): javelin manuscript (v6).
+- [`Doc/Paper1/`](Doc/Paper1/): javelin manuscript (v7), *Six-Degree-of-Freedom Simulation of Javelin Flight with Wind-Tunnel Aerodynamics: Optimal Release, Wind and Model Uncertainty*.
 
 ---
 
