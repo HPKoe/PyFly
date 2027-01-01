@@ -621,3 +621,111 @@ precession) replace the checks the athlete data used to provide.
 - Release errors of 1°/2° cost 0.07/0.27 m on average. Yaw angle 4°/10°: 0.11/0.51 m.
 - Spin and pitch study: 99 of 198 flights valid.
 - Chowdhury javelins with their own data and COM: Hart 91.99 m, Master 91.59 m, Airglider 89.18 m; the standard model on the same javelins gives 91.0 m.
+
+## Measured throws: World Championships 1995–2009 (1 January 2027)
+
+Four reports in `literatur/javelin/Evaluation_Results/` (added by the owner), extracted into
+`data/measured_throws.csv` (prefixes `WC95-`, `WC99-`, `WC07-`, `WC09-`). Digits were checked on rendered page
+images. Used as inputs: speed, release angle, angle of attack, yaw where printed, height where printed. Pitch rate
+0 and still air are assumed. A missing height or d(0) is filled with the mean of the printed values of the same
+sex: d(0) 2.20 m for men and 2.60 m for women, height 1.92 m for men and 1.67 m for women.
+
+### 1995 Gothenburg — Morriss, Bartlett & Fowler (1997), NSA 12(2–3) 31–41, men's final (12 throws)
+- Tables 1 and 2 (pp. 31–32): distance of the analysed throw, speed, release angle, height, attack, yaw.
+- The analysed throw is not always the athlete's best: Zelezny 89.06 (best 89.58), Rybin 79.54 (81.00), Linden
+  79.72 (80.76).
+- Definitions (Fig. 1): speed and angle are those of the **grip path**, not of the COM. Attack = attitude −
+  release angle, positive with the nose above the grip path. Yaw is drawn with a negative case, but all printed
+  values are ≥ 0, so it is taken as a magnitude. The reference point of the height is not stated (probably the
+  grip).
+- Errors in the report:
+  - Table 2 row 9 is printed "Zelezny" but is Parviainen (79.58 m, as in Table 1 and the text).
+  - "Raty" / "Räty".
+  - The text gives the Zelezny–Backley difference as "1.76 m"; the distances give 2.76 m. The text puts it down
+    to Zelezny's 6° higher release angle.
+- Angles are in whole degrees and speeds to 0.1 m/s; ±0.5° of rounding matters for a simulation.
+- Method: two Photosonics 1PL cine cameras at 98/196 Hz with every other frame digitised, 3D DLT, calibration
+  volume 6 × 4 × 3.2 m. All throwers right-handed. No wind, d(0), pitch rate or javelin make.
+- The text names yaw of 11–14° (Rybin, Linden, Parviainen) and attack of −8/−9° (Räty, Hakkarainen) as reasons
+  for shorter throws.
+
+### 1999 Seville — Campos, Brizuela & Ramón (2004), NSA 19(2) 47–57, men's final (7 throws)
+- Table 5 (p. 52): distance, speed, height, attitude, release angle, attack. The table under Fig. 4 (p. 51) gives
+  the horizontal and vertical speed. Fagernes was not analysed; Hecht's row is his second-best throw (85.24 m).
+- The text defines "attitude" as the angle of the velocity vector, which is wrong. atan(Vz/Vy) reproduces the
+  "release angle" column to ±0.05°, so the release angle is θ and the attitude is the javelin axis.
+  Attack = attitude − release angle (exact), positive with the nose above.
+- hypot(Vy, Vz) is below the Table 5 speed for Zelezny (28.90 against 29.2), Hecht (28.16 / 28.5), González
+  (29.24 / 29.4) and Backley (28.37 / 28.5). This may be an unreported lateral component.
+- Other inconsistencies:
+  - Gatsioudis' speed is 29.6 in Table 5 and 29.7 in Table 4.
+  - Parvianen's speed appears as 29.7, 29.71 and 29.62.
+  - The text names "Menéndez" for González's values.
+  - The prose Vy/Vz values contradict each other.
+- The reference point of the height is not stated (1.80–2.14 m). Method: two SVHS cameras at 50 fps, 3D DLT,
+  Kinescan. No yaw, pitch rate, d(0), wind or accuracy.
+- The text recommends a release angle of 32–37° and an attack angle not above +8°.
+
+### 2007 Osaka — Tauchi, Murakami, Endo, Takesako & Gomi (2007), JAAF biomechanics report, men's final (12 throws)
+- This is the last report in the collection PDF (PDF pp. 70–79). Table 1 (PDF p. 72) gives the best throw of each
+  finalist: lateral, horizontal, vertical and resultant speed, height, release angle, attitude and attack. There
+  is no women's report.
+- Definitions only from Fig. 1. Attack = attitude − release angle, with all values positive (1.2–9.7°). The
+  reference point of speed and height is not stated (only tip and grip were digitised, so probably the grip). The
+  sign of the lateral speed is not defined (Pitkämäki −4.5 m/s).
+- **The printed release angle is 0.4–3.1° (mean 1.5°) larger than atan(vertical/horizontal) of the same table.**
+  The resultant speed matches the components.
+- atan values: Pitkämäki 39.5, Thorkildsen 35.3, Greer 34.7, Vasilevskis 31.8, Ivanov 31.2, Oosthuizen 34.1,
+  Janik 31.2, Järvenpää 30.3, Martínez 31.5, Arvidsson 30.4, Rags 36.6, Wirkkala 31.9.
+- The printed angles are used. Which value is right is open (TODO).
+- Method: two cameras at 60 fps, 3D DLT (6 × 4 × 2.5 m), Frame-DIAS II, 10 Hz low-pass filter, so the release
+  instant is known only to ±8 ms. Wirkkala's attack of 9.7° may partly come from this.
+- Table 2: correlation with distance is r = 0.94 for the resultant speed and 0.67 for the vertical speed; the
+  angles are not significant.
+
+### 2009 Berlin — Lehmann (2010), NSA 25(3/4) 61–77, IAT Leipzig, men's and women's finals
+- There is no table per throw. Tables 3 (men, p. 66) and 8 (women, p. 73) give the mean of each athlete and, for
+  some athletes, the best throw.
+- Used: the best throws of 8 men and 10 women, plus Abakumova's qualification throw (68.92 m) and Viljoen's
+  (56.83 m, qualification only).
+- Left out:
+  - the athlete means (their distance is the mean of the valid throws, but n counts all attempts);
+  - Thorkildsen's 77.80 m (angles only, Fig. 3);
+  - Spotakova's 2008 world record (72.28 m; 34.5°/34.6°, Fig. 5; no speed).
+- The round is not printed; the agent matched it against the official results.
+- Printed values: speed, release angle, attitude and yaw (a magnitude, no definition; the guideline is below 10°).
+  Angle of attack and release height are **not** printed; α = attitude − release angle is used. The attitude is
+  "aatt javelin (xz)", projected into their vertical runway plane.
+- d(0): men only as group means (Table 4: places 1–3 2.97 m, 4–11 2.68 m, 1–11 2.75 m). Women: Spotakova 3.00 m,
+  Abakumova 2.90 m, Nerius 1.90 m (p. 74); it is not stated how d(0) is measured.
+- Method: two synchronised cameras at 50 Hz in the stands, 70–100 m away, 3D photogrammetry. Angle error about
+  0.4° at 40°; lighting problems in the women's event.
+- Inconsistencies:
+  - The men's mean yaw is 9.5° in Table 2 and 9.9° in the text.
+  - Abakumova's qualification yaw is 7.4° in Table 8 and 6.3° in the text.
+  - Abakumova's mean is given as a "four throw average" with n = 6.
+- Regression for the men (n = 38, r² = 0.61): distance = 3.817·V0 + 0.454·θ − 45.135. Lehmann gives optimum
+  release angles for the best throws of 36–39°.
+
+### Result (standard models, pitch rate 0, still air; `results/javelin/measured_throws_summary.csv`)
+- Mean error ± SD with `best1995_a86` (men):
+
+  | Championship | Mean error ± SD |
+  |---|---|
+  | 1995 | −0.61 ± 2.11 m |
+  | 1999 | −6.55 ± 2.09 m |
+  | 2007 | −4.10 ± 1.19 m |
+  | 2009 | −2.22 ± 1.72 m |
+
+- Women with `best1995_a91` (2009): −0.47 ± 2.16 m.
+- `best1995_n86` is closer after 1995 (−3.90, −1.79, +0.29 m). `hubbard1987` is too long for every championship
+  (+2.0 to +6.6 m).
+- For the men the error falls with positive angles of attack and small release angles. A least-squares fit over
+  all 45 men's throws gives −0.11 m per degree of α and +0.37 m per degree of (θ − 35°).
+- Possible causes, not yet separated:
+  - wind;
+  - d(0) (Lehmann's 2.75 m for the men instead of the assumed 2.20 m would make the error 0.5 m larger);
+  - grip speed instead of COM speed;
+  - the pitch rate;
+  - the release angle in the 2007 data;
+  - modern javelins flying differently from the 1990s Apollo Gold.
