@@ -55,7 +55,10 @@ of attack; the women's javelin uses their Apollo Gold women's data. With the
 measured release values, the model predicts the three throws of Best et al.\
 within $-2.02$ to $+0.18$~m, inside the $\pm 2.5$~m tolerance of the original
 study, whereas the formerly used estimated moment of Hubbard and Alaways (1987)
-overestimates them by 6.7 to 10.4~m. At 30~m/s the optimal release is
+overestimates them by 6.7 to 10.4~m. Against 39 best throws of the men's
+finals of four World Championships (1995--2009) the standard model is
+$-3.08 \pm 2.75$~m short on average (1995: $-0.61$~m), and against 11 throws of
+the women's final of 2009 $-0.47 \pm 2.16$~m. At 30~m/s the optimal release is
 $\theta^* = 40.2^\circ$ with a nose-down angle of attack $\alpha^* = -8.6^\circ$
 (91.14~m tip range), 2.56~m short of the drag-free range; with a release speed
 that falls with the release angle it moves to $33.6^\circ$ and 89.80~m. Between
@@ -839,8 +842,11 @@ release angle, angle of attack, release height and, where printed, angle of
 yaw; the pitch rate (not printed) is zero and the air still (the wind was not
 measured). The predicted official distance is the simulated range minus the
 distance $d(0)$ of the javelin behind the foul line at release, which
-\cite{bestOptimalJavelinRelease1995} print for their three throws; for the
-others the mean of these three, 2.20~m, is used.
+\cite{bestOptimalJavelinRelease1995} print for their three throws. Where
+$d(0)$ or the release height is not printed, the mean of the printed values of
+the same sex is used: $d(0) = 2.20$~m for men (the three M1 throws) and 2.60~m
+for women (three throws of \cite{lehmann2010}); height 1.92~m for men and
+1.67~m for women.
 
 \begin{table}[htbp]
 \centering
@@ -880,9 +886,64 @@ predicts, but the type of their javelins is unknown, $d(0)$ is assumed, and
 \model{best1995\_n86} comes closer (mean $-3.22$~m); these throws only show the
 spread between javelins. The four women's throws of \cite{best1993} (as quoted
 by \cite{chiu2009discovering}) are predicted by \model{best1995\_a91} within
-$-0.03$ to $+4.20$~m (mean $+2.2$~m). The test therefore supports
+$-0.43$ to $+3.81$~m (mean $+1.81$~m). The test therefore supports
 \model{best1995\_a86} as the standard, within the limits of three throws of one
 thrower.
+
+\paragraph{World Championship throws.}
+Four biomechanical reports give the release values of the best throws of
+World Championship finalists: Gothenburg 1995 (\cite{morriss1997}, 12 men),
+Seville 1999 (\cite{campos2004}, 7 men), Osaka 2007 (\cite{tauchi2007}, 12 men)
+and Berlin 2009 (\cite{lehmann2010}, 8 men and 11 women, of which two from the
+qualification). They are measured by 3D video or cine photogrammetry at
+50--100~Hz, with javelins of unknown make, and none reports the wind or the
+pitch rate. The angles of 1995 are whole degrees and refer to the grip path;
+the angle of attack of 2009 is the printed attitude minus the release angle;
+the yaw angle is printed (as a magnitude) only for 1995 and 2009; and the
+printed release angles of 2007 are 0.4--$3.1^\circ$ larger than the angle of
+the printed velocity components of the same table (the printed angles are
+used). \Cref{tab:wc} gives the mean error per championship.
+
+\begin{table}[htbp]
+\centering
+\caption{World Championship throws: mean $\pm$ SD of predicted minus official
+distance [m] (still air, pitch rate 0, printed yaw where given, assumed $d(0)$
+and, for 2009, assumed height). Men's finals; $n$ = 12, 7, 12, 8 and 39. Values
+from \texttt{results/javelin/measured\_throws\_summary.csv}.}
+\label{tab:wc}
+\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{l r r r r r}
+\toprule
+Model & 1995 & 1999 & 2007 & 2009 & All \\
+\midrule
+\model{best1995\_a86} (standard) & $-0.61$ $\pm$ 2.11 & $-6.55$ $\pm$ 2.09 & $-4.10$ $\pm$ 1.19 & $-2.22$ $\pm$ 1.72 & $-3.08$ $\pm$ 2.75 \\
+\model{best1995\_n86} & $+1.73$ $\pm$ 2.50 & $-3.90$ $\pm$ 1.84 & $-1.79$ $\pm$ 1.07 & $+0.29$ $\pm$ 1.81 & $-0.66$ $\pm$ 2.76 \\
+\model{bestbartlett1988} & $-1.27$ $\pm$ 1.77 & $-8.34$ $\pm$ 3.01 & $-5.59$ $\pm$ 1.84 & $-3.66$ $\pm$ 1.77 & $-4.36$ $\pm$ 3.23 \\
+\model{meta} & $+0.29$ $\pm$ 2.00 & $-6.19$ $\pm$ 2.48 & $-3.61$ $\pm$ 1.43 & $-1.74$ $\pm$ 1.64 & $-2.49$ $\pm$ 2.95 \\
+\model{hubbard1987} & $+6.61$ $\pm$ 3.25 & $+2.01$ $\pm$ 2.51 & $+3.89$ $\pm$ 1.31 & $+5.88$ $\pm$ 2.30 & $+4.80$ $\pm$ 2.92 \\
+\model{gonzalez2019} & $-2.14$ $\pm$ 1.96 & $-8.70$ $\pm$ 3.23 & $-5.80$ $\pm$ 1.83 & $-4.81$ $\pm$ 2.12 & $-5.00$ $\pm$ 3.14 \\
+\model{gonzalez2019\_cfd} & $+7.01$ $\pm$ 2.71 & $+1.14$ $\pm$ 2.42 & $+3.23$ $\pm$ 1.30 & $+4.90$ $\pm$ 2.07 & $+4.36$ $\pm$ 2.99 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The standard model predicts 34 of the 39 men's throws too short, by
+$3.08$~m on average (range $-9.79$ to $+3.38$~m, at most 11.5\,\%). It
+agrees with the 1995 final ($-0.61 \pm 2.11$~m), the championship closest in
+time to the javelins of \cite{bestOptimalJavelinRelease1995}, and is short by
+2.2 to 6.6~m for 1999--2009. \model{best1995\_n86}, the rougher-tailed javelin
+of the same study, comes closest on average ($-0.66$~m), and \model{hubbard1987}
+and \model{gonzalez2019\_cfd} overestimate every championship. Across all men's
+throws the error of the standard model falls by 0.11~m per degree of angle of
+attack and rises by 0.37~m per degree of release angle, so the flat,
+nose-up releases of the later championships are predicted shortest. Possible
+reasons, not separable with these data, are wind, the assumed $d(0)$
+(\cite{lehmann2010} give 2.68--2.97~m as group means for the men of 2009,
+which would make the predictions another 0.5~m shorter), the grip speed in
+place of the COM speed, an unknown pitch rate, the release angles of 2007,
+and modern javelins that fly differently from the Apollo Gold of 1991. The
+women's throws of 2009 are met by \model{best1995\_a91} within $-3.73$ to
+$+3.85$~m ($-0.47 \pm 2.16$~m; \model{best1995\_a90} $-2.04 \pm 2.01$~m).
 
 \subsection{Validity criteria}
 \label{sec:validity}
@@ -1551,8 +1612,11 @@ optimised together with the angles.
         parametric studies.
   \item \emph{Validation.} The regression test uses three throws of one
         thrower with known javelin type; the pitch rate at release was not
-        measured and the wind not reported. The other measured throws are of
-        unknown javelins and use an assumed $d(0)$.
+        measured and the wind not reported. The other measured throws,
+        including the 50 World Championship throws, are of unknown javelins,
+        use an assumed $d(0)$ (and for 2009 an assumed height), and were
+        measured at 50--100~Hz; the men's championship throws after 1995 are
+        predicted 2.2 to 6.6~m too short on average.
   \item \emph{Geometry.} The model is a rigid body, so structural
         flexibility is not represented; the men's shell meets the rules but is
         not a measured javelin, and the women's shell breaks two limits of
@@ -1588,7 +1652,9 @@ correcting the data from such flights.
         $10^{-12}$, and it predicts the three measured throws of
         \cite{bestOptimalJavelinRelease1995} within $-2.02$ to $+0.18$~m,
         whereas the formerly used estimated moment overestimates them by 6.7 to
-        10.4~m.
+        10.4~m. For 39 men's throws of four World Championship finals it is
+        $3.08$~m short on average (1995: $-0.61$~m), for 11 women's throws of
+        2009 $-0.47$~m.
   \item At $v_0 = 30$~m/s the optimum is $\theta^* = 40.2^\circ$,
         $\alpha^* = -8.6^\circ$ (91.14~m), 2.7\,\% short of the drag-free range.
         Between 24 and 34~m/s the optimal angle changes only from $40.7^\circ$
