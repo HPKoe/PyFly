@@ -49,8 +49,8 @@ def coefficients(out_dir):
     shell = params.DEFAULT_SHELL
     scale = {"drag": 1.0 / shell.planform_area, "lift": 1.0 / shell.planform_area,
              "moment": 1.0 / (shell.planform_area * shell.length)}
-    titles = {"drag": "Widerstandsbeiwert $C_D$", "lift": "Auftriebsbeiwert $C_L$",
-              "moment": "Momentenbeiwert $C_M$ um den Schwerpunkt\n(+ Spitze hoch, − Spitze runter)"}
+    titles = {"drag": "Drag coefficient $C_D$", "lift": "Lift coefficient $C_L$",
+              "moment": "Moment coefficient $C_M$ about the centre of mass\n(+ nose up, − nose down)"}
     fig, axs = plt.subplots(1, 3, figsize=(14, 4.9))
     a = df["alpha_deg"]
     for ax, q in zip(axs, ("drag", "lift", "moment")):
@@ -62,26 +62,26 @@ def coefficients(out_dir):
             ax.plot(a, df[f"{q}_{name}"] * k, color=FAMILY[family], ls=STYLE.get(name, "-"),
                     lw=1.1, alpha=0.75, label=name)
         ax.fill_between(a, df[f"{q}_ci_lo"] * k, df[f"{q}_ci_hi"] * k, color=BAND, alpha=0.16,
-                        lw=0, label="95-%-Konfidenzintervall des Mittelwerts")
-        ax.plot(a, df[f"{q}_mean"] * k, color=INK, lw=2.4, label="Meta-Modell (Mittelwert)")
+                        lw=0, label="95 % confidence interval of the mean")
+        ax.plot(a, df[f"{q}_mean"] * k, color=INK, lw=2.4, label="Meta-model (mean)")
         if q == "moment":
             ax.axhline(0.0, color=MUTED, lw=0.8)
         n_lo, n_hi = int(df[f"{q}_n"].min()), int(df[f"{q}_n"].max())
         n_text = f"n = {n_hi}" if n_lo == n_hi else f"n = {n_hi}–{n_lo}"
         ax.set_title(f"{titles[q]}   ({n_text})", fontsize=10, loc="left")
-        ax.set_xlabel("Anstellwinkel α [°]")
+        ax.set_xlabel("Angle of attack α [°]")
         ax.set_xlim(0, 30)
         ax.grid(True, color=GRID, lw=0.6)
         ax.legend(fontsize=7, frameon=False, loc="upper left" if q != "moment" else "lower left")
-    fig.suptitle("Meta-Modell der Männerspeer-Beiwerte aus allen plausiblen Messdaten (0–30°)",
+    fig.suptitle("Meta-model of the men's javelin coefficients from all plausible measurements (0–30°)",
                  fontsize=12, x=0.01, ha="left")
     fig.text(0.01, 0.01,
-             f"Bezug: PyFly-Männerspeer, A = {shell.planform_area:.4f} m², l = {shell.length:.2f} m, "
-             "Moment um den Schwerpunkt bei 1,06 m.  Nicht enthalten: hubbard1987 (Kräfte alter "
-             "Speere, geschätztes Moment), Moment von blocken2024 (= hubbard1987) und chowdhury2013 "
-             "(Bezugspunkt nicht der Schwerpunkt), Widerstand von bestbartlett1988 (angenommene Form), "
-             "gonzalez2019 (CFD), Chiu 2009 (Modell); chowdhury2013 nur bis 20° (Widerstand steigt darüber nicht mehr, "
-             "25° = 30°).  Intervall: Student-t mit n − 1 Freiheitsgraden je Winkel.",
+             f"Reference: PyFly men's javelin, A = {shell.planform_area:.4f} m², l = {shell.length:.2f} m, "
+             "moment about the centre of mass at 1.06 m.  Not included: hubbard1987 (forces of old-rules "
+             "javelins, estimated moment), moment of blocken2024 (= hubbard1987) and of chowdhury2013 "
+             "(reference point not the centre of mass), drag of bestbartlett1988 (assumed shape), "
+             "gonzalez2019 (CFD), Chiu 2009 (model); chowdhury2013 only up to 20° (drag no longer rises above, "
+             "25° = 30°).  Interval: Student t with n − 1 degrees of freedom per angle.",
              fontsize=7.2, color=MUTED, wrap=True)
     fig.tight_layout(rect=(0, 0.06, 1, 0.95))
     _save(fig, out_dir, "meta_model_coefficients.png")
@@ -98,14 +98,14 @@ def polar(out_dir):
         return np.append(v, v[0])
 
     panels = [
-        ("tip_distance_m", "Weite [m]", still["tip_distance_m"]),
-        ("theta_opt", r"Abwurfwinkel $\theta^*$ [°]", still["theta_opt"]),
-        ("alpha_opt", r"Anstellwinkel $\alpha^*$ [°]", still["alpha_opt"]),
-        ("attitude_deg", r"Lagewinkel $\theta^* + \alpha^*$ [°]", still["attitude_deg"]),
-        ("sideslip_opt_deg", r"Gierwinkel $\beta^*$ [°] (+ Spitze nach +Z)", 0.0),
+        ("tip_distance_m", "Range [m]", still["tip_distance_m"]),
+        ("theta_opt", r"Release angle $\theta^*$ [°]", still["theta_opt"]),
+        ("alpha_opt", r"Angle of attack $\alpha^*$ [°]", still["alpha_opt"]),
+        ("attitude_deg", r"Attitude angle $\theta^* + \alpha^*$ [°]", still["attitude_deg"]),
+        ("sideslip_opt_deg", r"Yaw angle $\beta^*$ [°] (+ tip towards +Z)", 0.0),
     ]
-    labels = ["0°\nGegenwind", "45°", "90°\nvon links", "135°", "180°\nRückenwind",
-              "225°", "270°\nvon rechts", "315°"]
+    labels = ["0°\nheadwind", "45°", "90°\nfrom\nthe left", "135°", "180°\ntailwind",
+              "225°", "270°\nfrom\nthe right", "315°"]
     fig = plt.figure(figsize=(14, 9.6))
     for i, (col, title, ref) in enumerate(panels):
         ax = fig.add_subplot(2, 3, i + 1, projection="polar")
@@ -120,7 +120,7 @@ def polar(out_dir):
         ax.plot(phi, mid, color=MEAN, lw=2.0)
         ax.set_xticks(np.radians(np.arange(0, 360, 45)))
         ax.set_xticklabels(labels, fontsize=7.5)
-        ax.tick_params(axis="x", pad=6)
+        ax.tick_params(axis="x", pad=11)
         ax.tick_params(axis="y", labelsize=7)
         ax.set_rlabel_position(247.5)
         ax.grid(color=GRID, lw=0.6)
@@ -128,27 +128,27 @@ def polar(out_dir):
     ax = fig.add_subplot(2, 3, 6)
     ax.axis("off")
     s = still
-    text = ("Windstille (gestrichelt), Mittelwert und 95-%-KI:\n"
-            f"  Weite {s['tip_distance_m']:.2f} m  [{s['tip_distance_m_ci_lo']:.1f}; {s['tip_distance_m_ci_hi']:.1f}]\n"
+    text = ("Still air (dashed), mean and 95 % CI:\n"
+            f"  Range {s['tip_distance_m']:.2f} m  [{s['tip_distance_m_ci_lo']:.1f}; {s['tip_distance_m_ci_hi']:.1f}]\n"
             f"  θ* {s['theta_opt']:.1f}°  [{s['theta_opt_ci_lo']:.1f}; {s['theta_opt_ci_hi']:.1f}]\n"
             f"  α* {s['alpha_opt']:.1f}°  [{s['alpha_opt_ci_lo']:.1f}; {s['alpha_opt_ci_hi']:.1f}]\n"
             f"  θ*+α* {s['attitude_deg']:.1f}°  [{s['attitude_deg_ci_lo']:.1f}; {s['attitude_deg_ci_hi']:.1f}]\n\n"
-            f"Anteile an der KI-Halbbreite der Weite (Windstille):\n"
-            f"  Widerstand ±{s['tip_distance_m_part_drag']:.1f} m, Auftrieb ±{s['tip_distance_m_part_lift']:.1f} m, "
-            f"Moment ±{s['tip_distance_m_part_moment']:.1f} m\n\n"
-            f"Wind {df['v_wind'].iloc[0]:g} m/s, v₀ = 30 m/s, Abwurfhöhe {params.RELEASE_HEIGHT:g} m;\n"
-            "θ, α und β zusammen optimiert, Nickrate 0.\n"
-            "Blaues Band: 95-%-KI aus linearer Fehlerfortpflanzung\n"
-            "(jeder Beiwert ±1 Standardfehler, Effekt × t mit dem\n"
-            " kleinsten n des Beiwerts über 0–30°).\n"
-            "180–360° gespiegelt (symmetrischer Speer).")
+            f"Contributions to the CI half-width of the range (still air):\n"
+            f"  drag ±{s['tip_distance_m_part_drag']:.1f} m, lift ±{s['tip_distance_m_part_lift']:.1f} m, "
+            f"moment ±{s['tip_distance_m_part_moment']:.1f} m\n\n"
+            f"Wind {df['v_wind'].iloc[0]:g} m/s, v₀ = 30 m/s, release height {params.RELEASE_HEIGHT:g} m;\n"
+            "θ, α and β optimised together, pitch rate 0.\n"
+            "Blue band: 95 % CI from linear error propagation\n"
+            "(each coefficient ±1 standard error, effect × t with\n"
+            " the smallest n of the coefficient over 0–30°).\n"
+            "180–360° mirrored (symmetric javelin).")
     if not df["valid"].all():
         bad = ", ".join(f"{p:g}°" for p in df.loc[~df["valid"].astype(bool), "phi_deg"])
-        text += f"\nBei {bad} erreicht eine Variante das Datenende (30°)."
+        text += f"\nAt {bad} one variant reaches the end of the data (30°)."
     ax.text(0.0, 1.0, text, va="top", fontsize=8.5, color=INK, family="DejaVu Sans")
-    fig.suptitle("Optimaler Abwurf mit dem Meta-Modell über der Windrichtung, mit 95-%-Konfidenzintervall",
+    fig.suptitle("Optimal release with the meta-model against the wind direction, with 95 % confidence interval",
                  fontsize=12, x=0.01, y=0.985, ha="left")
-    fig.subplots_adjust(top=0.86, bottom=0.04, left=0.04, right=0.97, hspace=0.45, wspace=0.35)
+    fig.subplots_adjust(top=0.86, bottom=0.06, left=0.045, right=0.96, hspace=0.45, wspace=0.35)
     _save(fig, out_dir, "meta_model_polar.png")
 
 
@@ -173,14 +173,14 @@ def polar_standard(out_dir):
                 np.append(df[col].to_numpy(), df[col].iloc[0]))
 
     panels = [
-        ("tip_distance_m", "Weite [m]", still["tip_distance_m"]),
-        ("theta_opt", r"Abwurfwinkel $\theta^*$ [°]", still["theta_opt"]),
-        ("alpha_opt", r"Anstellwinkel $\alpha^*$ [°]", still["alpha_opt"]),
-        ("attitude_deg", r"Lagewinkel $\theta^* + \alpha^*$ [°]", still_att),
-        ("sideslip_opt_deg", r"Gierwinkel $\beta^*$ [°] (+ Spitze nach +Z)", 0.0),
+        ("tip_distance_m", "Range [m]", still["tip_distance_m"]),
+        ("theta_opt", r"Release angle $\theta^*$ [°]", still["theta_opt"]),
+        ("alpha_opt", r"Angle of attack $\alpha^*$ [°]", still["alpha_opt"]),
+        ("attitude_deg", r"Attitude angle $\theta^* + \alpha^*$ [°]", still_att),
+        ("sideslip_opt_deg", r"Yaw angle $\beta^*$ [°] (+ tip towards +Z)", 0.0),
     ]
-    labels = ["0°\nGegenwind", "45°", "90°\nvon links", "135°", "180°\nRückenwind",
-              "225°", "270°\nvon rechts", "315°"]
+    labels = ["0°\nheadwind", "45°", "90°\nfrom\nthe left", "135°", "180°\ntailwind",
+              "225°", "270°\nfrom\nthe right", "315°"]
     fig = plt.figure(figsize=(14, 9.6))
     for i, (col, title, ref) in enumerate(panels):
         ax = fig.add_subplot(2, 3, i + 1, projection="polar")
@@ -193,14 +193,14 @@ def polar_standard(out_dir):
         ax.set_theta_direction(1)
         ax.set_rlim(np.floor(np.nanmin(span) - 1.0), np.ceil(np.nanmax(span) + 1.0))
         ax.fill_between(phi_m, lo, hi, color=BAND, alpha=0.13, lw=0,
-                        label="Meta-Modell, 95-%-KI")
-        ax.plot(phi_m, mid, color=MEAN, lw=1.2, alpha=0.8, label="Meta-Modell, Mittelwert")
+                        label="Meta-model, 95 % CI")
+        ax.plot(phi_m, mid, color=MEAN, lw=1.2, alpha=0.8, label="Meta-model, mean")
         ax.plot(ring, np.full_like(ring, ref), color=MUTED, lw=1.0, ls="--",
-                label=f"{STANDARD}, Windstille")
-        ax.plot(phi_s, v_s, color=STANDARD_COLOUR, lw=2.2, label=f"{STANDARD} (Standard)")
+                label=f"{STANDARD}, still air")
+        ax.plot(phi_s, v_s, color=STANDARD_COLOUR, lw=2.2, label=f"{STANDARD} (standard)")
         ax.set_xticks(np.radians(np.arange(0, 360, 45)))
         ax.set_xticklabels(labels, fontsize=7.5)
-        ax.tick_params(axis="x", pad=6)
+        ax.tick_params(axis="x", pad=11)
         ax.tick_params(axis="y", labelsize=7)
         ax.set_rlabel_position(247.5)
         ax.grid(color=GRID, lw=0.6)
@@ -215,19 +215,19 @@ def polar_standard(out_dir):
         return std[np.isclose(std["phi_deg"], phi)].iloc[0]
     head, side, tail = at(0.0), at(90.0), at(180.0)
     text = (f"{STANDARD}, v₀ = 30 m/s, Wind {std['v_wind'].iloc[0]:g} m/s:\n"
-            f"  Windstille  {still['tip_distance_m']:.2f} m, θ* {still['theta_opt']:.1f}°, α* {still['alpha_opt']:.1f}°\n"
-            f"  Gegenwind   {head['tip_distance_m']:.2f} m, θ* {head['theta_opt']:.1f}°, α* {head['alpha_opt']:.1f}°\n"
-            f"  Seitenwind  {side['tip_distance_m']:.2f} m, θ* {side['theta_opt']:.1f}°, α* {side['alpha_opt']:.1f}°, "
+            f"  Still air   {still['tip_distance_m']:.2f} m, θ* {still['theta_opt']:.1f}°, α* {still['alpha_opt']:.1f}°\n"
+            f"  Headwind    {head['tip_distance_m']:.2f} m, θ* {head['theta_opt']:.1f}°, α* {head['alpha_opt']:.1f}°\n"
+            f"  Crosswind   {side['tip_distance_m']:.2f} m, θ* {side['theta_opt']:.1f}°, α* {side['alpha_opt']:.1f}°, "
             f"β* {side['sideslip_opt_deg']:.1f}°\n"
-            f"  Rückenwind  {tail['tip_distance_m']:.2f} m, θ* {tail['theta_opt']:.1f}°, α* {tail['alpha_opt']:.1f}°\n\n"
-            "Ein einziger Datensatz: kein Konfidenzintervall.\n"
-            "θ, α und β zusammen optimiert, Nickrate 0, 72 Richtungen.\n"
-            "Bei Gegen- und Rückenwind ist die Weite in β fast flach\n"
-            "(±2° ändern sie um < 0,04 m); β* streut dort um 0.")
+            f"  Tailwind    {tail['tip_distance_m']:.2f} m, θ* {tail['theta_opt']:.1f}°, α* {tail['alpha_opt']:.1f}°\n\n"
+            "A single data set: no confidence interval.\n"
+            "θ, α and β optimised together, pitch rate 0, 72 directions.\n"
+            "In headwind and tailwind the range is almost flat in β\n"
+            "(±2° change it by < 0.04 m); β* scatters about 0 there.")
     ax.text(0.0, 0.62, text, va="top", fontsize=8.5, color=INK)
-    fig.suptitle(f"Optimaler Abwurf mit dem Standardmodell {STANDARD} über der Windrichtung",
+    fig.suptitle(f"Optimal release with the standard model {STANDARD} against the wind direction",
                  fontsize=12, x=0.01, y=0.985, ha="left")
-    fig.subplots_adjust(top=0.86, bottom=0.04, left=0.04, right=0.97, hspace=0.45, wspace=0.35)
+    fig.subplots_adjust(top=0.86, bottom=0.06, left=0.045, right=0.96, hspace=0.45, wspace=0.35)
     _save(fig, out_dir, "standard_model_polar.png")
 
 
@@ -250,12 +250,12 @@ def polar_models(out_dir):
     # reference point unknown; their rows stay in wind_models_polar.csv.
     models = [m for m in MODEL_STYLE if m in set(df["model"]) and not m.startswith("chowdhury")]
     df = df[df["model"].isin(models)]
-    panels = [("tip_distance_m", "Weite [m]"), ("theta_opt", r"Abwurfwinkel $\theta^*$ [°]"),
-              ("alpha_opt", r"Anstellwinkel $\alpha^*$ [°]"),
-              ("attitude_deg", r"Lagewinkel $\theta^* + \alpha^*$ [°]"),
-              ("sideslip_opt_deg", r"Gierwinkel $\beta^*$ [°] (+ Spitze nach +Z)")]
-    labels = ["0°\nGegenwind", "45°", "90°\nvon links", "135°", "180°\nRückenwind",
-              "225°", "270°\nvon rechts", "315°"]
+    panels = [("tip_distance_m", "Range [m]"), ("theta_opt", r"Release angle $\theta^*$ [°]"),
+              ("alpha_opt", r"Angle of attack $\alpha^*$ [°]"),
+              ("attitude_deg", r"Attitude angle $\theta^* + \alpha^*$ [°]"),
+              ("sideslip_opt_deg", r"Yaw angle $\beta^*$ [°] (+ tip towards +Z)")]
+    labels = ["0°\nheadwind", "45°", "90°\nfrom\nthe left", "135°", "180°\ntailwind",
+              "225°", "270°\nfrom\nthe right", "315°"]
     fig = plt.figure(figsize=(14, 10.2))
     for i, (col, title) in enumerate(panels):
         ax = fig.add_subplot(2, 3, i + 1, projection="polar")
@@ -268,12 +268,12 @@ def polar_models(out_dir):
             phi = np.radians(np.append(g["phi_deg"].to_numpy(), 360.0))
             v = np.append(g[col].to_numpy(), g[col].iloc[0])
             colour, ls, lw = MODEL_STYLE[m]
-            label = m + (" (Standard)" if m == STANDARD else " (Meta-Modell)" if m == "meta" else "")
+            label = m + (" (standard)" if m == STANDARD else " (meta-model)" if m == "meta" else "")
             ax.plot(phi, v, color=colour, ls=ls, lw=lw, label=label,
                     zorder=3 if m in (STANDARD, "meta") else 2)
         ax.set_xticks(np.radians(np.arange(0, 360, 45)))
         ax.set_xticklabels(labels, fontsize=7.5)
-        ax.tick_params(axis="x", pad=6)
+        ax.tick_params(axis="x", pad=11)
         ax.tick_params(axis="y", labelsize=7)
         ax.set_rlabel_position(247.5)
         ax.grid(color=GRID, lw=0.6)
@@ -289,18 +289,18 @@ def polar_models(out_dir):
     invalid = df[~df["valid"].astype(bool)]
     bad = [f"{m} " + ", ".join(f"{p:g}°" for p in sorted(g["phi_deg"]))
            for m, g in invalid.groupby("model")]
-    text = "Windstille:  Weite, θ*, α*\n" + "\n".join(lines)
+    text = "Still air:  range, θ*, α*\n" + "\n".join(lines)
     ax.text(-0.05, 0.36, text, va="top", fontsize=7.2, color=INK, family="DejaVu Sans Mono")
-    note = (f"v₀ = {V0_FIG:g} m/s, Wind {df['v_wind'].iloc[0]:g} m/s, Abwurfhöhe {params.RELEASE_HEIGHT:g} m; "
-            "θ, α und β zusammen optimiert, Nickrate 0; alle Modelle auf dem PyFly-Männerspeer;\n"
-            "ohne die Chowdhury-Modelle (verstreute Daten, Bezugspunkt des Moments unbekannt); "
-            "0–180° gerechnet, 180–360° gespiegelt.")
+    note = (f"v₀ = {V0_FIG:g} m/s, Wind {df['v_wind'].iloc[0]:g} m/s, release height {params.RELEASE_HEIGHT:g} m; "
+            "θ, α and β optimised together, pitch rate 0; all models on the PyFly men's javelin;\n"
+            "without the Chowdhury models (scattered data, moment reference point unknown); "
+            "0–180° computed, 180–360° mirrored.")
     if bad:
-        note += "\nFlug erreicht das Datenende: " + "; ".join(bad) + "."
+        note += "\nFlight reaches the end of the data: " + "; ".join(bad) + "."
     fig.text(0.01, 0.008, note, fontsize=7.5, color=MUTED)
-    fig.suptitle("Optimaler Abwurf über der Windrichtung für die Männerspeer-Modelle (ohne Chowdhury)",
+    fig.suptitle("Optimal release against the wind direction for the men's javelin models (without Chowdhury)",
                  fontsize=12, x=0.01, y=0.985, ha="left")
-    fig.subplots_adjust(top=0.86, bottom=0.10, left=0.04, right=0.97, hspace=0.45, wspace=0.35)
+    fig.subplots_adjust(top=0.86, bottom=0.10, left=0.045, right=0.96, hspace=0.45, wspace=0.35)
     _save(fig, out_dir, "wind_models_polar.png")
 
 

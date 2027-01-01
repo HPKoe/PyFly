@@ -89,24 +89,24 @@ def data_sets(men, women):
     sets = [
         (0, "bestbartlett1988", "bestbartlett1988 (Best & Bartlett 1988a)", "-",
          _from_model("bestbartlett1988", men)),
-        (0, "best1995", "best1995_a86 (Standard; Apollo Gold)", "-", _from_model("best1995_a86", men)),
-        (0, "best1995", "best1995_n86 (Nemeth, verboten)", "--", _from_model("best1995_n86", men)),
+        (0, "best1995", "best1995_a86 (standard; Apollo Gold)", "-", _from_model("best1995_a86", men)),
+        (0, "best1995", "best1995_n86 (Nemeth, banned)", "--", _from_model("best1995_n86", men)),
         (0, "chowdhury2013", "chowdhury2013_hart", "-", _from_model("chowdhury2013_hart", men)),
         (0, "chowdhury2013", "chowdhury2013_master", "--", _from_model("chowdhury2013_master", men)),
         (0, "chowdhury2013", "chowdhury2013_airglider", ":", _from_model("chowdhury2013_airglider", men)),
-        (0, "hubbard1987", "hubbard1987 (Terauds-Kräfte, geschätztes Moment)", "-",
+        (0, "hubbard1987", "hubbard1987 (Terauds forces, estimated moment)", "-",
          _from_model("hubbard1987", men)),
-        (0, "blocken2024", "blocken2024 (Moment = hubbard1987)", "-", _from_model("blocken2024", men)),
-        (0, "gonzalez2019", "gonzalez2019 (CFD, Druckpunkt bei L/2)", "-", _from_model("gonzalez2019", men)),
-        (0, "gonzalez2019", "gonzalez2019_cfd (CFD-Moment, Abb. 13)", ":", _from_model("gonzalez2019_cfd", men)),
-        (0, "chiu2009", "Chiu 2009 / Soong 1982 (Querstrommodell, kein Moment)", "-",
+        (0, "blocken2024", "blocken2024 (moment = hubbard1987)", "-", _from_model("blocken2024", men)),
+        (0, "gonzalez2019", "gonzalez2019 (CFD, centre of pressure at L/2)", "-", _from_model("gonzalez2019", men)),
+        (0, "gonzalez2019", "gonzalez2019_cfd (CFD moment, Fig. 13)", ":", _from_model("gonzalez2019_cfd", men)),
+        (0, "chiu2009", "Chiu 2009 / Soong 1982 (crossflow model, no moment)", "-",
          _from_chiu("men", men)),
-        (1, "best1995", "best1995_a91 (Standard Frauen; Apollo Gold)", "-", _from_model("best1995_a91", women)),
-        (1, "best1995", "best1995_a90 (Apollo Laser, vor 1991)", "--", _from_model("best1995_a90", women)),
-        (1, "seo2023", "seo2023_women (Magnetaufhängung)", "-", _from_model("seo2023_women", women)),
-        (1, "gonzalez2019", "gonzalez2019_women (CFD, Druckpunkt bei L/2)", "-",
+        (1, "best1995", "best1995_a91 (standard women; Apollo Gold)", "-", _from_model("best1995_a91", women)),
+        (1, "best1995", "best1995_a90 (Apollo Laser, before 1991)", "--", _from_model("best1995_a90", women)),
+        (1, "seo2023", "seo2023_women (magnetic suspension)", "-", _from_model("seo2023_women", women)),
+        (1, "gonzalez2019", "gonzalez2019_women (CFD, centre of pressure at L/2)", "-",
          _from_model("gonzalez2019_women", women)),
-        (1, "chiu2009", "Chiu 2009 / Soong 1982 (Querstrommodell, kein Moment)", "-",
+        (1, "chiu2009", "Chiu 2009 / Soong 1982 (crossflow model, no moment)", "-",
          _from_chiu("women", women)),
     ]
     return sets
@@ -116,10 +116,10 @@ def figure(out_dir):
     men = params.DEFAULT_SHELL
     women = JavelinHollowShell(womens_competition_javelin())
     fig, axs = plt.subplots(3, 2, figsize=(12, 11.5), sharex=True)
-    titles = (f"Männer (Bezug: PyFly-Schaft, A = {men.planform_area:.4f} m², l = {men.length:.2f} m)",
-              f"Frauen (Bezug: PyFly-Schaft, A = {women.planform_area:.4f} m², l = {women.length:.2f} m)")
-    ylabels = ("Widerstandsbeiwert $C_D$", "Auftriebsbeiwert $C_L$",
-               "Momentenbeiwert $C_M$ um den Schwerpunkt\n(+ Spitze hoch, − Spitze runter)")
+    titles = (f"Men (reference: PyFly shaft, A = {men.planform_area:.4f} m², l = {men.length:.2f} m)",
+              f"Women (reference: PyFly shaft, A = {women.planform_area:.4f} m², l = {women.length:.2f} m)")
+    ylabels = ("Drag coefficient $C_D$", "Lift coefficient $C_L$",
+               "Moment coefficient $C_M$ about the centre of mass\n(+ nose up, − nose down)")
     for col, family, label, style, (a, cd, cl, cm) in data_sets(men, women):
         colour = FAMILY[family]
         kw = dict(color=colour, ls=style, lw=2.0, solid_capstyle="round", dash_capstyle="round")
@@ -130,7 +130,7 @@ def figure(out_dir):
     for col in range(2):
         axs[0, col].set_title(titles[col], fontsize=10, loc="left", color=INK)
         axs[2, col].axhline(0.0, color=MUTED, lw=0.8)
-        axs[2, col].set_xlabel("Anstellwinkel α [°]")
+        axs[2, col].set_xlabel("Angle of attack α [°]")
         for row in range(3):
             ax = axs[row, col]
             ax.grid(True, color=GRID, lw=0.6)
@@ -142,15 +142,15 @@ def figure(out_dir):
         hi = max(axs[row, 0].get_ylim()[1], axs[row, 1].get_ylim()[1])
         for col in range(2):
             axs[row, col].set_ylim(lo, hi)
-    fig.suptitle("Aerodynamische Beiwerte aller Speer-Datensätze über dem Anstellwinkel",
+    fig.suptitle("Aerodynamic coefficients of all javelin data sets against the angle of attack",
                  fontsize=12, x=0.01, ha="left", color=INK)
     fig.text(0.01, 0.005,
-             "Kurven nur im Gültigkeitsbereich der Daten (bestbartlett1988 und chowdhury2013 bis 30°, "
-             "Best 1995 Männer bis 33°, seo2023 bis 18°; gonzalez2019 und Chiu reichen bis 90°). "
-             "Best 1995: ρ = 1,225 angenommen. "
-             "Chiu 2009: Querstrommodell, kein Messwert.",
+             "Curves only within the valid range of the data (bestbartlett1988 and chowdhury2013 up to 30°, "
+             "Best 1995 men up to 33°, seo2023 up to 18°; gonzalez2019 and Chiu extend to 90°).\n"
+             "Best 1995: ρ = 1.225 kg/m³ assumed. "
+             "Chiu 2009: crossflow model, not a measurement.",
              fontsize=7.5, color=MUTED, wrap=True)
-    fig.tight_layout(rect=(0, 0.025, 1, 0.97))
+    fig.tight_layout(rect=(0, 0.035, 1, 0.97))
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "javelin_aero_coefficients_all.png"
     fig.savefig(path, dpi=DPI)
