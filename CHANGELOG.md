@@ -1,5 +1,13 @@
 # Changelog
 
+## 1 January 2027 — Chowdhury data smoothed
+
+### Changed results
+- **Chowdhury et al. (2013) data smoothed** (owner's request): the models `chowdhury2013_*` use robust least-squares fits (`models.chowdhury2013_fit`, soft-L1 loss) to the markers at 0–25° instead of the raw points, in forms a slender body must follow (`models.CHOWDHURY_FORMS`): drag d0 + d2·α², lift l1·α + l2·α² (zero at 0°), moment m0 + m1·α + m2·α² with the offset m0 dropped as a tare error; extrapolated from 25° to 30°. At 30 m/s (fixed speed): Hart 91.68 m (was 91.99 m), Master 91.22 m (91.59 m), Airglider 86.91 m (89.18 m). Meta-model in still air: 92.33 m [85.1; 99.6], θ* 40.9° [38.1; 43.7], α* −9.0° [−11.6; −6.4] (was 91.45 m, α* −7.9° [−20.2; 4.4]). `chowdhury_javelins.csv` and `meta_model_*.csv` regenerated.
+
+### Changed
+- `TODO.md` reconciled with this changelog: finished items removed, open items regrouped by topic.
+
 ## 30 December 2026 — Standard model `best1995_a86`; meta-model
 
 ### Changed results
@@ -7,8 +15,9 @@
 
 ### Added (31 December 2026)
 - **Model `gonzalez2019_cfd`**: forces of `gonzalez2019` with the CFD moment of González-Martínez et al. (2019, Fig. 13), digitised (`data/gonzalez2019_cfd_moment_Nm.csv`: 8°, 16°, 45° at 5–30 m/s), K_M = M/V² fitted per angle, ρ = 1.225 assumed. The moment is weak (about a tenth of `best1995_a86` at 25–30°): 100.53 m at 39.9°/−10.0° in still air at 30 m/s; against the three measured M1 throws +5.8 to +8.2 m. `gonzalez2019` keeps the centre of pressure at L/2 because custom coefficient functions need it. Added to `model_comparison`, `measured_throws` and `javelin_aero_coefficients_all.png`.
+- **Polar plot of the standard model**: best release per wind direction for `best1995_a86`, `Doc/figures/standard_model_polar.png` (`_gen_meta_model_figures.py`).
 - **Polar plot of all men's models**: study `studies/wind_models.py` (θ, α and β optimised per wind direction for the ten men's models on the PyFly javelin), script `scripts/javelin/results/_gen_wind_models.py`, results `wind_models_polar.csv`, `wind_models_still_air.csv`, figure `Doc/figures/wind_models_polar.png` (without the Chowdhury models: scattered data, moment reference point unknown; their rows stay in the CSV).
-- **Regression test with measured throws**: `studies/measured_throws.py`, data `data/measured_throws.csv` (Best et al. 1995 Table 3, thrower M1, with yaw angle and d(0); Mero et al. 1994 K1–K3 and Best et al. 1993 women F1–F4, quoted by Chiu 2009), script `scripts/javelin/results/_gen_measured_throws.py`, results `measured_throws.csv`, `measured_throws_summary.csv`, tests `test_measured_throws.py`. `best1995_a86` meets the ±2.5 m of Best et al. for all three M1 throws (mean −0.88 m, largest 2.02 m); `hubbard1987` is 6.8–10.4 m too long.
+- **Regression test with measured throws**: `studies/measured_throws.py`, data `data/measured_throws.csv` (Best et al. 1995 Table 3, thrower M1, with yaw angle and d(0); Mero et al. 1994 K1–K3 and Best et al. 1993 women F1–F4, quoted by Chiu 2009), script `scripts/javelin/results/_gen_measured_throws.py`, results `measured_throws.csv`, `measured_throws_summary.csv`, tests `test_measured_throws.py`. `best1995_a86` meets the ±2.5 m of Best et al. for all three M1 throws (mean −0.88 m, largest 2.02 m; the yaw angle changes the range by < 0.7 m); `bestbartlett1988` −2.0 to −4.0 m; `hubbard1987` is 6.8–10.4 m too long. Spread check: Mero K1–K3 come out 1.6–8.9 m short with `best1995_a86` (`best1995_n86` −5.4 to +0.7 m, so probably a rougher javelin); women F1–F4 with `best1995_a91` 0.0 to +4.2 m. Pitch rate 0 assumed (not printed).
 
 ### Changed
 - Moved to `Doc/archive/`: the old task lists `ToDo/`, the November 2026 audit `audit/`, from `Doc/` the old reports and notes (`Fix_4.11.2026_report.md`, `Research2.md`, `Response_to_Collaborator.md`, `next_paper_notes.md`), the presentation `Javelin_Dynamics_Suite.pdf`/`.pptx`, `Manuscript-1.pdf` and `superpowers/`, the tool configurations `opencode.json` and `.mimocode/`, and the legacy code `OldStructure/` (still not to be modified). The empty `docs/` folder removed.
@@ -24,6 +33,7 @@
 - `Doc/figures/javelin_aero_coefficients_all.png` (`scripts/_gen_aero_coefficients_all.py`): C_D, C_L and C_M about the COM of every javelin data set against α, men and women, on the planform area and length of the PyFly shells. Includes the Best et al. (1995) fits (Table 2, not yet models) and the crossflow model of Chiu (2009)/Soong (1982), drag and lift only.
 
 ### Changed
+- The literature PDFs in `Doc/NewReferences/` are removed from git (copyright); they are kept untracked in `literatur/`.
 - **`best1995` is now `gonzalez2019`, `best1995_women` is now `gonzalez2019_women`.** The cubic C_D/C_L polynomials are the CFD fits of González-Martínez et al. (2019, eqs. 6–9); Best, Bartlett & Sawyer (1995) give other, quadratic fits per javelin (Table 2). Code that passes `model="best1995"` must use the new name. Results are unchanged apart from the model name in `model_comparison.csv` and `robustness.csv`.
 
 ## 27 December 2026 — Men's javelin built to the World Athletics rules
@@ -70,7 +80,9 @@
 - **The standard javelin model is now `hubbard1987`** (measured forces and moment); the polynomials remain as `best1995`.  All javelin results change; see `results/javelin/`.
 - Javelin geometry: the hollow shell is integrated exactly (the slice sum was 0.5 % heavy), the grip is a cord layer centred on the centre of mass, and the wall thickness gives the rule minimum mass.  Men: 0.800 kg, COM 0.9445 m, I_perp 0.4905 kg·m²; women: 0.600 kg, COM 0.833 m, I_perp 0.269 kg·m².
 - The women's javelin gets a reference area scaled by its planform area.
+- A flight whose angle of attack goes beyond the end of the aerodynamic data is invalid (no silent extrapolation).
 - All results, tables and figures regenerated; results now live in `results/javelin/` and `results/discus/`.
+- Manuscript v6 rewritten for `hubbard1987`: optimum, plateaus, wind gains and sensitivities, limitations (lift blend, pitch damping, sideslip, validity range), tables by `\input{tables/...}`, the 36°/8° case called a nose-up comparison (not a Best et al. 1995 optimum), the `hubbard1984javelin` entry corrected (H. J. Rust, pp. 406–408); three TODO(confirm) items remain (A_ref, Best 1995, rulebook).
 
 ### Changed interfaces
 - Package renamed from `javelin` to `pyfly`; the javelin code is in `pyfly.implements.javelin`, the general simulation in `pyfly.core`.
@@ -84,12 +96,16 @@
 - Discus (Hubbard & Cheng 2007, Seo et al. 2015), shot put and hammer.
 - Javelin aerodynamic models from the literature: `hubbard1987`, `blocken2024`, `seo2023_women`, besides the default polynomials (`best1995`, `best1995_women`).
 - General search with several starting points (`pyfly.optimization.search.maximize`).
-- Studies: javelin model comparison; discus optimum, wind directions, spin and robustness.
+- Studies: javelin model comparison and robustness (`results/javelin/robustness.csv`, release errors of 1°/2°); discus optimum, wind directions, spin and robustness.
+- Paper figures for the standard model; smoke tests for the scripts (`tests/unit/test_scripts.py`).
 - Tests with known motions (lift circle, gyroscopic precession), physical checks for every implement, and checks against published throws.
 
 ### Removed
 - The athlete study, the data processor, the acceleration-phase model and the recorded throws in `DataCSV/` (they remain in the git history).
-- Stale outputs from before the physics correction moved to `Doc/archive/`; old manuscripts to `Doc/Paper1/archive/`; LaTeX build files are no longer tracked.
+- Stale outputs from before the physics correction moved to `Doc/archive/`; old manuscripts to `Doc/Paper1/archive/`; LaTeX build files are no longer tracked; `docs/` merged into `Doc/`; the `sys.path.insert` hacks dropped (`pip install -e .` is the setup).
+
+### Documentation
+- AGENTS.md, README and `Doc/ResearchMemory.md` corrected: test command and `.venv/`, the I_perp 0.428 note, the folder layout, the Quick Start code, the licence link, the retracted "attack angle 36.8°" finding, the old lift bug in the limitations, the third author of Best et al. (1995) (R. A. Sawyer), and no more "Checkpoint" sections written by the wind sweep.
 
 ## December 2026 — Code review fixes
 
@@ -99,8 +115,20 @@ One commit per fix; see `git log` for details. The javelin geometry is unchanged
 - The optimizer finds the true optimum (30 m/s: 43.2°/0.4°, 91.31 m instead of 45°/0°, 91.2 m), never returns less than its best grid point and ignores invalid flights.
 - C_L goes smoothly to zero below α = 2° (`LIFT_BLEND_DEG`); ranges change by at most 7 cm.
 - Athlete simulations use the measured pitch rate and sideways angle. Failed simulations give NaN and a warning instead of the parabolic range.
-- `tip_distance`, `impact_attitude_deg`, α in wind and flight validation are computed correctly.
+- `tip_distance` (uses the simulated javelin), `impact_attitude_deg` (arcsin of the vertical axis component), the sign of `alpha_pitch_deg`, α in wind and flight validation are computed correctly; the height sweep optimises for each height.
+- Time step limited to 0.25 rad of spin per step (dt = 0.02 s gave 97.4 m at 100 rad/s instead of 91.2 m).
+- numpy and scipy pinned; their versions are written into the CSV headers.
 - All files in `results/` regenerated.
+
+### Fixed
+- Optimizer: search grid no longer overshoots its limits; only expected numerical errors are caught.
+- Integrator: the adaptive solver no longer reports a landing when the time limit is reached in mid-air; a NaN state gives "invalid state".
+- `ground_reference` is checked; `validate_flight` enforces every documented condition; `compute_state_derivative` no longer changes its input.
+- Javelin class: lift direction in `aerodynamic_forces`, pitch and sideslip no longer swapped, `roll_angle` sign, inputs copied; `transforms.py` uses scalar-last quaternions and handles 180° rotations.
+- `moment_coefficient_men` includes drag; the reported dynamic pressure uses the given density; unfinished models raise `NotImplementedError`; parameters that did nothing are removed.
+- Wind sweep: correct labels (tip distance), mirror check includes 0° and 180°, the wind vector comes from `wind_velocity_from_direction`.
+- Visualization: `plot_range_map` marks the optimum at the right index; `plot_trajectory_3d` draws height upwards.
+- Tests: no more `pytest.xfail()` on failing checks; identity quaternion `[0,0,0,1]` in `conftest.py`; weak and unreachable checks repaired; duplicate tests removed.
 
 ### Changed interfaces
 - `process_csv`: `axis_elevation`, `axis_yaw` and `pitch_rate` (rad/s) in the result; new `simulate_launch`.
