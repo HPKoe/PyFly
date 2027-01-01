@@ -3,7 +3,7 @@
 **6-DOF flight simulation of throwing implements in Python**
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](Licence.txt)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](License.txt)
 
 ---
 
@@ -232,4 +232,4 @@ published throws, and the studies.
 
 ## License
 
-MIT, see [`Licence.txt`](Licence.txt).
+MIT, see [`License.txt`](License.txt).
