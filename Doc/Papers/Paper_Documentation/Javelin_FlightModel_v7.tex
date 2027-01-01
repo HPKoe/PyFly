@@ -1131,6 +1131,77 @@ it exceeds the end of the data ($33^\circ$) at 18~m/s for all three releases
 tail-first. Such speeds are far below the range studied here, but they mark
 the limit of the data.
 
+\subsection{Comparison with the optimisation of Best et al.\ (1995)}
+\label{sec:best1995}
+
+\cite{bestOptimalJavelinRelease1995} optimised the release with their own
+data under conditions that differ from ours: release height 1.8~m, still air,
+a release speed that falls with the release angle,
+$V = V_N - 0.13\,(\theta - 35^\circ)$ (their Eq.~2, after
+\cite{red1977javelin}), and the pitch rate $q$ at release optimised together
+with $\theta$ and $\alpha$. Repeating this with PyFly for the four javelins of
+their Table~2 that PyFly carries (A86 and N86 on the men's shell, A91 and A90
+on the women's shell; $q$ from a grid of $-20$ to $20^\circ$/s and a bounded
+search around the best) allows a direct comparison with their Figs.~9--12
+(\cref{fig:best1995,tab:best1995}; \texttt{studies/best1995\_reproduction.py},
+\texttt{results/javelin/best1995\_reproduction.csv}; their values are read
+from the printed figures, about $\pm 0.3^\circ$, $\pm 1^\circ$/s and
+$\pm 1$~m).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/best1995_reproduction.png}
+\caption{Optimal release against the nominal release speed $V_N$ under the
+conditions of \cite{bestOptimalJavelinRelease1995}: PyFly with the pitch rate
+optimised (solid) and with pitch rate 0 (dotted), and the values read from
+their Figs.~9--12 (markers; open markers: line style of A86/A90 in their
+Fig.~11 uncertain).}
+\label{fig:best1995}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Optimal release at $V_N = 30$~m/s under the conditions of
+\cite{bestOptimalJavelinRelease1995}: their values (read from Figs.~9--12;
+ranges of A86 and N86 from their text) and PyFly.}
+\label{tab:best1995}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l rrrr rrrr}
+\toprule
+ & \multicolumn{4}{c}{Best et al.\ (1995)} & \multicolumn{4}{c}{PyFly} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Javelin & $R$ [m] & $\theta^*$ & $\alpha^*$ & $q^*$ [$^\circ$/s] & $R$ [m] & $\theta^*$ & $\alpha^*$ & $q^*$ [$^\circ$/s] \\
+\midrule
+A86 (men, standard)   & 89.5 & $34.1^\dagger$ & $+2.9$ & $-7.3$ & 89.78 & 33.95 & $+2.5$ & $-8.3$ \\
+N86 (men)             & 93.0 & 32.3 & $+1.9$ & $-6.5$ & 93.20 & 32.31 & $-5.2$ & $+0.9$ \\
+A91 (women, standard) & 95.5 & 30.9 & $-6.9$ & $+5.0$ & 96.68 & 30.49 & $-7.1$ & $+6.0$ \\
+A90 (women)           & 93.5 & $32.3^\dagger$ & $-7.6$ & $+4.5$ & 93.19 & 31.62 & $-8.1$ & $+6.3$ \\
+\bottomrule
+\multicolumn{9}{l}{\footnotesize $^\dagger$ line styles of A86 and A90 in their Fig.~11 hard to tell apart.}
+\end{tabular}
+\end{table}
+
+The ranges agree within 1.2~m, the release angles within about $0.7^\circ$
+and, for the women's javelins, the angles of attack within $0.5^\circ$ and the
+pitch rates within $2^\circ$/s. The values stated in their text are also
+reproduced: the best range grows by 5.49~m per m/s of $V_N$ between 28 and
+32~m/s (theirs: about 5.5), by 10.6~m from 28 to 30~m/s (about 11~m), and N86
+reaches 3.4~m further than A86 at 30~m/s (about 3.5~m). As in their study the
+optimum of the men's javelins jumps between two nearly equal peaks, from a
+nose-down angle of attack with a nose-rising pitch rate to a nose-up angle of
+attack with a nose-down pitch rate, whereas the women's optima change
+continuously. In PyFly the jumps come later, between 28 and 29~m/s for A86
+(theirs 26.9~m/s) and between 30 and 31~m/s for N86 (29.3~m/s), which is
+why N86 at 30~m/s lies on the other peak in \cref{tab:best1995}; both peaks
+differ there by less than the reading accuracy. With the pitch rate fixed at
+zero the best range is only 0.0 to 0.74~m shorter, but the optimal angle of
+attack moves from about $+2.5^\circ$ to $-5^\circ$ for A86 at 30~m/s: the
+pitch rate changes where the optimum lies much more than how far it reaches.
+Because PyFly uses their data, this is a check of the implementation (data
+reduction, moment reference, integration and optimisation) against their
+simulation, not an independent validation, which is the role of
+\cref{sec:measured}.
+
 \subsection{Wind}
 \label{sec:wind}
 
@@ -1424,8 +1495,9 @@ further 5.5 to $7.7^\circ$ for every model$^\dagger$; with the standard model th
 optimum moves to $33.6^\circ$, $-5.2^\circ$ and 89.80~m, at a release speed of
 30.17~m/s. This is close to the optimum of about $33^\circ$ with
 $\alpha \approx -5.5^\circ$ attributed to \cite{bestOptimalJavelinRelease1995} by
-\cite{maheras2013javelin}, as expected since the data are theirs, and the
-range lies within about 1~m of theirs. The published sources do not agree
+\cite{maheras2013javelin}, as expected since the data are theirs; repeated
+under their conditions, with the pitch rate optimised, PyFly reproduces their
+optima within about 1~m and $1^\circ$ (\cref{sec:best1995}). The published sources do not agree
 among themselves: \cite{hubbard1987optimum} report optimal release angles near
 $30^\circ$ with their data, and \cite{seo2020optimization} simulated 92.3~m at
 the same speed.
@@ -1604,8 +1676,8 @@ optimised together with the angles.
         total angle of attack only: pitch and sideslip are not distinguished.
   \item \emph{Release model and optimiser.} By default the release speed is
         independent of the release angle; only $(\theta, \alpha)$, and in the
-        yaw studies $\beta_0$, are optimised, while the initial pitch rate and
-        the spin are not varied (a pitch rate of $\pm 0.5$~rad/s alone
+        yaw studies $\beta_0$, are optimised, while the initial pitch rate
+        (except in \cref{sec:best1995}) and the spin are not varied (a pitch rate of $\pm 0.5$~rad/s alone
         shortens the throw by 8 to 9~m, \cref{sec:spin}).
   \item \emph{Environment.} The wind is steady and uniform (no gusts,
         turbulence or boundary layer), the air density is fixed at
@@ -1662,7 +1734,12 @@ correcting the data from such flights.
         to $40.0^\circ$, and the optimal range grows from 61.15~m to 113.92~m
         as $v_0^{1.79}$. With a release speed that falls by 0.127~m/s per
         degree the optimum moves to $33.6^\circ$ and 89.80~m, close to the
-        published optimum for the same data.
+        published optimum for the same data. Under the conditions of
+        \cite{bestOptimalJavelinRelease1995}, with the pitch rate optimised,
+        PyFly reproduces their optima within about 1~m and $1^\circ$
+        (A86: 89.78~m against about 89.5~m at $V_N = 30$~m/s), including the
+        jump between two peaks of the men's javelins, which comes
+        1.5--2~m/s later in PyFly.
   \item A 5~m/s wind changes the re-optimised range by $-0.91$ (headwind) to
         $+0.84$~m (tailwind), mean $-0.10$~m, across 72 directions; a crosswind
         costs 0.34~m with 5.13~m of drift, and a release turned towards the
