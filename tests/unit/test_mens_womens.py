@@ -1,15 +1,15 @@
 """Tests for men's vs women's comparison (Task 6)."""
 
-from javelin.analysis.mens_womens import compare_parameters, compare_flights
-from javelin.geometry.hollow_shell import JavelinHollowShell
-from javelin.geometry.segments import womens_competition_javelin
-from javelin.optimization.range_optimizer import maximize_range
-from javelin.physics import params
+from pyfly.implements.javelin.studies.mens_womens import compare_parameters, compare_flights
+from pyfly.implements.javelin.hollow_shell import JavelinHollowShell
+from pyfly.implements.javelin.segments import womens_competition_javelin
+from pyfly.implements.javelin.range_optimizer import maximize_range
+from pyfly.implements.javelin import params
 
 
 def test_parameters_match_world_athletics_windows():
     df = compare_parameters().set_index("parameter")
-    assert 0.795 <= df.loc["mass", "mens"] <= 0.805
+    assert 0.8095 <= df.loc["mass", "mens"] <= 0.8105   # men: 810 g (rule minimum 800 g)
     assert 0.595 <= df.loc["mass", "womens"] <= 0.605   # women: 600 g ±5 g
     assert 2.60 <= df.loc["length", "mens"] <= 2.70
     assert 2.20 <= df.loc["length", "womens"] <= 2.30
@@ -24,7 +24,8 @@ def test_both_sexes_fly_validly_at_reference_case():
 def test_maximize_range_propagates_coefficient_functions():
     """Without propagation the women's optimum would use men's C_D/C_L."""
     w_shell = JavelinHollowShell(womens_competition_javelin())
-    grid = {"grid_theta_step": 5.0, "grid_alpha_step": 5.0}
+    grid = {"theta_bounds": (38, 46), "alpha_bounds": (-4, 4),
+            "grid_theta_step": 4.0, "grid_alpha_step": 4.0}
     men_coeffs = maximize_range(30.0, shell=w_shell, **grid)  # legacy: men's C_D/C_L
     women_coeffs = maximize_range(
         30.0, shell=w_shell, **grid,

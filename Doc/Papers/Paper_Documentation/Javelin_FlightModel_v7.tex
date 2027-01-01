@@ -1,0 +1,1866 @@
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper]{geometry}
+\geometry{verbose,tmargin=2cm,bmargin=2cm,lmargin=2cm,rmargin=3cm,headheight=1cm,headsep=1cm,footskip=1cm}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[bookmarks=false, breaklinks=false, pdfborder={0 0 1}, backref=section, colorlinks=true]{hyperref}
+\hypersetup{linkcolor=blue, urlcolor=blue}
+\usepackage{cleveref}
+\usepackage{siunitx}
+\usepackage{array}
+\emergencystretch=3em
+
+% ------------------------------------------------------------------
+%  Notation convenience macros
+% ------------------------------------------------------------------
+\newcommand{\Ipar}{I_{\parallel}}
+\newcommand{\Iperp}{I_{\perp}}
+\newcommand{\Ibody}{\mathbf{I}_{\mathrm{body}}}
+\newcommand{\xcom}{x_{\mathrm{COM}}}
+\newcommand{\Aref}{A_{\mathrm{ref}}}
+\newcommand{\dCP}{d_{\mathrm{CP}}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\Rvac}{R_{\mathrm{vac}}}
+\newcommand{\thvac}{\theta_{\mathrm{vac}}}
+\newcommand{\model}[1]{\texttt{#1}}
+% visible marker for information that must be supplied before submission
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[#1]}}}
+
+% ------------------------------------------------------------------
+\title{\textbf{Six-Degree-of-Freedom Simulation of Javelin Flight with
+       Wind-Tunnel Aerodynamics:}\\
+       Optimal Release, Wind and Model Uncertainty}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This paper presents a rigid-body six-degree-of-freedom (6-DOF) simulation of
+javelin flight, an automated verification battery, a regression test against
+measured throws, and a parametric analysis at a reference release speed of
+$v_0 = 30$~m/s. The men's javelin is a hollow shell built to the limits of
+the World Athletics rules (TR38, 2026): 0.810~kg, centre of mass 1.060~m from
+the tip, $\Iperp = 0.460$~kg\,m$^2$. The standard aerodynamic model consists
+of the wind-tunnel lift, drag and pitching moment of the Apollo Gold new-rules
+men's javelin of Best, Bartlett and Sawyer (1995), valid up to $33^\circ$ angle
+of attack; the women's javelin uses their Apollo Gold women's data. With the
+measured release values, the model predicts the three throws of Best et al.\
+within $-2.02$ to $+0.18$~m, inside the $\pm 2.5$~m tolerance of the original
+study, whereas the formerly used estimated moment of Hubbard and Alaways (1987)
+overestimates them by 6.7 to 10.4~m. Against 39 best throws of the men's
+finals of four World Championships (1995--2009) the standard model is
+$-3.08 \pm 2.75$~m short on average (1995: $-0.61$~m), and against 11 throws of
+the women's final of 2009 $-0.47 \pm 2.16$~m. At 30~m/s the optimal release is
+$\theta^* = 40.2^\circ$ with a nose-down angle of attack $\alpha^* = -8.6^\circ$
+(91.14~m tip range), 2.56~m short of the drag-free range; with a release speed
+that falls with the release angle it moves to $33.6^\circ$ and 89.80~m. Between
+24 and 34~m/s the optimal release angle changes only from $40.7^\circ$ to
+$40.0^\circ$, and the range grows as $v_0^{1.79}$. A 5~m/s wind, re-optimised
+over 72 directions, changes the range by $-0.91$~m (headwind) to $+0.84$~m
+(tailwind), mean $-0.10$~m; a crosswind costs 0.34~m and carries the javelin
+5.13~m sideways, and a release turned towards the wind recovers 0.79~m. Within
+the rules the centre-of-mass position dominates the equipment effects (forward
+limit: $-3.76$~m). A meta-model, the mean of all plausible wind-tunnel data sets
+with a 95\,\% confidence interval, gives 92.33~m [85.09; 99.56]~m: the
+uncertainty of the measured aerodynamic data, mainly of drag and pitching
+moment, is larger than every effect of wind or equipment within the rules.
+\end{abstract}
+
+% ==================================================================
+\section{Introduction}
+\label{sec:intro}
+
+The flight of a javelin combines rigid-body dynamics, aerodynamics, and
+optimisation \cite{bestOptimalJavelinRelease1995}. The slender, axisymmetric
+body is subject to attitude-dependent aerodynamic forces; the centre of
+pressure (CP) is offset from the centre of mass (COM), producing a pitching
+moment that continuously changes the attitude, while initial spin adds
+gyroscopic effects that can stabilise or destabilise the flight
+\cite{hatton2007optimising}.
+
+Research on javelin flight simulation has evolved over the past four
+decades. \cite{hubbard1984simulation} established the methodology of
+coupling experimental aerodynamic data with the equations of rigid-body
+motion; \cite{hubbard1984javelin} analysed the dynamics using measured
+lift, drag, and pitching moment, highlighting the movement of the CP with
+the angle of attack, and \cite{hubbard1984optimal} and
+\cite{hubbard1987optimum} studied optimal trajectories and release
+conditions under realistic constraints, the latter with a release speed that
+decreases with the release angle \cite{red1977javelin}.
+\cite{bestOptimalJavelinRelease1995} measured lift, drag and pitching moment of
+new- and old-rules javelins of both sexes in a wind tunnel, optimised the
+release and compared their simulation with measured throws;
+\cite{bartlett1988biomechanics} reviewed this work and pointed out that the
+earlier new-rules data of \cite{terauds1985biomechanics} were not wind-tunnel
+measurements. \cite{gonzalez2023mechanic} developed a mechanic-mathematical
+model of javelin flight, \cite{maryniak2009mathematical} reported numerical
+simulations of the throw, and \cite{chiu2009discovering} optimised the release
+of record throws.
+
+Aerodynamic characterisation has advanced through wind-tunnel experiments
+and computational fluid dynamics. \cite{experimental2013newrule} measured
+drag, lift, and pitching moment on three commercial new-rules javelins over
+25--33~m/s and 0--35$^\circ$ angle of attack. \cite{seo2023measurement} used
+the world's largest magnetic suspension and balance system to measure the
+aerodynamic coefficients of a full-size women's javelin without support
+interference, reporting that the pitching-moment coefficient changes sign at
+low angles of attack. \cite{gonzalez-martinezDeterminacionPropiedadesAerodinamicas2019}
+determined the aerodynamic coefficients by computational fluid dynamics,
+\cite{sakano2025measurement} performed wind-tunnel tests on half-scale
+models, and \cite{blocken2024impact} and \cite{seo2020optimization}
+quantified how point geometry alters the aerodynamic forces and the
+resulting flight distance. Broader reviews of sport-projectile aerodynamics
+are provided by \cite{goff2013review} and \cite{mehta2023aerodynamics}.
+
+On the biomechanical side, \cite{linthorne2006throwing} examined
+optimal projection physics across throwing events,
+\cite{thotawaththa2021sagittal} reviewed the sagittal-plane release
+parameters, with release speed as the main determinant of performance, and
+\cite{bartlett1996three} measured the three-dimensional release parameters,
+including the angle of yaw, of throwers of different skill levels.
+\cite{bondarenko2022kinematic} analysed the final release phase
+experimentally, \cite{cuciorovschi2025biomechanical} analysed throwing
+technique in junior athletes, and \cite{grycmann2015modelling} modelled and
+predicted women's javelin results over 1946--2013. Because the women's
+implement differs in mass and length, dedicated aerodynamic data exist for
+women's javelins \cite{bestLadiesJavelinAerodynamics1987,bestOptimalJavelinRelease1995}.
+
+The published data sets differ considerably, and simulations built on them
+disagree by up to 10~m at the same release speed (\cref{sec:models}). A single
+open platform that ties together (i) a complete rigid-body formulation with
+transparent inertial properties for both competition implements, (ii) an
+explicit verification battery and a regression test against measured throws,
+(iii) parametric studies of release, wind, and equipment properties at a
+common reference condition, and (iv) a quantified uncertainty of the
+aerodynamic data is still missing. This paper contributes such a platform.
+Specifically, the contributions are:
+\begin{enumerate}
+  \item a six-degree-of-freedom flight model with a hollow-shell geometry of
+        the men's javelin built to the limits of the rules, the wind-tunnel
+        lift, drag and pitching moment of \cite{bestOptimalJavelinRelease1995}
+        as the standard aerodynamic model, a geometric-similarity rule that
+        carries dimensional data to javelins of other size and
+        centre-of-mass position, and a quaternion attitude representation,
+        together with an automated test battery and a regression test against
+        measured throws (\cref{sec:model,sec:methods});
+  \item a parametric analysis at a reference release speed of
+        $v_0 = 30$~m/s covering the optimal release as a function of speed,
+        a 72-direction wind sweep, the angle of yaw at release, spin and
+        pitch rate, release errors, a property sweep within the World
+        Athletics windows, and a men's versus women's comparison, each
+        interpreted against closed-form benchmarks and normalised
+        sensitivities (\cref{sec:results}); and
+  \item a comparison of ten aerodynamic models from the literature and a
+        meta-model with a 95\,\% confidence interval of the mean, carried to
+        the optimal release in still air and in wind, which shows how
+        strongly the optimal release depends on the aerodynamic data, above
+        all on drag and pitching moment (\cref{sec:models,sec:meta}).
+\end{enumerate}
+
+\Cref{sec:model} describes the model, \cref{sec:methods} the numerical
+methods, verification and the regression test, \cref{sec:results} the
+results, \cref{sec:discussion} the discussion (including the limitations),
+and \cref{sec:conclusions} the conclusions.
+
+% ==================================================================
+\section{Model}
+\label{sec:model}
+
+\subsection{Reference frames, state vector, and angles}
+\label{sec:frames}
+
+The inertial frame $O$--$XYZ$ follows the throw: $X$ is horizontal in the
+direction of the throw, $Y$ is vertical upwards, and $Z$ completes the
+right-handed triad (lateral). The body frame has its origin at the COM, with
+$\hat{z}_b$ pointing along the javelin axis towards the front tip.
+
+The state vector is
+\begin{equation}
+  \mathbf{s} =
+  \bigl[\, x,\, y,\, z,\; v_x,\, v_y,\, v_z,\;
+  q_x,\, q_y,\, q_z,\, q_w,\; \omega_x,\, \omega_y,\, \omega_z \,\bigr]^{\!\top}
+  \in \mathbb{R}^{13},
+  \label{eq:state}
+\end{equation}
+where $\mathbf{v}$ is the velocity of the COM in the inertial frame,
+$\mathbf{q} = (q_x, q_y, q_z, q_w)$ is a unit Hamilton quaternion in
+scalar-last convention that rotates body-fixed vectors into the inertial
+frame, and $\boldsymbol{\omega}$ is the angular velocity expressed in the
+body frame.
+
+Four angles parameterise the release geometry. The \emph{release angle}
+$\theta$ is the elevation of the velocity vector,
+$\tan\theta = v_y / \sqrt{v_x^2 + v_z^2}$. The \emph{axis elevation}
+(attitude angle) $\gamma$ is the elevation of the body axis $\hat{z}_b$
+obtained from the attitude quaternion. The signed \emph{pitch angle of attack}
+\begin{equation}
+  \alpha = \gamma - \theta
+  \label{eq:alpha}
+\end{equation}
+is positive when the nose sits above the velocity vector and negative when
+it sits below. The \emph{angle of yaw} $\beta_0$ at release is a rotation of
+the javelin about the vertical, positive with the nose towards $+Z$
+\cite{bartlett1996three}; it is zero unless stated otherwise. Coefficients are
+evaluated at the \emph{total} angle of attack
+\begin{equation}
+  \alpha_t = \arccos\bigl(\hat{z}_b \cdot \hat{v}\bigr) \in [0^\circ, 180^\circ],
+  \label{eq:alpha_total}
+\end{equation}
+with $\hat{v}$ the unit relative-velocity vector; $\alpha_t$ reduces to
+$|\alpha|$ in planar flight. Throughout the paper, tables and text quote the
+signed angle $\alpha$ for release conditions and the unsigned $\alpha_t$ for
+the flight history (e.g.\ $\alpha_{\max}$). The wind direction $\varphi$ is the
+direction the wind comes from: $\varphi = 0^\circ$ is a headwind,
+$90^\circ$ a wind from the left (blowing towards $+Z$), $180^\circ$ a
+tailwind.
+
+\subsection{Geometry and inertial properties}
+\label{sec:geometry}
+
+The implement is modelled as a continuous hollow shaft --- a steel head and a
+carbon-fibre shaft and tail --- plus a grip, modelled as a cord layer on top
+of the shaft and centred on the COM (\cref{tab:segments}). Each segment is a
+truncated conical shell of constant wall thickness, solid where the bore
+closes near the point; its mass, COM and moments of inertia are integrated
+exactly along the axis. Segment inertias are assembled about the COM with the
+parallel axis theorem, giving a diagonal body inertia
+$\Ibody = \mathrm{diag}(\Iperp, \Iperp, \Ipar)$.
+
+The men's javelin is built to the rules of World Athletics for the 800~g
+javelin, TR38 \cite{worldathletics2026rules}, at their limits: COM at the rear
+limit of 1.060~m from the tip, the largest shaft diameter of 30~mm immediately
+in front of the grip, a 280~mm steel head, a 160~mm grip of 36~mm diameter as
+on the javelins of \cite{experimental2013newrule}, and a slightly convex,
+piecewise-linear profile whose knots sit at the diameter limits of the rule. The
+walls of the head, of the middle shaft and of the tail are chosen so that the
+javelin has a mass of 0.810~kg, its COM at 1.060~m and
+$\Iperp = 0.460$~kg\,m$^2$; the planform area is 0.0626~m$^2$. A routine
+checks every limit of TR38 (\cref{sec:verification}). The women's javelin is a
+simpler four-segment shell with one wall thickness, chosen for the rule
+minimum of 0.600~kg; it breaks two limits of TR38 (head 220~mm instead of at
+least 250~mm, and the diameter half-way between tip and COM), which has no
+consequence in this paper because its aerodynamic data are used unscaled
+(\cref{sec:aero}).
+
+\begin{table}[htbp]
+\centering
+\caption{Segment geometry of the modelled javelins (model inputs, defined in
+\texttt{implements/javelin/segments.py}). Positions are measured from the
+tip; radii are outer radii at the front and rear end of each segment.}
+\label{tab:segments}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l l c c c c}
+\toprule
+ & Segment & Position [m] & Radius [mm] & Wall [mm] & Density [kg/m$^3$] \\
+\midrule
+Men's   & Head, point (steel)   & 0.000--0.150 & 0.0--11.5  & 2.107 & 7850 \\
+        & Head, rear (steel)    & 0.150--0.280 & 11.5--12.5 & 2.107 & 7850 \\
+        & Front shaft (CFRP)    & 0.280--0.530 & 12.5--13.4 & 1.870 & 1550 \\
+        & Front shaft (CFRP)    & 0.530--0.980 & 13.4--15.0 & 1.870 & 1550 \\
+        & Shaft under the grip  & 0.980--1.140 & 15.0       & 1.870 & 1550 \\
+        & Rear shaft (CFRP)     & 1.140--1.840 & 15.0--13.6 & 1.870 & 1550 \\
+        & Tail (CFRP)           & 1.840--2.470 & 13.6--6.2  & 3.286 & 1550 \\
+        & Tail end (CFRP)       & 2.470--2.620 & 6.2--2.0   & 3.286 & 1550 \\
+        & Grip (cord layer)     & 0.980--1.140 & 18.0       & 3.0   & 700  \\
+\midrule
+Women's & Tip (steel)        & 0.000--0.220 & 2.0--11.0  & 4.2   & 7850 \\
+        & Front body (CFRP)  & 0.220--1.090 & 11.0       & 2.076 & 1550 \\
+        & Rear body (CFRP)   & 1.090--2.050 & 11.0       & 2.076 & 1550 \\
+        & Tail (CFRP)        & 2.050--2.230 & 11.0--3.0  & 2.076 & 1550 \\
+        & Grip (cord layer)  & 0.763--0.903 & 12.0       & 1.0   & 700  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:inertia_params} lists the resulting properties. The men's javelin
+has $m = 0.810$~kg (minimum 0.800~kg), $L = 2.62$~m (2.60--2.70~m) and
+$\xcom = 1.060$~m from the tip (0.90--1.06~m); the women's javelin has
+$m = 0.600$~kg (minimum 0.600~kg), $L = 2.23$~m (2.20--2.30~m) and
+$\xcom = 0.833$~m (0.80--0.92~m). The COM of the men's javelin lies at the
+rear limit because the three commercial javelins measured by
+\cite{experimental2013newrule} have theirs at 1.053--1.060~m. The inertia
+tensor is that of a slender, prolate body,
+$\Iperp/\Ipar \approx 4.1 \times 10^{3}$ (men's) and $5.6 \times 10^{3}$
+(women's)$^\dagger$: attitude changes are governed by $\Iperp$, while the
+gyroscopic stiffness $\Ipar\,\omega_\parallel$ is small unless the spin rate
+is high.
+
+\input{tables/tab_inertia_params}
+
+The table also lists the distance $\dCP = L/2 - \xcom$ between the COM and the
+geometric centre, which is used only by the comparison model of
+\cref{sec:aero_poly}.
+
+\subsection{Aerodynamic model}
+\label{sec:aero}
+
+Let $\mathbf{v}_r = \mathbf{v} - \mathbf{w}$ be the velocity of the COM
+relative to the air ($\mathbf{w}$ the wind vector), $V = \|\mathbf{v}_r\|$,
+and $\hat{v} = \mathbf{v}_r / V$. With
+$\bar{q} = \tfrac{1}{2}\,\rho V^2 A$ ($\rho = 1.18$~kg/m$^3$, corresponding to
+about 25$^\circ$C at sea level, and $A$ the reference area of the model), the
+aerodynamic force is the sum of drag and lift,
+\begin{align}
+  \mathbf{F}_D &= -C_D(\alpha_t)\, \bar{q}\, \hat{v},
+  \label{eq:drag} \\
+  \mathbf{F}_L &= C_L(\alpha_t)\, \bar{q}\, \hat{e}_L,
+  \qquad
+  \hat{e}_L =
+  \frac{\hat{z}_b - (\hat{z}_b \cdot \hat{v})\,\hat{v}}
+       {\bigl\| \hat{z}_b - (\hat{z}_b \cdot \hat{v})\,\hat{v} \bigr\|},
+  \label{eq:lift}
+\end{align}
+i.e.\ drag opposes the relative velocity and lift lies in the plane spanned
+by $\hat{v}$ and the body axis, perpendicular to $\hat{v}$ and directed
+towards the nose side of the axis. A positive $C_L$ therefore pushes the
+javelin towards the side to which its nose points, upwards when the nose is
+above the velocity vector. The lift direction is undefined at
+$\alpha_t = 0^\circ$ or $180^\circ$, where the lift is zero. The aerodynamic
+moment about the COM is
+\begin{equation}
+  \mathbf{M} = C_M(\alpha_t)\, \bar{q}\, \ell\, \hat{e}_M
+    + d\,\hat{z}_b \times \mathbf{F},
+  \qquad
+  \hat{e}_M = \frac{\hat{v} \times \hat{z}_b}{\|\hat{v} \times \hat{z}_b\|},
+  \qquad
+  \mathbf{F} = \mathbf{F}_D + \mathbf{F}_L,
+  \label{eq:moment}
+\end{equation}
+with a reference length $\ell$. A positive $C_M$ turns the nose away from the
+airflow and so increases $\alpha_t$; the second term is the moment of the
+aerodynamic force when it acts at a point a distance $d$ ahead of the COM on
+the axis ($d < 0$: behind it). No Magnus force is modelled.
+
+\paragraph{Standard model: wind-tunnel data of the Apollo Gold javelin.}
+The standard model of this paper (\model{best1995\_a86}) uses the wind-tunnel
+data of the Apollo Gold new-rules men's javelin (A86) of
+\cite{bestOptimalJavelinRelease1995}, measured at 5--30~m/s without a
+Reynolds-number effect. The authors give quadratic fits of the modified
+coefficients $K = F/V^2$ for lift and drag and $K_M = M/V^2$ for the moment
+about the COM, in terms of the angle of attack $a$ in degrees (their Table~2),
+\begin{equation}
+  K_L = l_2 a^2 + l_1 a, \qquad
+  K_D = d_2 a^2 + d_1 a + d_0, \qquad
+  K_M = m_2 a^2 + m_1 a,
+  \label{eq:best_K}
+\end{equation}
+valid on $0^\circ \le a \le 33^\circ$; $K_M > 0$ turns the nose down. The
+coefficients of A86 are listed in \cref{tab:best_data}. They are turned into
+the coefficients of \cref{eq:drag,eq:lift,eq:moment} by $C = 2K/\rho_0$ with a
+reference area of 1~m$^2$ and a reference length of 1~m, so that the forces
+and the moment scale with $\tfrac{1}{2}\rho V^2$ at any speed and density. The
+data were reduced to standard conditions without printing the density;
+$\rho_0 = 1.225$~kg/m$^3$ is assumed. The fits are sampled every $0.5^\circ$
+and interpolated linearly. As a check, the centre of pressure that follows from
+the fits, 0.136~m behind the COM at $30^\circ$, reproduces Fig.~7 of
+\cite{bestOptimalJavelinRelease1995}.
+
+\begin{table}[htbp]
+\centering
+\caption{Aerodynamic data of the standard model (model inputs;
+\texttt{implements/javelin/data/best1995\_K\_polynomials.csv}): coefficients
+of \cref{eq:best_K} for the Apollo Gold men's javelin (A86) of
+\cite{bestOptimalJavelinRelease1995}, Table~2, and the resulting forces and
+moment at 30~m/s and $\rho = 1.18$~kg/m$^3$ (positive moment: nose-up) and the
+centre of pressure behind the COM$^\dagger$.}
+\label{tab:best_data}
+\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{l l l}
+\toprule
+$K_L$ [N\,s$^2$/m$^2$] & $l_2 = 8.001\times10^{-6}$, & $l_1 = 79.38\times10^{-6}$ \\
+$K_D$ [N\,s$^2$/m$^2$] & $d_2 = 8.148\times10^{-6}$, & $d_1 = -6.910\times10^{-5}$, \quad $d_0 = 8.878\times10^{-4}$ \\
+$K_M$ [N\,m\,s$^2$/m$^2$] & $m_2 = 21.45\times10^{-7}$, & $m_1 = -12.63\times10^{-6}$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{6pt}
+\begin{tabular}{l r r r r r r r r}
+\toprule
+$\alpha_t$ [deg] & 0 & 5 & 10 & 15 & 20 & 25 & 30 & 33 \\
+\midrule
+$L$ [N]       & 0 & 0.517 & 1.382 & 2.593 & 4.151 & 6.056 & 8.307 & 9.825 \\
+$D$ [N]       & 0.770 & 0.647 & 0.877 & 1.460 & 2.397 & 3.687 & 5.330 & 6.485 \\
+$M$ [N\,m]    & 0 & $+0.008$ & $-0.077$ & $-0.254$ & $-0.525$ & $-0.889$ & $-1.345$ & $-1.664$ \\
+CP [m]        & --- & $-0.014$ & 0.051 & 0.088 & 0.111 & 0.126 & 0.136 & 0.141 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three properties of these data shape the results. First, the moment is
+slightly nose-up below about $6^\circ$ (at most 0.016~N\,m at 30~m/s) and
+nose-down beyond, with a centre of pressure that moves from the COM to
+0.14~m behind it; the javelin is therefore almost neutral at the small angles
+of attack of the early flight and increasingly stable at larger ones. Second,
+the drag at zero angle of attack is 0.77~N at 30~m/s, much more than in the
+older data sets (\cref{tab:model_list}); the quadratic drag fit has a shallow
+minimum near $4^\circ$, an artefact of the fit. Third, the lift reaches the
+weight of the men's javelin ($mg = 7.95$~N) only at about $29^\circ$
+(\cref{tab:best_data})$^\dagger$. A flight that leaves the range of the data
+($\alpha_t > 33^\circ$) is rejected (\cref{sec:validity}).
+
+For the women's javelin the standard is the Apollo Gold new-rules women's
+javelin (\model{best1995\_a91}) of the same paper, with the cubic lift fit and
+the quadratic drag and moment fits of their Table~2, valid up to $43^\circ$.
+
+\paragraph{Other javelins: geometric similarity.}
+The COM of the measured javelins is not printed. As for every other
+dimensional data set, the data are taken to belong to the modelled javelin of
+the same sex (\cref{tab:inertia_params}), so that the measured moment is taken
+about a COM at 1.060~m (men) or 0.833~m (women). Another javelin is treated as
+geometrically similar to this reference javelin: forces scale with the
+planform area $A_p$, lever arms with the length $L$, and a COM that lies
+further back than in the scaled reference javelin adds the moment of the
+aerodynamic force about it,
+\begin{equation}
+  A = \frac{A_p}{A_{p,\mathrm{ref}}}\times 1~\mathrm{m}^2,\qquad
+  \ell = \frac{L}{L_{\mathrm{ref}}}\times 1~\mathrm{m},\qquad
+  d = \xcom - \frac{L}{L_{\mathrm{ref}}}\,x_{\mathrm{COM,ref}},
+  \label{eq:scaling}
+\end{equation}
+with $d$ in \cref{eq:moment}; for the reference javelin $A = 1$~m$^2$,
+$\ell = 1$~m and $d = 0$. The rule is used for the property variants of
+\cref{sec:properties} (e.g.\ $d = -0.16$~m for a COM at 0.90~m$^\dagger$) and for
+data measured on other javelins (\cref{tab:model_list}). It is an assumption:
+it holds for javelins that differ only in scale, whereas a real javelin with
+another COM position usually also differs in shape.
+
+\paragraph{Comparison models.}
+\Cref{tab:model_list} lists the other aerodynamic models of the package. The
+former standard \model{hubbard1987} combines the lift and drag of old-rules
+javelins \cite{terauds1972comparative} (lower envelope) with the estimated
+moment of the new-rules javelin of \cite{terauds1985biomechanics}, both as
+used by \cite{hubbard1987optimum}; according to \cite{bartlett1988biomechanics}
+the latter were derived from throwing-machine observations rather than from
+wind-tunnel measurements, and \cite{hubbard1987optimum} consider the moment
+accurate to within about 30\,\%. \model{bestbartlett1988} uses the earlier
+wind-tunnel lift and moment of an Apollo new-rules javelin by Best and
+Bartlett, as shown by \cite{bartlett1988biomechanics}; only the drag at
+$30^\circ$ is printed, and the shape of the drag curve is taken from
+\cite{blocken2024impact}, an assumption. \model{blocken2024} uses the measured
+drag and lift of a pointed-nose javelin \cite{blocken2024impact} with the
+moment of \model{hubbard1987}. The three \model{chowdhury2013} models use the
+forces and moments of three commercial javelins measured by
+\cite{experimental2013newrule}; the scattered data are smoothed by robust
+least-squares fits at 0--25$^\circ$ with the forms a slender body must follow
+(drag $d_0 + d_2 a^2$, lift $l_1 a + l_2 a^2$, moment $m_1 a + m_2 a^2$, all
+coefficients non-negative; the moment offset at $0^\circ$ is dropped as a tare
+error), the forces are taken at 29~m/s (average over 25--33~m/s), and the
+moment, whose reference point is not stated, is taken as nose-down about the
+COM. \model{best1995\_n86} is the Nemeth new-rules javelin with surface
+roughness of \cite{bestOptimalJavelinRelease1995}, illegal since 1991.
+\model{gonzalez2019} and \model{gonzalez2019\_cfd} are the CFD polynomials of
+\cite{gonzalez-martinezDeterminacionPropiedadesAerodinamicas2019}, with a
+centre of pressure fixed at mid-length (\cref{sec:aero_poly}) or with their
+computed moment.
+
+\begin{table}[htbp]
+\centering
+\caption{Aerodynamic models of the men's javelin. ``Measured'': wind tunnel.
+$D_0$ and $M_{10}$: drag at $0^\circ$ and moment about the COM at $10^\circ$ on the
+modelled men's javelin at 30~m/s, $\rho = 1.18$~kg/m$^3$ (negative:
+nose-down)$^\dagger$.}
+\label{tab:model_list}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l p{0.34\textwidth} c c c@{}}
+\toprule
+Model & Data & Range [deg] & $D_0$ [N] & $M_{10}$ [N\,m] \\
+\midrule
+\model{best1995\_a86} (standard) & Measured $L$, $D$, $M$, Apollo Gold \cite{bestOptimalJavelinRelease1995} & 0--33 & 0.77 & $-0.076$ \\
+\model{best1995\_n86} & Measured $L$, $D$, $M$, Nemeth \cite{bestOptimalJavelinRelease1995} & 0--33 & 0.72 & $+0.007$ \\
+\model{bestbartlett1988} & Measured $L$, $M$; $D$ shape assumed \cite{bartlett1988biomechanics} & 0--30 & 0.28 & $-0.258$ \\
+\model{blocken2024} & Measured $L$, $D$ \cite{blocken2024impact}; $M$ of \model{hubbard1987} & 0--30 & 0.47 & $-0.063$ \\
+\model{chowdhury2013\_*} & Measured, smoothed; three javelins \cite{experimental2013newrule} & 0--30 & 0.15--0.81 & $-0.57$ to $-0.71$ \\
+\model{hubbard1987} & Old-rules $L$, $D$ \cite{terauds1972comparative}; estimated $M$ \cite{terauds1985biomechanics} & 0--44.8 & 0.00 & $-0.063$ \\
+\model{gonzalez2019} & CFD polynomials; CP at $L/2$ \cite{gonzalez-martinezDeterminacionPropiedadesAerodinamicas2019} & 0--90 & 0.19 & $-0.410$ \\
+\model{gonzalez2019\_cfd} & CFD polynomials and CFD moment \cite{gonzalez-martinezDeterminacionPropiedadesAerodinamicas2019} & 0--90 & 0.19 & $-0.083$ \\
+\model{meta} & Mean of the plausible measured sets (\cref{sec:meta_model}) & 0--30 & 0.52 & $-0.109$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/aero_coefficients.png}
+\caption{Lift, drag and pitching moment about the centre of mass of the
+men's javelin at 30~m/s ($\rho = 1.18$~kg/m$^3$). Left: standard model
+\model{best1995\_a86} up to the end of the data at $33^\circ$. Right:
+comparison model \model{gonzalez2019} (reference area 0.04725~m$^2$, centre
+of pressure at half the length) over its domain $0^\circ \le \alpha \le
+90^\circ$. Positive moments raise the nose.}
+\label{fig:aero}
+\end{figure}
+
+\paragraph{Optional pitch damping.}
+No measured pitch-damping coefficient was found for the javelin. As an
+optional estimate, every slice of the shaft is given the drag of a circular
+cylinder in crossflow (drag coefficient 1.2) evaluated with the local
+crossflow velocity $\mathbf{v} + \boldsymbol{\omega} \times \mathbf{r}$;
+the damping moment is the difference between the moments with and without
+the rotation, so that the static moment of the aerodynamic model is not
+counted twice. The damping is off in all results unless stated otherwise.
+
+\subsection{Meta-model of the measured data}
+\label{sec:meta_model}
+
+To quantify the uncertainty of the aerodynamic data, the meta-model
+\model{meta} is the mean of the plausible measured data sets of the men's
+new-rules javelin, evaluated on the modelled men's javelin as force and
+moment coefficients about its COM (\cref{fig:meta_coeff}). Drag is averaged over
+\model{best1995\_a86}, \model{best1995\_n86}, \model{blocken2024} and the three
+\model{chowdhury2013} javelins; lift over the same sets and
+\model{bestbartlett1988}; the moment over \model{best1995\_a86},
+\model{best1995\_n86} and \model{bestbartlett1988}. Left out are the
+\model{hubbard1987} data (old-rules forces, estimated moment), the moment of
+\model{blocken2024} (which is that of \model{hubbard1987}), the assumed drag of
+\model{bestbartlett1988}, the \model{chowdhury2013} moments (reference point
+unknown; the implied centre of pressure lies up to several metres behind the
+COM) and the CFD polynomials. The \model{chowdhury2013} forces are used only up
+to $20^\circ$, because their drag stops rising above it and their $25^\circ$
+and $30^\circ$ values are identical; the mean therefore has a step at
+$20^\circ$. For every angle from $0^\circ$ to $30^\circ$ the 95\,\% confidence
+interval of the mean follows from Student's $t$ with $n-1$ degrees of freedom,
+$n$ being the number of sets at that angle.
+
+The uncertainty is carried to the optimal release by linearised propagation:
+each coefficient in turn is moved by one standard error of the mean up and
+down, the optimum is searched again, and the half-width of the interval of a
+result $x$ is
+\begin{equation}
+  \Delta x = \Bigl[\sum_{q \in \{D, L, M\}}
+     \Bigl(t_q\,\frac{x_{q,+} - x_{q,-}}{2}\Bigr)^2\Bigr]^{1/2},
+  \label{eq:meta_ci}
+\end{equation}
+with $t_q$ for the smallest $n$ of coefficient $q$ over 0--30$^\circ$. The three
+coefficients are treated as independent. A shift by the full half-width would
+make the mean moment nose-up at small angles and let the flight leave the
+data, which is why the linearised form is used.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/meta_model_coefficients.png}
+\caption{Drag, lift and moment coefficients of the men's javelin from the
+plausible measured data sets, their mean (meta-model) and the 95\,\%
+confidence interval of the mean. Reference: modelled men's javelin
+($A = 0.0626$~m$^2$, $\ell = 2.62$~m, moment about the COM at 1.06~m).}
+\label{fig:meta_coeff}
+\end{figure}
+
+\subsection{Comparison model: polynomials with a fixed centre of pressure}
+\label{sec:aero_poly}
+
+The model \model{gonzalez2019}, the standard of the earliest versions of this
+simulation, prescribes no moment curve ($C_M \equiv 0$). Instead the force
+acts at a centre of pressure fixed at mid-length, $d = -\dCP$ in
+\cref{eq:moment}, with $\dCP = L/2 - \xcom$ (0.250~m for the men's javelin
+and 0.282~m for the women's, \cref{tab:inertia_params}); the moment is then
+always restoring. $C_D$ and $C_L$ are cubic polynomials in the total angle of
+attack in degrees. For the men's javelin
+\begin{align}
+  C_D(\alpha_t) &= -2\times10^{-6}\,\alpha_t^3 + 2.42\times10^{-4}\,\alpha_t^2
+                   + 7.7\times10^{-3},
+  \label{eq:cd_men} \\
+  C_L(\alpha_t) &= b(\alpha_t)\,\bigl(-2\times10^{-6}\,a^3
+                   + 2.35\times10^{-4}\,a^2 + 1.0\times10^{-3}\,a\bigr),
+  \qquad a = \alpha_t + 5^\circ,
+  \label{eq:cl_men}
+\end{align}
+with reference area $A = 0.04725$~m$^2$, a planform-type area whose origin
+could not be traced; since only the product $C \cdot A$ matters, the two must
+be used together. Because the lift fit does not vanish at $\alpha_t = 0$
+($C_L = 0.011$ there$^\dagger$), the factor
+$b(\alpha_t) = \sin(\tfrac{\pi}{2}\alpha_t/2^\circ)$ for $\alpha_t < 2^\circ$
+($b = 1$ above) blends it smoothly to zero, a modelling choice. The
+polynomials are evaluated on $0^\circ \le \alpha_t \le 90^\circ$
+(\cref{fig:aero}). They are the cubic fits of
+\cite{gonzalez-martinezDeterminacionPropiedadesAerodinamicas2019} to their own
+CFD results (earlier versions of this paper attributed them to
+\cite{bestOptimalJavelinRelease1995}, whose Table~2 contains other fits), with
+one difference that is still unresolved: the drag constant printed there is
+0.077, whereas the model uses 0.0077.
+
+With the COM at 1.06~m the fixed centre of pressure lies 0.25~m behind the
+COM, and the nose-down moment at $10^\circ$ is 0.41~N\,m at 30~m/s, about five
+times that of the standard model; at $30^\circ$ it is 1.83~N\,m against
+1.35~N\,m$^\dagger$. The drag at $0^\circ$ (0.19~N) is a quarter of the
+measured value of \model{best1995\_a86}.
+\subsection{Pitch and sideslip decomposition}
+\label{sec:pitch}
+
+For three-dimensional flight the relative velocity is decomposed in a pitch
+plane attached to the body axis. Let $\hat{y}_W$ be the inertial up
+direction, $\hat{y}_p = (\hat{y}_W \times \hat{z}_b) / \|\hat{y}_W \times
+\hat{z}_b\|$ the lateral (horizontal) direction of the pitch plane, and
+$\hat{x}_p = \hat{y}_p \times \hat{z}_b$ the direction in the vertical plane
+through the axis, perpendicular to it and pointing \emph{below} the axis;
+$(\hat{x}_p, \hat{y}_p, \hat{z}_b)$ is right-handed. The components of the
+unit relative velocity are
+\begin{equation}
+  u = \hat{v} \cdot \hat{z}_b, \qquad
+  w_p = \hat{v} \cdot \hat{x}_p, \qquad
+  s = \hat{v} \cdot \hat{y}_p,
+  \label{eq:pitch_components}
+\end{equation}
+and the pitch and sideslip angles are
+\begin{equation}
+  \alpha_p = \operatorname{atan2}(w_p, u), \qquad
+  \beta = \arcsin(s),
+  \qquad
+  \cos\alpha_t = \cos\alpha_p \,\cos\beta .
+  \label{eq:pitch_beta}
+\end{equation}
+With $\hat{x}_p$ pointing below the axis, a nose-above attitude gives
+$w_p > 0$, so that $\alpha_p = \alpha$ of \cref{eq:alpha} in planar flight
+(where $s \equiv 0$ and $\beta \equiv 0$). The decomposition is singular
+when the axis is vertical, where $\hat{y}_p$ is undefined; this does not
+occur in the flights studied here. Because the javelin is axisymmetric, the
+forces depend on $\alpha_t$ only; $\alpha_p$ and $\beta$ are an
+interpretative decomposition of the flow, useful to compare out-of-plane
+conditions (e.g.\ a crosswind) with wind-tunnel and CFD data that are
+reported in pitch and sideslip.
+
+\subsection{Equations of motion}
+\label{sec:eom}
+
+With $\mathbf{g} = (0, -g, 0)^\top$ and $g = 9.81267$~m/s$^2$, the
+rigid-body equations read
+\begin{align}
+  \dot{\mathbf{r}} &= \mathbf{v},
+  \label{eq:pos} \\
+  m\, \dot{\mathbf{v}} &= \mathbf{F}_D + \mathbf{F}_L + m\,\mathbf{g},
+  \label{eq:lin} \\
+  \dot{\mathbf{q}} &= \tfrac{1}{2}\,
+      \mathbf{q} \otimes (\boldsymbol{\omega}, 0)^{\top},
+  \label{eq:quat} \\
+  \Ibody\, \dot{\boldsymbol{\omega}} &=
+      \boldsymbol{\tau} - \boldsymbol{\omega} \times
+      (\Ibody\, \boldsymbol{\omega}),
+  \label{eq:ang}
+\end{align}
+where the torque $\boldsymbol{\tau}$ is the aerodynamic moment of
+\cref{eq:moment} expressed in the body frame, plus the optional damping
+moment. With the scalar-last convention
+$\mathbf{q} = (\mathbf{q}_v, q_w)$, $\mathbf{q}_v = (q_x, q_y, q_z)$, the
+Hamilton product in \cref{eq:quat} reads explicitly
+\begin{equation}
+  \dot{\mathbf{q}}_v = \tfrac{1}{2}\bigl( q_w\,\boldsymbol{\omega}
+      + \mathbf{q}_v \times \boldsymbol{\omega} \bigr),
+  \qquad
+  \dot{q}_w = -\tfrac{1}{2}\,\mathbf{q}_v \cdot \boldsymbol{\omega},
+  \label{eq:quat_explicit}
+\end{equation}
+which makes the component order unambiguous: the pure quaternion built from
+$\boldsymbol{\omega}$ carries the scalar part \emph{last}. The quaternion is
+normalised whenever it is used to evaluate the right-hand side.
+
+\subsection{Software architecture}
+\label{sec:software}
+
+The model is implemented in the Python package \texttt{pyfly}, which
+separates a general rigid-body core from the implement-specific code;
+\cref{tab:modules} summarises the modules. The aerodynamic models,
+including the fits of the standard model, the meta-model and the scaling
+rule, are defined in \texttt{implements/javelin/models.py} with the data files
+in \texttt{implements/javelin/data/}; the polynomial coefficients of the
+comparison model, its reference area, release defaults and optimisation bounds are defined once, in
+\texttt{implements/javelin/params.py}; gravity and air density come from
+\texttt{core/environment.py}. The segment dimensions and densities of
+\cref{tab:segments} are defined in \texttt{implements/javelin/segments.py}.
+
+\begin{table}[htbp]
+\centering
+\caption{Modules of the \texttt{pyfly} package.}
+\label{tab:modules}
+\small
+\begin{tabular}{@{}p{0.40\textwidth} p{0.54\textwidth}@{}}
+\toprule
+Module & Role \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{General core} (\texttt{core/})} \\
+\texttt{environment.py} & Gravity, air density, wind \\
+\texttt{implement.py} & Description of an implement: mass, inertia, aerodynamic model, landing rule \\
+\texttt{flight.py} & \texttt{fly}: one flight up to the landing, validity checks \\
+\texttt{integrator.py} & Fixed-step RK4 and adaptive \texttt{solve\_ivp} integration, impact interpolation \\
+\texttt{equations.py} & 6-DOF right-hand side, quaternion kinematics \\
+\texttt{aerodynamics.py} & Drag, lift and moment from the coefficients \\
+\texttt{rigid\_body.py} & Rigid-body state, angle of attack, pitch--sideslip decomposition \\
+\texttt{transforms.py}, \texttt{wind.py} & Rotations; wind models \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Javelin} (\texttt{implements/javelin/})} \\
+\texttt{flight.py} & \texttt{simulate\_release}, \texttt{validate\_flight} \\
+\texttt{models.py} & Aerodynamic models (\texttt{best1995\_a86}, standard; \texttt{best1995\_a91}, women; comparison models of \cref{tab:model_list}), meta-model and similarity scaling \\
+\texttt{params.py} & Javelin constants, bounds and the $C_D$, $C_L$ polynomials of \texttt{gonzalez2019} (single source) \\
+\texttt{aerodynamics.py} & Aerodynamic state; optional pitch damping \\
+\texttt{hollow\_shell.py}, \texttt{segments.py} & Hollow-shell segments; men's and women's geometry; TR38 rule check \\
+\texttt{range\_optimizer.py} & \texttt{maximize\_range}: grid search and Nelder--Mead refinement \\
+\texttt{studies/} & Release speed, wind, yaw, robustness, property, men's/women's, measured-throw, meta-model and model-comparison studies \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Other implements and shared tools}} \\
+\texttt{implements/discus/}, \texttt{implements/ball.py} & Discus; balls (not used in this paper) \\
+\texttt{optimization/search.py} & General search routines \\
+\texttt{analysis/} & CSV provenance headers, robustness checks, wind convention and mirror symmetry \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==================================================================
+\section{Numerical Methods and Verification}
+\label{sec:methods}
+
+\subsection{Integration, event detection, and range definition}
+\label{sec:integration}
+
+Flights are integrated with a fixed-step fourth-order Runge--Kutta scheme;
+an adaptive \texttt{solve\_ivp} integrator is available for cross-checks.
+The simulation starts at release (COM height $h_0 = 2.0$~m for the
+parametric studies) and ends at ground impact, detected when the lowest
+point of the javelin crosses the ground plane and interpolated to the
+contact. The maximum integration horizon is 10~s. The time step depends on
+the purpose (\cref{sec:opt}): 1~ms for the reported flights of
+\cref{tab:profiles,tab:opt_vs_v0,tab:models}, 2~ms for the property sweep,
+the men's and women's comparison, the spin, yaw, wind-model and meta-model
+studies and the measured throws, 5~ms for the robustness study, and 5~ms and
+20~ms inside the optimiser. With axial spin the step is further limited to
+0.25~rad of spin per step. For the optimal flight at 30~m/s the step size
+is immaterial: the optimum found at 5~ms is reproduced to better than
+$10^{-5}$~m at 1~ms and at 2~ms$^\dagger$.
+
+The \emph{tip range} $\mathcal{R}$ is the horizontal distance between the
+release point and the front tip at ground impact. It is therefore measured
+from the release point and not from the foul arc used in competition, and
+official marks differ from it by the release-to-arc offset $d(0)$
+(\cref{sec:measured}).
+
+\subsection{Release optimisation}
+\label{sec:opt}
+
+The objective is the tip range, maximised over the release angle and the
+signed angle of attack at a prescribed release speed,
+\begin{equation}
+  (\theta^*, \alpha^*) = \arg\max_{\theta,\alpha}
+  \mathcal{R}(v_0, \theta, \alpha),
+  \qquad
+  \theta \in [15^\circ, 50^\circ],\;\; \alpha \in [-15^\circ, 25^\circ].
+  \label{eq:opt}
+\end{equation}
+The axis elevation follows as $\gamma = \theta + \alpha$. The bounds
+(\texttt{THETA\_BOUNDS} and \texttt{ALPHA\_BOUNDS} in \texttt{params.py})
+contain every optimum reported in \cref{sec:results}; the meta-model study
+uses $\alpha \in [-25^\circ, 25^\circ]$, and the yaw and wind-model studies
+optimise the angle of yaw $\beta_0$ as a third variable.
+\texttt{maximize\_range} first evaluates a grid (step $5^\circ$ in both
+variables for the studies reported here) at $\dd t = 20$~ms. From the three
+best grid points that lie more than two grid steps apart, a bounded
+Nelder--Mead search is started at $\dd t = 5$~ms (tolerances $0.01^\circ$
+and $10^{-4}$~m); the best result is the optimum. Nelder--Mead is used
+because the range has a millimetre-scale ripple from the time stepping on
+which gradient-based methods stall. Candidate flights that fail the validity
+criteria of \cref{sec:validity}, or whose simulation breaks down
+numerically, are rejected: they score as failed flights and can never
+become the optimum. Optimal angles are reported to $0.1^\circ$.
+
+Two properties of this procedure matter for the interpretation of the
+results. First, $v_0$ is an input: by default the optimisation does not
+include the dependence of the achievable release speed on the release
+angle. As an option, the release speed can fall linearly with the release
+angle, $v(\theta) = v_0 - k\,(\theta - 35^\circ)$; with
+$k = 0.127$~m/s per degree, the value measured by \cite{red1977javelin} and
+used by \cite{hubbard1987optimum}, this option is used only in
+\cref{sec:models}. Second, the result does not depend on the starting grid:
+a unit test confirms that a different grid reproduces the optimum to
+$0.1^\circ$ in $\theta^*$, $0.2^\circ$ in $\alpha^*$ and 1~mm in range, and
+that the optimum beats its neighbours at $\pm 1^\circ$ and $\pm 2^\circ$.
+Near the optimum the objective is flat: the typical release
+$(36^\circ, 5^\circ)$ gives 2.12~m less than the optimum (\cref{tab:profiles})
+and the round-number release $(45^\circ, 0^\circ)$ 3.14~m less$^\dagger$
+(\cref{tab:mens_womens}).
+
+\subsection{Verification battery}
+\label{sec:verification}
+
+The implementation is checked by an automated unit-test battery. It verifies
+that the equations are implemented as written and that they have the
+expected analytic limits and symmetries; apart from the comparisons with
+published throws, it does not validate the aerodynamic data
+(\cref{sec:measured,sec:limitations}).
+The tolerances below are the acceptance criteria enforced by the tests:
+\begin{itemize}
+  \item \emph{Analytic drag decay}: a pure-drag flight reproduces the
+        closed-form speed decay $v(t) = v_0 / (1 + k t)$ to a relative
+        tolerance of $10^{-6}$.
+  \item \emph{Force identities}: lift is perpendicular to the relative
+        velocity within $10^{-10}$, all lateral force components vanish
+        below $10^{-12}$~N, $\|\mathbf{F}_L\| = C_L \bar{q}$ to a relative
+        $10^{-12}$, and $\mathbf{F}_D = -C_D \bar{q}\, \hat{v}$ to
+        $10^{-12}$~N.
+  \item \emph{Moment identity and stability}: the aerodynamic moment has no
+        axial component and, in planar flight, acts only about the pitch
+        axis (other components below $10^{-12}$~N\,m); with the fixed-CP
+        comparison model it reduces an initial $8^\circ$ angle of attack
+        during free flight.
+  \item \emph{Planar conservation}: a planar release conserves its launch
+        plane, with lateral drift below $10^{-9}$~m.
+  \item \emph{Time-step convergence}: the distance at $\dd t = 4$~ms
+        matches that at 1~ms within $2 \times 10^{-3}$~m (all implements,
+        25~m/s), and a javelin flight at 30~m/s changes by less than
+        $5\times10^{-3}$~m when the step is halved from 20 to 10~ms.
+  \item \emph{Optimiser}: invalid flights never count, the refinement never
+        loses to the grid, and the optimum is independent of the starting
+        grid (\cref{sec:opt}).
+  \item \emph{Wind mirror symmetry}: the sweep must satisfy
+        $\mathcal{R}(\varphi) = \mathcal{R}(360^\circ - \varphi)$ within
+        $10^{-3}$~m and $z(\varphi) = -z(360^\circ - \varphi)$ within
+        $5\times10^{-2}$~m. This holds for releases with zero lateral
+        angular velocity and zero spin, for which the launch plane is a
+        mirror plane.
+  \item \emph{Rules and data}: the men's shell meets every limit of TR38
+        checked by the rule routine; the \model{best1995} models reproduce the
+        coefficients of Table~2 and the centre of pressure of Fig.~7 of
+        \cite{bestOptimalJavelinRelease1995}.
+  \item \emph{Published simulated throws}: with \model{hubbard1987} and the
+        mass, inertia and tip distance of their javelin, the three throws
+        simulated by \cite{hubbard1987optimum} (69.9, 67.7 and 103.9~m) are
+        reproduced within 1\,\%; with \model{gonzalez2019} the first of them
+        falls more than 10\,\% short. This checks the implementation of the
+        data and of the equations against an independent simulation, not
+        the data themselves.
+\end{itemize}
+
+\subsection{Regression test against measured throws}
+\label{sec:measured}
+
+Measured throws with known release values test the aerodynamic data
+(\cref{tab:measured}). Each throw is simulated with its measured release speed,
+release angle, angle of attack, release height and, where printed, angle of
+yaw; the pitch rate (not printed) is zero and the air still (the wind was not
+measured). The predicted official distance is the simulated range minus the
+distance $d(0)$ of the javelin behind the foul line at release, which
+\cite{bestOptimalJavelinRelease1995} print for their three throws. Where
+$d(0)$ or the release height is not printed, the mean of the printed values of
+the same sex is used: $d(0) = 2.20$~m for men (the three M1 throws) and 2.60~m
+for women (three throws of \cite{lehmann2010}); height 1.92~m for men and
+1.67~m for women.
+
+\begin{table}[htbp]
+\centering
+\caption{Regression test: predicted minus official distance [m] of measured
+throws (still air, pitch rate 0, measured yaw where printed). M1: thrower M1 of
+\cite{bestOptimalJavelinRelease1995} (Table~3; official 87.42, 83.22 and
+81.62~m). K1--K3: \cite{mero1994} as quoted by \cite{chiu2009discovering};
+javelin type unknown, $d(0)$ assumed. Values from
+\texttt{results/javelin/measured\_throws.csv} and
+\texttt{measured\_throws\_summary.csv}.}
+\label{tab:measured}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l r r r r r r r}
+\toprule
+Model & M1-1 & M1-2 & M1-3 & Mean $|\cdot|$ & K1 & K2 & K3 \\
+\midrule
+\model{best1995\_a86} (standard) & $+0.18$ & $-2.02$ & $-0.80$ & 1.00 & $-8.90$ & $-8.18$ & $-1.63$ \\
+\model{best1995\_n86}            & $+3.22$ & $+0.96$ & $+2.27$ & 2.15 & $-5.37$ & $-4.97$ & $+0.69$ \\
+\model{bestbartlett1988}         & $-1.95$ & $-3.99$ & $-3.08$ & 3.00 & $-11.77$ & $-10.32$ & $-3.44$ \\
+\model{hubbard1987}              & $+10.44$ & $+6.75$ & $+8.11$ & 8.43 & $+0.46$ & $+0.54$ & $+6.25$ \\
+\model{gonzalez2019}             & $-2.50$ & $-4.83$ & $-3.60$ & 3.64 & $-11.69$ & $-10.77$ & $-4.51$ \\
+\model{gonzalez2019\_cfd}        & $+8.20$ & $+5.77$ & $+6.79$ & 6.92 & $-1.45$ & $-0.57$ & $+5.09$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\cite{bestOptimalJavelinRelease1995} accepted their own simulation because it
+agreed with the three M1 throws within $\pm 2.5$~m. The standard model meets
+the same tolerance ($+0.18$, $-2.02$ and $-0.80$~m; $+0.46$, $-1.91$ and
+$-0.69$~m without the yaw angle), and it is the only model of the table that does.
+\model{hubbard1987} overestimates every M1 throw, by 6.75 to 10.44~m
+(8--12\,\%), in line with the remark of \cite{bestOptimalJavelinRelease1995}
+that simulations with the data of \cite{terauds1985biomechanics} are too long;
+the CFD moment of \model{gonzalez2019\_cfd} overestimates them similarly. The
+throws of \cite{mero1994} are 1.6 to 8.9~m longer than the standard model
+predicts, but the type of their javelins is unknown, $d(0)$ is assumed, and
+\model{best1995\_n86} comes closer (mean $-3.22$~m); these throws only show the
+spread between javelins. The four women's throws of \cite{best1993} (as quoted
+by \cite{chiu2009discovering}) are predicted by \model{best1995\_a91} within
+$-0.43$ to $+3.81$~m (mean $+1.81$~m). The test therefore supports
+\model{best1995\_a86} as the standard, within the limits of three throws of one
+thrower.
+
+\paragraph{World Championship throws.}
+Four biomechanical reports give the release values of the best throws of
+World Championship finalists: Gothenburg 1995 (\cite{morriss1997}, 12 men),
+Seville 1999 (\cite{campos2004}, 7 men), Osaka 2007 (\cite{tauchi2007}, 12 men)
+and Berlin 2009 (\cite{lehmann2010}, 8 men and 11 women, of which two from the
+qualification). They are measured by 3D video or cine photogrammetry at
+50--100~Hz, with javelins of unknown make, and none reports the wind or the
+pitch rate. The angles of 1995 are whole degrees and refer to the grip path;
+the angle of attack of 2009 is the printed attitude minus the release angle;
+the yaw angle is printed (as a magnitude) only for 1995 and 2009; and the
+printed release angles of 2007 are 0.4--$3.1^\circ$ larger than the angle of
+the printed velocity components of the same table (the printed angles are
+used). \Cref{tab:wc} gives the mean error per championship.
+
+\begin{table}[htbp]
+\centering
+\caption{World Championship throws: mean $\pm$ SD of predicted minus official
+distance [m] (still air, pitch rate 0, printed yaw where given, assumed $d(0)$
+and, for 2009, assumed height). Men's finals; $n$ = 12, 7, 12, 8 and 39. Values
+from \texttt{results/javelin/measured\_throws\_summary.csv}.}
+\label{tab:wc}
+\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{l r r r r r}
+\toprule
+Model & 1995 & 1999 & 2007 & 2009 & All \\
+\midrule
+\model{best1995\_a86} (standard) & $-0.61$ $\pm$ 2.11 & $-6.55$ $\pm$ 2.09 & $-4.10$ $\pm$ 1.19 & $-2.22$ $\pm$ 1.72 & $-3.08$ $\pm$ 2.75 \\
+\model{best1995\_n86} & $+1.73$ $\pm$ 2.50 & $-3.90$ $\pm$ 1.84 & $-1.79$ $\pm$ 1.07 & $+0.29$ $\pm$ 1.81 & $-0.66$ $\pm$ 2.76 \\
+\model{bestbartlett1988} & $-1.27$ $\pm$ 1.77 & $-8.34$ $\pm$ 3.01 & $-5.59$ $\pm$ 1.84 & $-3.66$ $\pm$ 1.77 & $-4.36$ $\pm$ 3.23 \\
+\model{meta} & $+0.29$ $\pm$ 2.00 & $-6.19$ $\pm$ 2.48 & $-3.61$ $\pm$ 1.43 & $-1.74$ $\pm$ 1.64 & $-2.49$ $\pm$ 2.95 \\
+\model{hubbard1987} & $+6.61$ $\pm$ 3.25 & $+2.01$ $\pm$ 2.51 & $+3.89$ $\pm$ 1.31 & $+5.88$ $\pm$ 2.30 & $+4.80$ $\pm$ 2.92 \\
+\model{gonzalez2019} & $-2.14$ $\pm$ 1.96 & $-8.70$ $\pm$ 3.23 & $-5.80$ $\pm$ 1.83 & $-4.81$ $\pm$ 2.12 & $-5.00$ $\pm$ 3.14 \\
+\model{gonzalez2019\_cfd} & $+7.01$ $\pm$ 2.71 & $+1.14$ $\pm$ 2.42 & $+3.23$ $\pm$ 1.30 & $+4.90$ $\pm$ 2.07 & $+4.36$ $\pm$ 2.99 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The standard model predicts 34 of the 39 men's throws too short, by
+$3.08$~m on average (range $-9.79$ to $+3.38$~m, at most 11.5\,\%). It
+agrees with the 1995 final ($-0.61 \pm 2.11$~m), the championship closest in
+time to the javelins of \cite{bestOptimalJavelinRelease1995}, and is short by
+2.2 to 6.6~m for 1999--2009. \model{best1995\_n86}, the rougher-tailed javelin
+of the same study, comes closest on average ($-0.66$~m), and \model{hubbard1987}
+and \model{gonzalez2019\_cfd} overestimate every championship. A least-squares fit over the 39 men's throws (with release speed, angle of
+attack and release angle) gives an error that falls by 0.21~m per degree of
+angle of attack and rises by 0.24~m per degree of release angle, so the flat,
+nose-up releases of the later championships are predicted shortest. Possible
+reasons, not separable with these data, are wind, the assumed $d(0)$
+(\cite{lehmann2010} give 2.68--2.97~m as group means for the men of 2009,
+which would make the predictions another 0.5~m shorter), the grip speed in
+place of the COM speed, an unknown pitch rate, the release angles of 2007,
+and modern javelins that fly differently from the Apollo Gold measured by
+\cite{bestOptimalJavelinRelease1995}. The
+women's throws of 2009 are met by \model{best1995\_a91} within $-3.73$ to
+$+3.85$~m ($-0.47 \pm 2.16$~m; \model{best1995\_a90} $-2.04 \pm 2.01$~m).
+
+\subsection{Validity criteria}
+\label{sec:validity}
+
+A simulated throw is accepted only if all of the following hold
+(\texttt{validate\_flight}): the integration succeeded; the trajectory
+contains no non-finite values; the total angle of attack never exceeds
+the end of the aerodynamic data ($33^\circ$ for \model{best1995\_a86},
+$43^\circ$ for \model{best1995\_a91}, $30^\circ$ for \model{bestbartlett1988},
+\model{blocken2024}, \model{chowdhury2013} and \model{meta}, $44.8^\circ$ for
+\model{hubbard1987}, $90^\circ$ for \model{gonzalez2019}); the javelin lands
+tip-first, i.e.\ the nose points downwards at impact, as required in
+competition; and the angle-of-attack history is defined throughout. Rejected
+flights are excluded from every statistic reported in \cref{sec:results},
+both in the optimiser and in the reported flights. The optimal and reference
+flights of the standard model in \cref{sec:results} stay below this limit
+(their largest angle of attack is $26.4^\circ$, \cref{tab:opt_vs_v0}); flights
+that exceed it are pointed out where they occur
+(\cref{sec:speed,sec:spin,sec:models}).
+
+% ==================================================================
+\section{Results}
+\label{sec:results}
+
+All parametric results below are reported for the men's javelin with the
+standard aerodynamic model (\model{best1995\_a86}) at the reference release
+speed $v_0 = 30$~m/s in still air, unless stated otherwise, and every
+tabulated simulation number is generated from the result files of the
+accompanying study (\texttt{results/javelin/}). The signed angle $\alpha$ is
+negative when the nose is below the velocity vector. Quantities marked
+$^\dagger$ are not additional simulation outputs: they are derived by
+arithmetic or closed-form expressions from the tabulated values or the model
+inputs, and the expressions are given where they are used. The release angle
+and attitude are optimised; spin, pitch rate and yaw are zero except in
+\cref{sec:yaw,sec:spin}.
+
+\subsection{Flight profiles at the reference speed}
+\label{sec:profiles}
+
+Three release cases are compared in \cref{tab:profiles,fig:profiles}: a
+round-number typical release ($\theta = 36^\circ$, $\alpha = 5^\circ$), a
+nose-up comparison at the same release angle ($\theta = 36^\circ$,
+$\alpha = 8^\circ$), and the model optimum of \cref{sec:speed}
+($\theta = 40.2^\circ$, $\alpha = -8.6^\circ$). The nose-up case is not a
+published optimum: the optima of \cite{bestOptimalJavelinRelease1995}, as
+summarised by \cite{maheras2013javelin}, lie at $\theta \approx 32^\circ$
+with $\alpha \approx -4.2^\circ$ and at $\theta \approx 33^\circ$ with
+$\alpha \approx -5.5^\circ$, for a release speed that falls with the release
+angle (\cref{sec:models}).
+
+{\setlength{\tabcolsep}{5pt}\input{tables/tab_profiles}}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/profiles_30ms.png}
+\caption{Trajectories of the three release cases at $v_0 = 30$~m/s; the
+inset shows the total angle of attack $\alpha_t(t)$.}
+\label{fig:profiles}
+\end{figure}
+
+The model optimum reaches 91.14~m, 2.12~m (2.4\,\%$^\dagger$) beyond the
+typical release, on a higher trajectory (apex 21.20 vs.\ 19.81~m) and with a
+longer flight time (4.31 vs.\ 4.09~s). The nose-down release lets the flight
+path turn down towards the axis: the angle of attack falls to zero within
+about 0.5~s, then grows to its maximum of $19.7^\circ$ near the apex as the
+path keeps turning while the attitude lags, and returns through zero late in
+the descent. In the two nose-up releases the angle of attack peaks earlier and
+lower ($16.3^\circ$ and $15.4^\circ$). All three flights are valid and land
+tip-first, and the lateral drift stays below $10^{-14}$~m, confirming planar
+conservation at full scale.
+
+At fixed $\theta = 36^\circ$, raising the attack angle from $5^\circ$ to
+$8^\circ$ reduces the range by 0.54~m (0.6\,\%$^\dagger$), about $-0.18$~m per
+degree: a nose-up attitude at release is penalised, and the optimum releases
+the javelin with the nose below the flight path. With the marginal gain of
+5.43~m per m/s at 30~m/s (\cref{sec:speed}), the 2.12~m between the typical
+release and the optimum are equivalent to $0.39$~m/s$^\dagger$ of release
+speed.
+
+\subsection{Optimal release versus release speed}
+\label{sec:speed}
+
+Does the optimum depend on the release speed? \Cref{tab:opt_vs_v0,fig:speed}
+report the optimisation results for $v_0 = 24$--$34$~m/s.
+
+\input{tables/tab_opt_vs_v0}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/optimal_vs_v0.png}
+\caption{Optimal tip range $\mathcal{R}^*$ (left axis) and optimal release
+angle $\theta^*$ (right axis) versus release speed.}
+\label{fig:speed}
+\end{figure}
+
+\paragraph{Range scaling.}
+The optimal range grows from 61.15~m at 24~m/s to 113.92~m at 34~m/s, as
+$v_0^{\,p}$ with $p \approx 1.79^\dagger$ (least-squares fit of
+$\ln\mathcal{R}^*$ against $\ln v_0$; the same from the end points), clearly
+below the quadratic scaling of a projectile in vacuum: the drag grows with
+$v_0^2$ and costs a growing fraction of the range. The marginal gain per m/s
+increases from 4.63~m (24$\to$25~m/s) through 5.36~m (29$\to$30~m/s) to
+5.90~m (33$\to$34~m/s), 5.43~m per m/s at 30~m/s from the central difference
+against $2\mathcal{R}/v_0 = 6.08$~m per m/s for quadratic
+scaling$^\dagger$; expressed as a fraction of the range, the gain per m/s
+\emph{decreases} from 7.6\,\% to 5.5\,\%$^\dagger$. Release speed is
+nevertheless the dominant lever
+\cite{linthorne2006throwing,thotawaththa2021sagittal}. The release height
+matters little by comparison: at 30~m/s, re-optimising for heights of
+1.8--2.2~m changes the range by 0.90~m per metre of height$^\dagger$ and
+$\theta^*$ by less than $0.2^\circ$.
+
+\paragraph{Drag-free benchmark.}
+For a point mass released at height $h_0$ with speed $v_0$ in vacuum, the
+maximum range and the angle that achieves it are
+\begin{equation}
+  \Rvac = \frac{v_0}{g}\sqrt{v_0^2 + 2 g h_0},
+  \qquad
+  \thvac = \arctan\frac{v_0}{\sqrt{v_0^2 + 2 g h_0}} .
+  \label{eq:vacuum}
+\end{equation}
+\Cref{tab:benchmark} compares these with the simulated optima. The
+drag-free optimal angle is $44.1$--$44.5^\circ$ (not exactly $45^\circ$,
+because of the release height). The simulated optimum lies 3.3 to $4.5^\circ$
+below it. Only at 24 and 25~m/s does the javelin fly slightly beyond $\Rvac$
+(by 0.49 and 0.12~m); from 26~m/s on it falls short, by 2.56~m (2.7\,\%) at
+30~m/s and 5.87~m (4.9\,\%) at 34~m/s: the lift gained in flight no longer
+compensates the drag. This agrees with the finding of Best and Bartlett, as
+reviewed by \cite{bartlett1988biomechanics}, that the new-rules javelin flies
+2--3\,\% short of its range without air. The ratio $\mathcal{R}^*/v_0^2$ falls
+steadily from 0.1062 to 0.0985~s$^2$/m. The benchmark is for the COM of a
+point mass whereas $\mathcal{R}^*$ is the tip range of a finite body, so the
+difference is indicative.
+
+\begin{table}[htbp]
+\centering
+\caption{Simulated optimal tip range and release angle against the drag-free
+point-mass benchmark of \cref{eq:vacuum} ($h_0 = 2.0$~m,
+$g = 9.81267$~m/s$^2$). Columns marked $^\dagger$ are derived from
+\cref{tab:opt_vs_v0}.}
+\label{tab:benchmark}
+\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{c c c c c c c c}
+\toprule
+$v_0$ & $\mathcal{R}^*_{\mathrm{tip}}$ & $\Rvac^{\,\dagger}$
+  & $\mathcal{R}^*-\Rvac^{\,\dagger}$ & Relative$^\dagger$
+  & $\thvac^{\,\dagger}$ & $\theta^*-\thvac^{\,\dagger}$
+  & $\mathcal{R}^*/v_0^2$\,$^\dagger$ \\
+{[m/s]} & [m] & [m] & [m] & [\%] & [deg] & [deg] & [s$^2$/m] \\
+\midrule
+24 &  61.15 &  60.67 & $+0.49$ & $+0.80$ & 44.06 & $-3.34$ & 0.1062 \\
+25 &  65.78 &  65.66 & $+0.12$ & $+0.18$ & 44.13 & $-3.51$ & 0.1052 \\
+26 &  70.56 &  70.86 & $-0.30$ & $-0.43$ & 44.19 & $-3.67$ & 0.1044 \\
+27 &  75.49 &  76.27 & $-0.78$ & $-1.02$ & 44.25 & $-3.82$ & 0.1036 \\
+28 &  80.56 &  81.87 & $-1.31$ & $-1.60$ & 44.30 & $-3.96$ & 0.1028 \\
+29 &  85.78 &  87.68 & $-1.90$ & $-2.17$ & 44.35 & $-4.08$ & 0.1020 \\
+30 &  91.14 &  93.70 & $-2.56$ & $-2.73$ & 44.39 & $-4.18$ & 0.1013 \\
+31 &  96.63 &  99.91 & $-3.28$ & $-3.28$ & 44.43 & $-4.32$ & 0.1006 \\
+32 & 102.26 & 106.34 & $-4.07$ & $-3.83$ & 44.46 & $-4.40$ & 0.0999 \\
+33 & 108.03 & 112.96 & $-4.93$ & $-4.37$ & 44.49 & $-4.47$ & 0.0992 \\
+34 & 113.92 & 119.79 & $-5.87$ & $-4.90$ & 44.52 & $-4.54$ & 0.0985 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Optimal release angle and attitude.}
+The optimal release angle hardly changes with speed: it falls from
+$40.7^\circ$ at 24~m/s to $40.0^\circ$ at 34~m/s (\cref{tab:opt_vs_v0}). The
+optimal angle of attack is negative throughout and rises from $-10.7^\circ$ to
+$-7.5^\circ$, so that the attitude at release stays near $30$--$32^\circ$, and
+the largest angle of attack in the optimal flight falls from $26.4^\circ$ to
+$16.7^\circ$. A plausible mechanism, consistent with these trends but not
+isolated by the present study, is the following. The aerodynamic forces grow
+with $v_0^2$ relative to the weight, so at high speed less angle of attack is
+needed for the same lift. At low speed the flight path turns down more
+quickly relative to the slowly responding attitude; a more strongly
+nose-down release then keeps the angle of attack, and with it the drag,
+within bounds.
+
+At lower release speeds the angle of attack in flight grows further. In spot
+checks at the release angles of \cref{tab:profiles} and at $(45^\circ, 0^\circ)$
+it exceeds the end of the data ($33^\circ$) at 18~m/s for all three releases
+(at 20~m/s only for $(45^\circ, 0^\circ)$), and at 14~m/s the javelin lands
+tail-first. Such speeds are far below the range studied here, but they mark
+the limit of the data.
+
+\subsection{Comparison with the optimisation of Best et al.\ (1995)}
+\label{sec:best1995}
+
+\cite{bestOptimalJavelinRelease1995} optimised the release with their own
+data under conditions that differ from ours: release height 1.8~m, still air,
+a release speed that falls with the release angle,
+$V = V_N - 0.13\,(\theta - 35^\circ)$ (their Eq.~2, after
+\cite{red1977javelin}), and the pitch rate $q$ at release optimised together
+with $\theta$ and $\alpha$. Repeating this with PyFly for the four javelins of
+their Table~2 that PyFly carries (A86 and N86 on the men's shell, A91 and A90
+on the women's shell; $q$ from a grid of $-20$ to $20^\circ$/s and a bounded
+search around the best) allows a direct comparison with their Figs.~9--12
+(\cref{fig:best1995,tab:best1995}; \texttt{studies/best1995\_reproduction.py},
+\texttt{results/javelin/best1995\_reproduction.csv}; their values are read
+from the printed figures, about $\pm 0.3^\circ$, $\pm 1^\circ$/s and
+$\pm 1$~m).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/best1995_reproduction.png}
+\caption{Optimal release against the nominal release speed $V_N$ under the
+conditions of \cite{bestOptimalJavelinRelease1995}: PyFly with the pitch rate
+optimised (solid) and with pitch rate 0 (dotted), and the values read from
+their Figs.~9--12 (markers; open markers: line style of A86/A90 in their
+Fig.~11 uncertain).}
+\label{fig:best1995}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Optimal release at $V_N = 30$~m/s under the conditions of
+\cite{bestOptimalJavelinRelease1995}: their values (read from Figs.~9--12;
+ranges of A86 and N86 from their text) and PyFly.}
+\label{tab:best1995}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l rrrr rrrr}
+\toprule
+ & \multicolumn{4}{c}{Best et al.\ (1995)} & \multicolumn{4}{c}{PyFly} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Javelin & $R$ [m] & $\theta^*$ & $\alpha^*$ & $q^*$ [$^\circ$/s] & $R$ [m] & $\theta^*$ & $\alpha^*$ & $q^*$ [$^\circ$/s] \\
+\midrule
+A86 (men, standard)   & 89.5 & $34.1^\dagger$ & $+2.9$ & $-7.3$ & 89.78 & 33.95 & $+2.5$ & $-8.3$ \\
+N86 (men)             & 93.0 & 32.3 & $+1.9$ & $-6.5$ & 93.20 & 32.31 & $-5.2$ & $+0.9$ \\
+A91 (women, standard) & 95.5 & 30.9 & $-6.9$ & $+5.0$ & 96.68 & 30.49 & $-7.1$ & $+6.0$ \\
+A90 (women)           & 93.5 & $32.3^\dagger$ & $-7.6$ & $+4.5$ & 93.19 & 31.62 & $-8.1$ & $+6.3$ \\
+\bottomrule
+\multicolumn{9}{l}{\footnotesize $^\dagger$ line styles of A86 and A90 in their Fig.~11 hard to tell apart.}
+\end{tabular}
+\end{table}
+
+The ranges agree within 1.2~m, the release angles within about $0.7^\circ$
+and, for the women's javelins, the angles of attack within $0.5^\circ$ and the
+pitch rates within $2^\circ$/s. The values stated in their text are also
+reproduced: the best range grows by 5.49~m per m/s of $V_N$ between 28 and
+32~m/s (theirs: about 5.5), by 10.6~m from 28 to 30~m/s (about 11~m), and N86
+reaches 3.4~m further than A86 at 30~m/s (about 3.5~m). As in their study the
+optimum of the men's javelins jumps between two nearly equal peaks, from a
+nose-down angle of attack with a nose-rising pitch rate to a nose-up angle of
+attack with a nose-down pitch rate, whereas the women's optima change
+continuously. In PyFly the jumps come later, between 28 and 29~m/s for A86
+(theirs 26.9~m/s) and between 30 and 31~m/s for N86 (29.3~m/s), which is
+why N86 at 30~m/s lies on the other peak in \cref{tab:best1995}; both peaks
+differ there by less than the reading accuracy. With the pitch rate fixed at
+zero the best range is only 0.0 to 0.74~m shorter, but the optimal angle of
+attack moves from about $+2.5^\circ$ to $-5^\circ$ for A86 at 30~m/s: the
+pitch rate changes where the optimum lies much more than how far it reaches.
+Because PyFly uses their data, this is a check of the implementation (data
+reduction, moment reference, integration and optimisation) against their
+simulation, not an independent validation, which is the role of
+\cref{sec:measured}.
+
+\subsection{Wind}
+\label{sec:wind}
+
+A steady 5~m/s wind is applied from $\varphi = 0^\circ$ (headwind) over
+72 uniformly spaced directions, re-optimising $(\theta^*, \alpha^*)$ for
+each direction at zero yaw (\cref{tab:wind,fig:wind}). $\Delta\mathcal{R}$ is
+measured against the still-air optimum found by the same optimiser at the same
+time step ($40.2^\circ$, $-8.6^\circ$, 91.14~m), so that wind and still-air
+ranges are directly comparable.
+
+\input{tables/tab_wind}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/wind_polar.png}
+\caption{Best release in a 5~m/s wind for each of the 72 directions
+($v_0 = 30$~m/s, standard model, zero yaw): best range, release angle
+$\theta^*$, angle of attack $\alpha^*$ and sideways drift. Top view with the
+throw towards the top; the angle is the direction the wind comes from
+($\varphi = 0^\circ$ headwind, $90^\circ$ from the left, $180^\circ$ tailwind).
+Dashed circles: still air (drift: zero).}
+\label{fig:wind}
+\end{figure}
+
+\paragraph{Size and direction dependence.}
+The range change is small: it spans $-0.91$~m to $+0.84$~m with a mean of
+$-0.10$~m over the 72 directions. A headwind is the worst case ($-0.91$~m,
+$-1.0\,\%^\dagger$), and the 27 directions within $65^\circ$ of the tailwind
+lengthen the throw, the tailwind itself most ($+0.84$~m). A crosswind
+($\varphi = 90^\circ$, $270^\circ$) costs $0.34$~m but carries the javelin
+5.13~m sideways. The release angle changes little, from $39.6^\circ$ to
+$40.7^\circ$ (mean $40.0^\circ$); the angle of attack is the control variable,
+from $-12.2^\circ$ in a headwind to $-3.6^\circ$ in a tailwind (mean
+$-7.1^\circ$). At the still-air release, without re-optimisation, the headwind
+costs 1.29~m and the tailwind gains 0.35~m$^\dagger$.
+
+\paragraph{Why a tailwind helps.}
+For the re-optimised angles, a 5~m/s headwind raises the relative airspeed at
+release from 30 to $34.0$~m/s and the dynamic pressure by $28\,\%^\dagger$; a
+tailwind lowers them to $26.4$~m/s and by $22\,\%^\dagger$; a crosswind leaves
+the relative speed almost unchanged ($30.4$~m/s, $+2.8\,\%^\dagger$). With the
+measured data the drag of the early, fast part of the flight dominates: a
+headwind adds drag, and the stiffer measured moment keeps the angle of attack
+too small for the additional lift to pay for it. A tailwind reduces the drag,
+and the angle of attack grows further during the flight (to $26.8^\circ$
+instead of $19.7^\circ$), so that the javelin gains lift late in the flight.
+The sign of the effect agrees with the simulations of Best and Bartlett
+reviewed by \cite{bartlett1988biomechanics}, and it is the opposite of the
+result of \model{hubbard1987}, whose weak estimated moment lets the javelin
+glide at large angles of attack, so that a headwind lengthens the throw
+(\cref{sec:meta}). A crosswind produces a sideslip at release of
+$\beta = \arcsin[5/30.4] \approx 9.5^\circ$$^\dagger$, which enters the total
+angle of attack through $\cos\alpha_t = \cos\alpha_p\cos\beta$
+(\cref{eq:pitch_beta}); its effect on the range is small, but the drift is
+large.
+
+\paragraph{Mirror symmetry.}
+Reflecting the wind about the vertical plane of the throw,
+$\varphi \leftrightarrow 360^\circ - \varphi$, reproduces the optimised
+range and flips the lateral drift to machine precision
+($5.7 \times 10^{-14}$~m and $1.2 \times 10^{-14}$~m), far below the
+acceptance tolerances. This symmetry is a property of the model geometry
+--- the launch plane is the mirror plane --- not an imposed constraint, and
+it shows that the grid and the refinement introduce no asymmetry.
+
+\subsection{Angle of yaw at release}
+\label{sec:yaw}
+
+Elite throwers release the javelin with an angle of yaw of
+$-3.3 \pm 3.1^\circ$ \cite{bartlett1996three}. In still air a yaw angle $\beta_0$
+at the still-air optimum costs 0.06~m at $4^\circ$, 0.22~m at $6^\circ$ and
+0.80~m at $10^\circ$, growing with about the square of the angle and
+independent of its sign; re-optimising $\theta$ and $\alpha$ recovers almost
+nothing (0.75~m at $10^\circ$), and 50~rad/s of axial spin changes these
+distances by less than 0.01~m. With \model{hubbard1987} the losses are about
+twice as large (0.22~m at $4^\circ$, 1.38~m at $10^\circ$). Without a Magnus
+force the loss is a drag effect.
+
+In a wind the best yaw angle is not zero. Optimised together with $\theta$ and
+$\alpha$, the best release in a 5~m/s crosswind from the left has
+$\beta_0 = -7.5^\circ$: the nose is turned towards the wind, but only part of
+the way to the direction of the airflow at release ($-12.3^\circ$), because the
+measured moment is nose-up at small angles of attack. This gains 0.79~m over
+the straight release, so that the crosswind lengthens the throw by 0.45~m, and
+it reduces the drift from 5.13 to 3.76~m. With \model{hubbard1987} and
+\model{bestbartlett1988} the best yaw angle points along the airflow
+($-11.8^\circ$ and $-12.7^\circ$) and gains 1.42 and 0.63~m. Over all directions
+the yaw angle gains up to 0.80~m for the standard model.
+
+\subsection{Spin, pitch rate and release errors}
+\label{sec:spin}
+
+The optimisation keeps the initial angular velocity at zero. To test that
+choice, the still-air optimum ($40.2^\circ$, $-8.6^\circ$) is flown with
+axial spin from $-50$ to $+50$~rad/s and initial pitch rate from $-2$ to
+$+2$~rad/s (positive: nose rising), in still air and in a 5~m/s crosswind.
+Of the 198 flights, 110 are valid; the 88 rejected ones are all those with
+a pitch rate of $-2$, $+1$, $+1.5$ or $+2$~rad/s, in which the angle of attack
+leaves the aerodynamic data ($33^\circ$). Axial spin is irrelevant for the
+range: in still air it changes the range by less than 0.01~m and produces a
+lateral drift of at most 0.12~m; in the crosswind it changes the range by at
+most 0.10~m$^\dagger$. The pitch rate, in contrast, is a strong variable:
+already $\pm 0.5$~rad/s shortens the throw from 91.14~m to 82.86~m (nose down)
+and 82.20~m (nose up), and $-1$~rad/s to 74.41~m. On this grid, therefore, the
+zero pitch rate of the optimisation is also the best one.
+
+Release errors matter much less. Normally distributed errors in release angle
+and angle of attack around the optimum, with standard deviations of $1^\circ$
+each (200 throws), cost 0.08~m on average (standard deviation 0.09~m); with
+$2^\circ$ they cost 0.32~m (standard deviation 0.36~m, 5th percentile 90.16~m),
+and every throw stays valid. The other models give similar values (0.07--0.09~m
+and 0.27--0.35~m), so the flatness of the optimum does not depend on the
+aerodynamic data.
+
+\subsection{Equipment properties}
+\label{sec:properties}
+
+\Cref{tab:properties,fig:properties} show the tip range at the fixed
+still-air optimum ($\theta = 40.2^\circ$, $\alpha = -8.6^\circ$,
+$v_0 = 30$~m/s) while each property is varied: the mass over 0.800--0.815~kg
+(all densities scaled), the length across the 2.60--2.70~m window (geometry
+scaled at constant mass), the COM position across the 0.90--1.06~m window
+(nominal at the rear limit; tail density adjusted, then the mass restored), and
+$\Iperp$ by $\pm 10\,\%$ at fixed mass and COM (mass redistributed between
+head, shaft and tail). The aerodynamic data are carried to each variant with
+\cref{eq:scaling}: the length variants are geometrically similar to the
+reference javelin ($d \approx 0$, area and lever arm scaled with the length),
+whereas the COM variants keep the external shape and only move the point
+about which the moment acts ($d = -0.16$~m at $\xcom = 0.90$~m and $-0.08$~m
+at 0.98~m$^\dagger$).
+
+\input{tables/tab_properties}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/property_sensitivity.png}
+\caption{Tip range at the reference release versus each property
+normalised by its nominal value.}
+\label{fig:properties}
+\end{figure}
+
+\paragraph{Centre of mass.}
+The COM position dominates. Moved forward to the limit of 0.900~m, it costs
+3.76~m (87.38~m), and to 0.98~m 2.51~m: the force now acts further behind the
+COM, the additional nose-down moment keeps the angle of attack lower (at most
+$13.5^\circ$ instead of $19.7^\circ$), and the javelin gains less lift. All
+variants are valid. The nominal javelin has its COM at the rear limit, where
+the commercial javelins of \cite{experimental2013newrule} also have theirs;
+the result is consistent with the purpose of the 1986 rule change, which moved
+the COM of the men's javelin forward so that it lands nose-first and flies
+less far \cite{hubbard1987optimum}, and it explains why manufacturers place
+the COM as far back as the rule allows. It should not be read as a prediction
+for real javelins with a forward COM, which differ from the reference javelin
+in shape as well (\cref{sec:limitations}).
+
+\paragraph{Other properties.}
+The other effects are small. The $\Iperp$ sweep spans 0.71~m
+($-0.364$/$+0.341$~m), a larger inertia lengthening the throw and raising the
+largest angle of attack ($19.1^\circ$ to $20.2^\circ$); the mass window spans 0.09~m and
+the length window 0.06~m, the longer javelin throwing slightly less far.
+\Cref{tab:sensitivity} gives the local sensitivity
+$\mathrm{d}\mathcal{R}/\mathrm{d}x$ and the dimensionless elasticity
+\begin{equation}
+  \varepsilon = \frac{\Delta\mathcal{R}/\mathcal{R}_0}{\Delta x / x_0},
+  \label{eq:elasticity}
+\end{equation}
+the fractional range change per fractional change of the property. The mass,
+length and $\Iperp$ responses are nearly linear within their windows; in
+elasticity terms the COM ($\varepsilon = +0.27$ to $+0.37$) outweighs
+$\Iperp$ ($+0.04$), the mass ($+0.05$) and the length ($-0.02$) by a factor of
+about 7 to 20$^\dagger$. The length effect is not an inertia effect: the
+longer javelin has 6.2\,\% more $\Iperp$, which alone predicts
+$+0.23$~m$^\dagger$; the observed $-0.05$~m comes with the larger force areas of
+the scaled data.
+
+\begin{table}[htbp]
+\centering
+\caption{Normalised sensitivities derived from the property sweep
+(nominal values: 0.810~kg, 2.620~m, 1.060~m, 0.460~kg\,m$^2$;
+$\mathcal{R}_0 = 91.14$~m). All entries are derived$^\dagger$;
+$\varepsilon$ is defined in \cref{eq:elasticity}. The nominal COM lies at the
+rear limit, so the COM sweep has two low-side points (0.98 and 0.90~m) and no
+high side.}
+\label{tab:sensitivity}
+\begin{tabular}{l c c c c}
+\toprule
+Parameter & Relative shift [\%] &
+  $\mathrm{d}\mathcal{R}/\mathrm{d}x$ [m per unit] &
+  $\varepsilon$ (first) & $\varepsilon$ (second) \\
+\midrule
+Mass             & $-1.2$ / $+0.6$    & $+5.92$ / $+5.82$   & $+0.053$ & $+0.052$ \\
+Length           & $-0.8$ / $+3.1$    & $-0.60$ / $-0.60$   & $-0.017$ & $-0.017$ \\
+$\xcom$          & $-7.5$ / $-15.1$   & $+31.4$ / $+23.5$   & $+0.365$ & $+0.273$ \\
+$\Iperp$         & $-10$ / $+10$      & $+7.92$ / $+7.42$   & $+0.040$ & $+0.038$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For perspective, the forward COM limit (3.76~m) is about four times the effect
+of a 5~m/s headwind (0.91~m), while the mass, length and inertia windows each
+move the range by less than 0.8~m.
+
+\subsection{Men's versus women's javelin}
+\label{sec:sexes}
+
+The women's implement is lighter and shorter. It flies with its own
+wind-tunnel data (\model{best1995\_a91}), which refer to the modelled women's
+javelin and are used unscaled ($A = 1$~m$^2$, $\ell = 1$~m, $d = 0$);
+\cref{tab:mens_womens,fig:sexes} compare the two at $v_0 = 30$~m/s.
+
+\input{tables/tab_mens_womens}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/mens_womens.png}
+\caption{Left: women's-to-men's ratio of the geometry and inertial
+parameters. Right: optimal and reference tip ranges of the two implements
+at $v_0 = 30$~m/s.}
+\label{fig:sexes}
+\end{figure}
+
+At equal release speed the women's javelin flies further: 97.13~m against
+91.14~m at the optimum (+5.99~m, 6.6\,\%$^\dagger$), and 91.29~m against 88.00~m
+at the common reference release ($45^\circ$, $0^\circ$). Its optimum is slightly
+flatter and more nose-down ($39.5^\circ$, $-10.0^\circ$ vs.\ $40.2^\circ$,
+$-8.6^\circ$), and its angle of attack in flight reaches $25.5^\circ$ vs.\
+$19.7^\circ$. The measured data explain the difference: per unit mass the drag
+of the women's javelin is 13\,\% lower at $0^\circ$ and 5--10\,\% lower at
+10--30$^\circ$, whereas the lift per unit mass is within $\pm 6\,\%$ of the
+men's$^\dagger$ (\cref{eq:best_K} with the coefficients of Table~2 of
+\cite{bestOptimalJavelinRelease1995}). With scaled men's data the two would
+fly almost alike, because the planform-area ratio (0.729) nearly equals the
+mass ratio (0.741)$^\dagger$. In competition the women's javelin is thrown
+more slowly, so the comparison at equal speed isolates the implement.
+
+\subsection{Comparison with other aerodynamic models}
+\label{sec:models}
+
+\Cref{tab:models} compares the standard model with the other data sets of
+\cref{tab:model_list} for the men's javelin at 30~m/s, with the release speed
+fixed and with the speed falling by 0.127~m/s per degree of release angle,
+with $v = v_0$ at $35^\circ$ \cite{red1977javelin}.
+
+\begin{table}[htbp]
+\centering
+\caption{Optimal release of the men's javelin at $v_0 = 30$~m/s with seven
+aerodynamic models, with a fixed release speed and with a speed that falls
+by $k = 0.127$~m/s per degree, $v = v_0 - k(\theta - 35^\circ)$. Flights
+re-simulated at $\dd t = 1$~ms; all are valid. Values from
+\texttt{results/javelin/model\_comparison.csv}.}
+\label{tab:models}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l c c c c c c}
+\toprule
+Model & $k$ [m/s per deg] & $\theta^*$ [deg] & $\alpha^*$ [deg]
+  & $v$ [m/s] & $\mathcal{R}^*_{\mathrm{tip}}$ [m] & $\alpha_{\max}$ [deg] \\
+\midrule
+\model{best1995\_a86} (standard) & 0     & 40.2 & $-8.6$  & 30.00 &  91.14 & 19.7 \\
+                                 & 0.127 & 33.6 & $-5.2$  & 30.17 &  89.80 & 17.7 \\
+\model{best1995\_n86}            & 0     & 40.2 & $-10.3$ & 30.00 &  94.41 & 24.9 \\
+                                 & 0.127 & 32.5 & $-4.8$  & 30.32 &  93.41 & 22.7 \\
+\model{bestbartlett1988}         & 0     & 42.5 & $-5.8$  & 30.00 &  91.04 & 15.4 \\
+                                 & 0.127 & 35.9 & $-7.2$  & 29.88 &  88.19 & 15.2 \\
+\model{blocken2024}              & 0     & 35.5 & $-3.9$  & 30.00 &  95.99 & 26.9 \\
+                                 & 0.127 & 30.0 & $-0.2$  & 30.63 &  97.96 & 24.9 \\
+\model{hubbard1987}              & 0     & 36.9 & $-4.4$  & 30.00 & 100.09 & 26.8 \\
+                                 & 0.127 & 31.1 & $-0.2$  & 30.49 & 101.07 & 24.9 \\
+\model{gonzalez2019}             & 0     & 42.6 & $-0.2$  & 30.00 &  90.96 &  7.5 \\
+                                 & 0.127 & 35.7 & $-0.9$  & 29.92 &  88.02 &  8.0 \\
+\model{gonzalez2019\_cfd}        & 0     & 39.9 & $-10.0$ & 30.00 & 100.53 & 38.5 \\
+                                 & 0.127 & 34.2 & $-8.2$  & 30.10 &  99.00 & 31.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The models fall into two groups. Those with a measured new-rules moment
+(\model{best1995\_a86}, \model{best1995\_n86}, \model{bestbartlett1988}) and the
+fixed-CP polynomials give 91--94~m at release angles of $40$--$43^\circ$; the
+models with a weak moment (\model{hubbard1987}, its forces replaced by those of
+\cite{blocken2024impact} in \model{blocken2024}, and the CFD moment of
+\model{gonzalez2019\_cfd}) let the angle of attack grow to $27$--$39^\circ$, the
+javelin glides, and the optimum moves to 96--101~m at $35.5$--$39.9^\circ$. The
+regression test (\cref{sec:measured}) favours the first group. Within it the
+drag matters: the rough Nemeth javelin (\model{best1995\_n86}) has a slightly
+lower drag and an almost neutral moment up to $10^\circ$ and flies 3.27~m
+further$^\dagger$, and the low drag of \model{bestbartlett1988} is offset by its
+stronger moment.
+
+A release speed that falls with the angle lowers the optimal angle by a
+further 5.5 to $7.7^\circ$ for every model$^\dagger$; with the standard model the
+optimum moves to $33.6^\circ$, $-5.2^\circ$ and 89.80~m, at a release speed of
+30.17~m/s. This is close to the optimum of about $33^\circ$ with
+$\alpha \approx -5.5^\circ$ attributed to \cite{bestOptimalJavelinRelease1995} by
+\cite{maheras2013javelin}, as expected since the data are theirs; repeated
+under their conditions, with the pitch rate optimised, PyFly reproduces their
+optima within about 1~m and $1^\circ$ (\cref{sec:best1995}). The published sources do not agree
+among themselves: \cite{hubbard1987optimum} report optimal release angles near
+$30^\circ$ with their data, and \cite{seo2020optimization} simulated 92.3~m at
+the same speed.
+
+\paragraph{The javelins of \cite{experimental2013newrule}.}
+Flown with their own smoothed data and their own COM (1.053--1.060~m), the
+three commercial javelins reach 91.68~m (Hart), 91.22~m (Nordic Master) and
+86.91~m (Nordic Airglider) at $43.0$--$43.6^\circ$ with $\alpha^* = -3.0$ to
+$-6.2^\circ$; the standard model on the same javelins gives 90.85 to 91.14~m. Their
+strong moments keep the angle of attack below $12^\circ$, and the differences
+between the three javelins (4.8~m) come mainly from the drag at small angles.
+
+The optional pitch damping of \cref{sec:aero} lengthens the optimal throw of
+the standard model by 2.47~m, that of \model{hubbard1987} by 2.86~m and that of
+\model{gonzalez2019} by 0.81~m, at the respective fixed-speed optima of
+\cref{tab:models}.
+
+\subsection{Meta-model: uncertainty of the aerodynamic data}
+\label{sec:meta}
+
+With the meta-model of \cref{sec:meta_model} the still-air optimum at 30~m/s is
+92.33~m with the 95\,\% confidence interval [85.09; 99.56]~m, at
+$\theta^* = 40.9^\circ$ [38.1; 43.7] and $\alpha^* = -9.0^\circ$ [$-11.6$; $-6.4$]
+(\cref{fig:meta_polar}). The standard model (91.14~m at $40.2^\circ$,
+$-8.6^\circ$) lies well inside. Of the half-width of 7.2~m, the moment contributes
+5.4~m, the drag 4.7~m and the lift only 1.3~m (\cref{eq:meta_ci}). The
+uncertainty of the measured aerodynamic data is therefore larger than the
+effect of any equipment property within the rules and than any 5~m/s wind,
+and it is governed by moment and drag.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/meta_model_polar.png}
+\caption{Best release with the meta-model against the wind direction (5~m/s,
+$v_0 = 30$~m/s; $\theta$, $\alpha$ and yaw optimised together), with the 95\,\%
+confidence interval from linearised propagation (blue band). Dashed: still
+air.}
+\label{fig:meta_polar}
+\end{figure}
+
+In a 5~m/s wind, with the angle of yaw optimised as well, the meta-model gives
+90.74~m in a headwind ($-1.59$~m), 92.19~m in a tailwind ($-0.13$~m) and 92.38~m
+in a crosswind ($+0.05$~m), with confidence intervals of about $\pm 5$ to
+$\pm 11$~m. \Cref{fig:wind_models} shows the same optimisation for the
+individual models. The standard model changes by $-0.88$~m (headwind),
+$+0.84$~m (tailwind) and $+0.45$~m (crosswind, with 3.76~m drift);
+\model{bestbartlett1988} behaves alike ($-0.99$, $+0.67$, $-0.03$~m), whereas
+\model{hubbard1987} gains 5.13~m in a headwind and loses 2.83~m in a tailwind
+and \model{blocken2024} gains 3.38 and loses 4.69~m. Even the sign of the wind
+effect thus depends on the aerodynamic data, and it is uncertain within the
+confidence interval of the meta-model.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/wind_models_polar.png}
+\caption{Best release against the wind direction for the aerodynamic models of
+the men's javelin (5~m/s, $v_0 = 30$~m/s; $\theta$, $\alpha$ and yaw optimised
+together; Chowdhury models omitted). Flights that reach the end of the data
+are noted at the bottom of the figure.}
+\label{fig:wind_models}
+\end{figure}
+
+
+% ==================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Interpretation of the main results}
+
+\paragraph{Aerodynamic data.}
+The choice of the aerodynamic data changes the optimal throw at 30~m/s by up to
+10~m and the optimal release angle by up to $7^\circ$ (\cref{tab:models}), more
+than any other factor studied. The wind-tunnel data of the Apollo Gold
+javelin \cite{bestOptimalJavelinRelease1995} are the only data of a legal
+javelin with measured lift, drag \emph{and} moment over the flight-relevant
+range, and with them the simulation predicts the measured throws of the same
+study within their tolerance, whereas the estimated moment used by
+\cite{hubbard1987optimum} overestimates them by about 10\,\%. The meta-model
+shows that the remaining uncertainty, $\pm 7$~m at 95\,\%, is dominated by the
+moment and the drag, for which only three and six data sets exist.
+
+\paragraph{Optimal release.}
+With the standard model the optimum at 30~m/s is $\theta^* = 40.2^\circ$
+with a nose-down $\alpha^* = -8.6^\circ$, $4.2^\circ$ below the drag-free angle
+and 2.56~m short of the drag-free range. The measured moment is almost neutral
+at small angles of attack and stabilising at larger ones, so the angle of
+attack grows to about $20^\circ$ and the lift does not compensate the drag. This
+agrees in kind with the literature, where optimal releases are flatter than
+$45^\circ$ and the optimal angle of attack is negative; with the speed--angle
+relation of \cite{red1977javelin} the optimum moves to $33.6^\circ$ and
+$-5.2^\circ$, close to the $33^\circ$ and $-5.5^\circ$ attributed to
+\cite{bestOptimalJavelinRelease1995} by \cite{maheras2013javelin}. This
+agreement is partly built in, since the data are theirs. The optimal release
+angle hardly depends on the release speed between 24 and 34~m/s, and the range
+scales as $v_0^{1.79}$, so a 1\,\% gain in release speed is worth about
+1.8\,\% in range \cite{linthorne2006throwing,thotawaththa2021sagittal}.
+
+\paragraph{Wind.}
+After re-optimisation a 5~m/s wind changes the range by $-0.10$~m on
+average, and the direction matters: a headwind shortens the throw by 0.91~m
+and a tailwind lengthens it by 0.84~m, because the drag of the fast early
+flight dominates over the lift with the measured moment. A crosswind costs
+0.34~m but displaces the landing point by 5.13~m; a release turned towards the
+wind by about $7.5^\circ$ recovers 0.79~m. The dependence of the optimal throw
+on the prevailing wind is treated in more detail by \cite{hatton2007optimising};
+here both the size and the sign of the effect are conditional on the moment
+and drag data (\cref{sec:meta}). The exact mirror symmetry about the plane of
+the throw is a useful integrity check of the optimisation pipeline. Reports of
+wind conditions should specify direction, not only speed.
+
+\paragraph{Equipment properties.}
+Within the World Athletics tolerances the COM position is by far the most
+influential property. A forward COM adds a nose-down moment and costs up to
+3.76~m; the rear limit, where commercial javelins have their COM, gives the
+longest throw. Mass, length and $\Iperp$ change the range by less than 0.8~m
+over their windows. These conclusions hold at the fixed reference release,
+and the COM result depends on the assumption that the moment data can be
+carried to another COM position at constant shape.
+
+\paragraph{Men's versus women's implement.}
+At equal release speed the women's javelin flies 5.99~m further with its own
+wind-tunnel data, because its drag per unit mass is lower. The difference is
+a property of the measured implements, not of the scaling rule, and it
+depends on the data of one women's javelin.
+
+\subsection{Practical implications and their limits}
+\label{sec:practice}
+
+The results identify release speed as the dominant control, the attitude at
+release as a secondary control (a nose-down release is favoured), the pitch
+rate at release as a variable that must be small ($\pm 0.5$~rad/s costs about
+8--9~m), and the angle of yaw as a minor one in still air, whereas release
+errors of $1^\circ$ cost less than 0.1~m. They should not be read as training
+recommendations. The default optimisation treats $(v_0, \theta, \alpha)$ as
+independent, whereas the achievable release speed decreases as the release
+angle increases \cite{red1977javelin,linthorne2006throwing}; with the measured
+speed loss of 0.127~m/s per degree the optimum moves from $40.2^\circ$ to
+$33.6^\circ$ (\cref{sec:models}). A coupled speed--angle model of the
+individual thrower is required before an optimum can be translated into a
+target release angle, and the pitch rate at release (\cref{sec:spin}) should be
+optimised together with the angles.
+
+\subsection{Limitations}
+\label{sec:limitations}
+
+\begin{enumerate}
+  \item \emph{Aerodynamic data.} The standard model rests on quadratic fits of
+        one javelin measured in one wind tunnel
+        \cite{bestOptimalJavelinRelease1995}. The density of the reduction to
+        standard conditions (1.225~kg/m$^3$) and the COM of the measured
+        javelin (taken as 1.060~m) are assumptions, because the paper does not
+        print them; the drag fit has an artificial minimum near $4^\circ$. The
+        data end at $33^\circ$; flights beyond are rejected, which happens with
+        a pitch rate of $+1$~rad/s or more, or $-2$~rad/s, at release
+        (\cref{sec:spin}), and at release speeds of 18~m/s and below
+        (\cref{sec:speed}). The meta-model interval ($\pm 7$~m) rests on three
+        moment and six drag data sets, is linearised, and treats the
+        coefficients as independent.
+  \item \emph{Scaling to other javelins.} Data of one javelin are carried to
+        other javelins by geometric similarity (\cref{eq:scaling}). The COM
+        variants of \cref{sec:properties} keep the external shape, whereas real
+        javelins with another COM position also differ in shape, and the
+        \model{chowdhury2013} data are taken about the COM although their
+        reference point is not stated.
+  \item \emph{Pitch damping.} No measured pitch-damping coefficient exists
+        for the javelin. The crossflow estimate is optional and off in all
+        parametric results; it lengthens the standard optimal throw by
+        2.47~m, so its omission is not negligible.
+  \item \emph{Comparison model.} The polynomials of \model{gonzalez2019}
+        (\cref{sec:aero_poly}) use a drag constant of 0.0077 where the source
+        prints 0.077, and the origin of the reference area 0.04725~m$^2$ is
+        unknown; the model is used only for comparison.
+  \item \emph{Other aerodynamic effects.} Effects of Reynolds number,
+        surface roughness, vibration and spin on the coefficients are not
+        modelled, no Magnus force is included, and the forces depend on the
+        total angle of attack only: pitch and sideslip are not distinguished.
+  \item \emph{Release model and optimiser.} By default the release speed is
+        independent of the release angle; only $(\theta, \alpha)$, and in the
+        yaw studies $\beta_0$, are optimised, while the initial pitch rate
+        (except in \cref{sec:best1995}) and the spin are not varied (a pitch rate of $\pm 0.5$~rad/s alone
+        shortens the throw by 8 to 9~m, \cref{sec:spin}).
+  \item \emph{Environment.} The wind is steady and uniform (no gusts,
+        turbulence or boundary layer), the air density is fixed at
+        1.18~kg/m$^3$, and the release height is fixed at 2.0~m for the
+        parametric studies.
+  \item \emph{Validation.} The regression test uses three throws of one
+        thrower with known javelin type; the pitch rate at release was not
+        measured and the wind not reported. The other measured throws,
+        including the 50 World Championship throws, are of unknown javelins,
+        use an assumed $d(0)$ (and for 2009 an assumed height), and were
+        measured at 50--100~Hz; the men's championship throws after 1995 are
+        predicted 2.2 to 6.6~m too short on average.
+  \item \emph{Geometry.} The model is a rigid body, so structural
+        flexibility is not represented; the men's shell meets the rules but is
+        not a measured javelin, and the women's shell breaks two limits of
+        TR38.
+\end{enumerate}
+
+\subsection{Future work}
+
+Future work will add measurements of modern men's and women's javelins over
+the full range of angles of attack
+\cite{seo2023measurement,experimental2013newrule,sakano2025measurement},
+including the COM about which the moment is measured and a measured pitch
+damping, to narrow the confidence interval of the meta-model; add a coupled
+speed--angle release model and the pitch rate to the optimisation; build the
+women's shell to the rules; and include structural flexibility and gust
+models. Validation against further measured flights with known javelin,
+release state, wind and landing distance remains the decisive test;
+coefficient identification methods
+\cite{wang2023aerodynamic,liang2023identification} offer a route to
+correcting the data from such flights.
+
+% ==================================================================
+\section{Conclusions}
+\label{sec:conclusions}
+
+\begin{enumerate}
+  \item A six-degree-of-freedom javelin flight platform couples a hollow-shell
+        men's javelin built to the limits of TR38 (0.810~kg, COM 1.060~m,
+        $\Iperp = 0.460$~kg\,m$^2$) with the wind-tunnel lift, drag and moment
+        of the Apollo Gold javelin of \cite{bestOptimalJavelinRelease1995},
+        quaternion attitude kinematics and RK4 integration. Its test battery
+        enforces analytic, symmetry and convergence tolerances down to
+        $10^{-12}$, and it predicts the three measured throws of
+        \cite{bestOptimalJavelinRelease1995} within $-2.02$ to $+0.18$~m,
+        whereas the formerly used estimated moment overestimates them by 6.7 to
+        10.4~m. For 39 men's throws of four World Championship finals it is
+        $3.08$~m short on average (1995: $-0.61$~m), for 11 women's throws of
+        2009 $-0.47$~m.
+  \item At $v_0 = 30$~m/s the optimum is $\theta^* = 40.2^\circ$,
+        $\alpha^* = -8.6^\circ$ (91.14~m), 2.7\,\% short of the drag-free range.
+        Between 24 and 34~m/s the optimal angle changes only from $40.7^\circ$
+        to $40.0^\circ$, and the optimal range grows from 61.15~m to 113.92~m
+        as $v_0^{1.79}$. With a release speed that falls by 0.127~m/s per
+        degree the optimum moves to $33.6^\circ$ and 89.80~m, close to the
+        published optimum for the same data. Under the conditions of
+        \cite{bestOptimalJavelinRelease1995}, with the pitch rate optimised,
+        PyFly reproduces their optima within about 1~m and $1^\circ$
+        (A86: 89.78~m against about 89.5~m at $V_N = 30$~m/s), including the
+        jump between two peaks of the men's javelins, which comes
+        1.5--2~m/s later in PyFly.
+  \item A 5~m/s wind changes the re-optimised range by $-0.91$ (headwind) to
+        $+0.84$~m (tailwind), mean $-0.10$~m, across 72 directions; a crosswind
+        costs 0.34~m with 5.13~m of drift, and a release turned towards the
+        wind recovers 0.79~m. The sweep obeys the model's mirror symmetry to
+        machine precision.
+  \item Within the World Athletics windows the COM position dominates: moved
+        forward from the rear limit to 0.90~m it costs 3.76~m. Mass, length and
+        inertia change the range by less than 0.8~m, release errors of
+        $1^\circ$ by less than 0.1~m, whereas a pitch rate of $\pm 0.5$~rad/s
+        costs 8--9~m.
+  \item At equal release speed the women's javelin reaches 97.13~m against
+        91.14~m for the men's, because of its lower drag per unit mass.
+  \item The aerodynamic data are the largest uncertainty: the published data
+        sets give optima between 91 and 101~m, and the meta-model of the
+        plausible measured sets gives 92.33~m [85.09; 99.56]~m, with moment and
+        drag contributing most. Measured moments and drags of modern
+        javelins, with the COM of the measured javelin, are therefore the most
+        important missing input.
+\end{enumerate}
+
+% ==================================================================
+\section*{Code and data availability}
+
+The simulation package \texttt{pyfly}, its test suite, the result files and
+the scripts that generate every table and figure of this paper are
+available in the project repository \todo{repository URL, release tag and
+DOI}. Running \texttt{python scripts/regenerate\_all.py} regenerates all
+results; the javelin results are written to \texttt{results/javelin/}, and
+every result file starts with a provenance line that records the code
+version, the library versions and a fingerprint of the aerodynamic model.
+The tables and figures of this paper are generated from these files with
+\texttt{python scripts/regenerate\_all.py --only-paper --paper-dir Doc/Paper1}.
+
+\bibliographystyle{apalike}
+\bibliography{SportMech}
+
+\end{document}
+
+% =============================================================================
+% TRACEABILITY OF THE NUMBERS (v7, standard model best1995_a86)
+%
+% Result files (results/javelin/, first line = provenance comment):
+%   OPT  = optimal_vs_v0.csv        HGT  = height_sensitivity.csv
+%   P4   = phase4_diagnostic.csv    WIND = wind_sweep.csv
+%   PROP = property_sensitivity.csv MW   = mens_womens.csv
+%   MWF  = mens_womens_flights.csv  MOD  = model_comparison.csv
+%   AV   = angular_velocity_study.csv  ROB = robustness.csv
+%   SS   = sideslip.csv             WSS  = wind_sideslip.csv
+%   WMP  = wind_models_polar.csv    WMS  = wind_models_still_air.csv
+%   MTH  = measured_throws.csv, measured_throws_summary.csv
+%   CHW  = chowdhury_javelins.csv
+%   META = meta_model_still_air.csv, meta_model_wind_polar.csv,
+%          meta_model_coefficients.csv
+% Generated tables (Doc/Paper1/tables/, \input):
+%   tab_inertia_params <- MW, tab_profiles <- P4, tab_opt_vs_v0 <- OPT,
+%   tab_wind <- WIND, tab_properties <- PROP, tab_mens_womens <- MWF.
+% Hard-coded tables: tab:segments (inputs, segments.py), tab:best_data
+%   (inputs, data/best1995_K_polynomials.csv; forces/moment/CP at 30 m/s,
+%   rho 1.18 from models.build_model('best1995_a86')), tab:model_list
+%   (D_0, M_10 from build_model on params.DEFAULT_SHELL, 30 m/s, rho 1.18),
+%   tab:measured (MTH, rows with the measured yaw), tab:benchmark and
+%   tab:sensitivity (derived), tab:models (MOD).
+%
+% --- Abstract / conclusions -------------------------------------------------
+%   40.2, -8.6, 91.14 = OPT v0=30; -2.56 = tab:benchmark; 33.6, 89.80 = MOD;
+%   40.7, 40.0, 61.15, 113.92 = OPT; 1.79 = log-log fit; -0.91, +0.84,
+%   -0.10, -0.34, 5.13 = WIND; 0.79 = WSS gain at phi 90; -3.76 = PROP
+%   com 0.90; 92.33 [85.09; 99.56] = META; +0.18/-2.02/-0.80 and
+%   hubbard1987 +6.75...+10.44 = MTH; 97.13 = MWF.
+% --- Section 2 ----------------------------------------------------------------
+%   I_perp/I_par = 0.460/1.119e-4 = 4111, 0.2687/4.789e-5 = 5611;
+%   lift = mg (0.810*9.81267 = 7.95 N) at 29.0-29.5 deg (7.83/8.07 N);
+%   moment nose-up below 6 deg (max 0.016 N m at 3 deg); d of COM variants
+%   = x_com - 1.06 (-0.16 at 0.90, -0.08 at 0.98); gonzalez2019 moments
+%   at 30 m/s, rho 1.18 (d_CP = 0.25 m): 0.41 N m at 10 deg, 1.83 at 30;
+%   C_L(0) = 0.0106 from the men's fit; women's planform 0.04564 m^2,
+%   ratio 0.729, mass ratio 0.600/0.810 = 0.741.
+% --- Section 3 ----------------------------------------------------------------
+%   bounds: params.THETA_BOUNDS (15, 50), ALPHA_BOUNDS (-15, 25);
+%   meta_model.ALPHA_BOUNDS (-25, 25); validity: flight.validate_flight;
+%   time steps: range_optimizer.py (_DT 0.02, _DT_REFINE 0.005);
+%   step check: WIND ref_range 91.1385820, OPT 91.1385820 (1 ms), MWF men
+%   91.1385793 (2 ms); 2.12 = P4 91.139 - 89.022; 3.14 = MWF 91.139 - 88.000;
+%   largest alpha_max of the reported standard optima 26.4 = OPT v0=24;
+%   d(0) = mean of the three printed values = 2.203 m.
+% --- Section 4 ----------------------------------------------------------------
+%   4.1: P4; 2.4 % = 2.12/89.02; 0.54 = 89.022 - 88.480; 0.39 = 2.12/5.43;
+%        time of alpha = 0 and maxima read from the inset of the figure.
+%   4.2: OPT; 5.43 = (96.63 - 85.78)/2; 6.08 = 2*91.14/30; gains 4.63, 5.36,
+%        5.90 and 7.6-5.5 % from OPT; 0.90 m per m = (91.32-90.96)/0.4 (HGT);
+%        low-speed spot checks: simulate_release(v, theta, alpha, dt=0.002)
+%        at (40.21, -8.60), (36, 5), (45, 0): alpha_max > 33 deg at 18 m/s
+%        for all three, at 20 m/s for (45, 0) only; tail-first at 14 m/s.
+%   4.3: WIND; 27 directions with delta_range > 0 (115-245 deg); fixed-release
+%        statements: simulate_release(30, 40.206, -8.601, dt=0.001) with 5 m/s
+%        headwind 89.852 (-1.29), tailwind 91.491 (+0.35), alpha_max 15.5 /
+%        28.1 deg; airspeeds 33.99 / 26.41 / 30.41 m/s with theta_opt 39.78 /
+%        40.74 / 39.78; tailwind alpha_max 26.8 = WSS phi 180.
+%   4.4: SS (spin 0 and 50 rad/s; loss_m), WSS (phi 90: sideslip_opt -7.53,
+%        flow sideslip -12.31, gain 0.79); WMP phi 90 drift 3.76.
+%   4.5: AV (198 rows, 110 valid; invalid = omega_pitch -2, +1, +1.5, +2,
+%        alpha > 33 deg); ROB (mean loss = nominal - mean).
+%   4.6: PROP; slopes and elasticities with R0 = 91.1386;
+%        I_perp-only prediction for 2.70 m = R0*0.0400*0.062 = 0.23 m.
+%   4.7: MWF; drag and lift per unit mass from Table 2 (A91/0.600 vs A86/0.810).
+%   4.8: MOD; 3.27 = 94.41 - 91.14; 5.5-7.7 deg = theta(k=0) - theta(k=0.127);
+%        CHW; pitch damping: simulate_release(..., pitch_damping=True) at the
+%        MOD fixed-speed optima, dt = 1 ms (+2.47 best1995_a86, +2.86
+%        hubbard1987, +0.81 gonzalez2019); 92.3 m = Seo & Kobayashi (2020);
+%        32/-4.2 and 33/-5.5 = Maheras (2013); "within about 1 m" =
+%        Doc/ResearchMemory.md (A86 89.8 m at 30 m/s).
+%   4.9: META (still air and wind polar, part_* columns); WMP - WMS.
+%
+% Open items (not answered by the code):
+%   TODO(confirm) the air density of the Best et al. (1995) reduction to
+%                 standard conditions (1.225 assumed) and the COM of their
+%                 measured javelins (1.060 m assumed).
+%   TODO(confirm) the 1986 rule change (COM moved forward) against a primary
+%                 source; currently cited via Hubbard & Alaways (1987).
+%   TODO(confirm) origin of A_ref = 0.04725 m^2 and the drag constant
+%                 (0.0077 vs 0.077) of the gonzalez2019 polynomials.
+%   TODO(confirm) bibliographic data of Chiu (2009), Mero et al. (1994) and
+%                 Best et al. (1993) (see \todo markers in SportMech.bib).
+% =============================================================================

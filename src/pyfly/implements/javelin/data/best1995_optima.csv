@@ -1,0 +1,29 @@
+# Optimal release of Best, Bartlett & Sawyer (1995), J. Appl. Biomech. 11, Figs. 9-12, read from the printed figures (1 January 2027)
+# Conditions of the paper: release height 1.8 m, still air, release speed V = V_N - 0.13 (theta - 35 deg) (their Eq. 2), theta, alpha and pitch rate q optimised
+# Reading accuracy about +-0.3 deg (alpha, theta), +-1 deg/s (q), +-1 m (range).  The men's javelins are identified by their jumps in Figs. 9-10
+#   (A85 at V_N 26.6, A86 at 26.9, N86 at 29.3 m/s), the women's javelins (no jump) by their line styles; the values at 24, 26 and 32 m/s
+#   are rougher (about +-0.5 deg, +-1.5 deg/s).  In Fig. 11 the line styles of A86 and A90
+#   are hard to tell apart; theta_ambiguous marks these values (the other assignment swaps them).  range_m: A86 and N86 from the text
+#   (A86 = A85 - 11 m, N86 = A86 + 3.5 m at 30 m/s with A85 about 100.5 m in Fig. 12), A90 and A91 from Fig. 12
+# q [deg/s] positive = nose rising; alpha [deg] positive = nose above the velocity
+model,v_n,theta_deg,alpha_deg,pitch_rate_deg_s,range_m,theta_ambiguous
+best1995_a86,24,31.6,-7.0,7.5,,True
+best1995_a86,26,32.4,-5.7,3.0,,True
+best1995_a86,28,33.4,1.7,-5.8,,True
+best1995_a86,30,34.1,2.9,-7.3,89.5,True
+best1995_a86,32,34.6,4.1,-9.0,,True
+best1995_n86,24,29.3,-9.3,14.5,,False
+best1995_n86,26,30.5,-7.8,6.0,,False
+best1995_n86,28,31.6,-6.0,3.3,,False
+best1995_n86,30,32.3,1.9,-6.5,93.0,False
+best1995_n86,32,32.9,3.5,-10.0,,False
+best1995_a90,24,29.4,-8.5,12.5,,True
+best1995_a90,26,30.2,-8.5,9.0,,True
+best1995_a90,28,31.3,-8.1,6.3,,True
+best1995_a90,30,32.3,-7.6,4.5,93.5,True
+best1995_a90,32,33.2,-7.0,2.5,,True
+best1995_a91,24,28.7,-6.6,10.5,,False
+best1995_a91,26,29.4,-7.2,8.8,,False
+best1995_a91,28,30.2,-7.1,6.8,,False
+best1995_a91,30,30.9,-6.9,5.0,95.5,False
+best1995_a91,32,31.8,-6.5,3.2,,False

@@ -7,13 +7,13 @@ All quaternions use the scalar-last convention [x, y, z, w] matching
 
 import pytest
 import numpy as np
-from javelin.dynamics.equations_6dof import (
+from pyfly.core.equations import (
     compute_state_derivative, _quat_multiply, _quat_conjugate,
-    extract_state_from_javelin, update_javelin_from_state,
+    extract_state, update_body_from_state,
 )
-from javelin.physics.javelin_class import Javelin
-from javelin.geometry.segments import mens_competition_javelin
-from javelin.geometry.hollow_shell import JavelinHollowShell
+from pyfly.implements.javelin.javelin_class import Javelin
+from pyfly.implements.javelin.segments import mens_competition_javelin
+from pyfly.implements.javelin.hollow_shell import JavelinHollowShell
 
 
 class TestQuaternionMath:
@@ -52,7 +52,7 @@ class TestStateDerivative:
 
         dstate = compute_state_derivative(
             0.0, sample_state, mass, I_perp, I_parallel,
-            gravity=9.81, wind_velocity=None, aero_forces_func=None
+            gravity=9.81, aero_forces_func=None
         )
 
         # Acceleration should be -g in Y direction
@@ -72,7 +72,7 @@ class TestStateDerivative:
 
         dstate = compute_state_derivative(
             0.0, sample_state, mass, I_perp, I_parallel,
-            gravity=0.0, wind_velocity=None, aero_forces_func=constant_force
+            gravity=0.0, aero_forces_func=constant_force
         )
 
         # Acceleration should be F/m = 10 m/s² in X
@@ -88,7 +88,7 @@ class TestStateDerivative:
 
         dstate = compute_state_derivative(
             0.0, sample_state, mass, I_perp, I_parallel,
-            gravity=9.81, wind_velocity=None, aero_forces_func=None
+            gravity=9.81, aero_forces_func=None
         )
 
         # Angular acceleration should be zero
@@ -101,7 +101,7 @@ class TestStateDerivative:
         state = np.full(13, np.nan)
         dstate = compute_state_derivative(
             0.0, state, 0.8, 0.428, 0.01,
-            gravity=9.81, wind_velocity=None, aero_forces_func=None
+            gravity=9.81, aero_forces_func=None
         )
         assert np.all(dstate == 0.0)
 
@@ -109,7 +109,7 @@ class TestStateDerivative:
 class TestStateExtraction:
     def test_extract_and_update_roundtrip(self, sample_javelin):
         """Extract state then update javelin should recover original state."""
-        state0 = extract_state_from_javelin(sample_javelin)
+        state0 = extract_state(sample_javelin)
 
         # Create a new javelin with different state
         shell = JavelinHollowShell(mens_competition_javelin())
@@ -121,7 +121,7 @@ class TestStateExtraction:
         )
 
         # Update jav2 from state0
-        update_javelin_from_state(jav2, state0)
+        update_body_from_state(jav2, state0)
 
         # Check that jav2 now matches sample_javelin
         assert np.allclose(jav2.position, sample_javelin.position)
@@ -129,3 +129,35 @@ class TestStateExtraction:
         assert np.allclose(jav2.angular_velocity_body, sample_javelin.angular_velocity_body)
         # Quaternion might differ by sign, so check rotation matrix
         assert np.allclose(jav2.rotation_matrix, sample_javelin.rotation_matrix, atol=1e-10)
+
+
+def test_derivative_leaves_the_state_alone_and_uses_a_unit_quaternion():
+    """A scaled quaternion is the same rotation, so it gives the same forces."""
+    state = np.zeros(13)
+    state[0:6] = [0.0, 2.0, 0.0, 20.0, 5.0, 1.0]
+    state[6:10] = [0.5, 0.5, 0.5, 0.5]
+    state[10:13] = [0.1, 0.2, 3.0]
+    scaled = state.copy()
+    scaled[6:10] *= 1.1
+    before = scaled.copy()
+
+    def force(_):
+        return np.array([1.0, 2.0, 3.0]), np.zeros(3)
+
+    a = compute_state_derivative(0.0, state, 0.8, 0.4, 0.01, aero_forces_func=force)
+    b = compute_state_derivative(0.0, scaled, 0.8, 0.4, 0.01, aero_forces_func=force)
+    assert np.array_equal(scaled, before)
+    assert np.allclose(a, b, atol=1e-14)
+
+
+def test_euler_equations_match_the_matrix_form():
+    I_perp, I_par = 0.48, 0.01
+    omega, moment = np.array([0.3, -0.7, 25.0]), np.array([0.2, -0.1, 0.05])
+    state = np.zeros(13)
+    state[6:10] = [0.0, 0.0, 0.0, 1.0]
+    state[10:13] = omega
+    d = compute_state_derivative(0.0, state, 0.8, I_perp, I_par,
+                                 aero_forces_func=lambda s: (np.zeros(3), moment))
+    inertia = np.diag([I_perp, I_perp, I_par])
+    expected = np.linalg.solve(inertia, moment - np.cross(omega, inertia @ omega))
+    assert np.allclose(d[10:13], expected, atol=1e-13)

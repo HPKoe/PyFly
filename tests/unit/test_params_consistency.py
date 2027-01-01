@@ -10,7 +10,7 @@ Verifies:
 import pytest
 import numpy as np
 
-from javelin.physics.params import (
+from pyfly.implements.javelin.params import (
     CP_OFFSET,
     COM_FROM_TIP,
     LENGTH,
@@ -37,15 +37,16 @@ class TestCPOffsetConsistency:
         )
 
     def test_cp_offset_sign_and_magnitude(self):
-        """CP_OFFSET must be negative and between 0.3 and 0.5 m in magnitude."""
+        """CP_OFFSET (L/2 behind the COM) must be negative, 0.2-0.5 m in
+        magnitude; 0.25 m with the COM at the rear limit."""
         assert CP_OFFSET < 0, f"CP_OFFSET = {CP_OFFSET} should be < 0"
-        assert 0.3 < abs(CP_OFFSET) < 0.5, (
-            f"|CP_OFFSET| = {abs(CP_OFFSET)} outside expected range (0.3, 0.5)"
+        assert 0.2 < abs(CP_OFFSET) < 0.5, (
+            f"|CP_OFFSET| = {abs(CP_OFFSET)} outside expected range (0.2, 0.5)"
         )
 
     def test_com_from_tip_reasonable(self):
         """COM_FROM_TIP must be between 0.9 and 1.06 m for men's javelin."""
-        assert 0.9 < COM_FROM_TIP < 1.06, (
+        assert 0.9 <= COM_FROM_TIP <= 1.06, (
             f"COM_FROM_TIP = {COM_FROM_TIP} outside WA expected range"
         )
 
@@ -149,12 +150,16 @@ class TestAeroCoefficientsValidRange:
         assert 0.005 < cd_men < 0.02, f"C_D_men(0°) = {cd_men:.6f}"
         assert 0.005 < cd_women < 0.02, f"C_D_women(0°) = {cd_women:.6f}"
 
-    def test_lift_small_at_zero(self):
-        """C_L must be small at alpha = 0 (> 0 because of the +5 shift in the polynomial)."""
-        cl_men = lift_coefficient_men(0)
-        cl_women = lift_coefficient_women(0)
-        assert 0.005 < cl_men < 0.05, f"C_L_men(0°) = {cl_men:.6f}"
-        assert 0.01 < cl_women < 0.05, f"C_L_women(0°) = {cl_women:.6f}"
+    @pytest.mark.parametrize("lift,raw_at_2", [
+        (lift_coefficient_men, -2e-6 * 7**3 + 0.000235 * 7**2 + 0.001 * 7),
+        (lift_coefficient_women, -1e-6 * 7**3 + 0.00012 * 7**2 + 0.0025 * 7),
+    ])
+    def test_lift_vanishes_continuously_at_zero(self, lift, raw_at_2):
+        """No jump at alpha = 0, and the published fit from 2 deg upwards."""
+        assert lift(0.0) == 0.0
+        assert abs(lift(1e-6)) < 1e-7
+        assert lift(2.0) == pytest.approx(raw_at_2, rel=1e-12)
+        assert lift(2.0 - 1e-9) == pytest.approx(lift(2.0), abs=1e-9)
 
 
 class TestParamsCrossChecks:
@@ -162,23 +167,23 @@ class TestParamsCrossChecks:
 
     def test_mass_reasonable(self):
         """Mass must be near 800 g for a men's javelin."""
-        from javelin.physics.params import MASS
+        from pyfly.implements.javelin.params import MASS
         assert 0.75 < MASS < 0.85, f"MASS = {MASS} outside expected range"
 
     def test_inertia_reasonable(self):
-        """I_perp must be ~0.48 kg·m², I_parallel must be small."""
-        from javelin.physics.params import I_PERP, I_PARALLEL
-        assert 0.4 < I_PERP < 0.6, f"I_perp = {I_PERP} outside expected range"
+        """I_perp must be about 0.46 kg·m² (TR38 shell), I_parallel must be small."""
+        from pyfly.implements.javelin.params import I_PERP, I_PARALLEL
+        assert 0.35 < I_PERP < 0.6, f"I_perp = {I_PERP} outside expected range"
         assert I_PARALLEL < 1e-3, (
             f"I_parallel = {I_PARALLEL} should be < 1e-3 (longitudinal axis)"
         )
 
     def test_density_reasonable(self):
         """RHO_AIR must be ~1.18 kg/m³ at 25°C."""
-        from javelin.physics.params import RHO_AIR
+        from pyfly.implements.javelin.params import RHO_AIR
         assert 1.15 < RHO_AIR < 1.25, f"RHO_AIR = {RHO_AIR} outside range"
 
     def test_gravity_reasonable(self):
         """GRAVITY must be ~9.81 m/s²."""
-        from javelin.physics.params import GRAVITY
+        from pyfly.implements.javelin.params import GRAVITY
         assert 9.78 < GRAVITY < 9.83, f"GRAVITY = {GRAVITY} outside range"

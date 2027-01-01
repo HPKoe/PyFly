@@ -4,15 +4,15 @@ Unit tests for aerodynamics module.
 
 import pytest
 import numpy as np
-from javelin.physics.aerodynamics import (
+from pyfly.implements.javelin.aerodynamics import (
     drag_coefficient_men, lift_coefficient_men,
     drag_coefficient_women, lift_coefficient_women,
     moment_coefficient_men, compute_aerodynamic_state,
     aerodynamic_forces_and_moments,
 )
-from javelin.physics.javelin_class import Javelin
-from javelin.geometry.segments import mens_competition_javelin
-from javelin.geometry.hollow_shell import JavelinHollowShell
+from pyfly.implements.javelin.javelin_class import Javelin
+from pyfly.implements.javelin.segments import mens_competition_javelin
+from pyfly.implements.javelin.hollow_shell import JavelinHollowShell
 
 
 class TestCoefficientFunctions:
@@ -23,12 +23,10 @@ class TestCoefficientFunctions:
             assert C_D > 0, f"C_D negative at alpha={alpha}"
     
     def test_lift_zero_at_zero(self):
-        """Lift coefficient should be approximately zero at zero attack angle."""
-        C_L = lift_coefficient_men(0.0)
-        # Legacy polynomial: C_L(0) = -2e-6*(5)^3 + 0.000235*(5)^2 + 0.001*5 ≈ 0.0106
-        # Not exactly zero due to polynomial fit, but small
-        assert abs(C_L) < 0.02
-    
+        """A symmetric body aligned with the airflow has no lift."""
+        assert lift_coefficient_men(0.0) == 0.0
+        assert lift_coefficient_women(0.0) == 0.0
+
     def test_lift_increases_with_angle(self):
         """Lift coefficient should generally increase with attack angle (for small angles)."""
         C_L_0 = lift_coefficient_men(0.0)
@@ -116,3 +114,22 @@ class TestAerodynamicForces:
         )
         # Moment should be non-zero due to CP offset
         assert np.linalg.norm(moment_body) > 0
+
+
+@pytest.mark.parametrize("alpha", [1.0, 5.0, 30.0, 60.0])
+def test_moment_coefficient_matches_the_simulated_moment(alpha):
+    """C_M must contain lift and drag, like the moment used in flight."""
+    from pyfly.implements.javelin import params
+    from pyfly.implements.javelin.aerodynamics import aero_force_moment
+    axis = np.radians(alpha)
+    _, moment, info = aero_force_moment(
+        [1, 0, 0], [np.cos(axis), np.sin(axis), 0], 1.18, params.REFERENCE_AREA,
+        drag_coefficient_men, lift_coefficient_men, params.CP_OFFSET, speed=30.0)
+    expected = moment_coefficient_men(alpha) * info["q"] * params.LENGTH
+    assert np.linalg.norm(moment) == pytest.approx(-expected, rel=1e-9)
+
+
+def test_dynamic_pressure_uses_the_given_density(sample_javelin):
+    speed = np.linalg.norm(sample_javelin.velocity)
+    state = compute_aerodynamic_state(sample_javelin, np.zeros(3), air_density=1.0)
+    assert state["q"] == pytest.approx(0.5 * speed**2)

@@ -1,245 +1,235 @@
-# Javelin Dynamics Suite
+# PyFly
 
-**Integrated Platform for Biomechanical Modeling and 6-DOF Flight Simulation in Python**
+**6-DOF flight simulation of throwing implements in Python**
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/Status-Active%20Development-orange.svg)]()
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](License.txt)
 
 ---
 
 ## Overview
 
-The **Javelin Dynamics Suite** is a computational ecosystem that couples the biomechanics of the thrower's acceleration phase with a six-degree-of-freedom (6-DOF) rigid-body flight simulation. Its goal is to optimize the horizontal range of a competition javelin by identifying ideal release parameters and translating them into actionable training strategies.
+PyFly simulates the flight of a thrown implement as a rigid body with six
+degrees of freedom: position, attitude (quaternion), velocity and angular
+velocity, under gravity, aerodynamic force and moment, and wind.  The core
+knows nothing about a particular implement; an implement is described by its
+mass, its two moments of inertia, an aerodynamic model and a landing rule.
 
-The project addresses known limitations in existing javelin models:
-- **Corrected inertia model:** A three-segment hollow shell formulation replaces hardcoded, physically inconsistent moment of inertia values.
-- **Full 6-DOF flight:** Includes axial spin, gyroscopic effects, and 3D wind interaction.
-- **Validated against real athletes:** Processes and analyzes data from 28 competitive throwers captured at 300 Hz.
-- **Actionable output:** Generates range maps, sensitivity analyses, and per-athlete training recommendations.
+Implements included:
 
----
+| Implement | Module | Aerodynamics |
+|-----------|--------|--------------|
+| Javelin (men, women) | `pyfly.implements.javelin` | Standard: wind-tunnel lift, drag and moment of the Apollo Gold javelin, Best et al. 1995 (`best1995_a86`, men, 0–33°; women `best1995_a91`, 0–43°). Alternatives: `best1995_n86`, `best1995_a90`, Best & Bartlett 1988 (`bestbartlett1988`), Hubbard & Alaways 1987 (`hubbard1987`, old-rules javelins), Blocken et al. 2024, Chowdhury et al. 2013 (three javelins), Seo et al. 2023 (women), CFD polynomials of González-Martínez et al. 2019 (`gonzalez2019`), and the meta-model `meta` (mean of the measured data with 95 % confidence interval) |
+| Discus (men, women) | `pyfly.implements.discus` | Hubbard & Cheng 2007 (default), Seo et al. 2015 |
+| Shot put, hammer | `pyfly.implements.ball` | Constant drag (point mass) |
 
-## Features
-
-| Module | Description |
-|--------|-------------|
-| **Hollow Shell Geometry** | Computes mass distribution, center of mass, and moments of inertia (I∥, I⊥) from segment dimensions, wall thicknesses, and material densities. Validated against World Athletics equipment standards. |
-| **6-DOF Flight Dynamics** | Full rigid-body equations of motion with quaternion-based orientation, solved via Runge-Kutta or adaptive ODE integrators. |
-| **Aerodynamic Model** | Angle-of-attack-dependent lift, drag, and pitching moment coefficients sourced from wind tunnel and CFD literature. |
-| **Acceleration Phase Model** | Three-regime parametric fit (linear → exponential → polynomial decay) to extract release parameters from motion capture data. |
-| **Range Optimizer** | Numerically finds the combination of release angle, attack angle, and spin that maximizes horizontal distance for a given athlete's physical capacity. |
-| **Flexibility Corrections** | Theoretical adjustments for elastic bending oscillations and their effect on drag during flight. |
-| **Visualization** | 2D/3D trajectory plots, range sensitivity heatmaps, and animated flight paths. |
-
----
-
-## Project Structure
-
-```
-javelin_dynamics_suite/
-│
-├── src/javelin/                 # Main package (refactored code)
-│   ├── geometry/                # Hollow shell inertia model
-│   ├── physics/                 # Javelin class, aerodynamics, forces, flexibility
-│   ├── dynamics/                # 6-DOF equations, integrators, acceleration model
-│   ├── optimization/            # Range maximization routines
-│   ├── visualization/           # Trajectory and range map plotting
-│   └── data/                    # Sensor data processing pipeline
-│
-├── OldStructure/                # Legacy code (reference only — do not modify)
-│   ├── FlyModels/               # Original Javelin class
-│   ├── DsetToCSV/               # Raw IMU → CSV converter
-│   └── ProcessCSV/              # CSV → launch parameters processor
-│
-├── DataCSV/                     # 28 pre-processed athlete files (300 Hz)
-├── Doc/                         # Research memory and LaTeX paper source
-├── scripts/                     # Utility scripts
-├── tests/                       # Unit and integration tests
-├── notebooks/                   # Analysis notebooks
-└── venv/                        # Python virtual environment
-```
+The javelin geometry (mass, centre of mass, inertia) comes from a hollow-shell
+model of tip, shaft, tail and grip.  The studies in `results/` look for the
+best release, and at the effect of wind, javelin properties, spin and release
+errors.
 
 ---
 
 ## Installation
 
-### Prerequisites
-- Python 3.10 or higher
-- Virtual environment (recommended)
-
-### Setup
-
 ```bash
-# Clone the repository
 git clone <repository-url>
-cd javelin_dynamics_suite
-
-# Create and activate virtual environment
-python -m venv venv
-source venv/bin/activate  # Linux/macOS
-# venv\Scripts\activate   # Windows
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Install package in development mode
-pip install -e .
-```
-
-### Verify Installation
-
-```bash
-python -c "import javelin; print(javelin.__version__)"
+cd PyFly
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt    # the versions the results were made with
+pip install -e ".[test]"
 ```
 
 ---
 
-## Quick Start
+## Examples
+
+### Javelin
 
 ```python
-from javelin.geometry.hollow_shell import JavelinHollowShell
-from javelin.physics.javelin_class import Javelin
-from javelin.dynamics.integrator import integrate_flight
-from javelin.optimization.range_optimizer import maximize_range
+from pyfly.implements.javelin import simulate_release, maximize_range
+from pyfly.core import wind_velocity_from_direction
 
-# 1. Build a regulation javelin from hollow shell model
-config = [...]  # nose, body, grip segment definitions
-shell = JavelinHollowShell(config)
-props = shell.get_all_properties()
+# 30 m/s, release angle 40 deg, angle of attack -8 deg, standard model
+flight = simulate_release(30.0, 40.0, -8.0)
+print(f"{flight['tip_distance']:.2f} m, tip first: {flight['tip_first']}")
 
-# 2. Create a Javelin instance with initial launch conditions
-javelin = Javelin(
-    mass=props['mass'],
-    I_parallel=props['I_parallel'],
-    I_perp=props['I_perp'],
-    com_position=props['com_position'],
-    length=props['total_length']
-)
-javelin.position = [0, 1.8, 0]     # Release point
-javelin.velocity = [28, 8, 0]      # 28 m/s at 16° release angle
+# The same throw in a 5 m/s headwind (0 deg = headwind, 180 deg = tailwind)
+flight = simulate_release(30.0, 40.0, -8.0,
+                          wind_velocity=wind_velocity_from_direction(0.0, 5.0))
 
-# 3. Simulate 6-DOF flight
-state_history = integrate_flight(javelin, t_span=(0, 10), dt=0.01)
+# Another aerodynamic model, and the optional pitch damping
+flight = simulate_release(30.0, 42.5, -5.8, model="bestbartlett1988")
+flight = simulate_release(30.0, 40.0, -8.0, model="meta")
+flight = simulate_release(30.0, 40.0, -8.0, pitch_damping=True)
 
-# 4. Optimize release conditions
-optimal = maximize_range(javelin, max_speed=30.0)
-print(f"Optimal θ0: {optimal.theta0:.2f}°, Range: {optimal.range:.2f} m")
+# Best release angles at 30 m/s (a few seconds)
+best = maximize_range(30.0, grid_theta_step=5.0, grid_alpha_step=5.0)
+print(best["theta_opt"], best["alpha_opt"], best["range_opt"])
+```
+
+`pyfly.implements.javelin.list_models()` lists the aerodynamic models.  Other
+javelins than the reference shell (0.810 kg, centre of mass 1.06 m from the
+tip) are scaled by planform area, length and the shift of the centre of mass.
+
+### Discus
+
+```python
+from pyfly.implements.discus import simulate_throw, best_release
+
+# 25 m/s, flight angle 35 deg, pitch 30 deg, roll 55 deg, right-handed
+throw = simulate_throw(25.0, 35.0, 30.0, 55.0, sex="men")
+print(throw["distance"], throw["valid"])     # valid: lands inside the sector
+
+best = best_release(25.0, sex="women")       # every distinct optimum is kept
+print(best.x, best.value)
+```
+
+Angles follow Hubbard & Cheng (2007); the distance is measured from the
+throwing circle as in competition.
+
+### Shot put and hammer
+
+```python
+from pyfly.implements.ball import shot_put, hammer, simulate_ball
+
+flight = simulate_ball(shot_put("men"), speed=14.0, angle_deg=38.0, height=2.1)
+print(flight["distance"])
 ```
 
 ---
 
-## Workflow
+## Adding an implement
 
-1. **Data Conversion:** Raw IMU `.txt` → tab-separated `.csv` (legacy: `pyDsetToCSV.py`)
-2. **Launch Parameter Extraction:** `.csv` → v₀, θ₀, α₀, ω₀ (`src/javelin/data/processor.py`)
-3. **Flight Simulation:** 6-DOF integration from release to ground impact
-4. **Optimization:** Search for release parameters that maximize range
-5. **Visualization:** Trajectory plots, range maps, sensitivity curves
+1. Describe the aerodynamics with `pyfly.core.AeroModel`: reference area and
+   length, drag and lift coefficients as functions of the angle of attack
+   (in degrees; `pyfly.core.Table` interpolates measured points), and either a
+   moment coefficient or a fixed centre of pressure.  `angle="axis"` measures
+   the angle of attack from the symmetry axis (javelin), `angle="plane"` from
+   the plane of a disc.  `valid_deg` is the range the data cover.
+2. Build a `pyfly.core.Implement` with mass, axial and transverse inertia, the
+   aerodynamic model and `lowest_point(axis_up)`, the height of the lowest
+   point below the centre of mass for a given attitude.  Optional:
+   `check_landing(state)` for rules such as a sector, `measure(state)` for how
+   the distance is measured.
+3. Build a release state with `pyfly.core.make_state` and fly it with
+   `pyfly.core.fly`.  `pyfly.optimization.search.maximize` finds the best
+   release over any set of variables.
+4. Add the implement to `tests/unit/test_all_implements.py`, which checks
+   every implement against the vacuum parabola, energy conservation and a
+   fixed spin axis.
 
----
-
-## Coordinate System
-
-| Axis | Direction | Description |
-|------|-----------|-------------|
-| X | Forward | Horizontal throw direction |
-| Y | Up | Vertical (positive upward) |
-| Z | Right | Lateral (right-hand rule) |
-
-> **Note:** Legacy data files in `DataCSV/` use a swapped Y↔Z convention from the original IMU system. The new `data/processor.py` applies this correction transparently. See `Doc/ResearchMemory.md` for details.
-
----
-
-## Key Physical Parameters
-
-| Parameter | Value | Source |
-|-----------|-------|--------|
-| Mass (men's) | 0.800 kg | World Athletics |
-| Length (men's) | 2.60–2.70 m | World Athletics |
-| COM from tip (men's) | 0.90–1.06 m | World Athletics |
-| I⊥ (transverse) | ~0.06–0.08 kg·m² | Hollow shell model (this work) |
-| Reference area | 0.04725 m² | Estimated from max diameter |
-| Air density (standard) | 1.18 kg/m³ | 25°C, sea level |
+`pyfly/implements/ball.py` is the shortest example.
 
 ---
 
-## Testing
+## Layout
 
-The project uses `pytest` for automated testing:
-
-```bash
-source venv/bin/activate
-python -m pytest tests/ -v
+```
+src/pyfly/
+├── core/            equations of motion, integrators, Implement, AeroModel, Environment, wind
+├── implements/
+│   ├── javelin/     geometry, aerodynamic models, optimizer, studies/
+│   ├── discus/      properties, models, release, studies
+│   └── ball.py      shot put and hammer
+├── optimization/    general search (Sobol starts + Nelder-Mead)
+├── analysis/        CSV provenance, wind symmetry, robustness
+└── visualization/   trajectory and range-map plots
+scripts/
+├── regenerate_all.py   runs every script in order
+├── javelin/results/    one script per result file in results/javelin/
+├── javelin/figures/    figures and LaTeX tables, read only results/javelin/
+└── discus/results/     results/discus/
+results/<implement>/ generated CSV files (never edited by hand)
+tests/               pytest suite
+Doc/                 research memory, manuscript, figures; archive/ (old files and the
+                     original legacy code OldStructure/, reference only, do not modify)
 ```
 
-To run a specific test suite:
+---
+
+## Coordinate system
+
+| Axis | Direction |
+|------|-----------|
+| X | forward (throw direction) |
+| Y | up |
+| Z | right (right-hand rule) |
+
+Wind direction φ: 0° headwind, 90° blowing towards +Z (from the thrower's
+left), 180° tailwind.  Use `pyfly.core.wind_velocity_from_direction`.
+
+---
+
+## Results
+
 ```bash
-python -m pytest tests/unit/ -v
-python -m pytest tests/unit/test_symmetry.py -v
+python scripts/regenerate_all.py                       # all implements
+python scripts/regenerate_all.py --implement discus    # one implement
+python scripts/regenerate_all.py --paper-dir Doc/Papers/Paper_Documentation  # plus tables and figures
 ```
 
-All tests must pass before submitting changes. The test suite includes:
-- Symmetry tests: `range(φ) = range(-φ)` for zero spin
-- Sign convention tests: CP offset sign, moment direction
-- Angle identity tests: `cos(α_total) = cos(α_pitch) · cos(β_sideslip)`
-- NaN/inf detection and rejection
-- Parameter consistency
+Each CSV starts with a comment line naming the commit and a fingerprint of the
+model code it was made with.
 
-## Running Simulations
+### Javelin, standard model `best1995_a86`
+
+Men's javelin, release speed 30 m/s, release height 2 m, wind 5 m/s; release
+angle θ, angle of attack α and yaw angle β optimised together
+(`results/javelin/wind_sideslip.csv`, `model_comparison.csv`).
+
+| Wind | Range | θ* | α* | β* |
+|------|-------|----|----|----|
+| still air | 91.14 m | 40.2° | −8.6° | 0° |
+| headwind | 90.26 m | 39.7° | −12.0° | ≈ 0° |
+| crosswind (90°) | 91.59 m | 40.2° | −8.3° | −7.5° |
+| tailwind | 91.98 m | 40.7° | −3.6° | ≈ 0° |
+
+With the speed falling by 0.127 m/s per degree of release angle the optimum is
+89.80 m at 33.6° / −5.2°.
+
+### Meta-model
+
+`meta` is the mean of the plausible measured data sets per coefficient
+(`models.META_SOURCES`), with a Student-t 95 % confidence interval of the mean;
+valid 0–30°.  In still air: 91.45 m [84.4; 98.5], θ* 40.9° [38.6; 43.1],
+α* −7.9° [−20.2; 4.4].  The release angle is well determined, the angle of
+attack hardly; the interval comes mostly from the moment (three data sets)
+and the drag.
+
+Figures in `Doc/figures/` (`python scripts/javelin/figures/_gen_meta_model_figures.py`):
+
+- `meta_model_coefficients.png`: C_D, C_L, C_M of the sources, mean and 95 % CI
+- `meta_model_polar.png`: best release against the wind direction, mean and 95 % CI
+- `standard_model_polar.png`: the same for `best1995_a86`, with the meta-model behind
+- `wind_models_polar.png`: the same for the men's models, one line each (without the Chowdhury models)
+- `javelin_aero_coefficients_all.png`: coefficients of all javelin models
+
+---
+
+## Tests
 
 ```bash
-# Wind sweep (72 directions, still air + crosswind reference)
-python scripts/wind_sweep.py --sweep
-
-# RQ4: Angular velocity sub-study
-python scripts/wind_sweep.py --rq4
-
-# Generate figures from existing data
-python scripts/wind_sweep.py --plot
-
-# Optimisation vs release speed (T4)
-python scripts/optimize_vs_v0.py
-
-# Run all validation checks
-python scripts/wind_sweep.py --validate
+python -m pytest tests/
 ```
 
-For strict numerical checking (raises exception on any NaN/inf/overflow):
-```bash
-PYTHONWARNINGS=error python -W error scripts/wind_sweep.py --validate
-```
+The suite takes about half a minute.  It checks known motions (vacuum parabola, lift
+circle, gyroscopic precession), the agreement of the fast and the vector
+form of the equations, mirror symmetry in wind, every implement against
+published throws, and the studies.
+
+---
 
 ## Documentation
 
-- **Project Definition:** [`ProjectDefinition_en.md`](ProjectDefinition_en.md)
-- **Research Memory:** [`Doc/ResearchMemory.md`](Doc/ResearchMemory.md) — living document with design decisions, legacy findings, and development log.
-- **Agent Instructions:** [`AGENTS.md`](AGENTS.md) — setup and workflow for AI-assisted development.
-- **Paper:** [`Doc/Paper1/Javelin_FlightModel_v4.tex`](Doc/Paper1/) — LaTeX manuscript (v4 with corrections).
-
----
-
-## Contributing
-
-This project uses an AI-assisted development workflow. Development tasks are specified in `ToDo/` and executed via an agent. The agent maintains `Doc/ResearchMemory.md` as the authoritative record of all changes.
-
-Guidelines:
-- `OldStructure/` and `DataCSV/` are **read-only reference** — never modify them.
-- All new code goes in `src/javelin/` following the package structure.
-- Write unit tests for every new module.
-- Update `ResearchMemory.md` after each significant change.
+- [`Doc/ResearchMemory.md`](Doc/ResearchMemory.md): design decisions and findings.
+- [`TODO.md`](TODO.md): open work.
+- [`CHANGELOG.md`](CHANGELOG.md): what changed.
+- [`Doc/Papers/Paper_Documentation/`](Doc/Papers/Paper_Documentation/): javelin manuscript (v7), *Six-Degree-of-Freedom Simulation of Javelin Flight with Wind-Tunnel Aerodynamics: Optimal Release, Wind and Model Uncertainty*.
 
 ---
 
 ## License
 
-This project is licensed under the MIT License. See `LICENSE` for details.
-
----
-
-## Acknowledgments
-
-- **World Athletics** — equipment specifications and competition rules.
-- **Best et al. (1995)** — foundational javelin biomechanics research referenced in the legacy code.
-- The 28 athletes whose motion capture data enables real-world validation of this model.
-
+MIT, see [`License.txt`](License.txt).

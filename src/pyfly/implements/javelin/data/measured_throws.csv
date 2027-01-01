@@ -1,0 +1,80 @@
+# Measured javelin throws with their release values, for the regression test (studies/measured_throws.py)
+# Columns: distance_m = official distance from the foul line; v [m/s], theta [deg] (velocity angle), alpha [deg] (angle of attack),
+#   yaw [deg] (angle of yaw at release, sign as printed; in still air its sign does not change the range), height [m] (grip height at release),
+#   d0 [m] = horizontal distance of the javelin behind the foul line at release (only Best et al. 1995), sim_source_m = range simulated by the source
+# M1-1 to M1-3 (M1,1-M1,3 in the paper): Best, Bartlett & Sawyer (1995), J. Appl. Biomech. 11, Table 3 (thrower M1, World Student Games Sheffield 1991; javelin type known to
+#   the authors but not printed; their simulation agrees within +-2.5 m); heights from Chiu (2009) Table 1, quoting Best, Bartlett & Morriss (1993)
+# K1-K3: Mero et al. (1994), quoted in Chiu (2009) Table 1; F1-F4: Best et al. (1993), women, quoted in Chiu (2009) Table 1
+#   (javelin types not known, no yaw angle and no d0 given; sim_source_m = Chiu's AONR (men) or AL (women) simulation)
+# World Championships (men's and women's finals, best or analysed throws; pitch rate, wind and d0 not printed unless given):
+#   WC95-*: Morriss, Bartlett & Fowler (1997), NSA 12(2-3) 31-41, Tables 1-2, Gothenburg 1995, men; speed and angle of the grip path, angles in whole degrees,
+#     yaw as a magnitude; the analysed throw is not always the athlete's best (Table 2 row 9 is misprinted 'Zelezny', it is Parviainen)
+#   WC99-*: Campos, Brizuela & Ramon (2004), NSA 19(2) 47-57, Table 5, Seville 1999, men (Hecht: second-best throw); no yaw
+#   WC07-*: Tauchi, Murakami, Endo, Takesako & Gomi (2007), 2007 IAAF World Championships Osaka, Table 1, men, best throws; no yaw;
+#     the printed release angle is 0.4-3.1 deg larger than atan(vertical/horizontal speed) of the same table (used as printed)
+#   WC09-*: Lehmann (2010), NSA 25(3/4) 61-77, Tables 3 and 8, Berlin 2009, best throws of the finalists (suffix Q: qualification);
+#     alpha = attitude - release angle (attitude printed, not the angle of attack); yaw as a magnitude; no release height;
+#     d0 printed for three women (p. 74); the men's group mean d0 of 2.75 m (Table 4) is not used per throw
+#   A missing height or d0 is filled with the mean of the printed values of the same sex (studies/measured_throws.throws, marked *_assumed)
+# The pitch rate at release is not printed for any throw: 0 is assumed (as by Chiu)
+throw,sex,source,distance_m,v,theta,alpha,yaw,height,d0,sim_source_m
+M1-1,men,best1995,87.42,30.3,33.6,-2.7,-8.5,1.86,2.33,89.44
+M1-2,men,best1995,83.22,29.2,32.2,-7.9,-5.5,1.88,1.95,82.70
+M1-3,men,best1995,81.62,29.2,32.0,-5.4,-6.0,1.86,2.33,85.28
+K1,men,mero1994,88.18,29.2,30.0,-3.0,,1.83,,78.88
+K2,men,mero1994,86.60,28.9,31.0,-7.0,,1.81,,78.70
+K3,men,mero1994,83.38,29.5,33.0,10.0,,1.88,,82.66
+F1,women,best1993,57.22,24.2,34.5,1.5,,1.66,,57.68
+F2,women,best1993,59.34,24.6,39.0,1.0,,1.68,,61.33
+F3,women,best1993,62.32,24.6,38.0,6.5,,1.62,,60.70
+F4,women,best1993,58.28,24.2,33.5,13.5,,1.72,,56.24
+WC95-Zelezny,men,morriss1997,89.06,30.2,40,0,7,1.81,,
+WC95-Backley,men,morriss1997,86.3,30.1,34,-1,4,2.02,,
+WC95-Henry,men,morriss1997,86.08,29.4,38,-6,5,2.02,,
+WC95-Hecht,men,morriss1997,83.3,28.9,40,-6,9,2.13,,
+WC95-Wennlund,men,morriss1997,82.04,29.1,36,-6,1,1.85,,
+WC95-Hill,men,morriss1997,81.06,28.4,39,-2,7,1.84,,
+WC95-Rybin,men,morriss1997,79.54,27.7,42,-4,14,2.06,,
+WC95-Linden,men,morriss1997,79.72,28.1,36,1,14,1.81,,
+WC95-Parviainen,men,morriss1997,79.58,28.3,37,1,11,2.12,,
+WC95-Moruyev,men,morriss1997,79.14,28.1,38,-1,3,1.85,,
+WC95-Raty,men,morriss1997,78.76,28.9,37,-8,8,2,,
+WC95-Hakkarainen,men,morriss1997,78.16,28.2,39,-9,1,2.12,,
+WC99-Parvianen,men,campos2004,89.52,29.7,36.6,-0.9,,2.14,,
+WC99-Gatsioudis,men,campos2004,89.18,29.6,31.6,5.9,,1.9,,
+WC99-Zelezny,men,campos2004,87.67,29.2,31.1,5.8,,1.8,,
+WC99-Hecht,men,campos2004,85.24,28.5,40.1,1.6,,2.09,,
+WC99-Henry,men,campos2004,85.43,28.1,32.1,-6.8,,1.99,,
+WC99-Gonzalez,men,campos2004,84.32,29.4,27.7,8.8,,1.83,,
+WC99-Backley,men,campos2004,83.84,28.5,35.3,5.5,,2.08,,
+WC07-Pitkamaki,men,tauchi2007,90.33,29.9,39.9,5.7,,1.99,,
+WC07-Thorkildsen,men,tauchi2007,88.61,29.8,35.9,3.5,,1.86,,
+WC07-Greer,men,tauchi2007,86.21,29.3,35.6,1.5,,1.71,,
+WC07-Vasilevskis,men,tauchi2007,85.19,29.1,33.4,3.7,,1.81,,
+WC07-Ivanov,men,tauchi2007,85.18,28.8,34.3,1.5,,1.89,,
+WC07-Oosthuizen,men,tauchi2007,84.52,28.5,34.6,3.6,,1.91,,
+WC07-Janik,men,tauchi2007,83.38,28.7,32.5,1.7,,1.87,,
+WC07-Jarvenpaa,men,tauchi2007,82.1,28.6,32.2,6,,1.78,,
+WC07-Martinez,men,tauchi2007,82.03,28.5,32.9,4.6,,2.03,,
+WC07-Arvidsson,men,tauchi2007,81.98,28.3,31.9,1.2,,1.99,,
+WC07-Rags,men,tauchi2007,80.01,28.2,38.7,1.8,,1.96,,
+WC07-Wirkkala,men,tauchi2007,78.01,28.2,32.8,9.7,,1.84,,
+WC09-Martinez,men,lehmann2010,86.41,29.7,36.5,4.1,8.3,,,
+WC09-Pitkamaki,men,lehmann2010,81.9,28.9,34.3,8.4,12.6,,,
+WC09-Ruuskanen,men,lehmann2010,81.87,29,32.6,-0.3,7.2,,,
+WC09-Frank,men,lehmann2010,81.32,29,34.4,3.9,9.2,,,
+WC09-Murakami,men,lehmann2010,82.97,28.9,31.9,2.2,15.9,,,
+WC09-Vasilevskis,men,lehmann2010,82.37,29.9,31.3,4.6,13.4,,,
+WC09-Thorkildsen,men,lehmann2010,89.59,29.9,39,-0.1,11,,,
+WC09-Kovals,men,lehmann2010,81.54,29.4,30,5.5,15.1,,,
+WC09-Menendez,women,lehmann2010,63.11,25.7,33.9,7.2,8.4,,,
+WC09-Spotakova,women,lehmann2010,66.42,25,38.8,5.9,13.4,,3,
+WC09-Nerius,women,lehmann2010,67.3,25.6,33.6,6.9,12.2,,1.9,
+WC09-Obergfoll,women,lehmann2010,64.34,24.9,34.1,3.5,8,,,
+WC09-Stahl,women,lehmann2010,63.23,24.6,33.9,6.3,10,,,
+WC09-Lika,women,lehmann2010,60.29,24.3,33.2,2.2,10.9,,,
+WC09-Stoian,women,lehmann2010,64.51,24.9,33.5,3.9,10.8,,,
+WC09-Abakumova,women,lehmann2010,66.06,26.1,36.3,6.7,10.8,,2.9,
+WC09-AbakumovaQ,women,lehmann2010,68.92,25.4,38.7,3.9,7.4,,,
+WC09-Rebryk,women,lehmann2010,58.25,24.7,28.1,14,16.4,,,
+WC09-ViljoenQ,women,lehmann2010,56.83,25.1,25.6,20.2,21.9,,,

@@ -1,22 +1,24 @@
 """
-Pytest configuration and common fixtures for javelin simulation tests.
+Pytest configuration and common fixtures.
 """
 
 import pytest
 import numpy as np
 from pathlib import Path
 
-# Add src to Python path for imports
+# Use an installed package if there is one, otherwise the source folder.
+import importlib.util
 import sys
-sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
+if importlib.util.find_spec("pyfly") is None:
+    sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 
 @pytest.fixture
 def sample_javelin():
     """Create a sample javelin object for testing."""
-    from javelin.physics.javelin_class import Javelin
-    from javelin.geometry.segments import mens_competition_javelin
-    from javelin.geometry.hollow_shell import JavelinHollowShell
+    from pyfly.implements.javelin.javelin_class import Javelin
+    from pyfly.implements.javelin.segments import mens_competition_javelin
+    from pyfly.implements.javelin.hollow_shell import JavelinHollowShell
     
     shell = JavelinHollowShell(mens_competition_javelin())
     return Javelin.from_hollow_shell(
@@ -31,8 +33,8 @@ def sample_javelin():
 @pytest.fixture
 def sample_shell():
     """Create a sample hollow shell for testing."""
-    from javelin.geometry.segments import mens_competition_javelin
-    from javelin.geometry.hollow_shell import JavelinHollowShell
+    from pyfly.implements.javelin.segments import mens_competition_javelin
+    from pyfly.implements.javelin.hollow_shell import JavelinHollowShell
     
     return JavelinHollowShell(mens_competition_javelin())
 
@@ -43,17 +45,6 @@ def sample_state():
     state = np.zeros(13)
     state[0:3] = [0.0, 1.8, 0.0]  # position
     state[3:6] = [20.0, 10.0, 0.0]  # velocity
-    state[6:10] = [1.0, 0.0, 0.0, 0.0]  # quaternion (identity)
+    state[6:10] = [0.0, 0.0, 0.0, 1.0]  # identity quaternion [x, y, z, w]
     state[10:13] = [0.0, 0.0, 0.0]  # angular velocity
     return state
-
-
-@pytest.fixture
-def sample_csv_file():
-    """Return path to a sample CSV file for integration testing."""
-    csv_dir = Path(__file__).parent.parent / "DataCSV"
-    if csv_dir.exists():
-        csv_files = list(csv_dir.glob("*.csv"))
-        if csv_files:
-            return csv_files[0]
-    return None

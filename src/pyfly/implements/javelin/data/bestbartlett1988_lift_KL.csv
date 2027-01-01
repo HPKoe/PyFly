@@ -1,0 +1,19 @@
+# Lift coefficient K_L = L / v^2 [N s^2 / m^2] x 1e-3 against the angle of attack
+# Source: Bartlett & Best (1988), J. Sports Sci. 6, Fig. 8 ("Javelin lift coefficients"), the same curves as Bartlett (1987), Fig. 6
+# KL_men: Apollo Olympic new-rules men's javelin, wind tunnel, Best & Bartlett (1988a); KL_terauds1985: Terauds (1985) speculative new-rules data, not from a wind tunnel
+# Read from the markers of a 4x scan with automatic blob detection; the x axis of the scan is tilted by about 0.9 deg and is followed point by point
+# Read error: +-0.4 deg, +-0.05e-3; the last marker (read at 30.3 deg) is the 30 deg measurement of Fig. 9 and is stored at 30.0 deg; at 5 deg the two markers overlap (+-0.1e-3)
+# Check: Fig. 9 of the same paper gives K_L = 6.43e-3 at 30 deg for the men's javelin; read here 6.45e-3
+# No drag curve against the angle is printed; Fig. 9 gives only K_D = 3.55e-3 at 30 deg (quadratic in speed, r > 0.98, 5-30 m/s)
+alpha_deg,KL_men_e3,KL_terauds1985_e3
+5.29,0.49,0.60
+10.23,,1.32
+10.37,0.97,
+15.04,1.76,
+15.17,,2.33
+20.15,,3.87
+20.25,2.74,
+25.44,4.29,
+26.14,,7.25
+30.00,6.45,
+30.40,,10.65

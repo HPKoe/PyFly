@@ -1,0 +1,13 @@
+# Best-fit polynomial coefficients of the modified coefficients K = F / V^2 [N s^2/m^2] and K_M = M / V^2 [N m s^2/m^2], alpha in degrees
+# Source: Best, Bartlett & Sawyer (1995), "Optimal javelin release", J. Appl. Biomech. 11, 371-394, Table 2 (coefficients as printed, with their powers of ten applied)
+# K_L = l3 a^3 + l2 a^2 + l1 a;  K_D = d2 a^2 + d1 a + d0;  K_M = m2 a^2 + m1 a  (moment about the javelin's centre of mass, K_M > 0 nose-down:
+#   H = -K_M / K_N reproduces Fig. 7, e.g. A86 -0.136 m at 30 deg)
+# Wind tunnel, University of Salford, 5-30 m/s, no Reynolds-number effect (Re < 80 000); men 0-33 deg, women 0-43 deg; data reduced to standard temperature and pressure (density not printed)
+# Javelins: N86 Nemeth new rules (surface roughness, illegal since 1991), A86 Apollo Gold new rules (men), A91 Apollo Gold new rules (women), A90 Apollo Laser pre-1991 rules (women)
+# The old-rules men's javelin A85 of the paper is left out (owner's decision, 29 December 2026)
+# Mass [kg] and I_y [kg m^2] from Table 1; the centre of mass is not printed
+javelin,sex,alpha_max_deg,l3,l2,l1,d2,d1,d0,m2,m1,mass_kg,I_y_kgm2
+N86,men,33,0.0,7.848e-6,67.53e-6,7.636e-6,-6.379e-5,8.346e-4,13.98e-7,-14.74e-6,0.8140,0.428
+A86,men,33,0.0,8.001e-6,79.38e-6,8.148e-6,-6.910e-5,8.878e-4,21.45e-7,-12.63e-6,0.8096,0.415
+A91,women,43,-1.512e-7,11.46e-6,19.44e-6,5.688e-6,-4.590e-5,5.687e-4,4.847e-7,-3.604e-6,0.6070,0.227
+A90,women,43,-1.715e-7,12.90e-6,-4.233e-6,5.221e-6,-2.931e-5,5.781e-4,5.747e-7,-2.984e-6,0.6180,0.223

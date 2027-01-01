@@ -1,0 +1,7 @@
+# Exact versions the results in results/ were produced with.
+# Install with:  pip install -r requirements.txt && pip install -e .
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.2
+matplotlib==3.11.2
+pytest==9.2.0
