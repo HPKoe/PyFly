@@ -12,6 +12,9 @@
 ### Fixed
 - `_gen_latex_tables.py`: the caption of the men's/women's table had a bare underscore and named the wrong women's model (now `best1995_a86` / `best1995_a91`).
 
+### Added (measured throws)
+- **World Championship throws** in `data/measured_throws.csv` (50 throws, 60 in all): 1995 Gothenburg (Morriss, Bartlett & Fowler 1997, 12 men), 1999 Seville (Campos et al. 2004, 7 men), 2007 Osaka (Tauchi et al. 2007, 12 men), 2009 Berlin (Lehmann 2010, best throws of 8 men and 11 women). A missing release height or d(0) is now filled with the mean of the printed values of the same sex (men d(0) 2.20 m, women 2.60 m; height men 1.92 m, women 1.67 m) and marked; the summary has the SD of the error. Standard models, mean error ± SD: 1995 `best1995_a86` −0.61 ± 2.11 m, 1999 −6.55 ± 2.09 m, 2007 −4.10 ± 1.19 m, 2009 men −2.22 ± 1.72 m, women `best1995_a91` −0.47 ± 2.16 m; `best1995_n86` comes closer for 1999–2009 (−3.90, −1.79, +0.29 m), `hubbard1987` is too long for every championship (+2.0 to +6.6 m). New test `test_world_championship_throws_stay_in_a_spread`.
+
 ### Changed
 - `TODO.md` reconciled with this changelog: finished items removed, open items regrouped by topic.
 

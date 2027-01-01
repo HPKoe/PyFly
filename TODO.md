@@ -33,6 +33,19 @@ they are kept so that references in other files stay understandable.
   peaks and jumps of the optimal α and pitch rate with V_N for all men's javelins. Check whether `maximize_range`
   (Sobol starts + Nelder-Mead) finds the global peak there, e.g. with a fine grid scan at 28–32 m/s for
   `best1995_a86` and `best1995_n86`.
+- [ ] **World Championship throws** (added 1 January 2027, `data/measured_throws.csv`, sources `morriss1997`,
+  `campos2004`, `tauchi2007`, `lehmann2010`; extraction notes of the four reports were kept only in the session
+  scratch folder). `best1995_a86` is short by 3.1 m on average for the 39 men's throws (1995 −0.6 m, 1999 −6.6 m,
+  2007 −4.1 m, 2009 −2.2 m); the error grows with positive angles of attack and small release angles (fit: −0.11 m
+  per degree of α, +0.37 m per degree of θ − 35°); `best1995_n86` is closer after 1995. Open: (1) wind of each
+  final (official results, the stadium anemometer) and the distance behind the foul line (Lehmann: men 2.68–2.97 m
+  as group means, we assume 2.20 m, which makes the predictions 0.5 m too long); (2) the release angle of Tauchi
+  et al. (2007) is 0.4–3.1° larger than atan(v_vertical / v_horizontal) of the same table — check which is right;
+  (3) velocity of the grip instead of the COM (1995, probably all): estimate the difference from the pitch rate;
+  (4) modern javelins (Nemeth, Nordic, OTE) may fly like the rougher N86 rather than the Apollo Gold — consider a
+  model with a rougher surface or a fit of the drag factor to these throws (with care: this would tune the model
+  to data it is tested on); (5) the 2008 world record of Spotakova (72.28 m, angles only) and Thorkildsen's
+  77.80 m throw have no speed and are left out; (6) add the comparison to manuscript v7.
 - [ ] **Study: reproduce the optimisation of Best et al. (1995)** (first run 1 January 2027, scratch script, not
   in the project). Conditions of Best et al.: release height 1.8 m, still air, V = V_N − 0.13·(θ − 35°) (their
   Eq. 2, after Red & Zogaib 1977 and Viitasalo & Korjus 1988), θ, α and pitch rate q optimised (q by a grid of
