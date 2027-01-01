@@ -23,7 +23,7 @@ All design decisions, legacy findings, and detailed analysis are recorded in **`
 - `scripts/` — `regenerate_all.py` runs everything in order; `scripts/<implement>/results/` holds one script per result file, `scripts/<implement>/figures/` the figure and LaTeX-table scripts (they read only the CSV files)
 - `results/javelin/`, `results/discus/` — generated CSV files, never edited by hand
 - `tests/` — pytest suite
-- `Doc/` — `ResearchMemory.md` (living memory), `Paper1/` (LaTeX manuscript; old versions in `Paper1/archive/`), `archive/` (no longer used: `OldStructure/`, all original legacy code — DO NOT MODIFY; outputs from before the physics correction, the old task lists `ToDo/`, the November 2026 audit `audit/`, old reports, notes, the presentation, `Manuscript-1.pdf`, the planning documents `superpowers/` and the configuration of other tools, `opencode.json` and `.mimocode/`)
+- `Doc/` — `ResearchMemory.md` (living memory), `Papers/` (LaTeX manuscripts: `Paper_Documentation/` the javelin manuscript v7 with `SportMech.bib`, `figures/`, `tables/`; `Paper_optimization/` the draft `Article2-base`; older versions in the git history), `archive/` (no longer used: `OldStructure/`, all original legacy code — DO NOT MODIFY; outputs from before the physics correction, the old task lists `ToDo/`, the November 2026 audit `audit/`, old reports, notes, the presentation, `Manuscript-1.pdf`, the planning documents `superpowers/` and the configuration of other tools, `opencode.json` and `.mimocode/`)
 - `ProjectDefinition_en.md` / `ProjectDefinition_es.md` — project specs (EN/ES)
 - `literatur/` — papers, kept locally and not tracked (copyright)
 
@@ -48,7 +48,7 @@ pip install -e ".[test]"
 python scripts/regenerate_all.py
 python scripts/regenerate_all.py --implement discus
 # plus tables and figures of the manuscript
-python scripts/regenerate_all.py --paper-dir Doc/Paper1
+python scripts/regenerate_all.py --paper-dir Doc/Papers/Paper_Documentation
 
 # Legacy javelin demo
 python Doc/archive/OldStructure/FlyModels/javelineRigid.py

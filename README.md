@@ -167,7 +167,7 @@ left), 180° tailwind.  Use `pyfly.core.wind_velocity_from_direction`.
 ```bash
 python scripts/regenerate_all.py                       # all implements
 python scripts/regenerate_all.py --implement discus    # one implement
-python scripts/regenerate_all.py --paper-dir Doc/Paper1  # plus tables and figures
+python scripts/regenerate_all.py --paper-dir Doc/Papers/Paper_Documentation  # plus tables and figures
 ```
 
 Each CSV starts with a comment line naming the commit and a fingerprint of the
@@ -226,7 +226,7 @@ published throws, and the studies.
 - [`Doc/ResearchMemory.md`](Doc/ResearchMemory.md): design decisions and findings.
 - [`TODO.md`](TODO.md): open work.
 - [`CHANGELOG.md`](CHANGELOG.md): what changed.
-- [`Doc/Paper1/`](Doc/Paper1/): javelin manuscript (v7), *Six-Degree-of-Freedom Simulation of Javelin Flight with Wind-Tunnel Aerodynamics: Optimal Release, Wind and Model Uncertainty*.
+- [`Doc/Papers/Paper_Documentation/`](Doc/Papers/Paper_Documentation/): javelin manuscript (v7), *Six-Degree-of-Freedom Simulation of Javelin Flight with Wind-Tunnel Aerodynamics: Optimal Release, Wind and Model Uncertainty*.
 
 ---
 
