@@ -36,8 +36,8 @@ they are kept so that references in other files stay understandable.
 - [ ] **World Championship throws** (added 1 January 2027, `data/measured_throws.csv`, sources `morriss1997`,
   `campos2004`, `tauchi2007`, `lehmann2010`; extraction notes in `Doc/ResearchMemory.md`, section
   "Measured throws: World Championships"). `best1995_a86` is short by 3.1 m on average for the 39 men's throws (1995 −0.6 m, 1999 −6.6 m,
-  2007 −4.1 m, 2009 −2.2 m); the error grows with positive angles of attack and small release angles (fit: −0.11 m
-  per degree of α, +0.37 m per degree of θ − 35°); `best1995_n86` is closer after 1995. Open: (1) wind of each
+  2007 −4.1 m, 2009 −2.2 m); the error grows with positive angles of attack and small release angles (fit over the 39 championship throws: −0.21 m per
+  degree of α, +0.24 m per degree of θ − 35°); `best1995_n86` is closer after 1995. Open: (1) wind of each
   final (official results, the stadium anemometer) and the distance behind the foul line (Lehmann: men 2.68–2.97 m
   as group means, we assume 2.20 m, which makes the predictions 0.5 m too long); (2) the release angle of Tauchi
   et al. (2007) is 0.4–3.1° larger than atan(v_vertical / v_horizontal) of the same table — check which is right;

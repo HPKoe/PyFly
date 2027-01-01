@@ -721,7 +721,8 @@ sex: d(0) 2.20 m for men and 2.60 m for women, height 1.92 m for men and 1.67 m 
 - `best1995_n86` is closer after 1995 (−3.90, −1.79, +0.29 m). `hubbard1987` is too long for every championship
   (+2.0 to +6.6 m).
 - For the men the error falls with positive angles of attack and small release angles. A least-squares fit over
-  all 45 men's throws gives −0.11 m per degree of α and +0.37 m per degree of (θ − 35°).
+  the 39 men's championship throws gives −0.21 m per degree of α and +0.24 m per degree of (θ − 35°) (over all 45
+  men's throws: −0.11 and +0.37).
 - Possible causes, not yet separated:
   - wind;
   - d(0) (Lehmann's 2.75 m for the men instead of the assumed 2.20 m would make the error 0.5 m larger);
