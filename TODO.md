@@ -8,7 +8,7 @@ they are kept so that references in other files stay understandable.
   `best1995_a91`, since 30 December 2026 (before: `bestbartlett1988` from 26 December, `hubbard1987` from
   21 December 2026). Meta-model `meta` with 95 % confidence intervals for comparison.
 - **State 1 January 2027:** 573 tests pass in about 80 s (`.venv`, Python 3.14). All javelin results are
-  regenerated; manuscript v7 (`Doc/Paper1`) is written for `best1995_a86`.
+  regenerated; manuscript v7 (`Doc/Papers`) is written for `best1995_a86`.
 - **Needs the owner:** speed–angle relation as the default (Release conditions), pitch damping on or off
   (Suggestions), Chowdhury e-mail (Aerodynamic data), package name and `import javelin` layer, tracking `.idea/`
   and the pptx, rewriting the git history to drop `DataCSV/` (Repository).
@@ -46,29 +46,10 @@ they are kept so that references in other files stay understandable.
   model with a rougher surface or a fit of the drag factor to these throws (with care: this would tune the model
   to data it is tested on); (5) the 2008 world record of Spotakova (72.28 m, angles only) and Thorkildsen's
   77.80 m throw have no speed and are left out.
-- [ ] **Study: reproduce the optimisation of Best et al. (1995)** (first run 1 January 2027, scratch script, not
-  in the project). Conditions of Best et al.: release height 1.8 m, still air, V = V_N − 0.13·(θ − 35°) (their
-  Eq. 2, after Red & Zogaib 1977 and Viitasalo & Korjus 1988), θ, α and pitch rate q optimised (q by a grid of
-  −20…20 °/s and a bounded Brent search around the best), models A86, N86 on the men's shell and A91, A90 on the
-  women's shell, V_N = 24–32 m/s. Result at V_N = 30 m/s (Best read from Figs. 9–12, ±0.3°, ±1 °/s, ±1 m):
-
-  | Javelin | Best 1995: R / θ* / α* / q* | PyFly: R / θ* / α* / q* |
-  |---|---|---|
-  | A86 | ≈ 89.5 m / 34.1° / +2.9° / −7.3 °/s | 89.78 m / 33.95° / +2.5° / −8.3 °/s |
-  | N86 | ≈ 93 m / 32.3° / +1.9° / −6.5 °/s | 93.20 m / 32.31° / −5.2° / +0.9 °/s (jump not yet reached) |
-  | A91 | ≈ 95.5 m / 30.9° / −6.9° / +5.0 °/s | 96.68 m / 30.49° / −7.1° / +6.0 °/s |
-  | A90 | ≈ 93.5 m / 32.3° / −7.6° / +4.5 °/s | 93.19 m / 31.62° / −8.1° / +6.3 °/s |
-
-  Text values: dR/dV_N ≈ 5.5 m per m/s (PyFly 5.49), 28 → 30 m/s ≈ 11 m (10.63), N86 − A86 ≈ 3.5 m (3.42),
-  A91 − A90 at 28 m/s ≈ 2 m (2.75); jump of α* and q* for the men's javelins (A86 at V_N ≈ 26.9, PyFly between
-  26 and 28 m/s, at 28 m/s α* +1.2° / q* −5.7 °/s against Best +1.7° / −5.8 °/s; N86 at 29.3, PyFly between 30
-  and 32), women's javelins continuous. With q = 0 the range drops by only 0.0–0.5 m, but α* moves from about
-  +2.5° to −5°. The line styles of A86 and A90 in Fig. 11 are hard to tell apart (the other assignment puts θ*
-  1.8° and 2.5° off). To do: turn it into `studies/best1995_reproduction.py` with a results script, CSV,
-  digitised Best curves (`data/best1995_optima.csv`, Figs. 9–12), a comparison figure and a test (e.g. A86 at
-  30 m/s within 1 m and 1°); resolve the N86 jump with a fine V_N scan (see "Double peaks" above); add the
-  comparison to manuscript v7. This is a check of the implementation against Best's own simulation, not an
-  independent validation (that is the measured M1 throws).
+- [ ] **Jump between the two optima comes later than in Best et al. (1995)** (`studies/best1995_reproduction.py`):
+  A86 jumps between 28 and 29 m/s (Best 26.9), N86 between 30 and 31 m/s (Best 29.3). Scan V_N in 0.1 m/s steps
+  around the jumps and map both peaks (see "Double peaks" above); check whether the difference comes from the fit of
+  their Table 2, the shell (COM 1.060 m assumed for their javelins) or the density (1.225 assumed).
 - [ ] **Measured throws with unknown pitch rate** (L17): the Mero (1994) and Best et al. (1993) throws in
   `data/measured_throws.csv` have no printed pitch rate (0 assumed) and an assumed d(0) of 2.2 m; their javelin
   type is unknown. Keep them as a spread check only. See also the suggestion "Measured throws with known javelin
@@ -182,7 +163,7 @@ they are kept so that references in other files stay understandable.
 
 ## Manuscript v7
 
-`Doc/Paper1/Javelin_FlightModel_v7.tex` (1 January 2027) is written for `best1995_a86`; still open:
+`Doc/Papers` (1 January 2027) is written for `best1995_a86`; still open:
 
 - [ ] The `TODO(confirm)` comments at the end of v7: air density of the Best et al. (1995) reduction (1.225
   assumed) and the COM of their javelins (1.060 m assumed); the 1986 rule change against a primary source
@@ -224,7 +205,7 @@ they are kept so that references in other files stay understandable.
 
   The optimum near 42–43° at fixed speed agrees with Soong (1982, 43°); the measured mean of 36° (Whiting et al.
   1991, n = 85) is closer to HNR.
-- [ ] Orphaned files in `Doc/Paper1/figures/`, used by no manuscript (v7 or archive): `includeF1.lyx`,
+- [ ] Orphaned files in `Doc/Papers`, used by no manuscript (v7 or archive): `includeF1.lyx`,
   `includeF1.tex`, `trajectory_3d_overlay.png`, `standard_model_polar.png`, `javelin_aero_coefficients_all.png`,
   `javelin_aero_comparison.png`, `javelin_geometry_comparison.png` (the last four are written by the paper
   step); `range_map_data.npz` is the data of `range_map.png`. Decide whether to delete them or stop writing them.
