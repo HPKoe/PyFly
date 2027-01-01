@@ -8,7 +8,7 @@ they are kept so that references in other files stay understandable.
   `best1995_a91`, since 30 December 2026 (before: `bestbartlett1988` from 26 December, `hubbard1987` from
   21 December 2026). Meta-model `meta` with 95 % confidence intervals for comparison.
 - **State 1 January 2027:** 573 tests pass in about 80 s (`.venv`, Python 3.14). All javelin results are
-  regenerated; manuscript v7 (`Doc/Papers`) is written for `best1995_a86`.
+  regenerated; manuscript v7 (`Doc/Papers/Paper_Documentation`) is written for `best1995_a86`.
 - **Needs the owner:** speed–angle relation as the default (Release conditions), pitch damping on or off
   (Suggestions), Chowdhury e-mail (Aerodynamic data), package name and `import javelin` layer, tracking `.idea/`
   and the pptx, rewriting the git history to drop `DataCSV/` (Repository).
@@ -163,7 +163,7 @@ they are kept so that references in other files stay understandable.
 
 ## Manuscript v7
 
-`Doc/Papers` (1 January 2027) is written for `best1995_a86`; still open:
+`Doc/Papers/Paper_Documentation/Javelin_FlightModel_v7.tex` (1 January 2027) is written for `best1995_a86`; still open:
 
 - [ ] The `TODO(confirm)` comments at the end of v7: air density of the Best et al. (1995) reduction (1.225
   assumed) and the COM of their javelins (1.060 m assumed); the 1986 rule change against a primary source
@@ -205,7 +205,7 @@ they are kept so that references in other files stay understandable.
 
   The optimum near 42–43° at fixed speed agrees with Soong (1982, 43°); the measured mean of 36° (Whiting et al.
   1991, n = 85) is closer to HNR.
-- [ ] Orphaned files in `Doc/Papers`, used by no manuscript (v7 or archive): `includeF1.lyx`,
+- [ ] Orphaned files in `Doc/Papers/Paper_Documentation/figures/`, used by no manuscript: `includeF1.lyx`,
   `includeF1.tex`, `trajectory_3d_overlay.png`, `standard_model_polar.png`, `javelin_aero_coefficients_all.png`,
   `javelin_aero_comparison.png`, `javelin_geometry_comparison.png` (the last four are written by the paper
   step); `range_map_data.npz` is the data of `range_map.png`. Decide whether to delete them or stop writing them.
