@@ -8,6 +8,8 @@ mixed.
 
 from math import pi
 
+import numpy as np
+
 from pyfly.core.implement import AeroModel, Table
 from pyfly.implements.javelin import params
 from pyfly.implements.tables import column, load
@@ -293,20 +295,58 @@ def _zero_at_zero(table):
                                for a, v in zip(table.alpha, table.values)])
 
 
+#: Smoothing of the scattered Chowdhury data (owner's request, 1 January
+#: 2027): robust least-squares fits to the markers at 0-25 deg (the 30 deg
+#: values repeat the 25 deg ones, 35 deg is unreliable), with forms that a
+#: slender body must follow: drag D = d0 + d2 a^2 (d0, d2 >= 0), lift
+#: L = l1 a + l2 a^2 (l1, l2 >= 0, zero at 0 deg), moment M = m0 + m1 a + m2 a^2
+#: (m1, m2 >= 0); the offset m0 is the moment at 0 deg, which a symmetric
+#: javelin cannot have (a tare error), and is dropped.  a in degrees, D, L [N],
+#: M [N m].  The fits are extrapolated from 25 to 30 deg.
+CHOWDHURY_FIT_MAX_DEG = 25.0
+CHOWDHURY_FORMS = {"D": ((0, 2), (0.0, 0.0)), "L": ((1, 2), (0.0, 0.0)),
+                   "PM": ((0, 1, 2), (-np.inf, 0.0, 0.0))}
+
+
+def chowdhury2013_fit(javelin):
+    """Fitted coefficients per quantity: ``{"D": {power: c}, "L": ..., "PM": ...}``."""
+    from scipy.optimize import least_squares
+    frame = load("javelin", "chowdhury2013_forces_moment")
+    frame = frame[frame["alpha_deg"] <= CHOWDHURY_FIT_MAX_DEG]
+    out = {}
+    for q, (powers, lower) in CHOWDHURY_FORMS.items():
+        col = f"{q}_{javelin}_{'Nm' if q == 'PM' else 'N'}"
+        ok = frame[col].notna()
+        a = frame.loc[ok, "alpha_deg"].to_numpy(float)
+        y = frame.loc[ok, col].to_numpy(float)
+        basis = np.vstack([a**k for k in powers]).T
+        start = np.clip(np.linalg.lstsq(basis, y, rcond=None)[0], lower, None)
+        fit = least_squares(lambda c: basis @ c - y, start, loss="soft_l1", f_scale=0.2,
+                            bounds=(lower, np.inf))
+        out[q] = dict(zip(powers, fit.x))
+    return out
+
+
 def _chowdhury2013(javelin):
     def build(shell):
-        frame = load("javelin", "chowdhury2013_forces_moment")
+        fit = chowdhury2013_fit(javelin)
         area, length, shift = _scaled_from(shell, *CHOWDHURY_JAVELINS[javelin])
+        a = np.arange(0.0, 30.0 + 1e-9, 0.5)
+
+        def curve(q, sign=1.0, drop_offset=False):
+            terms = {k: c for k, c in fit[q].items() if not (drop_offset and k == 0)}
+            return Table(a, [sign * sum(c * x**k for k, c in terms.items()) / _Q_CHOWDHURY
+                             for x in a])
         return AeroModel(
             name=f"chowdhury2013_{javelin}", area=area, length=length, cp_offset=shift,
-            drag=column(frame, f"D_{javelin}_N", 1.0 / _Q_CHOWDHURY),
-            lift=_zero_at_zero(column(frame, f"L_{javelin}_N", 1.0 / _Q_CHOWDHURY)),
+            drag=curve("D"), lift=curve("L"),
             # Printed as a positive magnitude; taken as nose-down about the
             # centre of mass, as in every other source (reference point not stated).
-            moment=_zero_at_zero(column(frame, f"PM_{javelin}_Nm", -1.0 / _Q_CHOWDHURY)),
+            moment=curve("PM", -1.0, drop_offset=True),
             valid_deg=(0.0, 30.0),
             source=f"Chowdhury et al. (2013), Figs. 5 and 7, {javelin} javelin: "
                    "wind tunnel, forces averaged over 25-33 m/s (taken at 29 m/s), "
+                   "smoothed by robust fits at 0-25 deg (CHOWDHURY_FORMS), "
                    "moment taken as nose-down about the centre of mass")
     return build
 

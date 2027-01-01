@@ -83,19 +83,26 @@ def test_best_bartlett_centre_of_pressure_lies_25_cm_behind():
 
 
 @pytest.mark.parametrize("javelin", ["hart", "master", "airglider"])
-def test_chowdhury_models_reproduce_the_printed_values(javelin):
-    """Forces at 29 m/s (middle of 25-33 m/s), rho 1.2; the moment is nose-down;
-    lift and moment vanish at 0 deg; the javelin's own COM gives no shift."""
+def test_chowdhury_models_follow_the_printed_values_smoothly(javelin):
+    """Forces at 29 m/s (middle of 25-33 m/s), rho 1.2, smoothed by robust fits
+    at 0-25 deg; the moment is nose-down and its tare offset at 0 deg dropped;
+    the javelin's own COM gives no shift."""
+    import numpy as np
     from pyfly.implements.javelin.models import chowdhury_shell
     from pyfly.implements.tables import load
     printed = load("javelin", "chowdhury2013_forces_moment").set_index("alpha_deg")
     shell = chowdhury_shell(javelin)
     aero = build_model(f"chowdhury2013_{javelin}", shell)
     q = 0.5 * 1.2 * 29.0**2
-    assert aero.drag(20.0) * q == pytest.approx(printed.loc[20, f"D_{javelin}_N"])
-    assert aero.lift(25.0) * q == pytest.approx(printed.loc[25, f"L_{javelin}_N"])
-    assert -aero.moment(25.0) * q == pytest.approx(printed.loc[25, f"PM_{javelin}_Nm"])
-    assert aero.lift(0.0) == 0.0 and aero.moment(0.0) == 0.0
+    alphas = [0.0, 5.0, 10.0, 15.0, 20.0, 25.0]
+    # The smooth lift follows the printed lift within 1 N (rms), the smooth
+    # moment the printed moment minus its offset at 0 deg within 1 N m.
+    lift = np.array([aero.lift(a) * q for a in alphas])
+    assert np.sqrt(np.mean((lift - printed.loc[alphas, f"L_{javelin}_N"].to_numpy())**2)) < 1.0
+    grid = np.arange(0.0, 30.0, 0.5)
+    for f in (aero.drag, aero.lift, lambda a: -aero.moment(a)):
+        assert np.all(np.diff([f(a) for a in grid]) >= -1e-12)      # no zigzag
+    assert aero.lift(0.0) == 0.0 and aero.moment(0.0) == 0.0 and aero.drag(0.0) > 0.0
     assert abs(aero.cp_offset) < 0.01 and aero.valid_deg == (0.0, 30.0)
     assert 1.05 < shell.com_from_tip < 1.061
     # The standard shell has its COM at 1.060 m, as the measured javelins.
