@@ -10,9 +10,9 @@ Usage:
     PYTHONPATH=src python scripts/regenerate_all.py --implement discus
 
 The first form only writes to ``results/javelin/``.  Tables and figures are written to
-``<paper-dir>/tables`` and ``<paper-dir>/figures``.  They are not written by
-default, because the manuscript in ``Doc/Papers`` has to be updated together
-with its text.
+``<paper-dir>/tables`` and ``<paper-dir>/figures``; for the manuscript use
+``--paper-dir Doc/Papers/Paper_Documentation``.  They are not written by default,
+because the manuscript has to be updated together with its text.
 """
 
 import argparse

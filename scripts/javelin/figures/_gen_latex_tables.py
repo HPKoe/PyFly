@@ -26,7 +26,7 @@ from pyfly.analysis.provenance import git_commit, read_info
 from pyfly.implements.javelin.models import DEFAULT_MODEL, DEFAULT_MODEL_WOMEN
 
 RESULTS = Path("results/javelin")
-DEFAULT_OUT = Path("Doc/Paper1/tables")
+DEFAULT_OUT = Path("Doc/Papers/Paper_Documentation/tables")
 
 
 def _read(name):

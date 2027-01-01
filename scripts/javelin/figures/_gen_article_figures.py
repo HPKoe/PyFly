@@ -3,7 +3,7 @@
 Usage:
     PYTHONPATH=src python scripts/javelin/figures/_gen_article_figures.py [--output-dir DIR]
 
-Outputs (default Doc/Paper1/figures/, design decision 7):
+Outputs (default Doc/Papers/Paper_Documentation/figures/, design decision 7):
     aero_coefficients.png   forces and moment of the standard model and gonzalez2019
     profiles_30ms.png       x-y trajectories of the three phase-4 cases + alpha(t) inset
     optimal_vs_v0.png       theta* and R* vs release speed (twin axes)
@@ -24,7 +24,7 @@ import pandas as pd
 from pyfly.implements.javelin import params
 
 RESULTS = Path("results/javelin")
-DEFAULT_OUT = Path("Doc/Paper1/figures")
+DEFAULT_OUT = Path("Doc/Papers/Paper_Documentation/figures")
 
 DPI = 150
 FIGSIZE = (7.2, 4.6)
